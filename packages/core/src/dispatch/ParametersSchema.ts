@@ -17,8 +17,13 @@ export class ParametersSchema {
     if (known) return known;
 
     const schema: SchemaView = Schema.fromFields({
-      fields: Object.fromEntries(plan.flatMap(({ source, optional }) =>
-        (source.kind === 'param' ? [[source.name, ParametersSchema.field(source, optional, entities)] as const] : []))),
+      fields: Object.fromEntries(
+        plan.flatMap(({ source, optional }) =>
+          source.kind === 'param'
+            ? [[source.name, ParametersSchema.field(source, optional, entities)] as const]
+            : [],
+        ),
+      ),
     });
     ParametersSchema.byPlan.set(plan, schema);
 
@@ -26,15 +31,24 @@ export class ParametersSchema {
   }
 
   /** The field a parameter borrows, required as the method says: who fills it in a row has no say in a call. */
-  private static field(source: ParamSource, optional: boolean, entities?: EntityLookup): Field {
-    const borrowed = source.field && entities?.(source.field.entity)?.getFields()[source.field.name];
+  private static field(
+    source: ParamSource,
+    optional: boolean,
+    entities?: EntityLookup,
+  ): Field {
+    const borrowed =
+      source.field && entities?.(source.field.entity)?.getFields()[source.field.name];
     const shape = borrowed?.shape ?? source.shape ?? { type: 'string' };
-    const boundary = borrowed && new Boundary(borrowed).in !== 'closed' ? borrowed.boundary : undefined;
+    const boundary =
+      borrowed && new Boundary(borrowed).in !== 'closed' ? borrowed.boundary : undefined;
 
-    return new Field({
-      shape: Shapes.isNullable(source.shape) ? Shapes.nullable(shape) : shape,
-      ...(boundary ? { boundary } : {}),
-      ...(optional ? { lifecycle: { create: 'optional' } } : {}),
-    }, source.name);
+    return new Field(
+      {
+        shape: Shapes.isNullable(source.shape) ? Shapes.nullable(shape) : shape,
+        ...(boundary ? { boundary } : {}),
+        ...(optional ? { lifecycle: { create: 'optional' } } : {}),
+      },
+      source.name,
+    );
   }
 }

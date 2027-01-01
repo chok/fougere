@@ -20,7 +20,10 @@ type StandingAtDoor = DoorAround & { at?: ReadonlySet<string> };
 export class DoorStep extends StepPort {
   private static readonly byPort = new Map<string, DoorStep>();
 
-  private constructor(readonly door: string, port: string) {
+  private constructor(
+    readonly door: string,
+    port: string,
+  ) {
     super(port, 'answer', 'the rest of the request');
   }
 
@@ -62,7 +65,12 @@ export class DoorStep extends StepPort {
   }
 
   /** What stands at this door for a frond, once its wrappers are chained. */
-  wrappersOf(frond: Frond, scope: Container, plugged: readonly Plugged[], findings: Findings): StandingAtDoor[] {
+  wrappersOf(
+    frond: Frond,
+    scope: Container,
+    plugged: readonly Plugged[],
+    findings: Findings,
+  ): StandingAtDoor[] {
     return this.standing(frond, plugged).map(({ key, at }) => {
       if (at) this.refuseUnknownOperations(frond, plugged, key, findings);
 
@@ -73,7 +81,9 @@ export class DoorStep extends StepPort {
   private around(scope: Container, key: string): DoorAround['around'] {
     return (received, next, refusing) => {
       if (typeof received !== 'object' || received === null) {
-        throw new Error(`The door '${this.door}' hands its wrappers a ${typeof received}: a wrapper is handed on by what arrived, which must be an object.`);
+        throw new Error(
+          `The door '${this.door}' hands its wrappers a ${typeof received}: a wrapper is handed on by what arrived, which must be an object.`,
+        );
       }
 
       return this.hand(scope, key, received, next, refusing);
@@ -81,21 +91,34 @@ export class DoorStep extends StepPort {
   }
 
   /** A wrapper of one handler names its methods after the operations it stands around. */
-  private refuseUnknownOperations(frond: Frond, plugged: readonly Plugged[], key: string, findings: Findings): void {
-    const wrappers = plugged.find((one) => one.frond === frond.name && one.point === key)?.answers ?? [];
+  private refuseUnknownOperations(
+    frond: Frond,
+    plugged: readonly Plugged[],
+    key: string,
+    findings: Findings,
+  ): void {
+    const wrappers =
+      plugged.find((one) => one.frond === frond.name && one.point === key)?.answers ?? [];
     const handler = key.slice(key.indexOf('<') + 1, -1);
-    const operations = frond.handlers.filter((one) => one.name === handler).flatMap((one) => [...one.operations.keys()]);
+    const operations = frond.handlers
+      .filter((one) => one.name === handler)
+      .flatMap((one) => [...one.operations.keys()]);
 
-    for (const provider of frond.providers.filter((one) => wrappers.includes(nameOf(one)))) {
-      for (const method of this.methodsOf(provider).filter((name) => !operations.includes(name))) {
+    for (const provider of frond.providers.filter((one) =>
+      wrappers.includes(nameOf(one)),
+    )) {
+      for (const method of this.methodsOf(provider).filter(
+        (name) => !operations.includes(name),
+      )) {
         findings.push({
           severity: 'blocking',
           code: 'door-wrapper-unknown-op',
           frond: frond.name,
           subject: `${nameOf(provider)}.${method}`,
           filePath: provider.filePath,
-          message: `${nameOf(provider)}.${method} names no operation of ${handler}, which serves ${operations.join(', ')}. `
-            + 'Name the method after the operation it stands around.',
+          message:
+            `${nameOf(provider)}.${method} names no operation of ${handler}, which serves ${operations.join(', ')}. ` +
+            'Name the method after the operation it stands around.',
         });
       }
     }
@@ -104,7 +127,11 @@ export class DoorStep extends StepPort {
   private methodsOf(provider: ProviderEntry): string[] {
     const prototype = provider.ctor.prototype as Record<string, unknown>;
 
-    return Object.getOwnPropertyNames(prototype)
-      .filter((name) => name !== 'constructor' && name !== this.gesture && typeof prototype[name] === 'function');
+    return Object.getOwnPropertyNames(prototype).filter(
+      (name) =>
+        name !== 'constructor' &&
+        name !== this.gesture &&
+        typeof prototype[name] === 'function',
+    );
   }
 }

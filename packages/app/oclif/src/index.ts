@@ -12,6 +12,9 @@ export function commandsOf(app: App): Terminal['commands'] {
 }
 
 /** Runs the app's operations as a CLI. */
-export async function serve(app: App, argv: string[] = process.argv.slice(2)): Promise<void> {
+export async function serve(
+  app: App,
+  argv: string[] = process.argv.slice(2),
+): Promise<void> {
   await new Terminal(app).run(argv);
 }

@@ -6,7 +6,8 @@ import { ListOptions, ListResult, type InvocationContext } from '@fougere/core';
 import { WrittenOperation } from '@fougere/core/node';
 import { registerOperations, registerType } from '../src/pothos-entry.js';
 
-const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) =>
+  new WrittenOperation(...args).contract();
 
 describe('a list op that declares ListOptions', () => {
   function schemaFor(list: (invocation: InvocationContext) => unknown) {
@@ -20,10 +21,16 @@ describe('a list op that declares ListOptions', () => {
       type: PostType,
       facade: { list },
       operations: new Map([
-        ['list', {
-          kind: 'query',
-          ...contractOf('list', { params: { options: { type: ListOptions, optional: true } }, output: ListResult(Post) }),
-        }],
+        [
+          'list',
+          {
+            kind: 'query',
+            ...contractOf('list', {
+              params: { options: { type: ListOptions, optional: true } },
+              output: ListResult(Post),
+            }),
+          },
+        ],
       ]),
     });
 
@@ -32,18 +39,38 @@ describe('a list op that declares ListOptions', () => {
 
   it('takes the fields of its rows, and how it is paged and sorted in one input', () => {
     const schema = schemaFor(() => []);
-    const names = schema.getQueryType()!.getFields().posts!.args.map((argument) => argument.name);
+    const names = schema
+      .getQueryType()!
+      .getFields()
+      .posts!.args.map((argument) => argument.name);
     const paged = schema.getType('Pagination') as unknown as { getFields(): object };
     expect(names.sort()).toEqual(['id', 'pagination', 'title']);
-    expect(Object.keys(paged.getFields()).sort()).toEqual(['after', 'count', 'limit', 'offset', 'order', 'orderBy', 'page']);
+    expect(Object.keys(paged.getFields()).sort()).toEqual([
+      'after',
+      'count',
+      'limit',
+      'offset',
+      'order',
+      'orderBy',
+      'page',
+    ]);
   });
 
   it('counts in the same call when the caller asks for `count`, as REST does', async () => {
     const list = vi.fn(() => ({ items: [], total: 0 }));
-    const answer = await graphql({ schema: schemaFor(list), source: '{ posts(pagination: { limit: 2, count: true }) { items { title } total } }' });
+    const answer = await graphql({
+      schema: schemaFor(list),
+      source:
+        '{ posts(pagination: { limit: 2, count: true }) { items { title } total } }',
+    });
 
     expect(answer.errors).toBeUndefined();
     expect(answer.data?.posts).toEqual({ items: [], total: 0 });
-    expect(list).toHaveBeenCalledExactlyOnceWith({ params: {}, query: { limit: 2, count: true }, input: undefined, state: {} });
+    expect(list).toHaveBeenCalledExactlyOnceWith({
+      params: {},
+      query: { limit: 2, count: true },
+      input: undefined,
+      state: {},
+    });
   });
 });

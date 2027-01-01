@@ -24,12 +24,22 @@ const undo: (() => void)[] = [];
 const takers: SpanSink[] = [];
 
 beforeAll(async () => {
-  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
+  app = await createApp({
+    ...(await scannedAppOptions(fixturesDir)),
+    storageFactory: createStorageFactory(),
+  });
   app.use(new Tracer(takers).middleware);
 }, 30_000);
 
-afterEach(() => { while (undo.length) undo.pop()!(); takers.length = 0; vi.restoreAllMocks(); LogThreshold.level = 'info'; });
-afterAll(async () => { await app?.dispose(); });
+afterEach(() => {
+  while (undo.length) undo.pop()!();
+  takers.length = 0;
+  vi.restoreAllMocks();
+  LogThreshold.level = 'info';
+});
+afterAll(async () => {
+  await app?.dispose();
+});
 
 /**
  * A logger and everything it writes, in order — through `LineBuffer`, which is the same thing
@@ -53,7 +63,12 @@ describe('the logger has a facade', () => {
 
     expect(seen).toHaveLength(1);
     // A scalar travels wrapped: `LogLine.args` states `json()`, and a `json()` is an object.
-    expect(seen[0]).toMatchObject({ level: 'info', name: 'boot:app', message: 'scanned %s fronds', args: [{ value: 3 }] });
+    expect(seen[0]).toMatchObject({
+      level: 'info',
+      name: 'boot:app',
+      message: 'scanned %s fronds',
+      args: [{ value: 3 }],
+    });
     expect(seen[0]!.at).toBeGreaterThan(0);
   });
 
@@ -80,19 +95,27 @@ describe('the logger has a facade', () => {
   });
 
   it('sends each level to its own console method', () => {
-    const methods = (['debug', 'info', 'warn', 'error'] as const)
-      .map((m) => [m, vi.spyOn(console, m).mockImplementation(() => {})] as const);
+    const methods = (['debug', 'info', 'warn', 'error'] as const).map(
+      (m) => [m, vi.spyOn(console, m).mockImplementation(() => {})] as const,
+    );
     LogThreshold.level = 'debug';
 
     const log = new Logger('app');
-    log.debug('d'); log.info('i'); log.warn('w'); log.error('e');
+    log.debug('d');
+    log.info('i');
+    log.warn('w');
+    log.error('e');
 
     for (const [name, spy] of methods) expect(spy, name).toHaveBeenCalledOnce();
   });
 
   it('survives a destination that throws', () => {
     const carry = new LineBuffer();
-    undo.push(carry.to(() => { throw new Error('broken exporter'); }));
+    undo.push(
+      carry.to(() => {
+        throw new Error('broken exporter');
+      }),
+    );
     const spy = vi.spyOn(console, 'info').mockImplementation(() => {});
 
     expect(() => new Logger('app', { lineBuffer: carry }).info('fine')).not.toThrow();
@@ -105,17 +128,26 @@ describe('a line carries the call it was written inside', () => {
     const spans: FinishedSpan[] = [];
     takers.push((span) => spans.push(span));
 
-    const exporter = new LogExporter(new Collector('http://collector', {}, new Logger('observability')), new Resource('catalog'));
+    const exporter = new LogExporter(
+      new Collector('http://collector', {}, new Logger('observability')),
+      new Resource('catalog'),
+    );
     const sent: { traceId?: string }[] = [];
     const carry = new LineBuffer();
-    undo.push(carry.to((line) => { exporter.sink(line); }));
+    undo.push(
+      carry.to((line) => {
+        exporter.sink(line);
+      }),
+    );
     vi.spyOn(console, 'info').mockImplementation(() => {});
 
     // A handler logging in the middle of its own operation. `app.use` cannot be undone,
     // so the middleware is installed once and gated — it must not leak into other tests.
     const log = new Logger('handler', { lineBuffer: carry });
     let watching = true;
-    undo.push(() => { watching = false; });
+    undo.push(() => {
+      watching = false;
+    });
     app.use('product', async (_ctx, next) => {
       if (watching) {
         log.info('about to list');
@@ -132,13 +164,18 @@ describe('a line carries the call it was written inside', () => {
   });
 
   it('leaves a boot line with no trace rather than a forged one', () => {
-    const exporter = new LogExporter(new Collector('http://collector', {}, new Logger('observability')), new Resource('catalog'));
+    const exporter = new LogExporter(
+      new Collector('http://collector', {}, new Logger('observability')),
+      new Resource('catalog'),
+    );
     const kept: { traceId: string | undefined }[] = [];
     const carry = new LineBuffer();
-    undo.push(carry.to((line) => {
-      exporter.sink(line);
-      kept.push({ traceId: Step.current?.traceId });
-    }));
+    undo.push(
+      carry.to((line) => {
+        exporter.sink(line);
+        kept.push({ traceId: Step.current?.traceId });
+      }),
+    );
     vi.spyOn(console, 'info').mockImplementation(() => {});
 
     new Logger('boot', { lineBuffer: carry }).info('booting');

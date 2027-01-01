@@ -6,7 +6,9 @@ const root = join(import.meta.dirname, 'fixtures-platform');
 const marks = () => ((globalThis as { platformMarks?: string[] }).platformMarks ??= []);
 
 describe('what platform: gives each side, in a test', () => {
-  beforeEach(() => { marks().length = 0; });
+  beforeEach(() => {
+    marks().length = 0;
+  });
 
   it('is left out by default, so a run needs no service up', async () => {
     await using _app = await testApp({ root, split: true });
@@ -14,7 +16,7 @@ describe('what platform: gives each side, in a test', () => {
     expect(marks()).toEqual([]);
   });
 
-  it('is mounted on each side when asked: the process its own, the app the config\'s', async () => {
+  it("is mounted on each side when asked: the process its own, the app the config's", async () => {
     await using _app = await testApp({ root, split: true, platform: true });
 
     expect(marks().sort()).toEqual(['app', 'shelf']);

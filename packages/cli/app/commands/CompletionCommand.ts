@@ -10,7 +10,8 @@ export default class CompletionCommand extends Command {
   async run(typed: Typed): Promise<void> {
     const shell = String(typed.shell || process.env.SHELL?.split('/').at(-1) || 'zsh');
     const completion = new ShellCompletion(this.app);
-    if (shell !== 'zsh' && shell !== 'bash') throw new Error(`No completion for '${shell}': zsh or bash.`);
+    if (shell !== 'zsh' && shell !== 'bash')
+      throw new Error(`No completion for '${shell}': zsh or bash.`);
 
     this.ui.line(completion[shell]());
   }

@@ -4,7 +4,11 @@ import { InputValidator } from '../validator/InputValidator.js';
 import type { Field, FieldDeclaration } from './Field.js';
 import type { SchemaView } from '../SchemaView.js';
 
-export type EmbeddedProperty = Shape & { readOnly?: boolean; writeOnly?: boolean; 'x-fougere'?: Pick<FieldDeclaration, 'role' | 'boundary' | 'lifecycle'> };
+export type EmbeddedProperty = Shape & {
+  readOnly?: boolean;
+  writeOnly?: boolean;
+  'x-fougere'?: Pick<FieldDeclaration, 'role' | 'boundary' | 'lifecycle'>;
+};
 
 /** The fields of an entity written as one shape, which `EmbeddedFields` reads back. */
 export class EmbeddedShape {
@@ -14,17 +18,30 @@ export class EmbeddedShape {
    * The entities kept in the fields of another, each with where it stands.
    * Ex: `{ path: ['lines'], entity: Line }` for `lines: list(json(Line))`.
    */
-  static entitiesIn(schema: SchemaView): { path: readonly string[]; entity: SchemaView }[] {
+  static entitiesIn(
+    schema: SchemaView,
+  ): { path: readonly string[]; entity: SchemaView }[] {
     return Object.entries(schema.getFields()).flatMap(([name, { shape }]) => {
       const entity = EmbeddedShape.entityOf(shape);
       if (!entity) return [];
 
-      return [{ path: [name], entity }, ...EmbeddedShape.entitiesIn(entity).map((inner) => ({ ...inner, path: [name, ...inner.path] }))];
+      return [
+        { path: [name], entity },
+        ...EmbeddedShape.entitiesIn(entity).map((inner) => ({
+          ...inner,
+          path: [name, ...inner.path],
+        })),
+      ];
     });
   }
 
   private static entityOf(shape: Shape | undefined): SchemaView | undefined {
-    return shape && (shape.properties ? EmbeddedShape.entities.get(shape.properties) : EmbeddedShape.entityOf(shape.items));
+    return (
+      shape &&
+      (shape.properties
+        ? EmbeddedShape.entities.get(shape.properties)
+        : EmbeddedShape.entityOf(shape.items))
+    );
   }
 
   static fromSchema(schema: SchemaView): Shape {
@@ -33,7 +50,9 @@ export class EmbeddedShape {
     const names = Object.keys(fields);
     const required = names.filter((name) => validator.requires(fields[name]!));
 
-    const properties = Object.fromEntries(names.map((name) => [name, EmbeddedShape.propertyOf(fields[name]!)]));
+    const properties = Object.fromEntries(
+      names.map((name) => [name, EmbeddedShape.propertyOf(fields[name]!)]),
+    );
     EmbeddedShape.entities.set(properties, schema);
 
     return {
@@ -48,14 +67,20 @@ export class EmbeddedShape {
     const { in: incoming, out: outgoing } = Boundary.rulesOf(field);
     const hasCodec = typeof incoming === 'object' || typeof outgoing === 'object';
     const { lifecycle, role } = field;
-    const hasLifecycle = lifecycle?.update !== undefined || (lifecycle?.create !== undefined && lifecycle.create !== 'optional');
+    const hasLifecycle =
+      lifecycle?.update !== undefined ||
+      (lifecycle?.create !== undefined && lifecycle.create !== 'optional');
 
     return {
       ...field.shape,
       ...(incoming === 'closed' && { readOnly: true }),
       ...(outgoing === 'closed' && { writeOnly: true }),
       ...((role?.primary || hasCodec || hasLifecycle) && {
-        'x-fougere': { ...(role?.primary && { role: { primary: true } }), ...(hasCodec && { boundary: field.boundary }), ...(hasLifecycle && { lifecycle }) },
+        'x-fougere': {
+          ...(role?.primary && { role: { primary: true } }),
+          ...(hasCodec && { boundary: field.boundary }),
+          ...(hasLifecycle && { lifecycle }),
+        },
       }),
     };
   }

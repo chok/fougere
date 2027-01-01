@@ -5,10 +5,22 @@ import type Recent from '../services/Recent.js';
 import Ticket from '../entities/Ticket.js';
 
 export default class TicketHandler {
-  constructor(private tickets: Repository<Ticket>, private books: Facade<BookHandler>, private recent: Recent<Ticket>) {}
+  constructor(
+    private tickets: Repository<Ticket>,
+    private books: Facade<BookHandler>,
+    private recent: Recent<Ticket>,
+  ) {}
 
-  async listRecent(): Promise<Ticket[]> { return this.recent.latest(5); }
+  async listRecent(): Promise<Ticket[]> {
+    return this.recent.latest(5);
+  }
 
-  async lent(event: Event<BookLent>): Promise<void> { await this.tickets.create({ subject: event.bookId }); }
-  async about(id: Ticket['id']): Promise<Ticket | undefined> { await this.books.list(); return this.tickets.findById(id); }
+  async lent(event: Event<BookLent>): Promise<void> {
+    await this.tickets.create({ subject: event.bookId });
+  }
+  async about(id: Ticket['id']): Promise<Ticket | undefined> {
+    await this.books.list();
+
+    return this.tickets.findById(id);
+  }
 }

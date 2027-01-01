@@ -1,4 +1,8 @@
-import type { FougereFrondProtocols, HandlerEntry as CoreHandlerEntry, ProtocolConfig } from '@fougere/core';
+import type {
+  FougereFrondProtocols,
+  HandlerEntry as CoreHandlerEntry,
+  ProtocolConfig,
+} from '@fougere/core';
 import type { OperationMeta } from './OperationMeta.js';
 
 export type HandlerEntry = Pick<CoreHandlerEntry, 'address' | 'surface' | 'exposed'>;
@@ -19,5 +23,8 @@ export interface AppLike {
   /** The façade an address serves to one audience — `undefined` when none. */
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined;
   /** Canonical operation table produced by core. */
-  operationsFor(address: string, surface?: string): Map<string, OperationMeta> | undefined;
+  operationsFor(
+    address: string,
+    surface?: string,
+  ): Map<string, OperationMeta> | undefined;
 }

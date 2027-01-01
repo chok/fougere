@@ -1,14 +1,34 @@
 import type { DeclaredError } from '@fougere/core';
-import { BootError, type Dependency, type Extended, type OperationsMap, type PresenterFieldMeta } from '@fougere/core/descriptor';
-import { WrittenType, type DeclaredOperation, type DeclaredParam, type DeclaredParams, type DeclaredType } from '@fougere/core/node';
-import { ANONYMOUS_SCHEMA_NAME, Card, type SchemaView, type TypeNode } from '@fougere/schema';
+import {
+  BootError,
+  type Dependency,
+  type Extended,
+  type OperationsMap,
+  type PresenterFieldMeta,
+} from '@fougere/core/descriptor';
+import {
+  WrittenType,
+  type DeclaredOperation,
+  type DeclaredParam,
+  type DeclaredParams,
+  type DeclaredType,
+} from '@fougere/core/node';
+import {
+  ANONYMOUS_SCHEMA_NAME,
+  Card,
+  type SchemaView,
+  type TypeNode,
+} from '@fougere/schema';
 import { OperationSource } from '../operation/OperationSource.js';
 import { Origin } from '../program/Origin.js';
 import type { Imports } from './Imports.js';
 
 /** What one file of a frond declares, as the text an author writes of it. */
 export class ClassWriter {
-  constructor(private readonly imports: Imports, private readonly filePath: string) {}
+  constructor(
+    private readonly imports: Imports,
+    private readonly filePath: string,
+  ) {}
 
   /** `['Repository', _0]`: the type and its arguments, an entity among them imported. */
   dependency(dependency: SchemaView | Dependency): string {
@@ -36,7 +56,9 @@ export class ClassWriter {
 
   /** The parameters of a method, by name: `{ id: Primary(_0), state: State }`. */
   params(params: DeclaredParams): string {
-    const entries = Object.entries(params).map(([name, param]) => `${name}: ${this.param(param)}`);
+    const entries = Object.entries(params).map(
+      ([name, param]) => `${name}: ${this.param(param)}`,
+    );
 
     return entries.length > 0 ? `{ ${entries.join(', ')} }` : '{}';
   }
@@ -55,7 +77,9 @@ export class ClassWriter {
 
   /** `{ missing: [UnauthorizedError] }`: what each method of a class refuses. */
   errorsByMethod(errors: Readonly<Record<string, readonly DeclaredError[]>>): string {
-    return `{ ${Object.entries(errors).map(([method, refused]) => `${method}: ${this.errors(refused)}`).join(', ')} }`;
+    return `{ ${Object.entries(errors)
+      .map(([method, refused]) => `${method}: ${this.errors(refused)}`)
+      .join(', ')} }`;
   }
 
   private errors(errors: readonly DeclaredError[]): string {
@@ -85,7 +109,8 @@ export class ClassWriter {
   }
 
   private param(param: DeclaredParam): string {
-    if (typeof param !== 'object' || Array.isArray(param) || !('type' in param)) return this.type(param as DeclaredType);
+    if (typeof param !== 'object' || Array.isArray(param) || !('type' in param))
+      return this.type(param as DeclaredType);
     const { type, optional, nullable } = param;
 
     return `{ type: ${this.type(type)}${optional ? ', optional: true' : ''}${nullable ? ', nullable: true' : ''} }`;
@@ -94,9 +119,11 @@ export class ClassWriter {
   private type(type: DeclaredType): string {
     if (typeof type === 'string') return this.value(type);
     if (WrittenType.isMarker(type)) return this.markerText(type);
-    if (Array.isArray(type)) return `[${type.map((one) => this.type(one as DeclaredType)).join(', ')}]`;
+    if (Array.isArray(type))
+      return `[${type.map((one) => this.type(one as DeclaredType)).join(', ')}]`;
     if ('raw' in type) return this.value(type);
-    if ('shape' in type) return `${this.imports.fromPackage('oneOf', '@fougere/core')}(${type.shape.enum!.map((one) => this.value(one)).join(', ')})`;
+    if ('shape' in type)
+      return `${this.imports.fromPackage('oneOf', '@fougere/core')}(${type.shape.enum!.map((one) => this.value(one)).join(', ')})`;
 
     return this.schema(type as SchemaView);
   }
@@ -105,7 +132,8 @@ export class ClassWriter {
   private markerText(type: TypeNode): string {
     const args = type.args.map((schema) => this.schema(schema)).join(', ');
     const factory = this.imports.packageFactoryOf(type);
-    if (!factory || (factory.isCall && !args)) return `{ of: ${this.value(type.of)}, args: [${args}] }`;
+    if (!factory || (factory.isCall && !args))
+      return `{ of: ${this.value(type.of)}, args: [${args}] }`;
     const name = this.imports.fromPackage(factory.name, factory.from);
 
     return factory.isCall ? `${name}(${args})` : name;
@@ -115,17 +143,27 @@ export class ClassWriter {
   private importedName(schema: SchemaView): string {
     const origin = Origin.for(schema);
 
-    return this.imports.nameOf(schema) ?? (origin ? this.imports.byName(schema, origin.filePath, origin.name) : this.schema(schema));
+    return (
+      this.imports.nameOf(schema) ??
+      (origin
+        ? this.imports.byName(schema, origin.filePath, origin.name)
+        : this.schema(schema))
+    );
   }
 
   /** A schema by the name it is imported under, by the derivation that made it, or by its card when nothing names it. */
   private schema(schema: SchemaView): string {
-    const entries = this.imports.nameOf(schema) ?? this.derivationText(schema) ?? this.byClassName(schema) ?? this.cardText(schema);
+    const entries =
+      this.imports.nameOf(schema) ??
+      this.derivationText(schema) ??
+      this.byClassName(schema) ??
+      this.cardText(schema);
     if (entries) return entries;
 
     throw new BootError({
       code: 'schema-unnamed',
-      message: 'fronds.ts cannot be written: an unnamed schema is used here. Give it a class name, or use Partial<X>.',
+      message:
+        'fronds.ts cannot be written: an unnamed schema is used here. Give it a class name, or use Partial<X>.',
       filePath: this.filePath,
     });
   }
@@ -137,7 +175,13 @@ export class ClassWriter {
     if (value) return this.imports.nameOf(value);
     const origin = Origin.for(schema);
 
-    return name === ANONYMOUS_SCHEMA_NAME ? undefined : this.imports.byName(schema, origin?.filePath ?? this.filePath, origin?.name ?? name);
+    return name === ANONYMOUS_SCHEMA_NAME
+      ? undefined
+      : this.imports.byName(
+          schema,
+          origin?.filePath ?? this.filePath,
+          origin?.name ?? name,
+        );
   }
 
   private cardText(schema: SchemaView): string | undefined {
@@ -157,17 +201,36 @@ export class ClassWriter {
     const source = derivation && this.imports.nameOf(derivation.source);
     if (!derivation || !source) return undefined;
 
-    const sourceNames = new Map(Object.entries(derivation.nameOf).flatMap(([sourceName, name]) => (name ? [[name, sourceName] as const] : [])));
-    const fields = Object.keys(schema.getFields()).map((name) => ({ name, sourceName: sourceNames.get(name) }));
-    if (!fields.every((field): field is { name: string; sourceName: string } => field.sourceName !== undefined)) return undefined;
+    const sourceNames = new Map(
+      Object.entries(derivation.nameOf).flatMap(([sourceName, name]) =>
+        name ? [[name, sourceName] as const] : [],
+      ),
+    );
+    const fields = Object.keys(schema.getFields()).map((name) => ({
+      name,
+      sourceName: sourceNames.get(name),
+    }));
+    if (
+      !fields.every(
+        (field): field is { name: string; sourceName: string } =>
+          field.sourceName !== undefined,
+      )
+    )
+      return undefined;
 
     const isWhole = Object.keys(derivation.source.getFields()).length === fields.length;
     const renamed = fields.filter(({ name, sourceName }) => name !== sourceName);
 
-    return source
-      + (isWhole ? '' : `.pick(${fields.map(({ sourceName }) => this.value(sourceName)).join(', ')})`)
-      + (renamed.length > 0 ? `.rename(${this.value(Object.fromEntries(renamed.map(({ name, sourceName }) => [sourceName, name])))})` : '')
-      + (schema.getOpts().patch ? '.partial()' : '');
+    return (
+      source +
+      (isWhole
+        ? ''
+        : `.pick(${fields.map(({ sourceName }) => this.value(sourceName)).join(', ')})`) +
+      (renamed.length > 0
+        ? `.rename(${this.value(Object.fromEntries(renamed.map(({ name, sourceName }) => [sourceName, name])))})`
+        : '') +
+      (schema.getOpts().patch ? '.partial()' : '')
+    );
   }
 
   private value(value: unknown): string {

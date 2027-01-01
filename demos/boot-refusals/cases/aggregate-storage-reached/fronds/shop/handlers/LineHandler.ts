@@ -6,5 +6,7 @@ export default class LineHandler {
   constructor(private lines: Storage<Line>) {}
 
   /** Every line, read behind the owner's back. */
-  async all() { return this.lines.list(); }
+  async all() {
+    return this.lines.list();
+  }
 }

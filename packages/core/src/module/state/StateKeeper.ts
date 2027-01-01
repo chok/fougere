@@ -27,6 +27,14 @@ export interface StateKeeper<Carrier = unknown, Options = unknown> {
   readonly format: Format<Options>;
   /** What it keeps rows in — brought into the app only when `state:` names it. */
   readonly fronds?: readonly FrondDescriptor[];
-  read(carrier: Carrier, names: readonly KeeperEntry<Options>[], storageFor: StorageFor): Promise<Map<string, string>> | Map<string, string>;
-  write(carrier: Carrier, written: readonly WrittenName<Options>[], storageFor: StorageFor): Promise<void> | void;
+  read(
+    carrier: Carrier,
+    names: readonly KeeperEntry<Options>[],
+    storageFor: StorageFor,
+  ): Promise<Map<string, string>> | Map<string, string>;
+  write(
+    carrier: Carrier,
+    written: readonly WrittenName<Options>[],
+    storageFor: StorageFor,
+  ): Promise<void> | void;
 }

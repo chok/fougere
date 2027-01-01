@@ -24,18 +24,24 @@ class PostPresenter {
 /** The façade — it has already applied the presenter, so `excerpt` is on the row. */
 function facadeWithComputedField() {
   return {
-    list: vi.fn(async () => [{ id: '1', body: 'bonjour tout le monde', excerpt: 'bonjour' }]),
+    list: vi.fn(async () => [
+      { id: '1', body: 'bonjour tout le monde', excerpt: 'bonjour' },
+    ]),
   };
 }
 
 function fakeApp(facade: object, presenter: object) {
   return {
-    fronds: [{
-      name: 'blog',
-      entities: [{ name: 'post', entityClass: Post }],
-      handlers: [{ address: 'post', operations: new Map([['list', { kind: 'query' }]]) }],
-      presenters: [{ entityName: 'post', fields: ['excerpt'] }],
-    }],
+    fronds: [
+      {
+        name: 'blog',
+        entities: [{ name: 'post', entityClass: Post }],
+        handlers: [
+          { address: 'post', operations: new Map([['list', { kind: 'query' }]]) },
+        ],
+        presenters: [{ entityName: 'post', fields: ['excerpt'] }],
+      },
+    ],
     resolve: <T>(name: string) => (name === 'PostPresenter' ? presenter : facade) as T,
     facadeFor: () => facade as Record<string, Function>,
     operationsFor: () => new Map([['list', { kind: 'query' }]]),
@@ -44,16 +50,25 @@ function fakeApp(facade: object, presenter: object) {
 
 /** Answer GET /posts through the route's own door, the way every host does, and return its body. */
 async function getPosts(app: never) {
-  const route = generateRoutes(app).find((one) => one.method === 'GET' && one.path === '/api/blog/posts')!;
+  const route = generateRoutes(app).find(
+    (one) => one.method === 'GET' && one.path === '/api/blog/posts',
+  )!;
 
   return answerAt(restDoor(route), {
-    operation: route.operationName, headers: new Headers(), params: {}, query: {}, state: {}, body: async () => undefined,
+    operation: route.operationName,
+    headers: new Headers(),
+    params: {},
+    query: {},
+    state: {},
+    body: async () => undefined,
   });
 }
 
 describe('a computed field reaching REST', () => {
   it('serves the value the façade already computed', async () => {
-    const response = await getPosts(fakeApp(facadeWithComputedField(), new PostPresenter()));
+    const response = await getPosts(
+      fakeApp(facadeWithComputedField(), new PostPresenter()),
+    );
 
     expect(response.data).toEqual([
       { id: '1', body: 'bonjour tout le monde', excerpt: 'bonjour' },

@@ -2,7 +2,10 @@ import type { FinishedSpan } from '../trace/FinishedSpan.js';
 import { Histogram } from './Histogram.js';
 
 /** What tells one series from another, all of it written in the code but the error. */
-export type Dimensions = Pick<FinishedSpan, 'frond' | 'address' | 'operation' | 'crossing' | 'outcome' | 'error'>;
+export type Dimensions = Pick<
+  FinishedSpan,
+  'frond' | 'address' | 'operation' | 'crossing' | 'outcome' | 'error'
+>;
 
 /** What the calls of one operation measured, those that ended the same way and at the same end of a hop. */
 export class OperationSeries {
@@ -15,12 +18,22 @@ export class OperationSeries {
   statements = 0;
 
   /** `crossing` is `sent` where another process answered, which counts the call too: a total over processes leaves one end out. */
-  constructor(readonly dimensions: Dimensions, bounds: readonly number[]) {
+  constructor(
+    readonly dimensions: Dimensions,
+    bounds: readonly number[],
+  ) {
     this.duration = new Histogram(bounds);
     this.self = new Histogram(bounds);
   }
 
-  static dimensionsOf({ frond, address, operation, crossing, outcome, error }: Dimensions): Dimensions {
+  static dimensionsOf({
+    frond,
+    address,
+    operation,
+    crossing,
+    outcome,
+    error,
+  }: Dimensions): Dimensions {
     return { frond, address, operation, crossing, outcome, error };
   }
 

@@ -29,8 +29,14 @@ const api = await bootApi();
 const ops = await bootOps();
 
 const describe = (name: string, app: App) => {
-  const carried = app.extensions().filter((member) => !ASCENT.has(member)).join(', ');
-  const runs = app.fronds.filter((frond) => !frond.fromExtension && !(frond.name in app.remotes)).map((frond) => frond.name).join(', ');
+  const carried = app
+    .extensions()
+    .filter((member) => !ASCENT.has(member))
+    .join(', ');
+  const runs = app.fronds
+    .filter((frond) => !frond.fromExtension && !(frond.name in app.remotes))
+    .map((frond) => frond.name)
+    .join(', ');
 
   console.log(`  ${name.padEnd(6)} carries ${carried.padEnd(12)} runs ${runs}`);
 };
@@ -41,11 +47,17 @@ describe('ops', ops);
 describe('clock', clock);
 
 console.log('\n  api writes a note and asks clock the time\n');
-await createAppRunner(api)({ address: 'note', op: 'create' }, { ...Invocation.empty, input: { title: 'Two apps, one table' } });
+await createAppRunner(api)(
+  { address: 'note', op: 'create' },
+  { ...Invocation.empty, input: { title: 'Two apps, one table' } },
+);
 const now = await createAppRunner(api)({ address: 'clock', op: 'now' }, Invocation.empty);
 
 console.log('\n  ops lists the notes\n');
-const listed = await createAppRunner(ops)({ address: 'note', op: 'list' }, Invocation.empty) as { items: { title: string }[] };
+const listed = (await createAppRunner(ops)(
+  { address: 'note', op: 'list' },
+  Invocation.empty,
+)) as { items: { title: string }[] };
 
 console.log(`
   clock.now, from api   → ${String(now)}   (crossed to :4710)

@@ -1,5 +1,8 @@
 /** A door's answer, the way a door package would write it — the scan reads its fields, never its name. */
-export interface Answer<Status extends number = number, Headers extends Record<string, string> = Record<never, string>> {
+export interface Answer<
+  Status extends number = number,
+  Headers extends Record<string, string> = Record<never, string>,
+> {
   status: Status;
   headers?: Headers;
   data: unknown;

@@ -36,9 +36,7 @@ const totalFields = fronds.reduce(
   <div class="p-6 lg:p-8 space-y-8">
     <div>
       <h1 class="text-2xl font-bold text-highlighted">Dashboard</h1>
-      <p class="mt-1 text-sm text-muted">
-        Overview of your Fougere application
-      </p>
+      <p class="mt-1 text-sm text-muted">Overview of your Fougere application</p>
     </div>
 
     <!-- Stats -->
@@ -115,12 +113,16 @@ const totalFields = fronds.reduce(
           :key="entity.name"
           :to="`/${frond.name}/${pluralize(entity.name)}`"
         >
-          <UCard class="hover:ring-2 hover:ring-primary cursor-pointer transition-all h-full">
+          <UCard
+            class="hover:ring-2 hover:ring-primary cursor-pointer transition-all h-full"
+          >
             <div class="flex items-start justify-between">
               <div>
                 <div class="flex items-center gap-2 mb-2">
                   <UIcon :name="entity.icon" class="text-primary size-5" />
-                  <span class="font-semibold text-highlighted">{{ capitalize(pluralize(entity.name)) }}</span>
+                  <span class="font-semibold text-highlighted">{{
+                    capitalize(pluralize(entity.name))
+                  }}</span>
                 </div>
                 <p class="text-sm text-muted">
                   {{ Object.keys(entity.fields).length }} fields

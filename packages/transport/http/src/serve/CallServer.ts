@@ -1,4 +1,9 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
 import { NodeRequest, sendNodeResponse } from 'srvx/node';
 import { Logger, BodyLimit, type Transport } from '@fougere/core';
 import { CALL_PATH } from '../callPath.js';
@@ -20,12 +25,18 @@ export class CallServer {
 
   private readonly beside: (request: Request) => Promise<Response>;
 
-  constructor(private readonly runner: Transport, private readonly options: ServeOptions = {}) {
+  constructor(
+    private readonly runner: Transport,
+    private readonly options: ServeOptions = {},
+  ) {
     this.hosts = options.hosts ?? LOOPBACK_HOSTS;
     this.host = options.host ?? this.hosts[0];
-    this.beside = (options.use ?? []).reduceRight<(request: Request) => Promise<Response>>(
+    this.beside = (options.use ?? []).reduceRight<
+      (request: Request) => Promise<Response>
+    >(
       (next, middleware) => async (request) => middleware(request, () => next(request)),
-      async (request) => (await options.beside?.(request)) ?? new Response(null, { status: 404 }),
+      async (request) =>
+        (await options.beside?.(request)) ?? new Response(null, { status: 404 }),
     );
   }
 
@@ -41,24 +52,37 @@ export class CallServer {
 
     return {
       port: await this.listen(server),
-      close: () => new Promise((resolve, reject) => { server.close((failure) => (failure ? reject(failure) : resolve())); }),
+      close: () =>
+        new Promise((resolve, reject) => {
+          server.close((failure) => (failure ? reject(failure) : resolve()));
+        }),
     };
   }
 
   private refuseHost(): void {
-    if (this.hosts.length === 0) throw new Error('`hosts` is empty: give the receiver at least one host to listen on.');
+    if (this.hosts.length === 0)
+      throw new Error(
+        '`hosts` is empty: give the receiver at least one host to listen on.',
+      );
 
     if (this.host === undefined || !this.hosts.includes(this.host)) {
-      throw new Error(`The receiver cannot listen on '${this.host}', which is not in \`hosts\` (${this.hosts.join(', ')}). Add it there.`);
+      throw new Error(
+        `The receiver cannot listen on '${this.host}', which is not in \`hosts\` (${this.hosts.join(', ')}). Add it there.`,
+      );
     }
 
-    if (LOOPBACK_HOSTS.includes(this.host) || this.options.verify || this.options.allowUnsigned) return;
+    if (
+      LOOPBACK_HOSTS.includes(this.host) ||
+      this.options.verify ||
+      this.options.allowUnsigned
+    )
+      return;
 
     throw new Error(
-      `A receiver on '${this.host}' can be reached from other machines and would trust any caller.\n`
-      + '  - `fougere keys` once, then inject FOUGERE_ROOT_KEY here (and `fougere grant <frond>` for each caller), or\n'
-      + '  - keep it on loopback, or\n'
-      + '  - pass `allowUnsigned: true` if a mesh or an ingress already authenticated the caller.',
+      `A receiver on '${this.host}' can be reached from other machines and would trust any caller.\n` +
+        '  - `fougere keys` once, then inject FOUGERE_ROOT_KEY here (and `fougere grant <frond>` for each caller), or\n' +
+        '  - keep it on loopback, or\n' +
+        '  - pass `allowUnsigned: true` if a mesh or an ingress already authenticated the caller.',
     );
   }
 
@@ -72,15 +96,29 @@ export class CallServer {
     });
   }
 
-  private async answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
-    if (request.method !== 'POST' || request.url !== CALL_PATH || this.isOfPage(request)) {
-      await sendNodeResponse(response, await this.answerBeside(new NodeRequest({ req: request, res: response })));
+  private async answer(
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> {
+    if (
+      request.method !== 'POST' ||
+      request.url !== CALL_PATH ||
+      this.isOfPage(request)
+    ) {
+      await sendNodeResponse(
+        response,
+        await this.answerBeside(new NodeRequest({ req: request, res: response })),
+      );
 
       return;
     }
 
-    const exchange = new HttpExchange(BodyLimit.frameBytes, (message) => handleRpc(this.runner, message, this.options));
-    const { status, body } = await exchange.answer((reader) => reader.text(request, request.headers['content-length']));
+    const exchange = new HttpExchange(BodyLimit.frameBytes, (message) =>
+      handleRpc(this.runner, message, this.options),
+    );
+    const { status, body } = await exchange.answer((reader) =>
+      reader.text(request, request.headers['content-length']),
+    );
     response.writeHead(status, { 'content-type': 'application/json' }).end(body);
   }
 
@@ -99,6 +137,9 @@ export class CallServer {
    * Where calls are signed, one that is not stays refused, whoever sends it.
    */
   private isOfPage({ headers }: IncomingMessage): boolean {
-    return !this.options.verify && (headers.origin !== undefined || headers.cookie !== undefined);
+    return (
+      !this.options.verify &&
+      (headers.origin !== undefined || headers.cookie !== undefined)
+    );
   }
 }

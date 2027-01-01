@@ -1,5 +1,8 @@
 import { ConfigEntry } from '../ConfigEntry.js';
-import { isFrondDescriptor, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
+import {
+  isFrondDescriptor,
+  type FrondDescriptor,
+} from '../descriptor/FrondDescriptor.js';
 import type { FrondAttributes, FrondEntries, FrondEntry } from './FrondEntries.js';
 import { FrondKey } from './FrondKey.js';
 
@@ -34,9 +37,14 @@ export class FrondSettings {
   readonly all: readonly FrondSetting[];
 
   constructor(entries: FrondEntries = {}) {
-    const settings = Object.entries(entries).flatMap(([key, entry]) => (entry === undefined ? [] : [FrondSettings.read(key, entry)]));
+    const settings = Object.entries(entries).flatMap(([key, entry]) =>
+      entry === undefined ? [] : [FrondSettings.read(key, entry)],
+    );
 
-    this.all = [...settings.filter((one) => one.extends === undefined), ...settings.filter((one) => one.extends !== undefined)];
+    this.all = [
+      ...settings.filter((one) => one.extends === undefined),
+      ...settings.filter((one) => one.extends !== undefined),
+    ];
   }
 
   /**
@@ -44,15 +52,26 @@ export class FrondSettings {
    * Ex: `admin: { extends: '@fougere/admin' }` imports '@fougere/admin' with no entry of its own.
    */
   get modules(): NamedModule[] {
-    const modules = new Map<string, NamedModule>(this.all
-      .filter(({ key, descriptor }) => descriptor === undefined && new FrondKey(key).isModule())
-      .map(({ key, path, value }) => [key, { key, path, ...(value === undefined ? {} : { value }) }]));
+    const modules = new Map<string, NamedModule>(
+      this.all
+        .filter(
+          ({ key, descriptor }) =>
+            descriptor === undefined && new FrondKey(key).isModule(),
+        )
+        .map(({ key, path, value }) => [
+          key,
+          { key, path, ...(value === undefined ? {} : { value }) },
+        ]),
+    );
 
     for (const { key, extends: extended } of this.all) {
       if (extended === undefined || !new FrondKey(extended).isModule()) continue;
       if (!new FrondKey(extended).isPackage()) {
-        new ConfigEntry(`fronds.${key}`).refuse('frond-extends-file', `The entry '${key}' extends '${extended}', a file. `
-          + 'extends names a frond of the project or an installed package.');
+        new ConfigEntry(`fronds.${key}`).refuse(
+          'frond-extends-file',
+          `The entry '${key}' extends '${extended}', a file. ` +
+            'extends names a frond of the project or an installed package.',
+        );
       }
       if (!modules.has(extended)) modules.set(extended, { key: extended, path: key });
     }
@@ -64,16 +83,24 @@ export class FrondSettings {
    * The fronds a process loads out of the project's: the ones it runs, and the ones they extend, whose code they take.
    * Ex: `only: ['blgo']` refuses, naming the fronds the project has.
    */
-  loaded<Frond extends { name: string }>(fronds: readonly Frond[], only: readonly string[] | undefined): Frond[] {
+  loaded<Frond extends { name: string }>(
+    fronds: readonly Frond[],
+    only: readonly string[] | undefined,
+  ): Frond[] {
     if (only === undefined) return [...fronds];
 
     const names = fronds.map((frond) => frond.name);
     const missing = only.filter((name) => !names.includes(name));
     if (missing.length > 0) {
-      new ConfigEntry('processes').refuse('process-frond-unknown', `This process runs ${missing.map((name) => `'${name}'`).join(', ')}, `
-        + `which the project has no frond for. It has ${names.map((name) => `'${name}'`).join(', ') || 'none'}.`);
+      new ConfigEntry('processes').refuse(
+        'process-frond-unknown',
+        `This process runs ${missing.map((name) => `'${name}'`).join(', ')}, ` +
+          `which the project has no frond for. It has ${names.map((name) => `'${name}'`).join(', ') || 'none'}.`,
+      );
     }
-    const extended = this.all.filter(({ key }) => only.includes(key)).map((setting) => setting.extends);
+    const extended = this.all
+      .filter(({ key }) => only.includes(key))
+      .map((setting) => setting.extends);
 
     return fronds.filter(({ name }) => only.includes(name) || extended.includes(name));
   }
@@ -82,9 +109,15 @@ export class FrondSettings {
     const isModule = new FrondKey(key).isModule();
     const { extends: extended, options } = FrondSettings.attributesOf(entry, key);
     if (!isModule && options !== undefined) {
-      const module = extended !== undefined && new FrondKey(extended).isModule() ? `'${extended}'` : 'the module it names';
-      new ConfigEntry(`fronds.${key}`).refuse('frond-options-misplaced', `The entry '${key}' carries options, which a module takes, not a frond. `
-        + `Write them on ${module}: '${extended ?? '<module>'}': { options: '${options}' }.`);
+      const module =
+        extended !== undefined && new FrondKey(extended).isModule()
+          ? `'${extended}'`
+          : 'the module it names';
+      new ConfigEntry(`fronds.${key}`).refuse(
+        'frond-options-misplaced',
+        `The entry '${key}' carries options, which a module takes, not a frond. ` +
+          `Write them on ${module}: '${extended ?? '<module>'}': { options: '${options}' }.`,
+      );
     }
 
     return {
@@ -98,9 +131,14 @@ export class FrondSettings {
 
   private static attributesOf(entry: FrondEntry, key: string): FrondAttributes {
     if (typeof entry === 'string') {
-      new ConfigEntry(`fronds.${key}`).refuse('frond-entry-string', `The entry '${key}' is a string. ${new FrondKey(key).isModule()
-        ? `Write '${key}': { options: '${entry}' }.`
-        : 'Where a frond answers is written under processes:.'}`);
+      new ConfigEntry(`fronds.${key}`).refuse(
+        'frond-entry-string',
+        `The entry '${key}' is a string. ${
+          new FrondKey(key).isModule()
+            ? `Write '${key}': { options: '${entry}' }.`
+            : 'Where a frond answers is written under processes:.'
+        }`,
+      );
     }
 
     return isFrondDescriptor(entry) ? {} : entry;

@@ -18,23 +18,43 @@ class Note extends entity({ id: primary(), body: text(), tag: ref(Tag) }) {}
 
 // A circular relation wants the thunk's return annotated, or the two base expressions
 // wait on each other — `schema/demo/06-circular-relations.ts` states the rule.
-class Author extends entity({ id: primary(), name: text(), latest: ref((): Entity => Post) }) {}
+class Author extends entity({
+  id: primary(),
+  name: text(),
+  latest: ref((): Entity => Post),
+}) {}
 class Post extends entity({ id: primary(), title: text(), author: ref(Author) }) {}
 class Category extends entity({ id: primary(), parent: ref((): Entity => Category) }) {}
 class Badge extends entity({ id: primary(), owner: ref(Author) }) {}
 
-const held: Record<string, unknown> = { tag: Tag, note: Note, author: Author, post: Post, badge: Badge, category: Category };
+const held: Record<string, unknown> = {
+  tag: Tag,
+  note: Note,
+  author: Author,
+  post: Post,
+  badge: Badge,
+  category: Category,
+};
 
 function frond(names: string[]): FrondDescriptor {
-  const seeds: SeedEntry[] = names.map((name) => ({ entityName: name, data: [], filePath: `${name}.seed.ts` }));
+  const seeds: SeedEntry[] = names.map((name) => ({
+    entityName: name,
+    data: [],
+    filePath: `${name}.seed.ts`,
+  }));
   const entities = Object.entries(held).map(([name, entityClass]) => ({
-    name, entityClass, filePath: `${name}.ts`,
+    name,
+    entityClass,
+    filePath: `${name}.ts`,
   })) as EntityEntry[];
 
   return {
     name: 'blog',
     source: { path: '/blog' } as FrondDescriptor['source'],
-    providers: [], handlers: [], presenters: [], collectors: [],
+    providers: [],
+    handlers: [],
+    presenters: [],
+    collectors: [],
     entities,
     seeds,
   };

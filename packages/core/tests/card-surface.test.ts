@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { createApp, createAppRunner, createPeerRunner, frond, Invocation } from '../src/index.js';
+import {
+  createApp,
+  createAppRunner,
+  createPeerRunner,
+  frond,
+  Invocation,
+} from '../src/index.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import { event, op } from './contract.js';
 import { memory } from './memory.js';
@@ -19,17 +25,26 @@ const PublicPostHandler = class PostHandler {
   }
 };
 
-const fronds = [frond('blog', {
-  entities: [Post],
-  surfaces: { public: ['post'] },
-  handlers: [{ ctor: PostHandler, operations: { list: op({ output: Post, cardinality: 'many' }) } }],
-})];
+const fronds = [
+  frond('blog', {
+    entities: [Post],
+    surfaces: { public: ['post'] },
+    handlers: [
+      {
+        ctor: PostHandler,
+        operations: { list: op({ output: Post, cardinality: 'many' }) },
+      },
+    ],
+  }),
+];
 
 describe('a card says what a surface answers', () => {
   it('announces the operations the surface answers through the default facade', async () => {
     await using app = await createApp({ fronds, storageFactory: memory });
     const answered = Object.keys(app.facadeFor('post', 'public') ?? {});
-    const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));
+    const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) =>
+      facade.ops.map((one) => one.name),
+    );
 
     expect(answered).toEqual(['list']);
     expect(announced).toEqual(answered);
@@ -43,16 +58,27 @@ describe('a card says what a surface answers', () => {
   });
 
   it('answers and announces a handler of its own, whether `surfaces:` names the address or not', async () => {
-    const dedicated = [frond('blog', {
-      entities: [Post],
-      surfaces: { public: [] },
-      handlers: [
-        { ctor: PostHandler, operations: { list: op({ output: Post, cardinality: 'many' }) } },
-        { ctor: PublicPostHandler, surface: 'public', operations: { feed: op({ output: Post, cardinality: 'many' }) } },
-      ],
-    })];
+    const dedicated = [
+      frond('blog', {
+        entities: [Post],
+        surfaces: { public: [] },
+        handlers: [
+          {
+            ctor: PostHandler,
+            operations: { list: op({ output: Post, cardinality: 'many' }) },
+          },
+          {
+            ctor: PublicPostHandler,
+            surface: 'public',
+            operations: { feed: op({ output: Post, cardinality: 'many' }) },
+          },
+        ],
+      }),
+    ];
     await using app = await createApp({ fronds: dedicated, storageFactory: memory });
-    const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));
+    const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) =>
+      facade.ops.map((one) => one.name),
+    );
 
     expect(Object.keys(app.facadeFor('post', 'public') ?? {})).toEqual(['feed']);
     expect([...app.operationsFor('post', 'public')!.keys()]).toEqual(['feed']);
@@ -62,7 +88,8 @@ describe('a card says what a surface answers', () => {
   it('keeps the same card after a remote lookup for a missing operation', async () => {
     await using other = await createApp({ fronds: [] });
     await using app = await createApp({
-      fronds, storageFactory: memory,
+      fronds,
+      storageFactory: memory,
       remotes: { other: 'mem://other' },
       remoteTransport: () => createPeerRunner(other),
     });
@@ -70,7 +97,9 @@ describe('a card says what a surface answers', () => {
     const before = AppCard.write(app);
 
     expect(before.fronds[0]!.facades[0]!.ops.map((one) => one.name)).toEqual(['list']);
-    await expect(call({ address: 'post', op: 'missing' }, Invocation.empty)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      call({ address: 'post', op: 'missing' }, Invocation.empty),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(AppCard.write(app)).toEqual(before);
   });
 
@@ -81,10 +110,12 @@ describe('a card says what a surface answers', () => {
       }
     }
 
-    const monitoring = [frond('monitoring', {
-      surfaces: { public: ['Health'] },
-      handlers: [{ ctor: HealthHandler, operations: { check: op() } }],
-    })];
+    const monitoring = [
+      frond('monitoring', {
+        surfaces: { public: ['Health'] },
+        handlers: [{ ctor: HealthHandler, operations: { check: op() } }],
+      }),
+    ];
     await using host = await createApp({ fronds: monitoring });
     await using app = await createApp({
       fronds: monitoring,
@@ -94,9 +125,15 @@ describe('a card says what a surface answers', () => {
 
     const check = { address: 'health', op: 'check' };
 
-    await expect(createAppRunner(host, 'public')(check, Invocation.empty)).resolves.toBe('up');
-    await expect(createAppRunner(app, 'public')(check, Invocation.empty)).resolves.toBe('up');
-    await expect(createAppRunner(app, 'admin')(check, Invocation.empty)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(createAppRunner(host, 'public')(check, Invocation.empty)).resolves.toBe(
+      'up',
+    );
+    await expect(createAppRunner(app, 'public')(check, Invocation.empty)).resolves.toBe(
+      'up',
+    );
+    await expect(
+      createAppRunner(app, 'admin')(check, Invocation.empty),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(app.facadeFor('health', 'admin')).toBeUndefined();
     expect(app.operationsFor('health', 'public')!.get('check')!.placement).toBe('remote');
     expect(AppCard.write(app, 'public').fronds.flatMap((one) => one.facades)).toEqual([]);
@@ -109,13 +146,22 @@ describe('a card says what a surface answers', () => {
       }
     }
 
-    const linked = [frond('blog', {
-      entities: [Post],
-      surfaces: { public: ['polish'] },
-      handlers: [{ ctor: PolishHandler, operations: { finish: op({ args: [event('post', 'post')] }) } }],
-    })];
+    const linked = [
+      frond('blog', {
+        entities: [Post],
+        surfaces: { public: ['polish'] },
+        handlers: [
+          {
+            ctor: PolishHandler,
+            operations: { finish: op({ args: [event('post', 'post')] }) },
+          },
+        ],
+      }),
+    ];
     await using app = await createApp({ fronds: linked, storageFactory: memory });
-    const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name));
+    const announced = AppCard.write(app, 'public').fronds[0]!.facades.flatMap((facade) =>
+      facade.ops.map((one) => one.name),
+    );
 
     expect(announced).toEqual(['finish']);
     expect(AppCard.write(app, 'public', 'page').fronds[0]!.facades).toEqual([]);
@@ -142,11 +188,18 @@ describe('a card says what a surface answers', () => {
 
   it('keeps the local default contract when a remote has a dedicated handler on the same surface', async () => {
     const reader = frond('reader', {
-      handlers: [{ ctor: PublicPostHandler, surface: 'public', operations: { feed: op({ output: Post, cardinality: 'many' }) } }],
+      handlers: [
+        {
+          ctor: PublicPostHandler,
+          surface: 'public',
+          operations: { feed: op({ output: Post, cardinality: 'many' }) },
+        },
+      ],
     });
     await using host = await createApp({ fronds: [reader] });
     await using app = await createApp({
-      fronds: [...fronds, reader], storageFactory: memory,
+      fronds: [...fronds, reader],
+      storageFactory: memory,
       remotes: { reader: 'mem://host' },
       remoteTransport: () => createPeerRunner(host),
     });
@@ -154,23 +207,37 @@ describe('a card says what a surface answers', () => {
 
     expect(Object.keys(app.facadeFor('post', 'public') ?? {})).toEqual(['list']);
     expect([...app.operationsFor('post', 'public')!.keys()]).toEqual(['list']);
-    expect(card.fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name))).toEqual(['list']);
+    expect(
+      card.fronds[0]!.facades.flatMap((facade) => facade.ops.map((one) => one.name)),
+    ).toEqual(['list']);
     expect(card.fronds[1]!.facades).toEqual([]);
   });
 
   it('refuses the boot when two fronds answer one address, each on a surface of its own', async () => {
     const office = frond('office', {
-      handlers: [{ ctor: PostHandler, surface: 'admin', operations: { list: op({ output: Post, cardinality: 'many' }) } }],
+      handlers: [
+        {
+          ctor: PostHandler,
+          surface: 'admin',
+          operations: { list: op({ output: Post, cardinality: 'many' }) },
+        },
+      ],
     });
 
-    await expect(createApp({ fronds: [office, ...fronds], storageFactory: memory }))
-      .rejects.toThrow(/frond-key-taken.*'office' and 'blog'/s);
+    await expect(
+      createApp({ fronds: [office, ...fronds], storageFactory: memory }),
+    ).rejects.toThrow(/frond-key-taken.*'office' and 'blog'/s);
   });
 
   it('lists, when an address is missing, every address the surface answers', async () => {
     await using app = await createApp({ fronds, storageFactory: memory });
-    const missing = createPeerRunner(app, 'public')({ address: 'nobody', op: 'list' }, Invocation.empty);
+    const missing = createPeerRunner(app, 'public')(
+      { address: 'nobody', op: 'list' },
+      Invocation.empty,
+    );
 
-    await expect(missing).rejects.toThrow(/'nobody' is not served on surface 'public'\. Served here: post\./);
+    await expect(missing).rejects.toThrow(
+      /'nobody' is not served on surface 'public'\. Served here: post\./,
+    );
   });
 });

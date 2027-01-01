@@ -1,4 +1,10 @@
-import { ambient, CARRIES_LINE, FougereError, type AppMiddleware, type OperationContext } from '@fougere/core';
+import {
+  ambient,
+  CARRIES_LINE,
+  FougereError,
+  type AppMiddleware,
+  type OperationContext,
+} from '@fougere/core';
 import type { FinishedSpan, SpanSink } from './FinishedSpan.js';
 import type { SpanContext } from './SpanContext.js';
 import { Step } from './Step.js';
@@ -23,7 +29,10 @@ export class Tracer {
   /** Its own steps: two apps of one process see each other's, and each statement is one app's. */
   private readonly steps = new WeakSet<Step>();
 
-  constructor(private readonly takers: readonly SpanSink[], private readonly options: TracingOptions = {}) {}
+  constructor(
+    private readonly takers: readonly SpanSink[],
+    private readonly options: TracingOptions = {},
+  ) {}
 
   /** Handed to `app.within`: opens nothing while nobody takes a span. */
   readonly middleware: AppMiddleware = async (context, next) => {
@@ -34,11 +43,17 @@ export class Tracer {
     const parent = received ?? around;
     const step = new Step(this.isSampled(context, parent), context.frond, parent, around);
     this.steps.add(step);
-    if (context.invocation) context.invocation = { ...context.invocation, trace: Traceparent.write(step) };
+    if (context.invocation)
+      context.invocation = { ...context.invocation, trace: Traceparent.write(step) };
     const ending = {
-      callerFrond: !received && around?.frond !== context.frond ? around?.frond : undefined,
+      callerFrond:
+        !received && around?.frond !== context.frond ? around?.frond : undefined,
       kind: 'operation',
-      crossing: context.toAnotherProcess ? 'sent' : context.invocation?.fromAnotherProcess ? 'received' : undefined,
+      crossing: context.toAnotherProcess
+        ? 'sent'
+        : context.invocation?.fromAnotherProcess
+          ? 'received'
+          : undefined,
       address: context.address,
       operation: context.operation,
     } as const;
@@ -46,14 +61,26 @@ export class Tracer {
     return step.run(async () => {
       try {
         const answer = await next();
-        this.hand(step.finish({ ...ending, outcome: 'ok', error: undefined, failure: undefined }));
+        this.hand(
+          step.finish({ ...ending, outcome: 'ok', error: undefined, failure: undefined }),
+        );
 
         return answer;
       } catch (thrown) {
         const error = FougereError.from(thrown);
-        this.hand(step.finish(error.isRefusal()
-          ? { ...ending, outcome: 'refused', error: error.code, failure: undefined }
-          : { ...ending, outcome: 'error', error: error.code === 'INTERNAL_ERROR' ? error.name : error.code, failure: error.trackingId, thrown: error }));
+        this.hand(
+          step.finish(
+            error.isRefusal()
+              ? { ...ending, outcome: 'refused', error: error.code, failure: undefined }
+              : {
+                  ...ending,
+                  outcome: 'error',
+                  error: error.code === 'INTERNAL_ERROR' ? error.name : error.code,
+                  failure: error.trackingId,
+                  thrown: error,
+                },
+          ),
+        );
         throw thrown;
       }
     });
@@ -65,24 +92,39 @@ export class Tracer {
     if (this.takers.length === 0 || !step || !this.steps.has(step)) return;
 
     const span = step.statement(ms, {
-      callerFrond: undefined, kind: 'statement', crossing: undefined, address: subject, operation: verb,
-      outcome: failed ? 'error' : 'ok', error: failed ? 'STATEMENT_FAILED' : undefined, failure: undefined,
+      callerFrond: undefined,
+      kind: 'statement',
+      crossing: undefined,
+      address: subject,
+      operation: verb,
+      outcome: failed ? 'error' : 'ok',
+      error: failed ? 'STATEMENT_FAILED' : undefined,
+      failure: undefined,
     });
     if (this.options.spanPerStatement) this.hand(span);
   }
 
   /** One that leaves the process always is; the rest follow the step they run inside, or are drawn. */
-  private isSampled({ address, operation }: OperationContext, parent: SpanContext | undefined): boolean {
+  private isSampled(
+    { address, operation }: OperationContext,
+    parent: SpanContext | undefined,
+  ): boolean {
     const { sample = 1, hopsOf } = this.options;
 
-    return parent?.sampled || (hopsOf?.(address, operation) ?? 0) > 0 || (!parent && Math.random() < sample);
+    return (
+      parent?.sampled ||
+      (hopsOf?.(address, operation) ?? 0) > 0 ||
+      (!parent && Math.random() < sample)
+    );
   }
 
   private hand(span: FinishedSpan): void {
     for (const take of this.takers) {
       try {
         take(span);
-      } catch { /* observing never refuses a call */ }
+      } catch {
+        /* observing never refuses a call */
+      }
     }
   }
 }

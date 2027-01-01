@@ -1,5 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { entity, primary, text, number, created, readOnly, writeOnly } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  created,
+  readOnly,
+  writeOnly,
+} from '@fougere/schema';
 import { generateRoutes } from '../src/index.js';
 
 // ─── Fixtures ──────────────────────────────────
@@ -32,7 +40,11 @@ const operationKinds: Record<string, 'query' | 'command'> = {
   archiveById: 'command',
 };
 
-const designating = { name: 'id', source: { kind: 'param', name: 'id', identifies: 'Post' }, optional: false };
+const designating = {
+  name: 'id',
+  source: { kind: 'param', name: 'id', identifies: 'Post' },
+  optional: false,
+};
 const body = { name: 'input', source: { kind: 'input' }, optional: false };
 
 /** What `Crud` declares for the three ops that act on one row. */
@@ -48,7 +60,12 @@ function opsMap(
   custom?: Record<string, { input?: any; output?: any; protocols?: any }>,
 ): Map<string, any> {
   const map = new Map<string, any>();
-  for (const op of ops) map.set(op, { kind: operationKinds[op], binding: bindings[op], ...(op === 'update' ? { input: Post.partial() } : {}) });
+  for (const op of ops)
+    map.set(op, {
+      kind: operationKinds[op],
+      binding: bindings[op],
+      ...(op === 'update' ? { input: Post.partial() } : {}),
+    });
   if (custom) {
     for (const [name, meta] of Object.entries(custom)) {
       map.set(name, { kind: operationKinds[name], ...meta });
@@ -71,8 +88,12 @@ function fakeApp(
   const served = Object.keys(facades).map((key) => {
     const [, surface, address] = /^(?:(\w+):)?(\w+)Handler$/.exec(key)!;
 
-    return handlers.find((one) => one.address === address && one.surface === surface)
-      ?? { address, ...(surface ? { surface } : {}) };
+    return (
+      handlers.find((one) => one.address === address && one.surface === surface) ?? {
+        address,
+        ...(surface ? { surface } : {}),
+      }
+    );
   });
 
   return {
@@ -80,7 +101,9 @@ function fakeApp(
     // a frond declares none. Omitting it made this stand-in a shape the source never
     // produces — no test here exercises presenters, so the empty list is the truth.
     protocols: base.protocols,
-    fronds: [{ name: 'test', handlers: served, presenters: [], surfaces, protocols: base.frond }],
+    fronds: [
+      { name: 'test', handlers: served, presenters: [], surfaces, protocols: base.frond },
+    ],
     resolve: <T>(name: string) => facades[name] as unknown as T,
     // Mirrors App.facadeFor (bootstrap.ts): naming an audience closes it —
     // the `surfaces:` list when it exists, else a façade under the surface key.
@@ -95,16 +118,25 @@ function fakeApp(
         : undefined;
     },
     operationsFor: (entity: string, surface?: string) => {
-      const handler = handlers.find((candidate) =>
-        candidate.address === entity && (!surface || candidate.surface === surface));
-      const facade = facades[`${surface ? `${surface}:` : ''}${entity}Handler`]
-        ?? facades[`${entity}Handler`];
+      const handler = handlers.find(
+        (candidate) =>
+          candidate.address === entity && (!surface || candidate.surface === surface),
+      );
+      const facade =
+        facades[`${surface ? `${surface}:` : ''}${entity}Handler`] ??
+        facades[`${entity}Handler`];
       if (!facade) return undefined;
 
-      return new Map(Object.keys(facade).map((name) => [
-        name,
-        { kind: operationKinds[name], binding: bindings[name], ...handler?.operations.get(name) },
-      ]));
+      return new Map(
+        Object.keys(facade).map((name) => [
+          name,
+          {
+            kind: operationKinds[name],
+            binding: bindings[name],
+            ...handler?.operations.get(name),
+          },
+        ]),
+      );
     },
   };
 }
@@ -113,26 +145,32 @@ function fakeApp(
 
 describe('generateRoutes', () => {
   it('refuses a facade with no canonical operation table', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud() },
-    );
+    const app = fakeApp({ postHandler: fakeCrud() });
 
-    expect(() => generateRoutes({ ...app, operationsFor: () => undefined }))
-      .toThrow(/without its EffectiveOperation table/);
+    expect(() => generateRoutes({ ...app, operationsFor: () => undefined })).toThrow(
+      /without its EffectiveOperation table/,
+    );
   });
 
-  it('projects no op answering in another process — its door is that process\'s', () => {
+  it("projects no op answering in another process — its door is that process's", () => {
     const app = fakeApp({ postHandler: fakeCrud() });
-    const remote = new Map([...opsMap(['list', 'findById'])].map(([name, meta]) => [name, { ...meta, placement: 'remote' }]));
+    const remote = new Map(
+      [...opsMap(['list', 'findById'])].map(([name, meta]) => [
+        name,
+        { ...meta, placement: 'remote' },
+      ]),
+    );
 
     expect(generateRoutes({ ...app, operationsFor: () => remote })).toEqual([]);
   });
 
   it('generates CRUD routes for every address', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud() },
-      [{ address: 'post', operations: opsMap(['list', 'findById', 'create', 'update', 'delete']) }],
-    );
+    const app = fakeApp({ postHandler: fakeCrud() }, [
+      {
+        address: 'post',
+        operations: opsMap(['list', 'findById', 'create', 'update', 'delete']),
+      },
+    ]);
 
     const routes = generateRoutes(app);
 
@@ -149,10 +187,9 @@ describe('generateRoutes', () => {
   it('respects handler operations whitelist', () => {
     // Facade only has read ops — bootstrap enforces the whitelist
     const crud = fakeCrud();
-    const app = fakeApp(
-      { postHandler: { list: crud.list, findById: crud.findById } },
-      [{ address: 'post', operations: opsMap(['list', 'findById']) }],
-    );
+    const app = fakeApp({ postHandler: { list: crud.list, findById: crud.findById } }, [
+      { address: 'post', operations: opsMap(['list', 'findById']) },
+    ]);
 
     const routes = generateRoutes(app);
 
@@ -164,20 +201,25 @@ describe('generateRoutes', () => {
   });
 
   it('mounts under the app prefix, then the segment the frond answers under', () => {
-    const conventional = generateRoutes(fakeApp({ postHandler: fakeCrud() }, [], undefined, {}));
-    const renamed = generateRoutes(fakeApp({ postHandler: fakeCrud() }, [], undefined, {
-      protocols: { rest: { prefix: '/v1' } },
-      frond: { rest: { path: '/journal' } },
-    }));
+    const conventional = generateRoutes(
+      fakeApp({ postHandler: fakeCrud() }, [], undefined, {}),
+    );
+    const renamed = generateRoutes(
+      fakeApp({ postHandler: fakeCrud() }, [], undefined, {
+        protocols: { rest: { prefix: '/v1' } },
+        frond: { rest: { path: '/journal' } },
+      }),
+    );
 
-    expect(conventional.map((r) => r.path).slice(0, 2)).toEqual(['/api/test/posts', '/api/test/posts/:id']);
+    expect(conventional.map((r) => r.path).slice(0, 2)).toEqual([
+      '/api/test/posts',
+      '/api/test/posts/:id',
+    ]);
     expect(renamed[0]!.path).toBe('/v1/journal/posts');
   });
 
   it('pluralizes addresses', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud(), categoryHandler: fakeCrud() },
-    );
+    const app = fakeApp({ postHandler: fakeCrud(), categoryHandler: fakeCrud() });
 
     const routes = generateRoutes(app);
     const paths = routes.map((r) => r.path);
@@ -195,20 +237,25 @@ describe('generateRoutes', () => {
           publish: vi.fn(async () => ({})),
         },
       },
-      [{
-        address: 'post',
-        operations: opsMap(
-          ['list', 'findById', 'create', 'update', 'delete'],
-          {
-            searchByTitle: { input: Post.pick('title'), output: Post.pick('id', 'title') },
+      [
+        {
+          address: 'post',
+          operations: opsMap(['list', 'findById', 'create', 'update', 'delete'], {
+            searchByTitle: {
+              input: Post.pick('title'),
+              output: Post.pick('id', 'title'),
+            },
             publish: { input: Post.pick('id'), output: Post },
-          },
-        ),
-      }],
+          }),
+        },
+      ],
     );
 
     const routes = generateRoutes(app);
-    const custom = routes.filter((r) => !['list', 'findById', 'create', 'update', 'delete'].includes(r.operationName));
+    const custom = routes.filter(
+      (r) =>
+        !['list', 'findById', 'create', 'update', 'delete'].includes(r.operationName),
+    );
 
     expect(custom).toHaveLength(2);
     expect(custom.map((r) => `${r.method} ${r.path}`)).toEqual([
@@ -218,23 +265,35 @@ describe('generateRoutes', () => {
   });
 
   it('reads the path off the signature, never off the name', () => {
-    const param = (name: string, extra: object = {}) =>
-      ({ name, source: { kind: 'param', name, ...extra }, optional: false });
+    const param = (name: string, extra: object = {}) => ({
+      name,
+      source: { kind: 'param', name, ...extra },
+      optional: false,
+    });
     const ops = {
       publish: [param('id', { identifies: 'Post' })],
-      move: [param('id', { identifies: 'Post' }), param('position', { shape: { type: 'number' } })],
+      move: [
+        param('id', { identifies: 'Post' }),
+        param('position', { shape: { type: 'number' } }),
+      ],
       byTag: [param('tag')],
       search: [{ ...param('term'), optional: true }],
       archiveById: [param('id')],
     };
-    const facade = Object.fromEntries(Object.keys(ops).map((name) => [name, vi.fn(async () => ({}))]));
-    const app = fakeApp(
-      { postHandler: facade },
-      [{
-        address: 'post',
-        operations: new Map(Object.entries(ops).map(([name, binding]) => [name, { kind: 'command', binding }])),
-      }],
+    const facade = Object.fromEntries(
+      Object.keys(ops).map((name) => [name, vi.fn(async () => ({}))]),
     );
+    const app = fakeApp({ postHandler: facade }, [
+      {
+        address: 'post',
+        operations: new Map(
+          Object.entries(ops).map(([name, binding]) => [
+            name,
+            { kind: 'command', binding },
+          ]),
+        ),
+      },
+    ]);
 
     expect(generateRoutes(app).map((r) => r.path)).toEqual([
       '/posts/:id/publish',
@@ -246,8 +305,11 @@ describe('generateRoutes', () => {
   });
 
   it('reads the method off the contract, and the name only for a removal', () => {
-    const param = (name: string, extra: object = {}) =>
-      ({ name, source: { kind: 'param', name, ...extra }, optional: false });
+    const param = (name: string, extra: object = {}) => ({
+      name,
+      source: { kind: 'param', name, ...extra },
+      optional: false,
+    });
     const id = param('id', { identifies: 'Post', field: { entity: 'Post', name: 'id' } });
     const field = (name: string) => param(name, { field: { entity: 'Post', name } });
     const body = { name: 'input', source: { kind: 'input' }, optional: false };
@@ -261,11 +323,17 @@ describe('generateRoutes', () => {
       deleteAll: { binding: [] },
       removeTag: { binding: [id, param('tag')] },
     };
-    const facade = Object.fromEntries(Object.keys(ops).map((name) => [name, vi.fn(async () => ({}))]));
-    const app = fakeApp(
-      { postHandler: facade },
-      [{ address: 'post', operations: new Map(Object.entries(ops).map(([name, meta]) => [name, { kind: 'command', ...meta }])) }],
+    const facade = Object.fromEntries(
+      Object.keys(ops).map((name) => [name, vi.fn(async () => ({}))]),
     );
+    const app = fakeApp({ postHandler: facade }, [
+      {
+        address: 'post',
+        operations: new Map(
+          Object.entries(ops).map(([name, meta]) => [name, { kind: 'command', ...meta }]),
+        ),
+      },
+    ]);
 
     expect(generateRoutes(app).map((r) => `${r.method} ${r.path}`)).toEqual([
       'PATCH /posts/:id/edit',
@@ -280,23 +348,48 @@ describe('generateRoutes', () => {
   });
 
   it('keeps the fields of a change in the body, whatever method a frond states', () => {
-    const id = { name: 'id', source: { kind: 'param', name: 'id', identifies: 'Post' }, optional: false };
-    const title = { name: 'title', source: { kind: 'param', name: 'title', field: { entity: 'Post', name: 'title' } }, optional: false };
-    const routed = (rest: object) => fakeApp(
-      { postHandler: { retitle: vi.fn(async () => ({})) } },
-      [{ address: 'post', operations: new Map([['retitle', { kind: 'command', binding: [id, title], protocols: { rest } }]]) }],
-    );
+    const id = {
+      name: 'id',
+      source: { kind: 'param', name: 'id', identifies: 'Post' },
+      optional: false,
+    };
+    const title = {
+      name: 'title',
+      source: { kind: 'param', name: 'title', field: { entity: 'Post', name: 'title' } },
+      optional: false,
+    };
+    const routed = (rest: object) =>
+      fakeApp({ postHandler: { retitle: vi.fn(async () => ({})) } }, [
+        {
+          address: 'post',
+          operations: new Map([
+            ['retitle', { kind: 'command', binding: [id, title], protocols: { rest } }],
+          ]),
+        },
+      ]);
 
-    expect(generateRoutes(routed({ method: 'POST' }))[0]).toMatchObject({ method: 'POST', path: '/posts/:id/retitle' });
-    expect(generateRoutes(routed({ path: '/posts/:id/retitle/:title' }))[0])
-      .toMatchObject({ method: 'PATCH', path: '/posts/:id/retitle/:title' });
+    expect(generateRoutes(routed({ method: 'POST' }))[0]).toMatchObject({
+      method: 'POST',
+      path: '/posts/:id/retitle',
+    });
+    expect(
+      generateRoutes(routed({ path: '/posts/:id/retitle/:title' }))[0],
+    ).toMatchObject({ method: 'PATCH', path: '/posts/:id/retitle/:title' });
   });
 
   it('supports route overrides', () => {
-    const stated = { input: Post.pick('id'), protocols: { rest: { method: 'PUT', path: '/posts/:id/publish' } } };
+    const stated = {
+      input: Post.pick('id'),
+      protocols: { rest: { method: 'PUT', path: '/posts/:id/publish' } },
+    };
     const app = fakeApp(
       { postHandler: { ...fakeCrud(), publish: vi.fn(async () => ({})) } },
-      [{ address: 'post', operations: opsMap(['list', 'findById'], { publish: stated }) }],
+      [
+        {
+          address: 'post',
+          operations: opsMap(['list', 'findById'], { publish: stated }),
+        },
+      ],
     );
 
     const publish = generateRoutes(app).find((r) => r.operationName === 'publish');
@@ -305,12 +398,25 @@ describe('generateRoutes', () => {
   });
 
   it('lets the app name the route of a frond it cannot edit, over what that frond said', () => {
-    const stated = { input: Post.pick('id'), protocols: { rest: { method: 'PUT', path: '/posts/:id/publish' } } };
+    const stated = {
+      input: Post.pick('id'),
+      protocols: { rest: { method: 'PUT', path: '/posts/:id/publish' } },
+    };
     const app = fakeApp(
       { postHandler: { ...fakeCrud(), publish: vi.fn(async () => ({})) } },
-      [{ address: 'post', operations: opsMap(['list', 'findById'], { publish: stated }) }],
+      [
+        {
+          address: 'post',
+          operations: opsMap(['list', 'findById'], { publish: stated }),
+        },
+      ],
       undefined,
-      { ...BARE, protocols: { rest: { prefix: '', overrides: { 'post.publish': { path: '/legacy/:id' } } } } },
+      {
+        ...BARE,
+        protocols: {
+          rest: { prefix: '', overrides: { 'post.publish': { path: '/legacy/:id' } } },
+        },
+      },
     );
 
     const publish = generateRoutes(app).find((r) => r.operationName === 'publish');
@@ -319,33 +425,48 @@ describe('generateRoutes', () => {
 
   it('route handler forwards InvocationContext to facade', async () => {
     const crud = fakeCrud();
-    const app = fakeApp(
-      { postHandler: crud },
-      [{ address: 'post', operations: opsMap(['list', 'findById', 'create', 'update', 'delete']) }],
-    );
+    const app = fakeApp({ postHandler: crud }, [
+      {
+        address: 'post',
+        operations: opsMap(['list', 'findById', 'create', 'update', 'delete']),
+      },
+    ]);
 
     const routes = generateRoutes(app);
 
     const createRoute = routes.find((r) => r.operationName === 'create')!;
-    const invocation = { params: {}, query: {}, body: { title: 'Hello', views: 42 }, state: {} };
+    const invocation = {
+      params: {},
+      query: {},
+      body: { title: 'Hello', views: 42 },
+      state: {},
+    };
     await createRoute.handler(invocation);
     expect(crud.create).toHaveBeenCalledWith(invocation);
 
     const findRoute = routes.find((r) => r.operationName === 'findById')!;
-    const findInvocation = { params: { id: 'abc' }, query: {}, body: undefined, state: {} };
+    const findInvocation = {
+      params: { id: 'abc' },
+      query: {},
+      body: undefined,
+      state: {},
+    };
     await findRoute.handler(findInvocation);
     expect(crud.findById).toHaveBeenCalledWith(findInvocation);
 
     const updateRoute = routes.find((r) => r.operationName === 'update')!;
-    const updateInvocation = { params: { id: 'abc' }, query: {}, body: { title: 'Updated' }, state: {} };
+    const updateInvocation = {
+      params: { id: 'abc' },
+      query: {},
+      body: { title: 'Updated' },
+      state: {},
+    };
     await updateRoute.handler(updateInvocation);
     expect(crud.update).toHaveBeenCalledWith(updateInvocation);
   });
 
   it('skips an address with no facade', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud() },
-    );
+    const app = fakeApp({ postHandler: fakeCrud() });
 
     const routes = generateRoutes(app);
     const addresses = [...new Set(routes.map((r) => r.address))];
@@ -353,9 +474,7 @@ describe('generateRoutes', () => {
   });
 
   it('filter option works', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud(), authorHandler: fakeCrud() },
-    );
+    const app = fakeApp({ postHandler: fakeCrud(), authorHandler: fakeCrud() });
 
     const routes = generateRoutes(app, {
       filter: (address) => address === 'post',
@@ -366,11 +485,9 @@ describe('generateRoutes', () => {
   });
 
   it('surface config filters addresses for this surface', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud(), authorHandler: fakeCrud() },
-      [],
-      { rest: ['Post'] },
-    );
+    const app = fakeApp({ postHandler: fakeCrud(), authorHandler: fakeCrud() }, [], {
+      rest: ['Post'],
+    });
 
     const routes = generateRoutes(app, { surface: 'rest' });
     const addresses = [...new Set(routes.map((r) => r.address))];
@@ -378,11 +495,9 @@ describe('generateRoutes', () => {
   });
 
   it('without surface option, surfaces config is ignored', () => {
-    const app = fakeApp(
-      { postHandler: fakeCrud(), authorHandler: fakeCrud() },
-      [],
-      { rest: ['Post'] },
-    );
+    const app = fakeApp({ postHandler: fakeCrud(), authorHandler: fakeCrud() }, [], {
+      rest: ['Post'],
+    });
 
     const routes = generateRoutes(app);
     const addresses = [...new Set(routes.map((r) => r.address))];
@@ -398,18 +513,24 @@ describe('a route per address, never per entity', () => {
       [{ address: 'checkout', operations: new Map([['pay', { kind: 'command' }]]) }],
     );
 
-    expect(generateRoutes(app).map((r) => `${r.method} ${r.path}`)).toEqual(['POST /checkouts/pay']);
+    expect(generateRoutes(app).map((r) => `${r.method} ${r.path}`)).toEqual([
+      'POST /checkouts/pay',
+    ]);
   });
 
   it('serves a handler at an address other than the entity it answers', () => {
-    const app = fakeApp(
-      { articleHandler: { list: vi.fn(async () => []) } },
-      [{ address: 'article', operations: opsMap([], { list: { output: Post } }) }],
-    );
+    const app = fakeApp({ articleHandler: { list: vi.fn(async () => []) } }, [
+      { address: 'article', operations: opsMap([], { list: { output: Post } }) },
+    ]);
     const [list] = generateRoutes(app);
 
     expect(`${list!.method} ${list!.path}`).toBe('GET /articles');
-    expect(Object.keys(list!.outputFields!)).toEqual(['id', 'title', 'views', 'createdAt']);
+    expect(Object.keys(list!.outputFields!)).toEqual([
+      'id',
+      'title',
+      'views',
+      'createdAt',
+    ]);
   });
 });
 
@@ -422,10 +543,15 @@ describe("boundary 'closed' → route field membership", () => {
   }) {}
 
   it('write-only is absent from outputFields, read-only absent from inputFields', () => {
-    const app = fakeApp(
-      { accountHandler: fakeCrud() },
-      [{ address: 'account', operations: opsMap([], { list: { output: Account }, create: { input: Account, output: Account } }) }],
-    );
+    const app = fakeApp({ accountHandler: fakeCrud() }, [
+      {
+        address: 'account',
+        operations: opsMap([], {
+          list: { output: Account },
+          create: { input: Account, output: Account },
+        }),
+      },
+    ]);
 
     const routes = generateRoutes(app);
     const create = routes.find((r) => r.method === 'POST')!;
@@ -438,25 +564,27 @@ describe("boundary 'closed' → route field membership", () => {
 });
 
 describe('the operation in words', () => {
-  it('carries the method\'s own doc sentence onto its route', () => {
+  it("carries the method's own doc sentence onto its route", () => {
     // The sentence reaches this projection already — `handler.operations` is core's
     // Map<string, OperationContract>. It was simply dropped here, so every generated
     // route was undocumented and no OpenAPI could be produced from them.
-    const app = fakeApp(
-      { postHandler: { ...fakeCrud(), publish: async () => ({}) } },
-      [{
+    const app = fakeApp({ postHandler: { ...fakeCrud(), publish: async () => ({}) } }, [
+      {
         address: 'post',
         operations: opsMap(['list', 'publish'], {
           publish: { description: 'Make a draft visible to everyone.' } as never,
         }),
-      }],
-    );
+      },
+    ]);
 
     const routes = generateRoutes(app);
 
-    expect(routes.find((r) => r.operationName === 'publish')?.description)
-      .toBe('Make a draft visible to everyone.');
+    expect(routes.find((r) => r.operationName === 'publish')?.description).toBe(
+      'Make a draft visible to everyone.',
+    );
     // An op with no sentence carries none — absent, not an empty string.
-    expect(routes.find((r) => r.operationName === 'list')).not.toHaveProperty('description');
+    expect(routes.find((r) => r.operationName === 'list')).not.toHaveProperty(
+      'description',
+    );
   });
 });

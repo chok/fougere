@@ -8,9 +8,21 @@ export default [
   frond('blog', {
     entities: [Post],
     handlers: [
-      { ctor: PostHandler, operations: { publish: op({ args: [input()], input: Post }) } },
-      { ctor: ArchiveHandler, operations: { execute: op({ args: [input()], input: Post }) } },
+      {
+        ctor: PostHandler,
+        operations: { publish: op({ args: [input()], input: Post }) },
+      },
+      {
+        ctor: ArchiveHandler,
+        operations: { execute: op({ args: [input()], input: Post }) },
+      },
     ],
-    operationsOverrides: { 'post.publish': { kind: 'command', handlerName: 'ArchiveHandler', method: 'execute' } },
+    operationsOverrides: {
+      'post.publish': {
+        kind: 'command',
+        handlerName: 'ArchiveHandler',
+        method: 'execute',
+      },
+    },
   }),
 ];

@@ -22,7 +22,9 @@ async function onSubmit() {
     <div class="flex items-center gap-2 text-sm text-muted">
       <NuxtLink to="/blog/posts" class="hover:text-highlighted">Posts</NuxtLink>
       <UIcon name="i-lucide-chevron-right" class="size-4" />
-      <NuxtLink :to="`/blog/posts/${id}`" class="hover:text-highlighted">{{ post?.title ?? id }}</NuxtLink>
+      <NuxtLink :to="`/blog/posts/${id}`" class="hover:text-highlighted">{{
+        post?.title ?? id
+      }}</NuxtLink>
       <UIcon name="i-lucide-chevron-right" class="size-4" />
       <span class="text-highlighted">Edit</span>
     </div>

@@ -19,6 +19,10 @@ export abstract class Mirror<T> extends Repository<T> {
       written += await this.upsertAll(page);
     }
 
-    return { written, ...(since && { since: since.toISOString() }), ms: Date.now() - started };
+    return {
+      written,
+      ...(since && { since: since.toISOString() }),
+      ms: Date.now() - started,
+    };
   }
 }

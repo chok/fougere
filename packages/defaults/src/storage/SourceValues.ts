@@ -1,4 +1,9 @@
-import { FOUGERE_VALUE, FougereValue, type Source, type ValueSources } from '@fougere/core';
+import {
+  FOUGERE_VALUE,
+  FougereValue,
+  type Source,
+  type ValueSources,
+} from '@fougere/core';
 import type { SchemaView } from '@fougere/schema';
 import type { SourceHomes } from './SourceHomes.js';
 
@@ -19,16 +24,23 @@ export class SourceValues {
     };
   }
 
-  private async read(name: string, entity: SchemaView): Promise<Record<string, unknown> | undefined> {
+  private async read(
+    name: string,
+    entity: SchemaView,
+  ): Promise<Record<string, unknown> | undefined> {
     const source = this.sourceOf(name);
     if (source.value) return source.value(entity, name);
-    const row = await this.rowsIn(source).findById(name) as { value?: Record<string, unknown> } | null;
+    const row = (await this.rowsIn(source).findById(name)) as {
+      value?: Record<string, unknown>;
+    } | null;
 
     return row?.value;
   }
 
   private where(name: string, entity: SchemaView, field?: string): string {
-    const place = this.sourceOf(name).valueAt?.(entity, name, field) ?? `the ${FOUGERE_VALUE} row '${name}'`;
+    const place =
+      this.sourceOf(name).valueAt?.(entity, name, field) ??
+      `the ${FOUGERE_VALUE} row '${name}'`;
 
     return `sources.${this.homes.ofValue(name)}, ${place}`;
   }
@@ -38,7 +50,8 @@ export class SourceValues {
   }
 
   private rowsIn(source: Source): Rows {
-    const rows = this.rows.get(source) ?? source.storageFactory(FougereValue, FOUGERE_VALUE);
+    const rows =
+      this.rows.get(source) ?? source.storageFactory(FougereValue, FOUGERE_VALUE);
     this.rows.set(source, rows);
 
     return rows;

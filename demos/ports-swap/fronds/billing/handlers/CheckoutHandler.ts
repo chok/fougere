@@ -6,7 +6,10 @@ import Ledger from '../services/Ledger.js';
  * below, and never mentions a PSP.
  */
 export default class CheckoutHandler {
-  constructor(private payment: Payment, private ledger: Ledger) {}
+  constructor(
+    private payment: Payment,
+    private ledger: Ledger,
+  ) {}
 
   /** Charge the cart. */
   async pay(): Promise<{ provider: string; reference: string; amountCents: number }> {

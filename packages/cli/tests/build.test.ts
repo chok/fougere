@@ -35,7 +35,7 @@ describe('build', () => {
     // Relative and `.js` — a bundler has to be able to trace it from where it sits.
     expect(source).toContain("from '../fronds/press/entities/Article.js'");
     expect(source).toContain("from '../fronds/press/handlers/ArticleHandler.js'");
-    expect(source).toContain("frond(\"press\", {");
+    expect(source).toContain('frond("press", {');
   });
 
   it('says what the scan could not settle', async () => {
@@ -52,6 +52,8 @@ describe('build', () => {
     const built = await build().execute({ root, out: 'generated/fronds.ts' });
 
     expect(built.path).toBe('generated/fronds.ts');
-    expect(await readFile(built.out, 'utf8')).toContain("from '../fronds/press/entities/Article.js'");
+    expect(await readFile(built.out, 'utf8')).toContain(
+      "from '../fronds/press/entities/Article.js'",
+    );
   });
 });

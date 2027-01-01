@@ -10,16 +10,25 @@ import { bootApp } from '@fougere/defaults';
 
 const app = await bootApp(new URL('..', import.meta.url).pathname);
 const asked = async (path: string, body?: unknown) => {
-  const request = new Request(`http://localhost${path}`, body === undefined ? {} : {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
-  });
+  const request = new Request(
+    `http://localhost${path}`,
+    body === undefined
+      ? {}
+      : {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+  );
 
   return (await answer(app, request))!;
 };
 const say = async (what: string, body: unknown) => {
   const response = await asked('/api/team/invites/send', body);
-  const read = await response.json() as { message: string } | string;
-  console.log(`  ${what.padEnd(34)} ${response.status}  ${typeof read === 'string' ? read : read.message}`);
+  const read = (await response.json()) as { message: string } | string;
+  console.log(
+    `  ${what.padEnd(34)} ${response.status}  ${typeof read === 'string' ? read : read.message}`,
+  );
 };
 
 const invite = { email: 'ada@example.com', role: 'reader', teams: [{ name: 'core' }] };
@@ -33,9 +42,13 @@ await say('a role out of the union', { ...invite, role: 'admin' });
 await say('a property the type has not', { ...invite, zip: 75011 });
 await say('a team with no name', { ...invite, teams: [{ lead: true }] });
 
-const document = await (await asked('/api/openapi.json')).json() as { components: { schemas: Record<string, object> } };
+const document = (await (await asked('/api/openapi.json')).json()) as {
+  components: { schemas: Record<string, object> };
+};
 console.log('\n  what OpenAPI publishes of it: SendInput\n');
-console.log(JSON.stringify(document.components.schemas.SendInput, null, 2).replace(/^/gm, '  '));
+console.log(
+  JSON.stringify(document.components.schemas.SendInput, null, 2).replace(/^/gm, '  '),
+);
 
 const graphql = await asked('/graphql', {
   query: 'mutation($input: SendTeamInviteInput!) { send(input: $input) }',

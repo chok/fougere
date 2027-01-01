@@ -1,4 +1,12 @@
-import { lowerFirst, Role, Shapes, Visibility, type Field, type SchemaView, type ShapeType } from '@fougere/schema';
+import {
+  lowerFirst,
+  Role,
+  Shapes,
+  Visibility,
+  type Field,
+  type SchemaView,
+  type ShapeType,
+} from '@fougere/schema';
 import { FieldLabel } from './FieldLabel.js';
 import type { TableColumn } from './TableColumn.js';
 
@@ -17,7 +25,10 @@ const RENDER_BY_TYPE: Record<ShapeType, TableColumn['render']> = {
 export class EntityTable {
   readonly columns: TableColumn[];
 
-  constructor(entity: SchemaView, private readonly key: string = lowerFirst(entity.name)) {
+  constructor(
+    entity: SchemaView,
+    private readonly key: string = lowerFirst(entity.name),
+  ) {
     this.columns = Object.entries(new Visibility(entity.getFields()).output)
       .filter(([, field]) => new Role(field).relation?.kind !== 'many')
       .map(([name, field]) => this.column(name, field));

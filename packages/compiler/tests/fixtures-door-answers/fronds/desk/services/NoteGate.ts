@@ -5,7 +5,9 @@ import type NoteHandler from '../handlers/NoteHandler.js';
 type Moved = Answer<301 | 308, { location: string }>;
 
 export default class NoteGate extends Line<NoteHandler> {
-  constructor(inner: Line<NoteHandler>) { super(inner); }
+  constructor(inner: Line<NoteHandler>) {
+    super(inner);
+  }
 
   async findById(request: unknown): Promise<Answer | Moved> {
     return this.inner!.answer(request);

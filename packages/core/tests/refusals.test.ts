@@ -6,9 +6,15 @@
  * nothing else implies that `publish` answers `CONFLICT`.
  */
 import { describe, it, expect } from 'vitest';
-import { ConflictError, OperationRefusals, ServiceUnavailableError, type Refusable } from '../src/index.js';
+import {
+  ConflictError,
+  OperationRefusals,
+  ServiceUnavailableError,
+  type Refusable,
+} from '../src/index.js';
 
-const codesOf = (operation: Refusable) => new OperationRefusals(operation).all.map(({ code }) => code);
+const codesOf = (operation: Refusable) =>
+  new OperationRefusals(operation).all.map(({ code }) => code);
 
 describe('what the framework implies', () => {
   /** `InFlight.enter` refuses a call that arrives after the facade closed. Any op can meet it. */
@@ -39,13 +45,19 @@ describe('what the framework implies', () => {
    * could act on. That makes it a bug rather than a refusal, and a contract must not name it.
    */
   it('never names the one whose message does not travel', () => {
-    expect(codesOf({ kind: 'command', input: {}, remote: true })).not.toContain('INTERNAL_ERROR');
+    expect(codesOf({ kind: 'command', input: {}, remote: true })).not.toContain(
+      'INTERNAL_ERROR',
+    );
   });
 });
 
 describe('what the frond declares', () => {
   it('puts the two halves together, sorted and without a repeat', () => {
-    const all = codesOf({ kind: 'command', input: {}, errors: [ConflictError, ServiceUnavailableError] });
+    const all = codesOf({
+      kind: 'command',
+      input: {},
+      errors: [ConflictError, ServiceUnavailableError],
+    });
 
     expect(all).toEqual([...all].sort());
     expect(all.filter((code) => code === 'SERVICE_UNAVAILABLE')).toHaveLength(1);

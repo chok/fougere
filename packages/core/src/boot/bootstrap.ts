@@ -14,6 +14,8 @@ export async function createApp(options: CreateAppOptions): Promise<App> {
  * Why an app would not start, without starting it: nothing is opened, sent or written.
  * Ex: `[{ code: 'port-implemented-twice', … }]`, empty when nothing stands in the way.
  */
-export async function bootRefusals(options: CreateAppOptions): Promise<readonly Reason[]> {
+export async function bootRefusals(
+  options: CreateAppOptions,
+): Promise<readonly Reason[]> {
   return new AppBoot(options, standard, registries).refusals();
 }

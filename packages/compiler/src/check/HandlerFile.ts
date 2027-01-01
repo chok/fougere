@@ -19,7 +19,10 @@ export interface HandlerDeclaration {
 
 /** A handler's file, which holds its handler and nothing else. */
 export class HandlerFile {
-  constructor(private readonly frond: string, private readonly handler: Pick<HandlerEntry, 'name' | 'filePath'>) {}
+  constructor(
+    private readonly frond: string,
+    private readonly handler: Pick<HandlerEntry, 'name' | 'filePath'>,
+  ) {}
 
   /** What it declares besides: a rule belongs in `rules/`, a service in `services/`. */
   async besides({ dirs }: Conventions): Promise<HandlerDeclaration[]> {
@@ -27,27 +30,39 @@ export class HandlerFile {
     const text = await readFile(filePath, 'utf8').catch(() => '');
     const { statements } = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest);
 
-    return statements.flatMap((statement) => this.declaredBy(statement)).map(({ subject, kind }) => ({
-      rule: 'handler-declaration',
-      frond: this.frond,
-      filePath,
-      handler: name,
-      subject,
-      kind,
-      message: kind === 'value'
-        ? `'${subject}' is declared in ${name}, so nothing else can use it. Move it to `
-          + `\`${dirs.rules}/\` if it only needs its arguments, or to \`${dirs.services}/\` if it has dependencies.`
-        : `'${subject}' is declared in ${name}, so nothing else can name this shape. Move it to `
-          + `\`${dirs.entities}/\` beside the entity it describes, or to \`${dirs.rules}/\`.`,
-    }));
+    return statements
+      .flatMap((statement) => this.declaredBy(statement))
+      .map(({ subject, kind }) => ({
+        rule: 'handler-declaration',
+        frond: this.frond,
+        filePath,
+        handler: name,
+        subject,
+        kind,
+        message:
+          kind === 'value'
+            ? `'${subject}' is declared in ${name}, so nothing else can use it. Move it to ` +
+              `\`${dirs.rules}/\` if it only needs its arguments, or to \`${dirs.services}/\` if it has dependencies.`
+            : `'${subject}' is declared in ${name}, so nothing else can name this shape. Move it to ` +
+              `\`${dirs.entities}/\` beside the entity it describes, or to \`${dirs.rules}/\`.`,
+      }));
   }
 
-  private declaredBy(statement: ts.Statement): Pick<HandlerDeclaration, 'subject' | 'kind'>[] {
+  private declaredBy(
+    statement: ts.Statement,
+  ): Pick<HandlerDeclaration, 'subject' | 'kind'>[] {
     if (ts.isVariableStatement(statement)) {
-      return statement.declarationList.declarations.flatMap(({ name }) => (ts.isIdentifier(name) ? [{ subject: name.text, kind: 'value' as const }] : []));
+      return statement.declarationList.declarations.flatMap(({ name }) =>
+        ts.isIdentifier(name) ? [{ subject: name.text, kind: 'value' as const }] : [],
+      );
     }
-    if (ts.isFunctionDeclaration(statement) && statement.name) return [{ subject: statement.name.text, kind: 'value' }];
-    if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement) || ts.isEnumDeclaration(statement)) {
+    if (ts.isFunctionDeclaration(statement) && statement.name)
+      return [{ subject: statement.name.text, kind: 'value' }];
+    if (
+      ts.isInterfaceDeclaration(statement) ||
+      ts.isTypeAliasDeclaration(statement) ||
+      ts.isEnumDeclaration(statement)
+    ) {
       return [{ subject: statement.name.text, kind: 'shape' }];
     }
 

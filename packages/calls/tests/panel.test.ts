@@ -7,7 +7,10 @@ import { ask, shop } from './app.js';
 
 const printed = vi.spyOn(console, 'log').mockImplementation(() => {});
 const apps: App[] = [];
-afterEach(async () => { for (const app of apps.splice(0)) await app.dispose(); printed.mockClear(); });
+afterEach(async () => {
+  for (const app of apps.splice(0)) await app.dispose();
+  printed.mockClear();
+});
 
 const open = async (panel: boolean | number = true): Promise<App> => {
   const app = await shop({ panel });
@@ -15,15 +18,20 @@ const open = async (panel: boolean | number = true): Promise<App> => {
 
   return app;
 };
-const urls = () => printed.mock.calls.flat().join('\n').match(/http:\/\/127\.0\.0\.1:\d+/g) ?? [];
+const urls = () =>
+  printed.mock.calls
+    .flat()
+    .join('\n')
+    .match(/http:\/\/127\.0\.0\.1:\d+/g) ?? [];
 
 /** A port this test owned and released. */
-const free = () => new Promise<number>((given) => {
-  const server = createServer().listen(0, '127.0.0.1', () => {
-    const { port } = server.address() as { port: number };
-    server.close(() => given(port));
+const free = () =>
+  new Promise<number>((given) => {
+    const server = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = server.address() as { port: number };
+      server.close(() => given(port));
+    });
   });
-});
 
 const events = async (url: string) => {
   const reader = (await fetch(`${url}/events`)).body!.getReader();
@@ -31,7 +39,8 @@ const events = async (url: string) => {
 
   return {
     async until(word: string): Promise<string> {
-      while (!text.includes(word)) text += new TextDecoder().decode((await reader.read()).value);
+      while (!text.includes(word))
+        text += new TextDecoder().decode((await reader.read()).value);
       const read = text;
       text = '';
 
@@ -87,23 +96,47 @@ describe('the panel', () => {
   it('answers this machine by its own names, and no site that points another at it', async () => {
     await open();
     const { port } = new URL(urls()[0]!);
-    const statusFor = (host: string) => new Promise<number>((given) => {
-      httpRequest({ host: '127.0.0.1', port, path: '/shape.json', headers: { host } }, (response) => { response.resume(); given(response.statusCode!); }).end();
-    });
+    const statusFor = (host: string) =>
+      new Promise<number>((given) => {
+        httpRequest(
+          { host: '127.0.0.1', port, path: '/shape.json', headers: { host } },
+          (response) => {
+            response.resume();
+            given(response.statusCode!);
+          },
+        ).end();
+      });
 
-    expect(await Promise.all([`127.0.0.1:${port}`, `localhost:${port}`, 'evil.example', `evil.example:${port}`].map(statusFor))).toEqual([200, 200, 403, 403]);
+    expect(
+      await Promise.all(
+        [
+          `127.0.0.1:${port}`,
+          `localhost:${port}`,
+          'evil.example',
+          `evil.example:${port}`,
+        ].map(statusFor),
+      ),
+    ).toEqual([200, 200, 403, 403]);
   });
 
   it('opens a tab on what the app serves and did, by the types its author wrote', async () => {
     const app = await open();
     await ask(app, 'refuse');
     const tab = await events(urls()[0]!);
-    const { served, calls } = JSON.parse(/^data: (.*)$/m.exec(await tab.until('\n\n'))![1]!) as PanelSnapshot;
+    const { served, calls } = JSON.parse(
+      /^data: (.*)$/m.exec(await tab.until('\n\n'))![1]!,
+    ) as PanelSnapshot;
     const operations = served.flatMap((frond) => frond.operations);
 
     expect(calls.map(({ operation }) => operation)).toEqual(['refuse']);
-    expect(operations.find(({ name }) => name === 'order.place')).toMatchObject({ kind: 'command', parameters: [{ name: 'title', type: 'string' }] });
-    expect(operations.find(({ name }) => name === 'mail.send')).toMatchObject({ listensTo: 'placed', routes: [] });
+    expect(operations.find(({ name }) => name === 'order.place')).toMatchObject({
+      kind: 'command',
+      parameters: [{ name: 'title', type: 'string' }],
+    });
+    expect(operations.find(({ name }) => name === 'mail.send')).toMatchObject({
+      listensTo: 'placed',
+      routes: [],
+    });
     await tab.close();
   });
 

@@ -7,7 +7,10 @@ import { PageRefusal } from './PageRefusal.js';
 export class PageEnvelope {
   private readonly path: string;
 
-  constructor(private readonly request: Request, private readonly endpoint: string = CALL_PATH) {
+  constructor(
+    private readonly request: Request,
+    private readonly endpoint: string = CALL_PATH,
+  ) {
     this.path = new URL(request.url).pathname;
   }
 
@@ -25,23 +28,32 @@ export class PageEnvelope {
   }
 
   /** `admit` is asked before each call, and throws to refuse it. */
-  async answer(app: App, stateOf: () => Promise<Record<string, unknown>>, admit?: (call: FrondCall) => Promise<void>): Promise<Response> {
+  async answer(
+    app: App,
+    stateOf: () => Promise<Record<string, unknown>>,
+    admit?: (call: FrondCall) => Promise<void>,
+  ): Promise<Response> {
     const { surface } = this;
     const state = await stateOf().catch((failure: unknown) => new PageRefusal(failure));
     if (state instanceof PageRefusal) return state.answer(this.request);
 
     const headers = new Headers();
     const run = createAppRunner(app, surface);
-    const door = new PageDoor(async (call, invocation) => {
-      await admit?.(call);
+    const door = new PageDoor(
+      async (call, invocation) => {
+        await admit?.(call);
 
-      return run(call, invocation);
-    }, {
-      state,
-      carrier: { request: this.request.headers, response: headers },
-      listens: (address, op) => app.listens(address, op, surface),
-    });
+        return run(call, invocation);
+      },
+      {
+        state,
+        carrier: { request: this.request.headers, response: headers },
+        listens: (address, op) => app.listens(address, op, surface),
+      },
+    );
 
-    return new HttpExchange(BodyLimit.bytes, (message) => app.answer(door, message)).respond(this.request, headers);
+    return new HttpExchange(BodyLimit.bytes, (message) =>
+      app.answer(door, message),
+    ).respond(this.request, headers);
   }
 }

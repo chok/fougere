@@ -45,7 +45,10 @@ describe('a criterion names a comparison, or a value', () => {
 
 describe('what a comparison names', () => {
   it('keeps the comparisons, in the order they were written', () => {
-    expect(Criterion.in(number(), { gte: 1, lte: 9 })!.entries).toEqual([['gte', 1], ['lte', 9]]);
+    expect(Criterion.in(number(), { gte: 1, lte: 9 })!.entries).toEqual([
+      ['gte', 1],
+      ['lte', 9],
+    ]);
   });
 
   it('names what this vocabulary does not know — a typo, said as one', () => {

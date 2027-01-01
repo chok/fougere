@@ -7,6 +7,8 @@ export class SurfaceAddress {
   static read(written: string): { address: string; surface?: string } {
     const colon = written.indexOf(':');
 
-    return colon < 0 ? { address: written } : { surface: written.slice(0, colon), address: written.slice(colon + 1) };
+    return colon < 0
+      ? { address: written }
+      : { surface: written.slice(0, colon), address: written.slice(colon + 1) };
   }
 }

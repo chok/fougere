@@ -12,10 +12,15 @@ import { createApp, createLocalRunner } from '../src/index.js';
 import type { StorageFactory } from '../src/index.js';
 import type { InvocationContext } from '../src/wire/InvocationContext.js';
 
-
 /** A storage that realises and never validates — it always hands back the FULL row. */
 function fullRowStorage() {
-  const row = { id: 'note-1', title: 'Titre', body: 'Le corps entier', ownerId: 'u1', createdAt: 'now' };
+  const row = {
+    id: 'note-1',
+    title: 'Titre',
+    body: 'Le corps entier',
+    ownerId: 'u1',
+    createdAt: 'now',
+  };
   const storage = {
     row,
     // `ListResult` IS an array — the real storage returns rows, not an envelope.
@@ -32,18 +37,28 @@ function fullRowStorage() {
 
 async function boot() {
   const storage = fullRowStorage();
-  const app = await createApp({ fronds, storageFactory: vi.fn(() => storage) as unknown as StorageFactory });
+  const app = await createApp({
+    fronds,
+    storageFactory: vi.fn(() => storage) as unknown as StorageFactory,
+  });
 
   return { app, storage, run: createLocalRunner(app) };
 }
 
-const call = (): InvocationContext => ({ params: { id: 'note-1' }, query: {}, input: undefined, state: {} });
+const call = (): InvocationContext => ({
+  params: { id: 'note-1' },
+  query: {},
+  input: undefined,
+  state: {},
+});
 
 describe('a view named for one op', () => {
   it('projects that op onto its view — the index ships cards', async () => {
     const { app, run } = await boot();
 
-    const { items: rows } = await run({ address: 'note', op: 'cards' }, call()) as { items: Record<string, unknown>[] };
+    const { items: rows } = (await run({ address: 'note', op: 'cards' }, call())) as {
+      items: Record<string, unknown>[];
+    };
 
     expect(Object.keys(rows[0]!).sort()).toEqual(['id', 'title']);
     await app.dispose();
@@ -52,7 +67,10 @@ describe('a view named for one op', () => {
   it('leaves every other op on the entity — the full row still travels', async () => {
     const { app, run } = await boot();
 
-    const note = await run({ address: 'note', op: 'findById' }, call()) as Record<string, unknown>;
+    const note = (await run({ address: 'note', op: 'findById' }, call())) as Record<
+      string,
+      unknown
+    >;
 
     expect(note.body).toBe('Le corps entier');
     await app.dispose();
@@ -76,7 +94,10 @@ describe('a computed field meets the same boundary', () => {
   it('rides along on an op with no view — open is the default', async () => {
     const { app, run } = await boot();
 
-    const note = await run({ address: 'note', op: 'findById' }, call()) as Record<string, unknown>;
+    const note = (await run({ address: 'note', op: 'findById' }, call())) as Record<
+      string,
+      unknown
+    >;
 
     expect(note.excerpt).toBe('Le ');
     await app.dispose();
@@ -85,7 +106,9 @@ describe('a computed field meets the same boundary', () => {
   it('stays out of an op that named its view — the author stated the list', async () => {
     const { app, run } = await boot();
 
-    const { items: rows } = await run({ address: 'note', op: 'cards' }, call()) as { items: Record<string, unknown>[] };
+    const { items: rows } = (await run({ address: 'note', op: 'cards' }, call())) as {
+      items: Record<string, unknown>[];
+    };
 
     expect(Object.keys(rows[0]!).sort()).toEqual(['id', 'title']);
     expect(rows[0]).not.toHaveProperty('excerpt');

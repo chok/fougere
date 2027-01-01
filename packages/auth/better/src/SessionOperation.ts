@@ -12,7 +12,17 @@ export class SessionOperation {
 
     return {
       collectors: [{ ctor: SessionCollector, extends: [Collect, user] }],
-      handlers: [{ ctor: SessionHandler, operations: { get: { params: { signedIn: { type: user, optional: true as const } }, output: Session } } }],
+      handlers: [
+        {
+          ctor: SessionHandler,
+          operations: {
+            get: {
+              params: { signedIn: { type: user, optional: true as const } },
+              output: Session,
+            },
+          },
+        },
+      ],
     };
   }
 }

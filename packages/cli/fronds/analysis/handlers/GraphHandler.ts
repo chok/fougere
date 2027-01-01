@@ -1,5 +1,9 @@
 import { TopologyDeclaration, Topology, type DeclaredTopology } from '@fougere/core';
-import { EntityGraph, type Domain, type EntityNode } from '../../../src/graph/EntityGraph.js';
+import {
+  EntityGraph,
+  type Domain,
+  type EntityNode,
+} from '../../../src/graph/EntityGraph.js';
 import ProjectScan from '../services/ProjectScan.js';
 
 export interface GraphResult {
@@ -24,7 +28,10 @@ export default class GraphHandler {
 
     return {
       totalFronds: fronds.length,
-      declared: TopologyDeclaration.read({ fronds, remotes: new Topology(config).addresses() }),
+      declared: TopologyDeclaration.read({
+        fronds,
+        remotes: new Topology(config).addresses(),
+      }),
       nodes: Object.fromEntries(nodes),
       clusters: graph.domains(),
       totalEntities: nodes.size,

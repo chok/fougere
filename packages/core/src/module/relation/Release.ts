@@ -8,7 +8,10 @@ import { targetOf } from './targetOf.js';
 
 /** The gestures a release reaches a dependent's rows through. */
 export interface Rows {
-  findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, Record<string, unknown>[]>>;
+  findAllByKeys(
+    field: string,
+    keys: readonly string[],
+  ): Promise<Map<string, Record<string, unknown>[]>>;
   update(id: string, patch: Record<string, unknown>): Promise<unknown>;
   delete(id: string): Promise<boolean>;
 }
@@ -16,7 +19,11 @@ export interface Rows {
 /** What a release asks across, of one process holding rows this one names. */
 export interface ReleasePeer {
   /** Refuse as a release would, answered with the targets that are leaving from then on. */
-  refuses(entity: string, key: unknown, visited: readonly string[]): Promise<readonly string[]>;
+  refuses(
+    entity: string,
+    key: unknown,
+    visited: readonly string[],
+  ): Promise<readonly string[]>;
   release(entity: string, key: unknown, visited: readonly string[]): Promise<void>;
   forget(targets: readonly string[]): Promise<void>;
 }
@@ -85,7 +92,7 @@ export class Release {
   /** Releases what names the row, then runs `deleteRow`, which takes out the row itself. */
   async run(deleteRow?: () => Promise<unknown>): Promise<void> {
     await this.relations.ready?.();
-    if (!this.isAskedAgain && !await this.isOneStatement()) await this.refuse();
+    if (!this.isAskedAgain && !(await this.isOneStatement())) await this.refuse();
     const journal = await this.openJournal();
 
     try {
@@ -144,23 +151,31 @@ export class Release {
     if (!this.isAskedAgain) await this.releasePeers(this.entity, this.key);
 
     this.seen = new Set([...(Release.running.current() ?? []), ...this.trail]);
-    await Release.running.within(this.seen, () => this.releaseBelow(this.entity, [this.key]));
+    await Release.running.within(this.seen, () =>
+      this.releaseBelow(this.entity, [this.key]),
+    );
   }
 
   private async refuseBelow(entity: string, keys: readonly unknown[]): Promise<void> {
     for (const dependent of this.relations.namersOf(entity)) {
       if (!this.relations.rowsOf(dependent.entity, dependent.field)) {
-        for (const key of this.outsideTrail(entity, keys)) await this.refusePeers(entity, key);
+        for (const key of this.outsideTrail(entity, keys))
+          await this.refusePeers(entity, key);
         continue;
       }
 
-      const { answer: naming, leaving } = await this.relations.whileDeleting(dependent, entity, keys, async (rows) => {
-        if (dependent.onDelete === 'set null') return [];
-        const found = await this.rowsNaming(rows, dependent, keys);
-        if (dependent.onDelete === 'restrict') this.refuseNamed(dependent, found);
+      const { answer: naming, leaving } = await this.relations.whileDeleting(
+        dependent,
+        entity,
+        keys,
+        async (rows) => {
+          if (dependent.onDelete === 'set null') return [];
+          const found = await this.rowsNaming(rows, dependent, keys);
+          if (dependent.onDelete === 'restrict') this.refuseNamed(dependent, found);
 
-        return found;
-      });
+          return found;
+        },
+      );
       this.leaving.push(...leaving);
       if (dependent.onDelete !== 'cascade') continue;
 
@@ -182,10 +197,15 @@ export class Release {
     }
   }
 
-  private async releaseDependent(entity: string, dependent: Dependent, keys: readonly unknown[]): Promise<void> {
+  private async releaseDependent(
+    entity: string,
+    dependent: Dependent,
+    keys: readonly unknown[],
+  ): Promise<void> {
     const rows = this.relations.rowsOf(dependent.entity, dependent.field);
     if (!rows) {
-      for (const key of this.outsideTrail(entity, keys)) await this.releasePeers(entity, key);
+      for (const key of this.outsideTrail(entity, keys))
+        await this.releasePeers(entity, key);
 
       return;
     }
@@ -195,7 +215,8 @@ export class Release {
 
     if (dependent.onDelete === 'set null') {
       const primary = this.primaryOf(dependent.entity);
-      for (const row of naming) await rows.update(String(row[primary]), { [dependent.field]: null });
+      for (const row of naming)
+        await rows.update(String(row[primary]), { [dependent.field]: null });
 
       return;
     }
@@ -208,12 +229,13 @@ export class Release {
   private async refusePeers(entity: string, key: unknown): Promise<void> {
     for (const peer of await this.relations.peersNaming(entity)) {
       this.asked.add(peer);
-      this.leaving.push(...await peer.refuses(entity, key, this.trail));
+      this.leaving.push(...(await peer.refuses(entity, key, this.trail)));
     }
   }
 
   private async releasePeers(entity: string, key: unknown): Promise<void> {
-    for (const peer of await this.relations.peersNaming(entity)) await peer.release(entity, key, this.trail);
+    for (const peer of await this.relations.peersNaming(entity))
+      await peer.release(entity, key, this.trail);
   }
 
   private async clearLeavingMarks(): Promise<void> {
@@ -225,15 +247,20 @@ export class Release {
 
   private async openJournal(): Promise<Journal | undefined> {
     const journal = this.isAskedAgain ? undefined : this.relations.journal(this.entity);
-    if (!journal || await journal.open(this.entity, String(this.key)) !== 'busy') return journal;
+    if (!journal || (await journal.open(this.entity, String(this.key))) !== 'busy')
+      return journal;
 
     throw new LockedError(
-      `Another process is releasing ${this.entity} ${JSON.stringify(this.key)}. `
-      + 'Retry once it finishes, or once its lease runs out.',
+      `Another process is releasing ${this.entity} ${JSON.stringify(this.key)}. ` +
+        'Retry once it finishes, or once its lease runs out.',
     );
   }
 
-  private async rowsNaming(rows: Rows, dependent: Dependent, keys: readonly unknown[]): Promise<Record<string, unknown>[]> {
+  private async rowsNaming(
+    rows: Rows,
+    dependent: Dependent,
+    keys: readonly unknown[],
+  ): Promise<Record<string, unknown>[]> {
     const found = await rows.findAllByKeys(dependent.field, keys.map(String));
 
     return [...found.values()].flat();
@@ -243,22 +270,27 @@ export class Release {
     if (naming.length === 0) return;
 
     throw new ConflictError(
-      `${naming.length} ${entity} row(s) still point to this one through ${field}. `
-      + `Delete them first, or set onDelete on ${entity}.${field} ('cascade' or 'set null').`,
+      `${naming.length} ${entity} row(s) still point to this one through ${field}. ` +
+        `Delete them first, or set onDelete on ${entity}.${field} ('cascade' or 'set null').`,
     );
   }
 
   /** The keys of these rows it has not come across yet, each seen from now on. */
-  private unseenKeys(entity: string, rows: readonly Record<string, unknown>[]): unknown[] {
+  private unseenKeys(
+    entity: string,
+    rows: readonly Record<string, unknown>[],
+  ): unknown[] {
     const primary = this.primaryOf(entity);
 
-    return rows.map((row) => row[primary]).filter((key) => {
-      const target = targetOf(entity, key);
-      const isNew = !this.seen.has(target);
-      this.seen.add(target);
+    return rows
+      .map((row) => row[primary])
+      .filter((key) => {
+        const target = targetOf(entity, key);
+        const isNew = !this.seen.has(target);
+        this.seen.add(target);
 
-      return isNew;
-    });
+        return isNew;
+      });
   }
 
   private outsideTrail(entity: string, keys: readonly unknown[]): unknown[] {
@@ -273,7 +305,10 @@ export class Release {
 
   /** Nothing to ask and nobody to ask it to: the row goes in one statement. */
   private async isOneStatement(): Promise<boolean> {
-    return this.relations.dependentsOf(this.entity).length === 0 && (await this.relations.peersNaming(this.entity)).length === 0;
+    return (
+      this.relations.dependentsOf(this.entity).length === 0 &&
+      (await this.relations.peersNaming(this.entity)).length === 0
+    );
   }
 
   /** A refusal is an answer, and asking again would give the same; anything else is an interruption to resume. */

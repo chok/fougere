@@ -9,10 +9,19 @@ export class AdminForm {
 
   readonly fields: readonly FormField[];
 
-  constructor(private readonly entity: Entity, key: string, settings: ResourceSettings = {}) {
+  constructor(
+    private readonly entity: Entity,
+    key: string,
+    settings: ResourceSettings = {},
+  ) {
     this.fields = new EntityForm(entity, key).fields
       .filter(({ name }) => !settings.fields?.[name]?.hidden)
-      .map((field) => ({ ...field, label: settings.fields?.[field.name]?.label ?? (field.reference ? field.label.replace(/ id$/, '') : field.label) }));
+      .map((field) => ({
+        ...field,
+        label:
+          settings.fields?.[field.name]?.label ??
+          (field.reference ? field.label.replace(/ id$/, '') : field.label),
+      }));
   }
 
   isLong({ attrs }: FormField): boolean {
@@ -27,14 +36,20 @@ export class AdminForm {
   }
 
   /** Each value read as its field is, a list one by one. One left empty is not sent; one emptied by `isEdited` is, so the app refuses it where it must be filled. */
-  payload(values: Record<string, unknown>, { isEdited = false } = {}): Record<string, unknown> {
+  payload(
+    values: Record<string, unknown>,
+    { isEdited = false } = {},
+  ): Record<string, unknown> {
     const fields = this.entity.getFields();
 
-    return Object.fromEntries(Object.entries(values).flatMap(([name, value]) => {
-      const shape = fields[name]?.shape;
-      if (value !== undefined && value !== '' && value !== null) return [[name, Shapes.fromQuery(shape, EntityForm.read(shape, value))]];
+    return Object.fromEntries(
+      Object.entries(values).flatMap(([name, value]) => {
+        const shape = fields[name]?.shape;
+        if (value !== undefined && value !== '' && value !== null)
+          return [[name, Shapes.fromQuery(shape, EntityForm.read(shape, value))]];
 
-      return isEdited || Shapes.isNullable(shape) ? [[name, null]] : [];
-    }));
+        return isEdited || Shapes.isNullable(shape) ? [[name, null]] : [];
+      }),
+    );
   }
 }

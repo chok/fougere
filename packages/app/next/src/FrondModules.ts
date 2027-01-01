@@ -7,7 +7,11 @@ const FACADE_MODULE = '@fronds/facade';
 
 /** Where the modules of a project are, for a bundler that does not read `paths` or not whole. */
 export class FrondModules {
-  constructor(private readonly root: string, private readonly app: string, private readonly conventions: Conventions) {}
+  constructor(
+    private readonly root: string,
+    private readonly app: string,
+    private readonly conventions: Conventions,
+  ) {}
 
   /** Turbopack takes patterns, from the directory of the app. */
   get forTurbopack(): Record<string, string> {
@@ -16,7 +20,12 @@ export class FrondModules {
     return {
       [FACADE_MODULE]: this.fromApp(join(this.root, FACADE)),
       [`${scope}/*.js`]: `${this.fromApp(this.local)}/*.ts`,
-      ...Object.fromEntries(this.elsewhere.map(([name, directory]) => [`${scope}/${name}/*.js`, `${this.fromApp(directory)}/*.ts`])),
+      ...Object.fromEntries(
+        this.elsewhere.map(([name, directory]) => [
+          `${scope}/${name}/*.js`,
+          `${this.fromApp(directory)}/*.ts`,
+        ]),
+      ),
     };
   }
 
@@ -27,7 +36,9 @@ export class FrondModules {
     return {
       [FACADE_MODULE]: join(this.root, FACADE),
       ...own,
-      ...Object.fromEntries(this.elsewhere.map(([name, directory]) => [`${scope}/${name}`, directory])),
+      ...Object.fromEntries(
+        this.elsewhere.map(([name, directory]) => [`${scope}/${name}`, directory]),
+      ),
       [scope]: this.local,
     };
   }
@@ -39,10 +50,14 @@ export class FrondModules {
   /** The fronds brought from another project, and those whose directory has another name. */
   private get elsewhere(): [name: string, directory: string][] {
     const remotes = join(this.root, REMOTES);
-    const brought = (existsSync(remotes) ? readdirSync(remotes, { withFileTypes: true }) : [])
+    const brought = (
+      existsSync(remotes) ? readdirSync(remotes, { withFileTypes: true }) : []
+    )
       .filter((entry) => entry.isDirectory() && !existsSync(join(this.local, entry.name)))
       .map(({ name }): [string, string] => [name, join(remotes, name)]);
-    const renamed = [...new Project(this.root).frondDirectories(this.conventions).names()].map(([directory, name]): [string, string] => [name, join(this.local, directory)]);
+    const renamed = [
+      ...new Project(this.root).frondDirectories(this.conventions).names(),
+    ].map(([directory, name]): [string, string] => [name, join(this.local, directory)]);
 
     return [...brought, ...renamed];
   }

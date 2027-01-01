@@ -18,8 +18,12 @@ import type { InvocationContext } from '@fougere/core';
 const PORT = Number(process.env.TUNNEL_PORT ?? 4400);
 const listeners = new Map<Socket, Set<string>>();
 
-const inv = (params: Record<string, string>): InvocationContext =>
-  ({ params, query: {}, input: undefined, state: {} });
+const inv = (params: Record<string, string>): InvocationContext => ({
+  params,
+  query: {},
+  input: undefined,
+  state: {},
+});
 
 async function main() {
   const { createJiti } = await import('jiti');
@@ -43,13 +47,17 @@ async function main() {
         // OWN signatures — this process never sees its code.
         const { subscribe } = JSON.parse(line) as { subscribe: string[] };
         listeners.set(socket, new Set(subscribe));
-        console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m a listener introduced itself: ${subscribe.join(', ')}`);
+        console.log(
+          `\x1b[33m[blog · pid ${process.pid}]\x1b[0m a listener introduced itself: ${subscribe.join(', ')}`,
+        );
       }
     });
     socket.on('close', () => listeners.delete(socket));
     socket.on('error', () => listeners.delete(socket));
   }).listen(PORT, '127.0.0.1', () => {
-    console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m tunnel open on 127.0.0.1:${PORT}`);
+    console.log(
+      `\x1b[33m[blog · pid ${process.pid}]\x1b[0m tunnel open on 127.0.0.1:${PORT}`,
+    );
     console.log('   waiting for a listener to introduce itself…\n');
   });
 
@@ -62,7 +70,9 @@ async function main() {
         socket.write(`${JSON.stringify({ event, payload })}\n`);
         reached += 1;
       }
-      console.log(`\x1b[33m[blog]\x1b[0m ${event} → ${reached} listener(s) down the tunnel`);
+      console.log(
+        `\x1b[33m[blog]\x1b[0m ${event} → ${reached} listener(s) down the tunnel`,
+      );
     },
   });
 
@@ -70,8 +80,14 @@ async function main() {
   let n = 0;
   setInterval(() => {
     n += 1;
-    void createLocalRunner(app)({ address: 'post', op: 'publish' }, inv({ id: `p${n}`, title: `Frond number ${n}` }));
+    void createLocalRunner(app)(
+      { address: 'post', op: 'publish' },
+      inv({ id: `p${n}`, title: `Frond number ${n}` }),
+    );
   }, 3000);
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

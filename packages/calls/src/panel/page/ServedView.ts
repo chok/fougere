@@ -7,14 +7,25 @@ export class ServedView {
   constructor(private readonly state: PanelState) {}
 
   render(): Markup {
-    if (this.state.served.length === 0) return html`<p class="empty">This process has no frond.</p>`;
+    if (this.state.served.length === 0)
+      return html`<p class="empty">This process has no frond.</p>`;
 
-    return html`<div class="served">${this.state.served.map(({ name, at, operations }) => html`
+    return html`<div class="served">${this.state.served.map(
+      ({ name, at, operations }) => html`
       <h2>${name}<span class="soft">${at ? `at ${at}` : 'in this process'}</span></h2>
-      <table>${operations.map((operation) => this.row(operation))}</table>`)}</div>`;
+      <table>${operations.map((operation) => this.row(operation))}</table>`,
+    )}</div>`;
   }
 
-  private row({ name, description, kind, listensTo, output, routes, ...operation }: ServedOperation): Markup {
+  private row({
+    name,
+    description,
+    kind,
+    listensTo,
+    output,
+    routes,
+    ...operation
+  }: ServedOperation): Markup {
     return html`<tr>
       <td><strong>${name}</strong><span class="soft">${description}</span></td>
       <td>${listensTo ? 'listener' : kind}</td>

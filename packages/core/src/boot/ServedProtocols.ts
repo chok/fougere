@@ -16,7 +16,13 @@ export class ServedProtocols {
       const type = entry.named(Protocols, name);
       entry.judge(options, type.format);
 
-      this.refuse((type.refusals?.(options, fronds) ?? []).map((message) => ({ code: 'protocol-refused', subject: `protocols.${name}`, message })));
+      this.refuse(
+        (type.refusals?.(options, fronds) ?? []).map((message) => ({
+          code: 'protocol-refused',
+          subject: `protocols.${name}`,
+          message,
+        })),
+      );
     }
 
     return this.config;
@@ -24,8 +30,11 @@ export class ServedProtocols {
 
   /** Has each build what it serves of the app, so what it cannot serve refuses the boot. */
   build(app: App): void {
-    this.refuse(Object.entries(this.config).flatMap(([name, options]) =>
-      Protocols.resolve(name).built?.(app, options) ?? []));
+    this.refuse(
+      Object.entries(this.config).flatMap(
+        ([name, options]) => Protocols.resolve(name).built?.(app, options) ?? [],
+      ),
+    );
   }
 
   private refuse(reasons: readonly Reason[]): void {

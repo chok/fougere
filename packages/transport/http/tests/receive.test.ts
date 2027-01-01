@@ -33,15 +33,23 @@ describe('the envelope facade', () => {
 
   it('is built when the decision is stated, either way', () => {
     expect(typeof receive(runner, { allowUnsigned: true })).toBe('function');
-    expect(typeof receive(runner, { verify: async () => ({ caller: 'x', state: {} }) })).toBe('function');
+    expect(
+      typeof receive(runner, { verify: async () => ({ caller: 'x', state: {} }) }),
+    ).toBe('function');
   });
 
   it('answers a call once it is allowed to exist', async () => {
     const facade = receive(runner, { allowUnsigned: true });
-    const answer = await facade(post({ jsonrpc: '2.0', id: 1, method: 'thing.list', params: {} }));
+    const answer = await facade(
+      post({ jsonrpc: '2.0', id: 1, method: 'thing.list', params: {} }),
+    );
 
     expect(answer.status).toBe(200);
-    expect(await answer.json()).toMatchObject({ jsonrpc: '2.0', id: 1, result: { ok: true } });
+    expect(await answer.json()).toMatchObject({
+      jsonrpc: '2.0',
+      id: 1,
+      result: { ok: true },
+    });
   });
 
   it('ignores anything that is not its own path', async () => {
@@ -55,7 +63,14 @@ describe('the envelope facade', () => {
     BodyLimit.bytes = 1;
     try {
       const facade = receive(runner, { allowUnsigned: true });
-      const answer = await facade(post({ jsonrpc: '2.0', id: 1, method: 'a.b', params: { pad: 'x'.repeat(BodyLimit.ENVELOPE + 64) } }));
+      const answer = await facade(
+        post({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'a.b',
+          params: { pad: 'x'.repeat(BodyLimit.ENVELOPE + 64) },
+        }),
+      );
 
       expect(answer.status).toBe(413);
     } finally {
@@ -65,12 +80,28 @@ describe('the envelope facade', () => {
 
   it('marks what it hands on as crossed, and refuses a caller claiming it', async () => {
     let handed: unknown;
-    const facade = receive(async (_call, invocation) => { handed = invocation; return null; }, { allowUnsigned: true });
+    const facade = receive(
+      async (_call, invocation) => {
+        handed = invocation;
+
+        return null;
+      },
+      { allowUnsigned: true },
+    );
 
     await facade(post({ jsonrpc: '2.0', id: 1, method: 'thing.list', params: {} }));
     expect(handed).toMatchObject({ fromAnotherProcess: true });
 
-    const claimed = await facade(post({ jsonrpc: '2.0', id: 2, method: 'thing.list', params: { fromAnotherProcess: true } }));
-    expect(await claimed.json()).toMatchObject({ error: { message: expect.stringContaining('fromAnotherProcess') } });
+    const claimed = await facade(
+      post({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'thing.list',
+        params: { fromAnotherProcess: true },
+      }),
+    );
+    expect(await claimed.json()).toMatchObject({
+      error: { message: expect.stringContaining('fromAnotherProcess') },
+    });
   });
 });

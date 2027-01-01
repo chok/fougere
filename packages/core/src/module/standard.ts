@@ -7,4 +7,12 @@ import { StateModule } from './state/StateModule.js';
 import { ValueModule } from './value/ValueModule.js';
 
 /** What every app stands on, the first standing outermost in front of the rows. */
-export const standard = [TransactionModule, RelationModule, CollectorModule, PresenterModule, ValueModule, EventModule, StateModule];
+export const standard = [
+  TransactionModule,
+  RelationModule,
+  CollectorModule,
+  PresenterModule,
+  ValueModule,
+  EventModule,
+  StateModule,
+];

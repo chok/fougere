@@ -29,7 +29,7 @@ export class NuxtProject {
     const configFile = ConfigFile.near(directory);
     NuxtProject.loadModulesWith();
     const overrides = options.config;
-    const config: FougereConfig = { ...await configFile?.load(), ...overrides };
+    const config: FougereConfig = { ...(await configFile?.load()), ...overrides };
     project.refuseUnknownApps(config);
 
     const conventions = new Conventions(config.conventions);
@@ -37,7 +37,13 @@ export class NuxtProject {
     NuxtProject.loadModulesWith(aliases);
 
     return new NuxtProject(
-      project.root, project.appAt(directory), config, overrides, configFile?.path, conventions, aliases,
+      project.root,
+      project.appAt(directory),
+      config,
+      overrides,
+      configFile?.path,
+      conventions,
+      aliases,
       await ProjectFronds.in(project.root, conventions),
     );
   }

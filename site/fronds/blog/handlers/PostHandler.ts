@@ -10,7 +10,14 @@ export class PostDraft extends Post.pick('slug', 'title', 'summary', 'body') {}
 /** Input of the public by-slug read. */
 export class BySlugInput extends Post.pick('slug') {}
 /** Public card — what the blog index shows, no body. */
-export class PostCard extends Post.pick('id', 'slug', 'title', 'summary', 'authorName', 'publishedAt') {}
+export class PostCard extends Post.pick(
+  'id',
+  'slug',
+  'title',
+  'summary',
+  'authorName',
+  'publishedAt',
+) {}
 
 /**
  * It writes every op it serves — the five included, each with its own rule — so it extends no
@@ -53,7 +60,9 @@ export default class PostHandler {
     // draft-first pass — a presentation tiebreak, not a question for the storage.
     const own = await this.posts.ofAuthor(user.id);
 
-    return own.sort((a, b) => (a.status === 'draft' ? 0 : 1) - (b.status === 'draft' ? 0 : 1));
+    return own.sort(
+      (a, b) => (a.status === 'draft' ? 0 : 1) - (b.status === 'draft' ? 0 : 1),
+    );
   }
 
   /** Validate: signed-in author, free slug. Realize: stamp the author pair. */
@@ -70,7 +79,8 @@ export default class PostHandler {
   /** Validate: the author only, free slug if it changes. */
   async update(id: Primary<Post>, input: PostDraft, author: User): Promise<Post> {
     const post = await requireOwn(this.posts, id, author);
-    if (input.slug && input.slug !== post.slug) await requireFreeSlug(this.posts, input.slug, id);
+    if (input.slug && input.slug !== post.slug)
+      await requireFreeSlug(this.posts, input.slug, id);
 
     return this.posts.update(id, input);
   }

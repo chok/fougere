@@ -3,12 +3,18 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { Logger, type LogRecord } from '../src/index.js';
 
 class RedactingLogger extends Logger {
-  protected override log(level: LogRecord['level'], message: string, args: unknown[]): void {
+  protected override log(
+    level: LogRecord['level'],
+    message: string,
+    args: unknown[],
+  ): void {
     super.log(level, `${this.name}: ${message.replace(/\d{16}/g, '****')}`, args);
   }
 }
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 it('lets a class of the app change every line it writes', () => {
   const printed = vi.spyOn(console, 'info').mockImplementation(() => {});

@@ -11,10 +11,17 @@ import type Ledger from '../../accounting/entities/Ledger.js';
  * replays itself.
  */
 export default class TransferHandler {
-  constructor(private transaction: Transaction<[Account, Ledger]>, private moved: Emit<Moved>) {}
+  constructor(
+    private transaction: Transaction<[Account, Ledger]>,
+    private moved: Emit<Moved>,
+  ) {}
 
   /** Announcing from INSIDE the block — refused: the writes can still be taken back. */
-  async moveAndAnnounceInside(from: string, to: string, amount: number): Promise<{ ok: true }> {
+  async moveAndAnnounceInside(
+    from: string,
+    to: string,
+    amount: number,
+  ): Promise<{ ok: true }> {
     return this.transaction.run(async ([accounts, ledger]) => {
       await this.write(accounts, ledger, from, to, amount);
       await this.moved({ id: `m-${from}`, amount, at: new Date() });
@@ -24,7 +31,11 @@ export default class TransferHandler {
   }
 
   /** Announcing AFTER it returns — which is when it is true. */
-  async moveAndAnnounceAfter(from: string, to: string, amount: number): Promise<{ ok: true }> {
+  async moveAndAnnounceAfter(
+    from: string,
+    to: string,
+    amount: number,
+  ): Promise<{ ok: true }> {
     const done = await this.transaction.run(async ([accounts, ledger]) => {
       await this.write(accounts, ledger, from, to, amount);
 
@@ -52,7 +63,13 @@ export default class TransferHandler {
     });
   }
 
-  private async write(accounts: any, ledger: any, from: string, to: string, amount: number): Promise<void> {
+  private async write(
+    accounts: any,
+    ledger: any,
+    from: string,
+    to: string,
+    amount: number,
+  ): Promise<void> {
     const debited = await accounts.findById(from);
     const credited = await accounts.findById(to);
     if (!debited || !credited) throw new Error('no such account');

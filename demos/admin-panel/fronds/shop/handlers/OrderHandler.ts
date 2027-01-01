@@ -9,11 +9,16 @@ export default class OrderHandler extends Crud<Order> {
   }
 
   /** Pay the customer back. */
-  async refund(id: Primary<Order>, input: { amount: number; reason: string }): Promise<Order> {
+  async refund(
+    id: Primary<Order>,
+    input: { amount: number; reason: string },
+  ): Promise<Order> {
     const order = await this.repository.findById(id);
     if (!order) throw new NotFoundError('This order is gone.');
-    if (order.status === 'refunded') throw new ConflictError('This order was already refunded.');
-    if (input.amount > order.total) throw new ConflictError(`No more than ${order.total} can be paid back.`);
+    if (order.status === 'refunded')
+      throw new ConflictError('This order was already refunded.');
+    if (input.amount > order.total)
+      throw new ConflictError(`No more than ${order.total} can be paid back.`);
 
     return this.repository.update(id, { status: 'refunded', note: input.reason });
   }

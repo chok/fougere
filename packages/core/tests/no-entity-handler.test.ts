@@ -12,19 +12,23 @@ import { createApp, createLocalRunner } from '../src/index.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
-
 describe('a handler with no entity', () => {
   it('is served, and answers', async () => {
     await using app = await createApp({ fronds });
 
-    const out = await createLocalRunner(app)({ address: 'health', op: 'check' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'health', op: 'check' },
+      Invocation.empty,
+    );
 
     expect(out).toEqual({ status: 'up' });
   });
 
   it('lets its result through untouched — there is no shape to project onto', async () => {
     await using app = await createApp({ fronds });
-    const facade = app.container.resolve<Record<string, Function>>('Facade<HealthHandler>');
+    const facade = app.container.resolve<Record<string, Function>>(
+      'Facade<HealthHandler>',
+    );
 
     // Not `{}`: an absent field set means nothing to encode, not everything to drop.
     expect(Object.keys(facade)).toEqual(['check']);
@@ -40,13 +44,18 @@ describe('a handler with no entity', () => {
     const facade = app.facadeFor('health', 'public');
 
     expect(facade).toBeDefined();
-    expect(await facade!.check!(Invocation.empty)).toEqual({ status: 'up', audience: 'public' });
+    expect(await facade!.check!(Invocation.empty)).toEqual({
+      status: 'up',
+      audience: 'public',
+    });
   });
 
   it('keeps the two audiences apart — a surface is closed, it does not shadow', async () => {
     await using app = await createApp({ fronds });
 
-    expect(await app.facadeFor('health')!.check!(Invocation.empty)).toEqual({ status: 'up' });
+    expect(await app.facadeFor('health')!.check!(Invocation.empty)).toEqual({
+      status: 'up',
+    });
   });
 
   it('appears in the identity card, so a consumer can discover it', async () => {

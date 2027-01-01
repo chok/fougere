@@ -3,21 +3,57 @@ import { describe, expect, it } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { ambient, createApp, createLocalRunner, frond, Invocation, type App, type Extension } from '../src/index.js';
+import {
+  ambient,
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+  type App,
+  type Extension,
+} from '../src/index.js';
 import { Project } from '../src/node.js';
 
-class NoteHandler { async read(): Promise<number> { return 1; } }
-const notes = () => frond('notes', { handlers: [{ ctor: NoteHandler, deps: [], operations: { read: { params: {} } } }] });
-const read = (app: App) => createLocalRunner(app)({ address: 'note', op: 'read' }, Invocation.empty);
+class NoteHandler {
+  async read(): Promise<number> {
+    return 1;
+  }
+}
+const notes = () =>
+  frond('notes', {
+    handlers: [{ ctor: NoteHandler, deps: [], operations: { read: { params: {} } } }],
+  });
+const read = (app: App) =>
+  createLocalRunner(app)({ address: 'note', op: 'read' }, Invocation.empty);
 
 describe('app.within', () => {
   const slot = ambient.slot<string>('test-context');
-  const opener: Extension = { name: 'opener', up: (app) => { app.within((_call, next) => slot.within('open', next)); } };
-  const readers = (seen: (string | undefined)[]): Extension => ({ name: 'reader', up: (app) => { app.use((_call, next) => { seen.push(slot.current()); return next(); }); } });
+  const opener: Extension = {
+    name: 'opener',
+    up: (app) => {
+      app.within((_call, next) => slot.within('open', next));
+    },
+  };
+  const readers = (seen: (string | undefined)[]): Extension => ({
+    name: 'reader',
+    up: (app) => {
+      app.use((_call, next) => {
+        seen.push(slot.current());
 
-  it.each([['before', true], ['after', false]])('is around a middleware an extension added %s it', async (_when, isFirst) => {
+        return next();
+      });
+    },
+  });
+
+  it.each([
+    ['before', true],
+    ['after', false],
+  ])('is around a middleware an extension added %s it', async (_when, isFirst) => {
     const seen: (string | undefined)[] = [];
-    await using app = await createApp({ fronds: [notes()], extensions: isFirst ? [readers(seen), opener] : [opener, readers(seen)] });
+    await using app = await createApp({
+      fronds: [notes()],
+      extensions: isFirst ? [readers(seen), opener] : [opener, readers(seen)],
+    });
     await read(app);
 
     expect(seen).toEqual(['open']);

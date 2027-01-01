@@ -30,16 +30,24 @@ export function workflow({ sweepMs = SWEEP_MS }: WorkflowOptions = {}): Extensio
 
   return {
     name: 'workflow',
-    fronds: [frond('workflow', {
-      entities: [Run, Later],
-      providers: [
-        { ctor: RunRepository, deps: ['Storage<Run>'] },
-        { ctor: LaterRepository, deps: ['Storage<Later>'] },
-        { ctor: RunJournal, deps: ['RunRepository', 'LaterRepository'], name: JOURNAL },
-      ],
-      handlers: [{ ctor: RunHandler, deps: ['RunRepository', 'Releasing'], operations: { sweep: { binding: [] } } }],
-      operationsOverrides: { 'run.sweep': { kind: 'command', binding: [] } },
-    })],
+    fronds: [
+      frond('workflow', {
+        entities: [Run, Later],
+        providers: [
+          { ctor: RunRepository, deps: ['Storage<Run>'] },
+          { ctor: LaterRepository, deps: ['Storage<Later>'] },
+          { ctor: RunJournal, deps: ['RunRepository', 'LaterRepository'], name: JOURNAL },
+        ],
+        handlers: [
+          {
+            ctor: RunHandler,
+            deps: ['RunRepository', 'Releasing'],
+            operations: { sweep: { binding: [] } },
+          },
+        ],
+        operationsOverrides: { 'run.sweep': { kind: 'command', binding: [] } },
+      }),
+    ],
     up: (app) => {
       if (sweepMs <= 0) return;
       beat = new Beat(app);

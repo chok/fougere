@@ -8,8 +8,14 @@ import type { Encoder } from './Encoder.js';
  * Ex: `Boundaries.decoders.register('fromCents', (cents) => ({ value: cents / 100 }))`.
  */
 export const Boundaries = {
-  decoders: new Registry<Decoder>('boundary decoder', 'call Boundaries.decoders.register(name, fn)'),
-  encoders: new Registry<Encoder>('boundary encoder', 'call Boundaries.encoders.register(name, fn)'),
+  decoders: new Registry<Decoder>(
+    'boundary decoder',
+    'call Boundaries.decoders.register(name, fn)',
+  ),
+  encoders: new Registry<Encoder>(
+    'boundary encoder',
+    'call Boundaries.encoders.register(name, fn)',
+  ),
   aliases: new Registry<BoundaryRules>('boundary alias'),
 };
 
@@ -23,4 +29,7 @@ Boundaries.decoders.register('isoDate', (value) => {
 Boundaries.encoders.register('isoDate', (value) =>
   value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : value,
 );
-Boundaries.aliases.register('isoDate', { in: { decode: 'isoDate' }, out: { encode: 'isoDate' } });
+Boundaries.aliases.register('isoDate', {
+  in: { decode: 'isoDate' },
+  out: { encode: 'isoDate' },
+});

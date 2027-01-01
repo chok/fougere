@@ -19,17 +19,23 @@ import fronds from './fixtures-presenter-reader/fronds.js';
 
 const rows = [
   { id: 'l1', title: 'Mienne', ownerUserId: 'u1' },
-  { id: 'l2', title: 'Celle d\'un autre', ownerUserId: 'u2' },
+  { id: 'l2', title: "Celle d'un autre", ownerUserId: 'u2' },
 ];
 
 const storageFactory: StorageFactory = (() => ({
   list: vi.fn(async () => rows),
   findById: vi.fn(async () => rows[0]),
-  create: vi.fn(), update: vi.fn(), delete: vi.fn(),
-  output: vi.fn(function (this: unknown) { return this; }),
+  create: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
+  output: vi.fn(function (this: unknown) {
+    return this;
+  }),
 })) as unknown as StorageFactory;
 
-beforeEach(() => { ListPresenter.calls = 0; });
+beforeEach(() => {
+  ListPresenter.calls = 0;
+});
 
 const session = { name: 'session', state: { user: json() } };
 const app = () => createApp({ fronds, storageFactory, extensions: [session] });
@@ -39,15 +45,15 @@ describe('a computed field sees the reader', () => {
     await using mounted = await app();
     const run = createLocalRunner(mounted);
 
-    const asOwner = await run(
+    const asOwner = (await run(
       { address: 'list', op: 'list' },
       { ...Invocation.empty, state: { user: { id: 'u1', name: 'Moi' } } },
-    ) as { id: string; canEdit: boolean }[];
+    )) as { id: string; canEdit: boolean }[];
 
-    const asStranger = await run(
+    const asStranger = (await run(
       { address: 'list', op: 'list' },
-      { ...Invocation.empty, state: { user: { id: 'u9', name: 'Quelqu\'un' } } },
-    ) as { id: string; canEdit: boolean }[];
+      { ...Invocation.empty, state: { user: { id: 'u9', name: "Quelqu'un" } } },
+    )) as { id: string; canEdit: boolean }[];
 
     expect(asOwner.map((l) => l.canEdit)).toEqual([true, false]);
     expect(asStranger.map((l) => l.canEdit)).toEqual([false, false]);
@@ -56,7 +62,9 @@ describe('a computed field sees the reader', () => {
   it('answers for nobody when nobody is asking', async () => {
     await using mounted = await app();
     const run = createLocalRunner(mounted);
-    const out = await run({ address: 'list', op: 'list' }, Invocation.empty) as { canEdit: boolean }[];
+    const out = (await run({ address: 'list', op: 'list' }, Invocation.empty)) as {
+      canEdit: boolean;
+    }[];
 
     expect(out.map((l) => l.canEdit)).toEqual([false, false]);
   });

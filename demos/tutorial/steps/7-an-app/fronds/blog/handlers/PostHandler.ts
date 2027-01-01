@@ -1,10 +1,19 @@
-import { Crud, type Emit, type Repository, NotFoundError, ConflictError } from '@fougere/core';
+import {
+  Crud,
+  type Emit,
+  type Repository,
+  NotFoundError,
+  ConflictError,
+} from '@fougere/core';
 import Post from '../entities/Post.js';
 import type PostPublished from '../entities/PostPublished.js';
 import type { Primary } from '@fougere/schema';
 
 export default class PostHandler extends Crud<Post> {
-  constructor(repository: Repository<Post>, private published: Emit<PostPublished>) {
+  constructor(
+    repository: Repository<Post>,
+    private published: Emit<PostPublished>,
+  ) {
     super(repository);
   }
 

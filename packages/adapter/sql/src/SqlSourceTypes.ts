@@ -12,11 +12,12 @@ const SQLITE = Format.object('source/sqlite')
   .needs('type', 'path')
   .closed();
 
-const server = <Name extends 'pg' | 'mysql' | 'mssql'>(name: Name) => Format.object(`source/${name}`)
-  .key('type', Format.tokens([name]))
-  .key('url', Format.text)
-  .needs('type', 'url')
-  .closed();
+const server = <Name extends 'pg' | 'mysql' | 'mssql'>(name: Name) =>
+  Format.object(`source/${name}`)
+    .key('type', Format.tokens([name]))
+    .key('url', Format.text)
+    .needs('type', 'url')
+    .closed();
 
 const PG = server('pg');
 const MYSQL = server('mysql');
@@ -43,14 +44,23 @@ const isBun = 'Bun' in globalThis;
 Sources.register('sqlite', {
   format: SQLITE,
   open: (entry) => createSqliteSource({ path: entry.path }),
-  ...(isBun ? {} : { check: (directories) => new Driver(dialects.sqlite, directories[0]).check(directories) }),
+  ...(isBun
+    ? {}
+    : {
+        check: (directories) =>
+          new Driver(dialects.sqlite, directories[0]).check(directories),
+      }),
 });
-for (const [name, format] of [['pg', PG], ['mysql', MYSQL], ['mssql', MSSQL]] as const) {
+for (const [name, format] of [
+  ['pg', PG],
+  ['mysql', MYSQL],
+  ['mssql', MSSQL],
+] as const) {
   Sources.register(name, {
     format,
-    open: (entry: { url: string }) => createKyselySource(dialects[name].open(entry.url), name),
+    open: (entry: { url: string }) =>
+      createKyselySource(dialects[name].open(entry.url), name),
     check: (directories) => new Driver(dialects[name], directories[0]).check(directories),
   });
 }
 Sources.register('d1', { format: D1, open: (entry) => createD1Source(entry.binding) });
-

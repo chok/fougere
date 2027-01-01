@@ -1,16 +1,31 @@
-import { date, immutable, InputValidator, number, oneOf, optional, readOnly, text, updated, entity } from '../src/index.js';
+import {
+  date,
+  immutable,
+  InputValidator,
+  number,
+  oneOf,
+  optional,
+  readOnly,
+  text,
+  updated,
+  entity,
+} from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 
 // Locks the 5 tricky paths of the native validator (no zod underneath anymore).
 describe('validation — edge cases', () => {
   it('coerces a date-string to a Date in the output', () => {
-    const r = new InputValidator({ when: date() }).validate({ when: '2026-05-29T10:00:00Z' });
+    const r = new InputValidator({ when: date() }).validate({
+      when: '2026-05-29T10:00:00Z',
+    });
     expect(r.success).toBe(true);
     if (r.success) expect(r.data.when).toBeInstanceOf(Date);
   });
 
   it('rejects an invalid date-string', () => {
-    expect(new InputValidator({ when: date() }).validate({ when: 'not-a-date' }).success).toBe(false);
+    expect(
+      new InputValidator({ when: date() }).validate({ when: 'not-a-date' }).success,
+    ).toBe(false);
   });
 
   it('passes a Date instance through unchanged', () => {
@@ -31,7 +46,9 @@ describe('validation — edge cases', () => {
   });
 
   it('treats empty string as present (fails min, passes without min)', () => {
-    expect(new InputValidator({ t: text({ min: 1 }) }).validate({ t: '' }).success).toBe(false);
+    expect(new InputValidator({ t: text({ min: 1 }) }).validate({ t: '' }).success).toBe(
+      false,
+    );
     expect(new InputValidator({ t: text() }).validate({ t: '' }).success).toBe(true);
   });
 
@@ -41,11 +58,11 @@ describe('validation — edge cases', () => {
     const absent = validator.validate({});
     expect(absent.success).toBe(true);
     if (absent.success) expect('t' in absent.data).toBe(false); // absence ≈ null: omitted, DB defaults it
-    expect(validator.validate({ t: null }).success).toBe(true);  // explicit null still allowed
+    expect(validator.validate({ t: null }).success).toBe(true); // explicit null still allowed
     expect(validator.validate({ t: 'x' }).success).toBe(true);
   });
 
-  it("updated(): absence is legal in create and patch — storage stamps, not validation", () => {
+  it('updated(): absence is legal in create and patch — storage stamps, not validation', () => {
     const fields = { title: text(), updatedAt: updated() };
     const create = new InputValidator(fields).validate({ title: 'x' });
     expect(create.success).toBe(true);
@@ -57,11 +74,14 @@ describe('validation — edge cases', () => {
 
   it("immutable(): re-supplied in a patch → 'Immutable'; create accepts; absent patch untouched", () => {
     const fields = { slug: immutable(text()), title: text() };
-    expect(new InputValidator(fields).validate({ slug: 'a', title: 'x' }).success).toBe(true); // create
+    expect(new InputValidator(fields).validate({ slug: 'a', title: 'x' }).success).toBe(
+      true,
+    ); // create
     const validator = new InputValidator(fields, { patch: true });
     const patch = validator.validate({ slug: 'b' });
     expect(patch.success).toBe(false);
-    if (!patch.success) expect(patch.errors[0]).toEqual({ path: ['slug'], message: 'Immutable' });
+    if (!patch.success)
+      expect(patch.errors[0]).toEqual({ path: ['slug'], message: 'Immutable' });
     expect(validator.validate({ title: 'y' }).success).toBe(true);
   });
 
@@ -85,11 +105,15 @@ describe('validation — edge cases', () => {
   });
 
   it('readOnly(oneOf) — a server-owned enum: supplied in create or patch is an error', () => {
-    const fields = { status: readOnly(oneOf('draft', 'published', { default: 'draft' })) };
+    const fields = {
+      status: readOnly(oneOf('draft', 'published', { default: 'draft' })),
+    };
     expect(new InputValidator(fields).validate({}).success).toBe(true);
     const create = new InputValidator(fields).validate({ status: 'published' });
     expect(create.success).toBe(false);
-    const patch = new InputValidator(fields, { patch: true }).validate({ status: 'published' });
+    const patch = new InputValidator(fields, { patch: true }).validate({
+      status: 'published',
+    });
     expect(patch.success).toBe(false);
   });
 
@@ -98,10 +122,12 @@ describe('validation — edge cases', () => {
     const createValidator = new InputValidator(fields);
     const create = createValidator.validate({ title: 'x', status: 'published' });
     expect(create.success).toBe(false);
-    if (!create.success) expect(create.errors[0]).toEqual({ path: ['status'], message: 'Unknown field' });
+    if (!create.success)
+      expect(create.errors[0]).toEqual({ path: ['status'], message: 'Unknown field' });
     const patch = new InputValidator(fields, { patch: true }).validate({ titel: 'typo' });
     expect(patch.success).toBe(false);
-    if (!patch.success) expect(patch.errors[0]).toEqual({ path: ['titel'], message: 'Unknown field' });
+    if (!patch.success)
+      expect(patch.errors[0]).toEqual({ path: ['titel'], message: 'Unknown field' });
     expect(createValidator.validate({ title: 'x' }).success).toBe(true);
   });
 
@@ -110,7 +136,8 @@ describe('validation — edge cases', () => {
     for (const key of ['constructor', 'toString', '__proto__']) {
       const result = new InputValidator(fields).validate({ title: 'x', [key]: 'x' });
       expect(result.success).toBe(false);
-      if (!result.success) expect(result.errors[0]).toEqual({ path: [key], message: 'Unknown field' });
+      if (!result.success)
+        expect(result.errors[0]).toEqual({ path: [key], message: 'Unknown field' });
     }
   });
 });
@@ -120,7 +147,10 @@ describe('a list where a row is expected', () => {
     const Note = entity({ label: optional(text()) });
 
     for (const input of [[], [{ label: 'a' }]]) {
-      expect(Note.validate(input)).toEqual({ success: false, errors: [{ path: [], message: 'Expected an object' }] });
+      expect(Note.validate(input)).toEqual({
+        success: false,
+        errors: [{ path: [], message: 'Expected an object' }],
+      });
     }
   });
 });

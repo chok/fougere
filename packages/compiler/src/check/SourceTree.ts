@@ -18,7 +18,11 @@ export class SourceTree {
     const imports: { filePath: string; specifier: string }[] = [];
     for (const filePath of await this.filesUnder(this.directory)) {
       const text = await readFile(filePath, 'utf8').catch(() => '');
-      imports.push(...ts.preProcessFile(text, true, true).importedFiles.map(({ fileName }) => ({ filePath, specifier: fileName })));
+      imports.push(
+        ...ts
+          .preProcessFile(text, true, true)
+          .importedFiles.map(({ fileName }) => ({ filePath, specifier: fileName })),
+      );
     }
 
     return imports;
@@ -26,14 +30,18 @@ export class SourceTree {
 
   private async filesUnder(directory: string): Promise<string[]> {
     const entries = await readdir(directory, { withFileTypes: true }).catch(() => []);
-    const files = await Promise.all(entries
-      .filter(({ name }) => name !== 'node_modules' && !name.startsWith('.'))
-      .map(async (entry) => {
-        const path = join(directory, entry.name);
-        if (entry.isDirectory()) return this.filesUnder(path);
+    const files = await Promise.all(
+      entries
+        .filter(({ name }) => name !== 'node_modules' && !name.startsWith('.'))
+        .map(async (entry) => {
+          const path = join(directory, entry.name);
+          if (entry.isDirectory()) return this.filesUnder(path);
 
-        return entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts') ? [path] : [];
-      }));
+          return entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')
+            ? [path]
+            : [];
+        }),
+    );
 
     return files.flat();
   }

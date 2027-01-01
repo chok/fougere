@@ -1,11 +1,20 @@
-import { Call, NotFoundError, Repository, RouteAddress, type Storage } from '@fougere/core';
+import {
+  Call,
+  NotFoundError,
+  Repository,
+  RouteAddress,
+  type Storage,
+} from '@fougere/core';
 import Later from './Later.js';
 
 /** The calls waiting for their hour, and the take that says one process is making them. */
 export default class LaterRepository extends Repository<Later> {
   private static readonly TAKE_MS = 30_000;
 
-  constructor(storage: Storage<Later>, private now: () => number = Date.now) {
+  constructor(
+    storage: Storage<Later>,
+    private now: () => number = Date.now,
+  ) {
     super(storage);
   }
 
@@ -35,7 +44,9 @@ export default class LaterRepository extends Repository<Later> {
       await this.storages[0].update(id, ({ takenUntil }) => {
         answer = (takenUntil ?? 0) > this.now() ? 'busy' : 'taken';
 
-        return answer === 'taken' ? { takenUntil: this.now() + LaterRepository.TAKE_MS } : {};
+        return answer === 'taken'
+          ? { takenUntil: this.now() + LaterRepository.TAKE_MS }
+          : {};
       });
     } catch (refusal) {
       if (!(refusal instanceof NotFoundError)) throw refusal;

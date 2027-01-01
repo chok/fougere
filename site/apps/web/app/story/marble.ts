@@ -1,8 +1,19 @@
 import fragment from './marble.frag?raw';
 
-const VERTEX = 'attribute vec2 corner; void main() { gl_Position = vec4(corner, 0., 1.); }';
+const VERTEX =
+  'attribute vec2 corner; void main() { gl_Position = vec4(corner, 0., 1.); }';
 
-const UNIFORMS = ['uResolution', 'uUnit', 'uTime', 'uCenter', 'uAppear', 'uSchema', 'uFusion', 'uGlobe', 'uSplit'] as const;
+const UNIFORMS = [
+  'uResolution',
+  'uUnit',
+  'uTime',
+  'uCenter',
+  'uAppear',
+  'uSchema',
+  'uFusion',
+  'uGlobe',
+  'uSplit',
+] as const;
 
 export interface MarbleState {
   unit: number;
@@ -16,31 +27,48 @@ export interface MarbleState {
 }
 
 export default class Marble {
-  private readonly uniforms: Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
+  private readonly uniforms: Record<
+    (typeof UNIFORMS)[number],
+    WebGLUniformLocation | null
+  >;
 
   private constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly gl: WebGLRenderingContext,
     program: WebGLProgram,
   ) {
-    this.uniforms = Object.fromEntries(UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)])) as Marble['uniforms'];
+    this.uniforms = Object.fromEntries(
+      UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
+    ) as Marble['uniforms'];
   }
 
   static on(canvas: HTMLCanvasElement): Marble | undefined {
-    const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false, alpha: true });
+    const gl = canvas.getContext('webgl', {
+      antialias: false,
+      premultipliedAlpha: false,
+      alpha: true,
+    });
     if (!gl) return undefined;
     const program = gl.createProgram()!;
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, VERTEX],
+      [gl.FRAGMENT_SHADER, fragment],
+    ] as const) {
       const shader = gl.createShader(type)!;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'marble shader');
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw new Error(gl.getShaderInfoLog(shader) ?? 'marble shader');
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
     const corner = gl.getAttribLocation(program, 'corner');
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);

@@ -21,10 +21,15 @@ describe('an inferred input beside a collected entity', () => {
     const scan = await scanProject(root);
     const operations = scan.fronds[0].handlers[0].operations;
 
-    expect(scan.diagnostics.filter((d) => d.code === 'input-contract-ambiguous')).toEqual([]);
+    expect(scan.diagnostics.filter((d) => d.code === 'input-contract-ambiguous')).toEqual(
+      [],
+    );
     expect(operations.get('bodyFirst')?.input?.getFields()).toHaveProperty('title');
     expect(operations.get('collectorFirst')?.input?.getFields()).toHaveProperty('title');
-    await using app = await createApp({ ...(await scannedAppOptions(root)), extensions: [session] });
+    await using app = await createApp({
+      ...(await scannedAppOptions(root)),
+      extensions: [session],
+    });
 
     const out = await createLocalRunner(app)(
       { address: 'post', op: 'bodyFirst' },
@@ -35,7 +40,10 @@ describe('an inferred input beside a collected entity', () => {
   });
 
   it('validates the same input the same way when the collected parameter is first', async () => {
-    await using app = await createApp({ ...(await scannedAppOptions(root)), extensions: [session] });
+    await using app = await createApp({
+      ...(await scannedAppOptions(root)),
+      extensions: [session],
+    });
 
     const out = await createLocalRunner(app)(
       { address: 'post', op: 'collectorFirst' },
@@ -46,7 +54,10 @@ describe('an inferred input beside a collected entity', () => {
   });
 
   it('creates the collected entity from what the request sends, never from who calls', async () => {
-    await using app = await createApp({ ...(await scannedAppOptions(root)), extensions: [session] });
+    await using app = await createApp({
+      ...(await scannedAppOptions(root)),
+      extensions: [session],
+    });
     const sent = { email: 'bob@example.com', role: 'reader' };
 
     const out = await createLocalRunner(app)(

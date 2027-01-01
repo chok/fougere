@@ -17,7 +17,6 @@ import { AppClass } from '../src/prefab/AppClass.js';
 import type { StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
-
 const rows = [{ id: 'r1', db: 91, at: 'now' }];
 
 function makeStorage() {
@@ -43,7 +42,9 @@ describe('Repository<Entity>', () => {
     class Thing extends entity({ id: primary() }) {}
     class ThingRepository extends Repository<Thing> {}
 
-    expect(new AppClass({ ctor: ThingRepository, deps: ['Storage<Thing>'] }).entities).toEqual(['Thing']);
+    expect(
+      new AppClass({ ctor: ThingRepository, deps: ['Storage<Thing>'] }).entities,
+    ).toEqual(['Thing']);
     expect(new AppClass({ ctor: Thing, deps: ['Storage<Thing>'] }).entities).toEqual([]);
   });
 
@@ -59,8 +60,18 @@ describe('Repository<Entity>', () => {
 
     // The declared form and the default answer the same names: that is what makes a
     // handler read `this.things.list()` whether or not anyone wrote the file.
-    for (const gesture of ['list', 'findById', 'findBy', 'create', 'update', 'delete', 'upsert']) {
-      expect(typeof (repo as unknown as Record<string, unknown>)[gesture]).toBe('function');
+    for (const gesture of [
+      'list',
+      'findById',
+      'findBy',
+      'create',
+      'update',
+      'delete',
+      'upsert',
+    ]) {
+      expect(typeof (repo as unknown as Record<string, unknown>)[gesture]).toBe(
+        'function',
+      );
     }
     expect(await repo.list()).toEqual(rows);
   });
@@ -69,7 +80,10 @@ describe('Repository<Entity>', () => {
 describe('the declared one wins, the default is always there', () => {
   it('resolves a repository nobody wrote — it is the port itself', async () => {
     await using app = await createApp({ fronds, storageFactory });
-    const out = await createLocalRunner(app)({ address: 'node', op: 'all' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'node', op: 'all' },
+      Invocation.empty,
+    );
 
     // NodeHandler asked for `NodeRepository`, no such file exists, and the call answered — as a
     // page, the envelope a page crosses in.
@@ -78,7 +92,10 @@ describe('the declared one wins, the default is always there', () => {
 
   it('uses the written one when there is one', async () => {
     await using app = await createApp({ fronds, storageFactory });
-    const out = await createLocalRunner(app)({ address: 'reading', op: 'loud' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'reading', op: 'loud' },
+      Invocation.empty,
+    );
 
     // `loud()` exists on no storage — answering it proves the declared class was injected.
     expect(out).toEqual(rows);

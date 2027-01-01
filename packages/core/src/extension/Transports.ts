@@ -26,9 +26,15 @@ class TransportRegistry extends Registry<TransportType> {
     try {
       return new URL(address);
     } catch {
-      return new ConfigEntry(path).refuse('address-invalid', `'${address}' is not an address — write it with its scheme, as in 'http://127.0.0.1:4100'.`);
+      return new ConfigEntry(path).refuse(
+        'address-invalid',
+        `'${address}' is not an address — write it with its scheme, as in 'http://127.0.0.1:4100'.`,
+      );
     }
   }
 }
 
-export const Transports = new TransportRegistry('transport', 'import the package that provides it');
+export const Transports = new TransportRegistry(
+  'transport',
+  'import the package that provides it',
+);

@@ -3,9 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { createMemorySource } from '../src/index.js';
 
-const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T => Object.defineProperty(ctor, 'name', { value: 'Author' });
-const BlogAuthor = named(class extends entity({ id: primary(), name: text(), pen: text() }) {});
-const ShopAuthor = named(class extends entity({ id: primary(), name: text(), vat: text() }) {});
+const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T =>
+  Object.defineProperty(ctor, 'name', { value: 'Author' });
+const BlogAuthor = named(
+  class extends entity({ id: primary(), name: text(), pen: text() }) {},
+);
+const ShopAuthor = named(
+  class extends entity({ id: primary(), name: text(), vat: text() }) {},
+);
 
 describe('one memory source, two views of Author', () => {
   it('shares the rows by name, and answers each view its own fields', async () => {

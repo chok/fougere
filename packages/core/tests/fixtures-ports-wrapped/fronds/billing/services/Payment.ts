@@ -1,4 +1,7 @@
-export interface Charge { provider: string; amountCents: number }
+export interface Charge {
+  provider: string;
+  amountCents: number;
+}
 
 /**
  * The port. It names no provider, which is the whole point — and it is `abstract`,

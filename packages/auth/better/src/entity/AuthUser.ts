@@ -1,4 +1,13 @@
-import { bool, created, entity, optional, primary, text, unique, updated } from '@fougere/schema';
+import {
+  bool,
+  created,
+  entity,
+  optional,
+  primary,
+  text,
+  unique,
+  updated,
+} from '@fougere/schema';
 
 class User extends entity({
   id: primary(),

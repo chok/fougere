@@ -24,7 +24,9 @@ describe('Registry', () => {
     point.register('ulid', ulid);
 
     expect(() => point.register('ulid', other)).toThrow(RegistryError);
-    expect(() => point.register('ulid', other)).toThrow(/The generator 'ulid' is registered twice/);
+    expect(() => point.register('ulid', other)).toThrow(
+      /The generator 'ulid' is registered twice/,
+    );
     expect(point.resolve('ulid')).toBe(ulid);
   });
 
@@ -49,23 +51,42 @@ describe('Registry', () => {
   });
 
   it('keeps the order answers came in', () => {
-    const point = new Registry<number>('source', undefined, [['fact', 1], ['pipe', 2]]);
+    const point = new Registry<number>('source', undefined, [
+      ['fact', 1],
+      ['pipe', 2],
+    ]);
     point.register('collector', 3);
 
     expect(point.names).toEqual(['fact', 'pipe', 'collector']);
   });
 
   it('names what the process answers when a name answers nothing', () => {
-    const point = new Registry<number>('source type', 'import the adapter that answers it', [['sqlite', 1]]);
+    const point = new Registry<number>(
+      'source type',
+      'import the adapter that answers it',
+      [['sqlite', 1]],
+    );
 
-    expect(() => point.resolve('redis'))
-      .toThrow("Unknown source type 'redis'. Known: sqlite. To add one, import the adapter that answers it.");
+    expect(() => point.resolve('redis')).toThrow(
+      "Unknown source type 'redis'. Known: sqlite. To add one, import the adapter that answers it.",
+    );
   });
 });
 
 describe('the entries a registry starts with', () => {
   it('follow the rule of those that come after: one answer per name', () => {
-    expect(() => new Registry('source', undefined, [['sqlite', 1], ['sqlite', 2]])).toThrow(/registered twice/);
-    expect(new Registry('source', undefined, [['sqlite', 1], ['sqlite', 1]]).names).toEqual(['sqlite']);
+    expect(
+      () =>
+        new Registry('source', undefined, [
+          ['sqlite', 1],
+          ['sqlite', 2],
+        ]),
+    ).toThrow(/registered twice/);
+    expect(
+      new Registry('source', undefined, [
+        ['sqlite', 1],
+        ['sqlite', 1],
+      ]).names,
+    ).toEqual(['sqlite']);
   });
 });

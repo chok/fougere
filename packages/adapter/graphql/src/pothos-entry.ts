@@ -18,6 +18,9 @@ export function registerInput(builder: PothosBuilder, config: InputConfig): any 
 }
 
 /** Register a handler's GraphQL operations from its signatures. */
-export function registerOperations(builder: PothosBuilder, config: OperationsConfig): void {
+export function registerOperations(
+  builder: PothosBuilder,
+  config: OperationsConfig,
+): void {
   new HandlerOperations(SchemaDraft.for(builder), config).register();
 }

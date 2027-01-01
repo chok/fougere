@@ -41,7 +41,10 @@ useSeoMeta({ title: () => `${t('blog.form.editTitle')} — Fougere` });
 
 <template>
   <div class="max-w-2xl mx-auto px-6 py-12">
-    <NuxtLink :to="localePath('/blog/drafts')" class="flex items-center gap-2 text-sm text-muted hover:text-highlighted">
+    <NuxtLink
+      :to="localePath('/blog/drafts')"
+      class="flex items-center gap-2 text-sm text-muted hover:text-highlighted"
+    >
       <UIcon name="i-lucide-arrow-left" class="size-4" />
       {{ $t('blog.drafts.title') }}
     </NuxtLink>
@@ -62,21 +65,41 @@ useSeoMeta({ title: () => `${t('blog.form.editTitle')} — Fougere` });
           <UInput v-model="values.title as string" class="w-full" />
         </UFormField>
 
-        <UFormField :label="$t('blog.form.fieldSlug')" :help="$t('blog.form.slugHelp')" :error="errors.slug">
+        <UFormField
+          :label="$t('blog.form.fieldSlug')"
+          :help="$t('blog.form.slugHelp')"
+          :error="errors.slug"
+        >
           <UInput v-model="values.slug as string" class="w-full font-mono" />
         </UFormField>
 
-        <UFormField :label="$t('blog.form.fieldSummary')" :help="$t('blog.form.summaryHelp')" :error="errors.summary">
+        <UFormField
+          :label="$t('blog.form.fieldSummary')"
+          :help="$t('blog.form.summaryHelp')"
+          :error="errors.summary"
+        >
           <UTextarea v-model="values.summary as string" :rows="2" class="w-full" />
         </UFormField>
 
-        <UFormField :label="$t('blog.form.fieldBody')" :help="$t('blog.form.bodyHelp')" :error="errors.body">
-          <UTextarea v-model="values.body as string" :rows="12" class="w-full font-mono" />
+        <UFormField
+          :label="$t('blog.form.fieldBody')"
+          :help="$t('blog.form.bodyHelp')"
+          :error="errors.body"
+        >
+          <UTextarea
+            v-model="values.body as string"
+            :rows="12"
+            class="w-full font-mono"
+          />
         </UFormField>
 
         <p v-if="error" class="text-sm text-error">{{ error.message }}</p>
-        <p v-if="publish.error.value" class="text-sm text-error">{{ publish.error.value.message }}</p>
-        <p v-if="remove.error.value" class="text-sm text-error">{{ remove.error.value.message }}</p>
+        <p v-if="publish.error.value" class="text-sm text-error">
+          {{ publish.error.value.message }}
+        </p>
+        <p v-if="remove.error.value" class="text-sm text-error">
+          {{ remove.error.value.message }}
+        </p>
         <p v-if="saved" class="text-sm text-success">{{ $t('blog.form.saved') }}</p>
 
         <div class="flex items-center gap-2 pt-2">

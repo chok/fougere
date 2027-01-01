@@ -14,11 +14,19 @@ import { fileURLToPath } from 'node:url';
 
 const [name, port] = process.argv.slice(2);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
-ProjectFile.loader = (filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>;
+const jiti = createJiti(import.meta.url, {
+  interopDefault: false,
+  alias: await new Project(root).aliases(),
+});
+ProjectFile.loader = (filePath) =>
+  jiti.import(filePath) as Promise<Record<string, unknown>>;
 
 const app = await createApp(await appOptionsOf(root, { only: [name!] }));
 const receiver = await serve(createLocalRunner(app), { port: Number(port) });
 
 console.log(`  ${name} on :${port} — it answers, and knows nobody who asks`);
-process.on('SIGINT', async () => { await receiver.close(); await app.dispose(); process.exit(0); });
+process.on('SIGINT', async () => {
+  await receiver.close();
+  await app.dispose();
+  process.exit(0);
+});

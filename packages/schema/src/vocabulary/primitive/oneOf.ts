@@ -27,7 +27,8 @@ export function oneOf<const T extends Values>(
   const shape = Shapes.choice(values);
   if (!shape)
     throw new SchemaError(
-      'oneOf() takes strings or numbers, then an optional object of options', { received: items },
+      'oneOf() takes strings or numbers, then an optional object of options',
+      { received: items },
     );
 
   return Field.create(opts, (options) => ({ shape, options }));

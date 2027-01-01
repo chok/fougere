@@ -42,19 +42,29 @@ async function main() {
   // The envelope — same wire as process-to-process, and the surface `fougere sync`
   // reads (rpc.discover).
   const runner = createLocalRunner(app);
-  hono.post('/_fougere/call', async (c) => c.json(await handleRpc(runner, await c.req.json()) as never));
+  hono.post('/_fougere/call', async (c) =>
+    c.json((await handleRpc(runner, await c.req.json())) as never),
+  );
 
   // Seed some data
   const postHandler = app.resolve<Record<string, Function>>('Facade<PostHandler>');
-  await postHandler.create!({ title: 'Hello from remote blog', body: 'This post lives on a separate server.', views: 0 });
+  await postHandler.create!({
+    title: 'Hello from remote blog',
+    body: 'This post lives on a separate server.',
+    views: 0,
+  });
   await postHandler.create!({ title: 'Second post', body: 'Another one.', views: 42 });
 
   serve({ fetch: hono.fetch, port: PORT }, () => {
     console.log('');
     console.log('  \x1b[32m\uD83C\uDF3F fougere\x1b[0m  remote-blog');
     console.log('');
-    console.log(`  \x1b[2m\u279C\x1b[0m  REST     http://localhost:${PORT}/api/blog/posts`);
-    console.log(`  \x1b[2m\u279C\x1b[0m  Call     http://localhost:${PORT}/_fougere/call  (rpc.discover)`);
+    console.log(
+      `  \x1b[2m\u279C\x1b[0m  REST     http://localhost:${PORT}/api/blog/posts`,
+    );
+    console.log(
+      `  \x1b[2m\u279C\x1b[0m  Call     http://localhost:${PORT}/_fougere/call  (rpc.discover)`,
+    );
     console.log('');
   });
 }

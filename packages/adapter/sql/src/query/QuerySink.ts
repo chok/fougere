@@ -28,7 +28,11 @@ export class QueryLog {
       at: Date.now(),
     };
     for (const sink of QueryLog.sinks) {
-      try { sink(event); } catch { /* observational */ }
+      try {
+        sink(event);
+      } catch {
+        /* observational */
+      }
     }
   };
 }

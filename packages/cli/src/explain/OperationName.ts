@@ -14,8 +14,12 @@ export class OperationName {
   private readonly surface?: string;
 
   constructor(readonly typed: string) {
-    const [, qualifiers = '', address = '', operation = ''] = /^((?:[^/]+\/){0,2})([^/]+)\.([^./]+)$/.exec(typed) ?? [];
-    if (!operation) throw new Error(`'${typed}' names no operation. Write post.publish, blog/post.publish or blog/public/post.publish.`);
+    const [, qualifiers = '', address = '', operation = ''] =
+      /^((?:[^/]+\/){0,2})([^/]+)\.([^./]+)$/.exec(typed) ?? [];
+    if (!operation)
+      throw new Error(
+        `'${typed}' names no operation. Write post.publish, blog/post.publish or blog/public/post.publish.`,
+      );
 
     [this.frond, this.surface] = qualifiers.split('/').filter(Boolean);
     this.address = Key.address(address);
@@ -23,9 +27,11 @@ export class OperationName {
   }
 
   names({ handler, name, frond, exposure }: EffectiveOperation): boolean {
-    return handler.address.toLowerCase() === this.address.toLowerCase()
-      && name === this.operation
-      && (!this.frond || frond === this.frond)
-      && (!this.surface || exposure.surfaces.includes(this.surface));
+    return (
+      handler.address.toLowerCase() === this.address.toLowerCase() &&
+      name === this.operation &&
+      (!this.frond || frond === this.frond) &&
+      (!this.surface || exposure.surfaces.includes(this.surface))
+    );
   }
 }

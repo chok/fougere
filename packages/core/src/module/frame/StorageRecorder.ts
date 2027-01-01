@@ -42,7 +42,9 @@ export class StorageRecorder {
   private recordCreate(base: Storage, recorded: Storage, key: string): void {
     const created = (self: unknown, row: Row) => {
       const id = String(row[key]);
-      this.journal.record(`create ${this.entity}#${id}`, () => base.delete.call(self, id));
+      this.journal.record(`create ${this.entity}#${id}`, () =>
+        base.delete.call(self, id),
+      );
     };
 
     recorded.create = async function (...args) {
@@ -66,7 +68,8 @@ export class StorageRecorder {
     recorded.update = async function (...args) {
       const [id, input] = args;
       let patch = typeof input === 'function' ? {} : input;
-      if (typeof input === 'function') args[1] = async (current) => (patch = await input(current));
+      if (typeof input === 'function')
+        args[1] = async (current) => (patch = await input(current));
 
       const before = await base.findById.call(this, id);
       const row = await base.update.apply(this, args);
@@ -82,15 +85,28 @@ export class StorageRecorder {
     recorded.updateByKeys = async function (ids, change, ...rest) {
       const patches = new Map<string, Row>();
       const before = await base.findByKeys.call(this, ids);
-      const rows = await base.updateByKeys.call(this, ids, async (current) => {
-        const patch = await change(current);
-        patches.set(String(current[key]), patch);
+      const rows = await base.updateByKeys.call(
+        this,
+        ids,
+        async (current) => {
+          const patch = await change(current);
+          patches.set(String(current[key]), patch);
 
-        return patch;
-      }, ...rest);
+          return patch;
+        },
+        ...rest,
+      );
       for (const [id, row] of rows) {
         const was = before.get(id);
-        if (was) recorder.recordUpdated(base, this, id, was, Object.keys(patches.get(id) ?? {}), row);
+        if (was)
+          recorder.recordUpdated(
+            base,
+            this,
+            id,
+            was,
+            Object.keys(patches.get(id) ?? {}),
+            row,
+          );
       }
 
       return rows;
@@ -98,20 +114,34 @@ export class StorageRecorder {
   }
 
   /** Puts back the fields an update touched, unless someone else moved them since. */
-  private recordUpdated(base: Storage, self: unknown, id: string, before: Row, touched: readonly string[], written: Row): void {
-    this.journal.record(`update ${this.entity}#${id} (${touched.join(', ')})`, async () => {
-      const current = await base.findById.call(self, id);
-      if (!current) throw new Error(`${this.entity}#${id} is gone`);
+  private recordUpdated(
+    base: Storage,
+    self: unknown,
+    id: string,
+    before: Row,
+    touched: readonly string[],
+    written: Row,
+  ): void {
+    this.journal.record(
+      `update ${this.entity}#${id} (${touched.join(', ')})`,
+      async () => {
+        const current = await base.findById.call(self, id);
+        if (!current) throw new Error(`${this.entity}#${id} is gone`);
 
-      const moved = touched.filter((field) => !dequal(current[field], written[field]));
-      if (moved.length > 0) {
-        throw new Error(
-          `${this.entity}#${id} was changed by someone else since the Transaction wrote it (${moved.join(', ')}), `
-          + 'so it is left as it is',
+        const moved = touched.filter((field) => !dequal(current[field], written[field]));
+        if (moved.length > 0) {
+          throw new Error(
+            `${this.entity}#${id} was changed by someone else since the Transaction wrote it (${moved.join(', ')}), ` +
+              'so it is left as it is',
+          );
+        }
+        await base.update.call(
+          self,
+          id,
+          Object.fromEntries(touched.map((field) => [field, before[field]])),
         );
-      }
-      await base.update.call(self, id, Object.fromEntries(touched.map((field) => [field, before[field]])));
-    });
+      },
+    );
   }
 
   private recordDelete(base: Storage, recorded: Storage): void {
@@ -120,7 +150,10 @@ export class StorageRecorder {
     recorded.delete = async function (id) {
       const before = await base.findById.call(this, id);
       const removed = await base.delete.call(this, id);
-      if (removed && before) recorder.journal.record(`delete ${recorder.entity}#${id}`, () => base.create.call(this, before));
+      if (removed && before)
+        recorder.journal.record(`delete ${recorder.entity}#${id}`, () =>
+          base.create.call(this, before),
+        );
 
       return removed;
     };
@@ -130,10 +163,14 @@ export class StorageRecorder {
     const recorder = this;
 
     recorded.upsert = async function (input, ...rest) {
-      return recorder.upserting(base, this, [input], key, 'upsert', () => base.upsert.call(this, input, ...rest));
+      return recorder.upserting(base, this, [input], key, 'upsert', () =>
+        base.upsert.call(this, input, ...rest),
+      );
     };
     recorded.upsertAll = async function (inputs, ...rest) {
-      return recorder.upserting(base, this, inputs, key, 'upsertAll', () => base.upsertAll.call(this, inputs, ...rest));
+      return recorder.upserting(base, this, inputs, key, 'upsertAll', () =>
+        base.upsertAll.call(this, inputs, ...rest),
+      );
     };
   }
 
@@ -166,8 +203,8 @@ export class StorageRecorder {
     if (!declares(this.schema, 'unique')) return;
 
     throw new Error(
-      `${this.entity}.${operation}() cannot be undone inside a Transaction: ${this.entity} has a unique field besides its key, `
-      + 'and this source has no transactions. Use create() or update() instead, or put the entities in one SQL source.',
+      `${this.entity}.${operation}() cannot be undone inside a Transaction: ${this.entity} has a unique field besides its key, ` +
+        'and this source has no transactions. Use create() or update() instead, or put the entities in one SQL source.',
     );
   }
 }

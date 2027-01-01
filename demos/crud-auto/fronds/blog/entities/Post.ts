@@ -1,5 +1,5 @@
-import { entity, primary, text, ref, created } from "@fougere/schema";
-import Author from "./Author.js";
+import { entity, primary, text, ref, created } from '@fougere/schema';
+import Author from './Author.js';
 
 export default class Post extends entity({
   id: primary(),

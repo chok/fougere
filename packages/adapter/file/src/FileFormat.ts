@@ -7,8 +7,15 @@ export class FileFormat {
   static readonly NAMES = ['json', 'yaml'] as const;
 
   private static readonly all: Readonly<Record<FileFormat['name'], FileFormat>> = {
-    json: new FileFormat('json', ['.json'], JSON.parse, (values) => JSON.stringify(values, null, 2)),
-    yaml: new FileFormat('yaml', ['.yaml', '.yml'], (text) => parseYaml(text) as unknown, (values) => stringifyYaml(values)),
+    json: new FileFormat('json', ['.json'], JSON.parse, (values) =>
+      JSON.stringify(values, null, 2),
+    ),
+    yaml: new FileFormat(
+      'yaml',
+      ['.yaml', '.yml'],
+      (text) => parseYaml(text) as unknown,
+      (values) => stringifyYaml(values),
+    ),
   };
 
   private constructor(
@@ -23,7 +30,9 @@ export class FileFormat {
   }
 
   static for(file: string): FileFormat | undefined {
-    return Object.values(FileFormat.all).find(({ extensions }) => extensions.includes(extname(file)));
+    return Object.values(FileFormat.all).find(({ extensions }) =>
+      extensions.includes(extname(file)),
+    );
   }
 
   /** Every extension a file may have. */

@@ -14,7 +14,10 @@ const here = new URL('.', import.meta.url).pathname;
 
 // 1. The scan, written down as a statement. `.fougere/fronds.generated.ts` is gitignored — it is
 //    regenerable, which is the test that decides whether an artefact belongs in a tree.
-execFileSync('node', [fileURLToPath(import.meta.resolve('@fougere/cli/bin')), 'build'], { cwd: here, stdio: 'inherit' });
+execFileSync('node', [fileURLToPath(import.meta.resolve('@fougere/cli/bin')), 'build'], {
+  cwd: here,
+  stdio: 'inherit',
+});
 
 // 2. The bundle. No condition names the runtime: core asks for `node:async_hooks` and
 //    `node:crypto` when it runs, and a Worker without `nodejs_compat` hands over neither.
@@ -35,9 +38,13 @@ await build({
 // 3. The claim, checked. A builtin that crept back in is a deploy that fails in
 //    production, so it fails here instead.
 const bundle = readFileSync(`${here}dist/worker.mjs`, 'utf8');
-const builtins = [...new Set([...bundle.matchAll(/from *["'](node:[a-z/]+)["']/g)].map((m) => m[1]))];
+const builtins = [
+  ...new Set([...bundle.matchAll(/from *["'](node:[a-z/]+)["']/g)].map((m) => m[1])),
+];
 if (builtins.length > 0) {
-  console.error(`\n  This bundle imports ${builtins.join(', ')} — it will not run without nodejs_compat.\n`);
+  console.error(
+    `\n  This bundle imports ${builtins.join(', ')} — it will not run without nodejs_compat.\n`,
+  );
   process.exit(1);
 }
 console.log('\n  dist/worker.mjs — no node: builtin, no compatibility flag\n');

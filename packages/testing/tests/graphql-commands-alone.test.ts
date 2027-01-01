@@ -6,16 +6,25 @@ import { createApp, frond, type App } from '@fougere/core';
 import { answered } from './web.js';
 
 class DoorHandler {
-  async open(): Promise<boolean> { return true; }
+  async open(): Promise<boolean> {
+    return true;
+  }
 }
 
 it('answers its mutations, and says nothing is read', async () => {
-  await using app = await createApp({
-    fronds: [frond('house', { handlers: [{ ctor: DoorHandler, operations: { open: { params: {}, output: 'boolean' } } }] })],
+  await using app = (await createApp({
+    fronds: [
+      frond('house', {
+        handlers: [
+          { ctor: DoorHandler, operations: { open: { params: {}, output: 'boolean' } } },
+        ],
+      }),
+    ],
     ...createMemorySource(),
     protocols: { graphql: {} },
-  } as never) as App;
-  const ask = async (query: string) => (await answered(app, 'POST', '/graphql', { body: { query } }))!.body;
+  } as never)) as App;
+  const ask = async (query: string) =>
+    (await answered(app, 'POST', '/graphql', { body: { query } }))!.body;
 
   expect(await ask('mutation { open }')).toEqual({ data: { open: true } });
   expect(await ask('{ _empty }')).toEqual({ data: { _empty: null } });

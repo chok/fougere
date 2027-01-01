@@ -10,7 +10,11 @@ import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
  * a donné — et non par une instance globale offerte au premier rang de la composition, où
  * elle se lisait comme la porte ordinaire.
  */
-class Product extends entity({ id: primary(), name: text(), price_cents: number({ integer: true, min: 0 }) }) {}
+class Product extends entity({
+  id: primary(),
+  name: text(),
+  price_cents: number({ integer: true, min: 0 }),
+}) {}
 
 async function app() {
   const setup = createSqliteSource({ path: ':memory:' });
@@ -22,7 +26,7 @@ async function app() {
 }
 
 describe('storage.client', () => {
-  it("rend le client que le storage enveloppe", async () => {
+  it('rend le client que le storage enveloppe', async () => {
     const { storage } = await app();
     expect(storage.client()).toBeDefined();
   });
@@ -45,7 +49,10 @@ describe('storage.client', () => {
     // ne rencontre pas ce juge-là — c'est le contrat de cette porte. Mais la borne est
     // aussi descendue dans le schéma, et la base ne fait de faveur à personne.
     await expect(
-      client.insertInto('products').values({ id: 'x', name: 'A', price_cents: -100 }).execute(),
+      client
+        .insertInto('products')
+        .values({ id: 'x', name: 'A', price_cents: -100 })
+        .execute(),
     ).rejects.toThrow(/CHECK/i);
   });
 

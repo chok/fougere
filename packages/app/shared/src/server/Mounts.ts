@@ -10,7 +10,10 @@ export class Mounts {
   }
 
   /** `undefined` when the request is under none of them, or when they leave it to the others. */
-  async answer(request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
+  async answer(
+    request: Request,
+    state: () => Promise<Record<string, unknown>>,
+  ): Promise<Response | undefined> {
     for (const mount of this.at(new URL(request.url).pathname)) {
       const response = await mount.answer(this.app, request, state);
       if (response) return response;

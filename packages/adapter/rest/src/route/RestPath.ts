@@ -13,7 +13,10 @@ export class RestPath {
 
   /** One path of several parts, whatever slashes each was stated with. */
   static join(...parts: string[]): string {
-    return parts.flatMap(RestPath.partsOf).map((segment) => `/${segment}`).join('');
+    return parts
+      .flatMap(RestPath.partsOf)
+      .map((segment) => `/${segment}`)
+      .join('');
   }
 
   /** The segments of a request path, an empty one kept where it stands: `/posts//publish` is not `/posts/publish`. */
@@ -29,17 +32,29 @@ export class RestPath {
 
   /** Two paths of one pattern answer the same requests. Ex: `/posts/:tag` and `/posts/:id`. */
   get pattern(): string {
-    return this.segments.map((segment) => (RestPath.isParameter(segment) ? ':' : segment)).join('/');
+    return this.segments
+      .map((segment) => (RestPath.isParameter(segment) ? ':' : segment))
+      .join('/');
   }
 
   /** The values a requested path gives to the parameters, or nothing when it is another path. */
   valuesIn(requested: readonly string[]): Record<string, string> | undefined {
-    const isThisOne = requested.length === this.segments.length
-      && this.segments.every((segment, index) => (RestPath.isParameter(segment) ? requested[index] !== '' : segment === requested[index]));
+    const isThisOne =
+      requested.length === this.segments.length &&
+      this.segments.every((segment, index) =>
+        RestPath.isParameter(segment)
+          ? requested[index] !== ''
+          : segment === requested[index],
+      );
     if (!isThisOne) return undefined;
 
-    return Object.fromEntries(this.segments.flatMap((segment, index) =>
-      (RestPath.isParameter(segment) ? [[segment.slice(1), RestPath.decode(requested[index]!)]] : [])));
+    return Object.fromEntries(
+      this.segments.flatMap((segment, index) =>
+        RestPath.isParameter(segment)
+          ? [[segment.slice(1), RestPath.decode(requested[index]!)]]
+          : [],
+      ),
+    );
   }
 
   private static partsOf(path: string): string[] {
@@ -54,7 +69,9 @@ export class RestPath {
     try {
       return decodeURIComponent(segment);
     } catch (cause) {
-      throw new BadRequestError(`'${segment}' is not a valid part of an address.`, { cause });
+      throw new BadRequestError(`'${segment}' is not a valid part of an address.`, {
+        cause,
+      });
     }
   }
 }

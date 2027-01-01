@@ -19,11 +19,12 @@ export function checking(pending?: (app: App) => Promise<readonly string[]>): Ex
 
       throw new BootError({
         code: 'schema-behind',
-        message: `The database is missing ${pendingChanges.length} change(s) from the entities:\n`
-          + pendingChanges.map((line) => `  ${line}`).join('\n')
-          + '\nOn your machine: fougere migrate --latest --apply'
-          + '\nOn a shared database: fougere freeze, then fougere migrate --apply'
-          + `\n${WITHOUT_GLOBAL_INSTALL}`,
+        message:
+          `The database is missing ${pendingChanges.length} change(s) from the entities:\n` +
+          pendingChanges.map((line) => `  ${line}`).join('\n') +
+          '\nOn your machine: fougere migrate --latest --apply' +
+          '\nOn a shared database: fougere freeze, then fougere migrate --apply' +
+          `\n${WITHOUT_GLOBAL_INSTALL}`,
       });
     },
   };

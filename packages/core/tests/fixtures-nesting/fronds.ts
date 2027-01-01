@@ -9,16 +9,32 @@ import Money from './fronds/shop/services/Money.js';
 
 export const blog = frond('blog', {
   entities: [Post],
-  handlers: [{
-    ctor: PostHandler,
-    deps: ['Money'],
-    operations: { quote: op({ cardinality: 'none', description: 'What a post costs, which is a question it should not be able to ask.' }) },
-  }],
+  handlers: [
+    {
+      ctor: PostHandler,
+      deps: ['Money'],
+      operations: {
+        quote: op({
+          cardinality: 'none',
+          description:
+            'What a post costs, which is a question it should not be able to ask.',
+        }),
+      },
+    },
+  ],
 });
 
 export const cart = frond('cart', {
   entities: [Cart],
-  handlers: [{ ctor: CartHandler, deps: ['Money'], operations: { quote: op({ cardinality: 'none', description: 'What the cart costs.' }) } }],
+  handlers: [
+    {
+      ctor: CartHandler,
+      deps: ['Money'],
+      operations: {
+        quote: op({ cardinality: 'none', description: 'What the cart costs.' }),
+      },
+    },
+  ],
 });
 
 export const catalog = frond('catalog', { entities: [Product] });

@@ -92,6 +92,9 @@ export abstract class Module {
 }
 
 /** A module as it is listed: the class one is made of for each app. */
-export interface ModuleType extends Pick<typeof Module, 'keeps' | 'fronds' | 'extension' | 'holds'> {
+export interface ModuleType extends Pick<
+  typeof Module,
+  'keeps' | 'fronds' | 'extension' | 'holds'
+> {
   new (assembly: Assembly): Module;
 }

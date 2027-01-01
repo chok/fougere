@@ -21,29 +21,40 @@ const run = createLocalRunner(app);
 const port = Number(process.env.PORT ?? 4300);
 
 const escape = (value: unknown) =>
-  String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  String(value).replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+  );
 
 /** One input per declared field, and nothing this page decided on its own. */
 function inputFor(field: FormField): string {
   const attrs = Object.entries(field.attrs ?? {})
-    .map(([name, value]) => `${name}="${escape(value)}"`).join(' ');
+    .map(([name, value]) => `${name}="${escape(value)}"`)
+    .join(' ');
   const label = `<label for="${field.name}">${escape(field.label)}</label>`;
 
   if (field.control === 'select') {
-    const options = (field.options ?? []).map((one) => `<option value="${escape(one)}">${escape(one)}</option>`).join('');
+    const options = (field.options ?? [])
+      .map((one) => `<option value="${escape(one)}">${escape(one)}</option>`)
+      .join('');
 
     return `${label}<select id="${field.name}" name="${field.name}" ${attrs}>${options}</select>`;
   }
   // `attrs` porte déjà `type` quand la forme le décide : ne pas le réécrire, sinon la
   // balise en a deux et c'est la page qui a tranché.
-  const type = 'type' in (field.attrs ?? {}) ? ''
-    : ` type="${field.control === 'boolean' ? 'checkbox' : field.control === 'reference' ? 'text' : field.control}"`;
+  const type =
+    'type' in (field.attrs ?? {})
+      ? ''
+      : ` type="${field.control === 'boolean' ? 'checkbox' : field.control === 'reference' ? 'text' : field.control}"`;
 
   return `${label}<input id="${field.name}" name="${field.name}"${type} ${attrs}>`;
 }
 
 async function page(): Promise<string> {
-  const { items } = await run({ address: 'product', op: 'list' }, Invocation.empty) as Page<Product>;
+  const { items } = (await run(
+    { address: 'product', op: 'list' },
+    Invocation.empty,
+  )) as Page<Product>;
   const { fields } = new EntityForm(Product);
 
   return `<!doctype html><meta charset="utf-8"><title>test-gradient</title>
@@ -79,13 +90,20 @@ async function bodyOf(request: AsyncIterable<unknown>): Promise<unknown> {
 }
 
 async function called(body: unknown): Promise<string> {
-  const answered = await answer(app, new Request('http://localhost/_fougere/call', { method: 'POST', body: JSON.stringify(body) }), { state: {} });
+  const answered = await answer(
+    app,
+    new Request('http://localhost/_fougere/call', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+    { state: {} },
+  );
 
   return answered!.text();
 }
 
 createServer(async (request, response) => {
-  if (request.url === '/' ) {
+  if (request.url === '/') {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     response.end(await page());
 
@@ -100,9 +118,18 @@ createServer(async (request, response) => {
   // Ce que fait useFormFor dans un hôte : le texte d'un formulaire, lu selon la forme de
   // l'entité, puis la même porte. `/_fougere/call` reste strict pour un client JSON.
   if (request.method === 'POST' && request.url === '/form/product') {
-    const input = new EntityForm(Product).payload(await bodyOf(request) as Record<string, unknown>);
+    const input = new EntityForm(Product).payload(
+      (await bodyOf(request)) as Record<string, unknown>,
+    );
     response.writeHead(200, { 'content-type': 'application/json' });
-    response.end(await called({ jsonrpc: '2.0', id: 1, method: 'product.create', params: { params: {}, query: {}, input, state: {} } }));
+    response.end(
+      await called({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'product.create',
+        params: { params: {}, query: {}, input, state: {} },
+      }),
+    );
 
     return;
   }

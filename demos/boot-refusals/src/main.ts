@@ -19,22 +19,45 @@ const here = join(import.meta.dirname, '..', 'cases');
 const storageFactory = (() => {
   const rows: Record<string, unknown>[] = [];
   const storage = {
-    async list() { return { items: [...rows], total: rows.length }; },
-    async findById() { return undefined; },
-    async findBy() { return undefined; },
-    async findAllBy() { return []; },
-    async findByKeys() { return new Map(); },
-    async findAllByKeys() { return new Map(); },
+    async list() {
+      return { items: [...rows], total: rows.length };
+    },
+    async findById() {
+      return undefined;
+    },
+    async findBy() {
+      return undefined;
+    },
+    async findAllBy() {
+      return [];
+    },
+    async findByKeys() {
+      return new Map();
+    },
+    async findAllByKeys() {
+      return new Map();
+    },
 
+    async create(input: Record<string, unknown>) {
+      rows.push(input);
 
-
-
-    async create(input: Record<string, unknown>) { rows.push(input); return input; },
-    async upsert(input: Record<string, unknown>) { return input; },
-    async upsertAll() { return 0; },
-    async update(_id: string, input: Record<string, unknown>) { return input; },
-    async delete() { return true; },
-    output() { return storage; },
+      return input;
+    },
+    async upsert(input: Record<string, unknown>) {
+      return input;
+    },
+    async upsertAll() {
+      return 0;
+    },
+    async update(_id: string, input: Record<string, unknown>) {
+      return input;
+    },
+    async delete() {
+      return true;
+    },
+    output() {
+      return storage;
+    },
     client: {},
   };
 
@@ -50,17 +73,51 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { name: 'provider-name-taken', states: 'services/Pricing.ts and services/PricingRate.ts both declare Pricing' },
-  { name: 'port-implemented-twice', states: 'StripePayment and OgonePayment both extend Payment' },
-  { name: 'port-wrapped-twice', states: 'AuditingPayment and LoggingPayment both wrap Payment' },
-  { name: 'port-not-extended', states: "ports: { Payment: 'Absent' } names a class nothing declares", ports: { Payment: 'Absent' } },
-  { name: 'entity-owned-twice', states: 'CatalogRepository and StockRepository both own item' },
-  { name: 'aggregate-storage-reached', states: 'LineHandler asks for LineStorage, which CatalogRepository owns' },
-  { name: 'storage-outside-repository', states: 'ItemHandler asks for ItemStorage instead of ItemRepository' },
-  { name: 'crud-on-owned-entity', states: 'LineHandler extends Crud<Line>, an entity an aggregate owns' },
-  { name: 'frond-key-taken', states: "fronds 'shop' and 'stock' both answer Facade<ItemHandler>" },
-  { name: 'transaction-entity-unknown', states: 'the frame lists LineRepository among its entities, and it is none' },
-  { name: 'output-contract-ambiguous', states: 'AccountHandler answers Account | Receipt, and Account has a writeOnly field' },
+  {
+    name: 'provider-name-taken',
+    states: 'services/Pricing.ts and services/PricingRate.ts both declare Pricing',
+  },
+  {
+    name: 'port-implemented-twice',
+    states: 'StripePayment and OgonePayment both extend Payment',
+  },
+  {
+    name: 'port-wrapped-twice',
+    states: 'AuditingPayment and LoggingPayment both wrap Payment',
+  },
+  {
+    name: 'port-not-extended',
+    states: "ports: { Payment: 'Absent' } names a class nothing declares",
+    ports: { Payment: 'Absent' },
+  },
+  {
+    name: 'entity-owned-twice',
+    states: 'CatalogRepository and StockRepository both own item',
+  },
+  {
+    name: 'aggregate-storage-reached',
+    states: 'LineHandler asks for LineStorage, which CatalogRepository owns',
+  },
+  {
+    name: 'storage-outside-repository',
+    states: 'ItemHandler asks for ItemStorage instead of ItemRepository',
+  },
+  {
+    name: 'crud-on-owned-entity',
+    states: 'LineHandler extends Crud<Line>, an entity an aggregate owns',
+  },
+  {
+    name: 'frond-key-taken',
+    states: "fronds 'shop' and 'stock' both answer Facade<ItemHandler>",
+  },
+  {
+    name: 'transaction-entity-unknown',
+    states: 'the frame lists LineRepository among its entities, and it is none',
+  },
+  {
+    name: 'output-contract-ambiguous',
+    states: 'AccountHandler answers Account | Receipt, and Account has a writeOnly field',
+  },
   { name: 'several-at-once', states: 'three of the rules above, in one project' },
 ];
 
@@ -75,10 +132,17 @@ for (const one of CASES) {
       ...(one.ports ? { config: { ports: one.ports } } : {}),
     });
     await app.dispose();
-    console.log('   → booted. Nothing was refused, which is the bug this case exists to catch.');
+    console.log(
+      '   → booted. Nothing was refused, which is the bug this case exists to catch.',
+    );
   } catch (err) {
     refused += 1;
-    console.log((err as Error).message.split('\n').map((line) => `   ${line}`).join('\n'));
+    console.log(
+      (err as Error).message
+        .split('\n')
+        .map((line) => `   ${line}`)
+        .join('\n'),
+    );
   }
 }
 

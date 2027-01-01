@@ -9,7 +9,8 @@ export class RouteAddress {
   constructor({ address, operation, surface }: RouteAddressInput) {
     this.address = RouteAddress.filled(address, 'address');
     this.operation = RouteAddress.filled(operation, 'operation');
-    this.surface = surface === undefined ? undefined : RouteAddress.filled(surface, 'surface');
+    this.surface =
+      surface === undefined ? undefined : RouteAddress.filled(surface, 'surface');
     Object.freeze(this);
   }
 
@@ -18,7 +19,10 @@ export class RouteAddress {
     const dot = written.indexOf('.');
     if (dot <= 0 || dot === written.length - 1) return undefined;
 
-    return new RouteAddress({ address: written.slice(0, dot), operation: written.slice(dot + 1) });
+    return new RouteAddress({
+      address: written.slice(0, dot),
+      operation: written.slice(dot + 1),
+    });
   }
 
   key(): string {

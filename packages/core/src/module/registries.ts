@@ -10,6 +10,18 @@ import { States } from './state/States.js';
 
 /** Everything Fougere asks by name, which a package or a project adds to. */
 export const registries: readonly Registry<any>[] = [
-  Axes, BindingSources, Boundaries.aliases, Boundaries.decoders, Boundaries.encoders, CardForms, Generators,
-  Markers, Protocols, Sources, States, StringFormats, Transports, Verbs,
+  Axes,
+  BindingSources,
+  Boundaries.aliases,
+  Boundaries.decoders,
+  Boundaries.encoders,
+  CardForms,
+  Generators,
+  Markers,
+  Protocols,
+  Sources,
+  States,
+  StringFormats,
+  Transports,
+  Verbs,
 ];

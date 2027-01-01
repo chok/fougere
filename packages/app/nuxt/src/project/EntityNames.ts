@@ -24,7 +24,11 @@ export class EntityNames {
   }
 
   private all(): string[] {
-    const local = this.project.fronds.scan.fronds.flatMap((frond) => frond.entities.map(({ entityClass }) => (entityClass as unknown as { name: string }).name));
+    const local = this.project.fronds.scan.fronds.flatMap((frond) =>
+      frond.entities.map(
+        ({ entityClass }) => (entityClass as unknown as { name: string }).name,
+      ),
+    );
 
     return [...new Set([...local, ...this.fromRemotes()])];
   }
@@ -37,7 +41,9 @@ export class EntityNames {
       const entities = join(remotes, remote, this.project.conventions.dirs.entities);
       const files = existsSync(entities) ? readdirSync(entities) : [];
 
-      return files.filter((file) => EntityNames.SOURCE.test(file)).map((file) => file.replace(EntityNames.SOURCE, ''));
+      return files
+        .filter((file) => EntityNames.SOURCE.test(file))
+        .map((file) => file.replace(EntityNames.SOURCE, ''));
     });
   }
 
@@ -45,8 +51,8 @@ export class EntityNames {
     if (Object.keys(new Topology(this.project.config).addresses()).length === 0) return;
 
     useLogger('fougere').warn(
-      'fougere: a frond runs elsewhere, and its entity names are unknown here, so the production build may rename them '
-      + `and calls to it would fail. Run \`fougere sync\` to bring its entities into remotes/. ${WITHOUT_GLOBAL_INSTALL}`,
+      'fougere: a frond runs elsewhere, and its entity names are unknown here, so the production build may rename them ' +
+        `and calls to it would fail. Run \`fougere sync\` to bring its entities into remotes/. ${WITHOUT_GLOBAL_INSTALL}`,
     );
   }
 }

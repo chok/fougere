@@ -37,7 +37,8 @@ const jiti = createJiti(import.meta.url, {
   interopDefault: false,
   alias: await new Project(root).aliases(),
 });
-ProjectFile.loader = (filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>;
+ProjectFile.loader = (filePath) =>
+  jiti.import(filePath) as Promise<Record<string, unknown>>;
 
 /**
  * Held in memory — this demo is about what is observed, not about where data lives.
@@ -48,14 +49,27 @@ const PRODUCTS = [
   { id: 'p2', title: 'Moss', stock: 0 },
 ];
 
-const memoryStorage = () => ({
-  async list() { return PRODUCTS.map((p) => ({ ...p })); },
-  async findById(id: string) { return PRODUCTS.find((p) => p.id === id); },
-  async create(input: Record<string, unknown>) { return { id: 'created', ...input }; },
-  async update() { throw new Error('not exercised'); },
-  async delete() { return false; },
-  output() { return this; },
-}) as unknown as Storage;
+const memoryStorage = () =>
+  ({
+    async list() {
+      return PRODUCTS.map((p) => ({ ...p }));
+    },
+    async findById(id: string) {
+      return PRODUCTS.find((p) => p.id === id);
+    },
+    async create(input: Record<string, unknown>) {
+      return { id: 'created', ...input };
+    },
+    async update() {
+      throw new Error('not exercised');
+    },
+    async delete() {
+      return false;
+    },
+    output() {
+      return this;
+    },
+  }) as unknown as Storage;
 
 const stopping: (() => Promise<void>)[] = [];
 
@@ -64,19 +78,50 @@ const stopping: (() => Promise<void>)[] = [];
 // reports neither — and reported once a second, which is what a gauge is. Declared WITH
 // each app, so it is released with it rather than left registered on a dead one.
 let peak = 0;
-const deepest = () => { peak = Math.max(peak, activeCalls()); };
+const deepest = () => {
+  peak = Math.max(peak, activeCalls());
+};
 
 // ── catalog — holds Product, answers about it ───
 // Observing is declared with the app, not wired onto it after the fact — so `dispose()`
 // flushes the telemetry and this file no longer owes a `stop()` it could forget.
-const catalog = await createApp({ name: 'catalog', ...(await appOptionsOf(join(root, 'catalog'))), storageFactory: memoryStorage, extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
+const catalog = await createApp({
+  name: 'catalog',
+  ...(await appOptionsOf(join(root, 'catalog'))),
+  storageFactory: memoryStorage,
+  extensions: [
+    observability({
+      onSpan: deepest,
+      spanPerStatement: process.env.SPAN_PER_STATEMENT === '1',
+    }),
+    log(),
+    calls(),
+  ],
+});
 const catalogReceiver = await serve(createLocalRunner(catalog), { port: CATALOG });
-stopping.push(async () => { await catalogReceiver.close(); await catalog.dispose(); });
+stopping.push(async () => {
+  await catalogReceiver.close();
+  await catalog.dispose();
+});
 
 // ── shipping — a Frond with no entity at all ────
-const shipping = await createApp({ name: 'shipping', ...(await appOptionsOf(join(root, 'shipping'))), extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls()] });
+const shipping = await createApp({
+  name: 'shipping',
+  ...(await appOptionsOf(join(root, 'shipping'))),
+  extensions: [
+    observability({
+      onSpan: deepest,
+      spanPerStatement: process.env.SPAN_PER_STATEMENT === '1',
+    }),
+    log(),
+    calls(),
+  ],
+});
 const shippingReceiver = await serve(createLocalRunner(shipping), { port: SHIPPING });
-stopping.push(async () => { await shippingReceiver.close(); await shipping.dispose(); });
+stopping.push(async () => {
+  await shippingReceiver.close();
+  await shipping.dispose();
+});
 
 // ── shop — owns neither, calls both ─────────────
 // This is the entire topology statement. Comment it out and the same CartHandler runs
@@ -88,10 +133,20 @@ const shop = await createApp({
     catalog: `http://127.0.0.1:${CATALOG}`,
     shipping: `http://127.0.0.1:${SHIPPING}`,
   },
-  extensions: [observability({ onSpan: deepest, spanPerStatement: process.env.SPAN_PER_STATEMENT === '1' }), log(), calls({ panel: 4401 })],
+  extensions: [
+    observability({
+      onSpan: deepest,
+      spanPerStatement: process.env.SPAN_PER_STATEMENT === '1',
+    }),
+    log(),
+    calls({ panel: 4401 }),
+  ],
 });
 const shopReceiver = await serve(createLocalRunner(shop), { port: SHOP });
-stopping.push(async () => { await shopReceiver.close(); await shop.dispose(); });
+stopping.push(async () => {
+  await shopReceiver.close();
+  await shop.dispose();
+});
 
 console.log(`
   catalog   :${CATALOG}   product.list · product.findById · product.reserve

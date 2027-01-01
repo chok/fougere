@@ -17,17 +17,26 @@ class Report {
 }
 
 /** `reads:` is a key `frond.config.ts` states; `frond()` takes none, so the descriptor carries it. */
-const shop = (reads?: string[]): FrondDescriptor[] => [{
-  ...frond('shop', { entities: [Order, Line], providers: [{ ctor: Report, deps: ['Reads'] }] }),
-  ...(reads ? { reads } : {}),
-}];
+const shop = (reads?: string[]): FrondDescriptor[] => [
+  {
+    ...frond('shop', {
+      entities: [Order, Line],
+      providers: [{ ctor: Report, deps: ['Reads'] }],
+    }),
+    ...(reads ? { reads } : {}),
+  },
+];
 
 describe('a frond that declares what it reads', () => {
   const root = shop(['Order', 'Line']);
 
   it('is handed a reader built over the CLASSES it named', async () => {
     const built: unknown[][] = [];
-    const sourcesFactory = vi.fn(async (reads: unknown[]) => { built.push(reads); return { tag: 'reader' }; });
+    const sourcesFactory = vi.fn(async (reads: unknown[]) => {
+      built.push(reads);
+
+      return { tag: 'reader' };
+    });
     const app = await createApp({ fronds: root, sourcesFactory });
 
     expect(sourcesFactory).toHaveBeenCalledTimes(1);
@@ -41,7 +50,10 @@ describe('a frond that declares what it reads', () => {
     // Like an entity's storage: `resolve` reads the root container and finds none there.
     // It has to be per frond, because `reads:` is per frond and the list IS what got
     // attached — a root-wide reader would be one frond's scope handed to every other.
-    const app = await createApp({ fronds: root, sourcesFactory: async () => ({ tag: 'reader' }) });
+    const app = await createApp({
+      fronds: root,
+      sourcesFactory: async () => ({ tag: 'reader' }),
+    });
     expect(() => app.resolve('Reads')).toThrow();
     await app.dispose();
   });
@@ -53,8 +65,9 @@ describe('a frond that declares none', () => {
   it('gets no reader, so a handler asking for one refuses the boot', async () => {
     const sourcesFactory = vi.fn(async () => ({ tag: 'reader' }));
 
-    await expect(createApp({ fronds: root, sourcesFactory }))
-      .rejects.toThrow(/Report asks for Reads/);
+    await expect(createApp({ fronds: root, sourcesFactory })).rejects.toThrow(
+      /Report asks for Reads/,
+    );
     expect(sourcesFactory).not.toHaveBeenCalled();
   });
 });
@@ -81,7 +94,11 @@ describe('a name `reads:` gets wrong', () => {
     const built: unknown[][] = [];
     const app = await createApp({
       fronds: root,
-      sourcesFactory: async (reads: unknown[]) => { built.push(reads); return {}; },
+      sourcesFactory: async (reads: unknown[]) => {
+        built.push(reads);
+
+        return {};
+      },
     });
 
     expect(built[0]!.map((c: any) => c.name)).toEqual(['Order']);
@@ -99,7 +116,11 @@ describe('an entity of ANOTHER frond', () => {
     const built: unknown[][] = [];
     const app = await createApp({
       fronds: root,
-      sourcesFactory: async (reads: unknown[]) => { built.push(reads); return {}; },
+      sourcesFactory: async (reads: unknown[]) => {
+        built.push(reads);
+
+        return {};
+      },
     });
     expect(built[0]!.map((c: any) => c.name).sort()).toEqual(['Book', 'Order']);
     await app.dispose();

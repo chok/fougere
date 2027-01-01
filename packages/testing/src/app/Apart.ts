@@ -1,5 +1,10 @@
 import { createServer } from 'node:net';
-import { createLocalRunner, migrating, type Extension, type Transport } from '@fougere/core';
+import {
+  createLocalRunner,
+  migrating,
+  type Extension,
+  type Transport,
+} from '@fougere/core';
 import { boot } from '@fougere/defaults';
 import { serve } from '@fougere/transport-http';
 import { OutputJudge } from './OutputJudge.js';
@@ -21,14 +26,21 @@ export class Apart {
   /** A port the system has free, for a process whose address the others must know before it starts. */
   static async freePort(): Promise<number> {
     const server = createServer();
-    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
     const { port } = server.address() as { port: number };
-    await new Promise<void>((resolve) => { server.close(() => resolve()); });
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+    });
 
     return port;
   }
 
-  static async start(project: TestProject, { fronds, port, remotes, transport, platform }: ApartOptions): Promise<Apart> {
+  static async start(
+    project: TestProject,
+    { fronds, port, remotes, transport, platform }: ApartOptions,
+  ): Promise<Apart> {
     const storage = project.storage();
     const app = await boot({
       root: project.root,

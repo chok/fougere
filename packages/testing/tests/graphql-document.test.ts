@@ -13,22 +13,37 @@ const app = await testApp({ root: join(import.meta.dirname, 'fixtures-checked') 
 afterAll(() => app.dispose());
 
 const documentOf = (entity: SchemaView, address: string, op: string) =>
-  GraphQLDocument.forField(schemaOf(app) as never, rootFieldOf(app, { address, op })!, entity)!;
+  GraphQLDocument.forField(
+    schemaOf(app) as never,
+    rootFieldOf(app, { address, op })!,
+    entity,
+  )!;
 
 describe('a GraphQL document', () => {
   it('asks the entity its operation answers, whatever another is called', () => {
-    expect(documentOf(Author, 'author', 'list').text()).toBe('query { authors { items { id name } } }');
+    expect(documentOf(Author, 'author', 'list').text()).toBe(
+      'query { authors { items { id name } } }',
+    );
   });
 
   it('asks the fields of an object, and writes a choice as its enum does', () => {
-    const sent = { input: { place: 'home', line: { label: 'Atlas "II"', state: 'out' }, colors: ['red'] } };
+    const sent = {
+      input: {
+        place: 'home',
+        line: { label: 'Atlas "II"', state: 'out' },
+        colors: ['red'],
+      },
+    };
 
-    expect(documentOf(Loan, 'loan', 'create').text(sent))
-      .toBe('mutation { createLoan(input: {place: home, line: {label: "Atlas \\"II\\"", state: "out"}, colors: ["red"]}) { colors id line { label state } place } }');
+    expect(documentOf(Loan, 'loan', 'create').text(sent)).toBe(
+      'mutation { createLoan(input: {place: home, line: {label: "Atlas \\"II\\"", state: "out"}, colors: ["red"]}) { colors id line { label state } place } }',
+    );
   });
 
   it('asks nothing of an operation that answers nothing', () => {
-    expect(documentOf(Visit, 'visit', 'create').text({ input: { reason: null } })).toBe('mutation { createVisit(input: {reason: null}) }');
+    expect(documentOf(Visit, 'visit', 'create').text({ input: { reason: null } })).toBe(
+      'mutation { createVisit(input: {reason: null}) }',
+    );
   });
 
   it('is asked under the root field the schema gives an operation, none where it is not served', () => {
@@ -38,6 +53,8 @@ describe('a GraphQL document', () => {
   });
 
   it('is none for a root field the schema does not have', () => {
-    expect(GraphQLDocument.forField(schemaOf(app) as never, 'nothing', Author)).toBeUndefined();
+    expect(
+      GraphQLDocument.forField(schemaOf(app) as never, 'nothing', Author),
+    ).toBeUndefined();
   });
 });

@@ -1,7 +1,10 @@
 import { ProjectFile } from '@fougere/core/node';
 import { configureFougere, releaseFougere, type FougereServerConfig } from '@fougere/app';
 
-export interface NitroBootOptions extends Pick<FougereServerConfig, 'fronds' | 'vocabulary' | 'app' | 'config'> {
+export interface NitroBootOptions extends Pick<
+  FougereServerConfig,
+  'fronds' | 'vocabulary' | 'app' | 'config'
+> {
   /** What `nuxt.config` says over the config file. */
   overrides?: FougereServerConfig['config'];
   /** The packages and files `fronds:` names, which nothing could import by name once built. */
@@ -25,6 +28,7 @@ export class NitroBoot {
 
   private answerImportsWith(modules: Record<string, Record<string, unknown>>): void {
     const load = ProjectFile.loader;
-    ProjectFile.loader = (id, options) => (id in modules ? Promise.resolve(modules[id]!) : load(id, options));
+    ProjectFile.loader = (id, options) =>
+      id in modules ? Promise.resolve(modules[id]!) : load(id, options);
   }
 }

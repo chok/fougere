@@ -7,7 +7,10 @@ import { configureFougere, useFougereConfig } from '../src/server/boot.js';
 describe('the config of a project started from elsewhere', () => {
   const root = mkdtempSync(join(tmpdir(), 'fougere-root-'));
   const elsewhere = mkdtempSync(join(tmpdir(), 'fougere-elsewhere-'));
-  writeFileSync(join(root, 'fougere.config.mjs'), "export default { sources: { main: { type: 'memory' } } };");
+  writeFileSync(
+    join(root, 'fougere.config.mjs'),
+    "export default { sources: { main: { type: 'memory' } } };",
+  );
 
   afterEach(() => {
     vi.unstubAllEnvs();

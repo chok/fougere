@@ -29,7 +29,11 @@ export class ServedOperation {
     private readonly implementationKey: string,
   ) {
     this.input = this.inputView();
-    this.output = OutputView.forContract(`${contract.handler.className}.${contract.name}`, contract, facade.hiding);
+    this.output = OutputView.forContract(
+      `${contract.handler.className}.${contract.name}`,
+      contract,
+      facade.hiding,
+    );
     this.reached = {
       address: contract.handler.address,
       frond: facade.frond,
@@ -49,10 +53,16 @@ export class ServedOperation {
   /** A listener reads an event its sender may have changed since. */
   private inputView(): InputView {
     const { input, binding, handler, name } = this.contract;
-    const heard = binding.map(({ source }) => (source.kind === 'event' ? source.eventName : undefined)).find((event) => event !== undefined);
+    const heard = binding
+      .map(({ source }) => (source.kind === 'event' ? source.eventName : undefined))
+      .find((event) => event !== undefined);
 
     return heard && input
-      ? new EventView(input, `${heard} → ${handler.address}.${name}`, new Logger(this.facade.frond))
+      ? new EventView(
+          input,
+          `${heard} → ${handler.address}.${name}`,
+          new Logger(this.facade.frond),
+        )
       : new InputView(input);
   }
 

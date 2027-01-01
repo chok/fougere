@@ -9,15 +9,32 @@ import type { InvocationContext } from '../../wire/InvocationContext.js';
 export class FieldArguments {
   private constructor(readonly plans: ReadonlyMap<string, BindingPlan>) {}
 
-  static forFields(fields: readonly PresenterFieldMeta[], collected: Collected): FieldArguments {
-    return new FieldArguments(new Map(fields
-      .filter(({ params }) => params && Object.keys(params).length > 0)
-      .map(({ name, params }) => [name, new WrittenOperation(name, { params: params! }, collected).binding()] as const)));
+  static forFields(
+    fields: readonly PresenterFieldMeta[],
+    collected: Collected,
+  ): FieldArguments {
+    return new FieldArguments(
+      new Map(
+        fields
+          .filter(({ params }) => params && Object.keys(params).length > 0)
+          .map(
+            ({ name, params }) =>
+              [
+                name,
+                new WrittenOperation(name, { params: params! }, collected).binding(),
+              ] as const,
+          ),
+      ),
+    );
   }
 
-  async resolve(invocation: InvocationContext, resolver: ArgumentResolver): Promise<Record<string, unknown[]>> {
+  async resolve(
+    invocation: InvocationContext,
+    resolver: ArgumentResolver,
+  ): Promise<Record<string, unknown[]>> {
     const args: Record<string, unknown[]> = {};
-    for (const [field, plan] of this.plans) args[field] = await resolver.resolve(plan, invocation);
+    for (const [field, plan] of this.plans)
+      args[field] = await resolver.resolve(plan, invocation);
 
     return args;
   }

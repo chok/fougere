@@ -6,5 +6,15 @@ import { stateOfRequest } from '../stateOf.js';
 
 type CallInput = Partial<InvocationContext>;
 
-export const invoke: Invoke = async (target: CallTarget, opOrInput?: string | CallInput, input?: CallInput): Promise<never> =>
-  invokeOn<never>(await useFougereApp(), target, opOrInput, input, stateOfRequest(useEvent));
+export const invoke: Invoke = async (
+  target: CallTarget,
+  opOrInput?: string | CallInput,
+  input?: CallInput,
+): Promise<never> =>
+  invokeOn<never>(
+    await useFougereApp(),
+    target,
+    opOrInput,
+    input,
+    stateOfRequest(useEvent),
+  );

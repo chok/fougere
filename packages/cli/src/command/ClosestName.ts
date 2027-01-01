@@ -7,8 +7,13 @@ export class ClosestName {
   /** Ex: `check` for `chek`; nothing when no name is near. */
   to(typed: string): string | undefined {
     const [closest] = this.names
-      .map((name) => ({ name, distance: this.distance(typed.toLowerCase(), name.toLowerCase()) }))
-      .filter(({ distance }) => distance <= Math.min(ClosestName.MISTAKES, typed.length - 1))
+      .map((name) => ({
+        name,
+        distance: this.distance(typed.toLowerCase(), name.toLowerCase()),
+      }))
+      .filter(
+        ({ distance }) => distance <= Math.min(ClosestName.MISTAKES, typed.length - 1),
+      )
       .sort((one, other) => one.distance - other.distance);
 
     return closest?.name;
@@ -27,7 +32,13 @@ export class ClosestName {
     for (const [row, letter] of [...from].entries()) {
       const current = [row + 1];
       for (const [column, other] of [...to].entries()) {
-        current.push(Math.min(previous[column + 1]! + 1, current[column]! + 1, previous[column]! + (letter === other ? 0 : 1)));
+        current.push(
+          Math.min(
+            previous[column + 1]! + 1,
+            current[column]! + 1,
+            previous[column]! + (letter === other ? 0 : 1),
+          ),
+        );
       }
       previous = current;
     }

@@ -11,6 +11,11 @@ declare module '@fougere/core' {
 }
 
 /** The parameters `frond.config.ts` gives by position for an op; absent, the first required text is. */
-export function positionalOf(frond: FrondDescriptor, address: string, operation: string): readonly string[] | undefined {
-  return frond.operationsOverrides?.[new RouteAddress({ address, operation }).toString()]?.terminal?.positional;
+export function positionalOf(
+  frond: FrondDescriptor,
+  address: string,
+  operation: string,
+): readonly string[] | undefined {
+  return frond.operationsOverrides?.[new RouteAddress({ address, operation }).toString()]
+    ?.terminal?.positional;
 }

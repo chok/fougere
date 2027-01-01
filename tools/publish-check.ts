@@ -32,12 +32,19 @@ interface Publishable {
 const publishable = (dir: string): Publishable[] => {
   const found: Publishable[] = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name.startsWith('.') || e.name === 'templates' || e.name === 'tests') continue;
+    if (
+      e.name === 'node_modules' ||
+      e.name.startsWith('.') ||
+      e.name === 'templates' ||
+      e.name === 'tests'
+    )
+      continue;
     const child = path.join(dir, e.name);
     if (e.isDirectory()) found.push(...publishable(child));
     else if (e.name === 'package.json') {
       const pkg = JSON.parse(readFileSync(child, 'utf8'));
-      if (pkg.name && pkg.private !== true && pkg.exports) found.push({ name: pkg.name, dir });
+      if (pkg.name && pkg.private !== true && pkg.exports)
+        found.push({ name: pkg.name, dir });
     }
   }
 
@@ -67,11 +74,18 @@ const attwOf = (dir: string): string[] => {
   // for every finding — including the ones filtered out just below.
   const report = path.join(tmpdir(), `attw-${path.basename(dir)}.json`);
   try {
-    execSync(`"${path.join(ROOT, 'node_modules/.bin/attw')}" --pack . --profile node16 --format json > "${report}"`, {
-      cwd: path.join(ROOT, dir), stdio: 'ignore',
-    });
-  } catch { /* a finding is an exit code; the report is on disk either way */ }
-  const problems: Record<string, Problem[]> = JSON.parse(readFileSync(report, 'utf8')).problems ?? {};
+    execSync(
+      `"${path.join(ROOT, 'node_modules/.bin/attw')}" --pack . --profile node16 --format json > "${report}"`,
+      {
+        cwd: path.join(ROOT, dir),
+        stdio: 'ignore',
+      },
+    );
+  } catch {
+    /* a finding is an exit code; the report is on disk either way */
+  }
+  const problems: Record<string, Problem[]> =
+    JSON.parse(readFileSync(report, 'utf8')).problems ?? {};
 
   return Object.entries(problems)
     .filter(([kind]) => kind !== ESM_BY_DESIGN)
@@ -81,8 +95,10 @@ const attwOf = (dir: string): string[] => {
 
 /** The package a bare specifier names — `@fougere/schema/card` is `@fougere/schema`. */
 const packageOf = (specifier: string): string | undefined => {
-  if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('#')) return undefined;
-  if (specifier.includes(':') || builtinModules.includes(specifier.split('/')[0]!)) return undefined;
+  if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('#'))
+    return undefined;
+  if (specifier.includes(':') || builtinModules.includes(specifier.split('/')[0]!))
+    return undefined;
   const parts = specifier.split('/');
 
   return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
@@ -109,23 +125,34 @@ const undeclaredOf = (dir: string): string[] => {
     const [imports] = parse(readFileSync(path.join(dist, file), 'utf8'));
     for (const { n } of imports) {
       const name = n === undefined ? undefined : packageOf(n);
-      if (name !== undefined && !declared.has(name) && !missing.has(name)) missing.set(name, file);
+      if (name !== undefined && !declared.has(name) && !missing.has(name))
+        missing.set(name, file);
     }
   }
 
-  return [...missing].map(([name, file]) => `imports ${name}, which it does not declare — dist/${file}`);
+  return [...missing].map(
+    ([name, file]) => `imports ${name}, which it does not declare — dist/${file}`,
+  );
 };
 
 await init;
 
-const packages = publishable('packages').sort((one, other) => one.name.localeCompare(other.name));
+const packages = publishable('packages').sort((one, other) =>
+  one.name.localeCompare(other.name),
+);
 let failed = 0;
 
 for (const { name, dir } of packages) {
   const lint = await publint({ pkgDir: dir, strict: true });
   const findings = [
     ...lint.messages
-      .filter((m) => !(m.code === 'NESTED_PACKAGE_JSON_FIELD_IGNORED' && TEMPLATE.test(m.args.filePath)))
+      .filter(
+        (m) =>
+          !(
+            m.code === 'NESTED_PACKAGE_JSON_FIELD_IGNORED' &&
+            TEMPLATE.test(m.args.filePath)
+          ),
+      )
       .map((m) => formatMessage(m, lint.pkg))
       .filter(Boolean),
     ...attwOf(dir),
@@ -140,5 +167,7 @@ for (const { name, dir } of packages) {
   for (const f of findings) console.log(`        ${f}`);
 }
 
-console.log(`\n${packages.length - failed} ok, ${failed} failing, of ${packages.length} publishable packages.`);
+console.log(
+  `\n${packages.length - failed} ok, ${failed} failing, of ${packages.length} publishable packages.`,
+);
 process.exit(failed === 0 ? 0 : 1);

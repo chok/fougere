@@ -7,7 +7,13 @@
  * 4. Validates data through both local and synced schemas
  */
 import '@fougere/transport-http';
-import { createApp, createLocalRunner, frond, Invocation, type Facade } from '@fougere/core';
+import {
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+  type Facade,
+} from '@fougere/core';
 import type { PostHandler } from './consumer/remotes/blog/handlers/PostHandler.js';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
@@ -23,14 +29,23 @@ const PORT = 4099; // Use non-standard port to avoid conflicts
 class ReadingHandler {
   constructor(private readonly posts: Facade<PostHandler>) {}
 
-  async findTitle(id: string): Promise<string | undefined> { return (await this.posts.findById(id))?.title; }
+  async findTitle(id: string): Promise<string | undefined> {
+    return (await this.posts.findById(id))?.title;
+  }
 }
 
 let server: ChildProcess | null = null;
 
-function log(msg: string) { console.log(`  ${msg}`); }
-function pass(msg: string) { console.log(`  \x1b[32m✓\x1b[0m ${msg}`); }
-function fail(msg: string) { console.error(`  \x1b[31m✗\x1b[0m ${msg}`); process.exit(1); }
+function log(msg: string) {
+  console.log(`  ${msg}`);
+}
+function pass(msg: string) {
+  console.log(`  \x1b[32m✓\x1b[0m ${msg}`);
+}
+function fail(msg: string) {
+  console.error(`  \x1b[31m✗\x1b[0m ${msg}`);
+  process.exit(1);
+}
 
 // The server scans its frond with TypeScript before it listens: 3 s on Linux at rest, measured
 // 2026-10-20, and over 10 s on CI while the heavy suites run beside it.
@@ -40,7 +55,9 @@ async function waitForServer(url: string, timeoutMs = 30000): Promise<void> {
     try {
       const res = await fetch(url);
       if (res.ok) return;
-    } catch { /* not ready */ }
+    } catch {
+      /* not ready */
+    }
     await new Promise((r) => setTimeout(r, 200));
   }
   throw new Error(`Server not ready after ${timeoutMs}ms`);
@@ -78,7 +95,10 @@ async function main() {
       await waitForServer(`http://localhost:${PORT}/api/blog/posts`);
     } catch (error) {
       const ended = server.exitCode !== null || server.signalCode !== null;
-      console.error(said.join('') || `  the server said nothing, and ${ended ? `exited (${server.exitCode ?? server.signalCode})` : 'is still running'}`);
+      console.error(
+        said.join('') ||
+          `  the server said nothing, and ${ended ? `exited (${server.exitCode ?? server.signalCode})` : 'is still running'}`,
+      );
       throw error;
     }
     pass('Remote server started');
@@ -88,9 +108,14 @@ async function main() {
     const res = await fetch(`http://localhost:${PORT}/_fougere/call`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'rpc.discover', params: { params: {}, query: {}, state: {} } }),
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'rpc.discover',
+        params: { params: {}, query: {}, state: {} },
+      }),
     });
-    const card = (await res.json() as any).result;
+    const card = ((await res.json()) as any).result;
 
     if (!card?.fronds?.length) fail('No fronds in identity card');
     const blogFrond = card.fronds.find((f: any) => f.name === 'blog');
@@ -100,22 +125,29 @@ async function main() {
     if (!post) fail('Post entity not in identity card');
     if (!author) fail('Author entity not in identity card');
     // Hosting means answering: the card carries the ops, not just the shape.
-    if (!post.ops?.some((o: { name: string }) => o.name === 'list')) fail('Post ops missing from identity card');
-    if (!blogFrond.entities.find((e: any) => e.name === 'post')?.schema?.properties) fail('Post schema missing from identity card');
-    pass(`rpc.discover returns ${blogFrond.facades.length} facades with their ops, and ${blogFrond.events.length} event(s)`);
+    if (!post.ops?.some((o: { name: string }) => o.name === 'list'))
+      fail('Post ops missing from identity card');
+    if (!blogFrond.entities.find((e: any) => e.name === 'post')?.schema?.properties)
+      fail('Post schema missing from identity card');
+    pass(
+      `rpc.discover returns ${blogFrond.facades.length} facades with their ops, and ${blogFrond.events.length} event(s)`,
+    );
 
     // 3. Test REST API works
     log('Testing REST API...');
     const postsRes = await fetch(`http://localhost:${PORT}/api/blog/posts`);
     // A paged op answers `{ items, total, hasMore, endCursor }` — the counts are FIELDS, so
     // they survive the wire. Carried as properties of an array, JSON kept only the indices.
-    const { items: posts } = await postsRes.json() as { items: any[] };
+    const { items: posts } = (await postsRes.json()) as { items: any[] };
     if (!Array.isArray(posts) || posts.length < 2) fail('Expected seeded posts');
     pass(`REST API returns ${posts.length} seeded posts`);
 
     // 4. Sync remote schemas
     log('Syncing remote schemas...');
-    execSync(`npx fougere sync blog --from http://localhost:${PORT}`, { cwd: CONSUMER_DIR, stdio: 'pipe' });
+    execSync(`npx fougere sync blog --from http://localhost:${PORT}`, {
+      cwd: CONSUMER_DIR,
+      stdio: 'pipe',
+    });
 
     // Verify generated files
     const postFile = join(SYNCED_DIR, 'blog', 'entities', 'Post.ts');
@@ -170,12 +202,25 @@ async function main() {
     // The blog called from here, by the arguments its handler takes
     log('Calling the remote blog through the synced types...');
     const reading = frond('reading', {
-      handlers: [{ ctor: ReadingHandler, deps: ['Facade<PostHandler>'], operations: { findTitle: { params: { id: 'string' }, output: 'string' } } }],
+      handlers: [
+        {
+          ctor: ReadingHandler,
+          deps: ['Facade<PostHandler>'],
+          operations: { findTitle: { params: { id: 'string' }, output: 'string' } },
+        },
+      ],
     });
-    const app = await createApp({ fronds: [reading], remotes: { blog: `http://localhost:${PORT}` } });
-    const title = await createLocalRunner(app)({ address: 'reading', op: 'findTitle' }, Invocation.from({ params: { id: posts[0].id } }));
+    const app = await createApp({
+      fronds: [reading],
+      remotes: { blog: `http://localhost:${PORT}` },
+    });
+    const title = await createLocalRunner(app)(
+      { address: 'reading', op: 'findTitle' },
+      Invocation.from({ params: { id: posts[0].id } }),
+    );
     await app.dispose();
-    if (title !== posts[0].title) fail(`posts.findById(id) answered ${String(title)} (expected: ${posts[0].title})`);
+    if (title !== posts[0].title)
+      fail(`posts.findById(id) answered ${String(title)} (expected: ${posts[0].title})`);
     pass(`posts.findById(id) answers '${title}' from the other process`);
 
     // 7. Test local frond import
@@ -185,7 +230,11 @@ async function main() {
     );
     // Use omit('id') like a real form would — primary keys are auto-generated
     const CreateProduct = Product.omit('id');
-    const productValid = CreateProduct.validate({ name: 'Widget', price: 9.99, stock: 5 });
+    const productValid = CreateProduct.validate({
+      name: 'Widget',
+      price: 9.99,
+      stock: 5,
+    });
     if (!productValid.success) fail('Local Product validation failed');
     pass('Local @fronds/catalog works identically');
 
@@ -195,7 +244,6 @@ async function main() {
     pass('Local Product["~standard"] is Standard Schema v1');
 
     console.log('\n\x1b[32m  All tests passed!\x1b[0m\n');
-
   } finally {
     if (server) {
       stopServer(server);

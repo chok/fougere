@@ -21,16 +21,22 @@ export class SignIn {
   async email(): Promise<string | undefined> {
     if (!this.exists()) return undefined;
     const response = await fetch(`${this.path}/get-session`).catch(() => undefined);
-    const session = response?.ok ? await response.json() as { user?: { email?: string } } | null : undefined;
+    const session = response?.ok
+      ? ((await response.json()) as { user?: { email?: string } } | null)
+      : undefined;
 
     return session?.user?.email;
   }
 
   private async post(action: string, body: object): Promise<void> {
-    const response = await fetch(`${this.path}/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const response = await fetch(`${this.path}/${action}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
     if (response.ok) return;
 
-    const { message } = await response.json().catch(() => ({})) as { message?: string };
+    const { message } = (await response.json().catch(() => ({}))) as { message?: string };
     throw new Error(message ?? `The app answered ${response.status}.`);
   }
 }

@@ -20,8 +20,20 @@
  * writes its own workspace file, scripts and build permissions — and installs through its own
  * resolver. `DOOR_HOSTS` and `DOOR_MANAGERS` narrow the matrix (`nuxt,react`, `npm,bun`).
  */
-import { execFileSync, spawn, type ChildProcess, type ExecFileSyncOptions } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  execFileSync,
+  spawn,
+  type ChildProcess,
+  type ExecFileSyncOptions,
+} from 'node:child_process';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CHECKED } from '../packages/cli/src/composer/Offered.ts';
@@ -43,13 +55,25 @@ const shims = path.join(work, 'bin');
 mkdirSync(shims, { recursive: true });
 writeFileSync(path.join(shims, 'yarn'), '#!/bin/sh\nexec corepack yarn@4.18.1 "$@"\n');
 chmodSync(path.join(shims, 'yarn'), 0o755);
-const env = { ...process.env, PATH: `${shims}${path.delimiter}${process.env.PATH}`, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' };
+const env = {
+  ...process.env,
+  PATH: `${shims}${path.delimiter}${process.env.PATH}`,
+  YARN_ENABLE_IMMUTABLE_INSTALLS: 'false',
+};
 
 const run = (cmd: string, args: string[], opts: ExecFileSyncOptions = {}): string =>
-  execFileSync(cmd, args, { env, ...opts, encoding: 'utf8', stdio: opts.stdio ?? 'pipe' });
-const shell = (line: string, cwd: string): string => run('sh', ['-c', line], { cwd, stdio: 'inherit' });
+  execFileSync(cmd, args, {
+    env,
+    ...opts,
+    encoding: 'utf8',
+    stdio: opts.stdio ?? 'pipe',
+  });
+const shell = (line: string, cwd: string): string =>
+  run('sh', ['-c', line], { cwd, stdio: 'inherit' });
 
-const managers = (process.env.DOOR_MANAGERS?.split(',') ?? [...PackageManager.names]) as PackageManager['name'][];
+const managers = (process.env.DOOR_MANAGERS?.split(',') ?? [
+  ...PackageManager.names,
+]) as PackageManager['name'][];
 const hosts = process.env.DOOR_HOSTS?.split(',') ?? CHECKED;
 
 /** What `create` would have handed over, had this manager run it. */
@@ -73,26 +97,44 @@ let launcher: ReturnType<typeof zipped> | undefined;
  * `create-fougere` run the way `yarn create` runs it: from inside its zip, through yarn's own `fs`. Started
  * from `dist/` it reads plain files, and `cpSync` refusing every template under yarn 4 stayed unseen.
  */
-function zipped(tarball: Record<string, string>): { bin: string; options: string; starters: string } {
+function zipped(tarball: Record<string, string>): {
+  bin: string;
+  options: string;
+  starters: string;
+} {
   const directory = path.join(work, 'launcher');
-  const specs = Object.fromEntries(Object.entries(tarball).map(([name, file]) => [name, `file:${file}`]));
+  const specs = Object.fromEntries(
+    Object.entries(tarball).map(([name, file]) => [name, `file:${file}`]),
+  );
   mkdirSync(directory, { recursive: true });
-  writeFileSync(path.join(directory, 'package.json'), JSON.stringify({
-    name: 'launcher',
-    private: true,
-    dependencies: { 'create-fougere': specs['create-fougere'] },
-    resolutions: specs,
-  }));
+  writeFileSync(
+    path.join(directory, 'package.json'),
+    JSON.stringify({
+      name: 'launcher',
+      private: true,
+      dependencies: { 'create-fougere': specs['create-fougere'] },
+      resolutions: specs,
+    }),
+  );
   writeFileSync(path.join(directory, 'yarn.lock'), '');
-  writeFileSync(path.join(directory, '.yarnrc.yml'), 'nodeLinker: pnp\nenableGlobalCache: false\n');
+  writeFileSync(
+    path.join(directory, '.yarnrc.yml'),
+    'nodeLinker: pnp\nenableGlobalCache: false\n',
+  );
   shell('yarn install', directory);
 
   // A CLI that carries no host reads its starter off npm, where a release's version does not exist
   // yet: this commit's tarballs sit where `fetched` looks first, under the temporary directory.
   const starters = path.join(work, 'starters');
-  const { version } = JSON.parse(readFileSync(path.join(ROOT, 'packages/cli/package.json'), 'utf8')) as { version: string };
+  const { version } = JSON.parse(
+    readFileSync(path.join(ROOT, 'packages/cli/package.json'), 'utf8'),
+  ) as { version: string };
   for (const [name, file] of Object.entries(tarball)) {
-    const unpacked = path.join(starters, 'fougere-starter', `${name.replace('/', '-')}@${version}`);
+    const unpacked = path.join(
+      starters,
+      'fougere-starter',
+      `${name.replace('/', '-')}@${version}`,
+    );
     mkdirSync(unpacked, { recursive: true });
     shell(`tar -xzf ${file} -C ${unpacked} package/template 2>/dev/null || true`, work);
   }
@@ -105,7 +147,11 @@ function zipped(tarball: Record<string, string>): { bin: string; options: string
 }
 
 /** Scaffold one host from the tarballs, boot, and ask the domain — or throw saying where it stopped. */
-async function open(host: string, name: PackageManager['name'], tarball: Record<string, string>): Promise<void> {
+async function open(
+  host: string,
+  name: PackageManager['name'],
+  tarball: Record<string, string>,
+): Promise<void> {
   const agent = agentOf(name);
   const manager = PackageManager.fromAgent(agent);
   const where = `${host} × ${name}`;
@@ -113,10 +159,27 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
   const app = path.join(work, project);
   console.log(`\n${where}: scaffolding outside the workspace`);
   const launched = name === 'yarn' ? (launcher ??= zipped(tarball)) : undefined;
-  run('node', [launched?.bin ?? path.join(ROOT, 'packages/entry/create/dist/bin.js'), project, '--frond', 'blog', '--app', host], {
-    cwd: work,
-    env: { ...env, npm_config_user_agent: agent, ...(launched ? { NODE_OPTIONS: launched.options, TMPDIR: launched.starters } : {}) },
-  });
+  run(
+    'node',
+    [
+      launched?.bin ?? path.join(ROOT, 'packages/entry/create/dist/bin.js'),
+      project,
+      '--frond',
+      'blog',
+      '--app',
+      host,
+    ],
+    {
+      cwd: work,
+      env: {
+        ...env,
+        npm_config_user_agent: agent,
+        ...(launched
+          ? { NODE_OPTIONS: launched.options, TMPDIR: launched.starters }
+          : {}),
+      },
+    },
+  );
 
   // The scaffold pins every @fougere dep to the CLI's version. Pointing them at the tarballs is
   // what makes this a test of THIS commit rather than of what is already on the registry.
@@ -134,8 +197,12 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
     detached: true,
   });
   let log = '';
-  server.stdout!.on('data', (chunk) => { log += chunk; });
-  server.stderr!.on('data', (chunk) => { log += chunk; });
+  server.stdout!.on('data', (chunk) => {
+    log += chunk;
+  });
+  server.stderr!.on('data', (chunk) => {
+    log += chunk;
+  });
 
   try {
     const deadline = Date.now() + BOOT_MS;
@@ -158,7 +225,9 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
       // both answer non-200, and only the body separates them.
       console.error(log);
       if (body) console.error(body.slice(0, 4000));
-      throw new Error(`${where}: the published facade did not open: GET / answered ${status || 'nothing'}`);
+      throw new Error(
+        `${where}: the published facade did not open: GET / answered ${status || 'nothing'}`,
+      );
     }
 
     // A PAGE is not the facade. An app that boots with zero fronds renders every page and
@@ -177,7 +246,9 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
     if (posts.status !== 200) {
       console.error(log);
       console.error((await posts.text()).slice(0, 4000));
-      throw new Error(`${where}: the example page did not open: GET /posts answered ${posts.status}`);
+      throw new Error(
+        `${where}: the example page did not open: GET /posts answered ${posts.status}`,
+      );
     }
 
     for (const method of ['post.list', 'post.listPublished']) {
@@ -186,14 +257,21 @@ async function open(host: string, name: PackageManager['name'], tarball: Record<
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: {} }),
       });
-      const answer = await call.json().then((json) => json as Record<string, unknown>).catch(() => null);
+      const answer = await call
+        .json()
+        .then((json) => json as Record<string, unknown>)
+        .catch(() => null);
       if (!answer || !('result' in answer)) {
         console.error(log);
         console.error(JSON.stringify(answer)?.slice(0, 2000));
-        throw new Error(`${where}: the facade opens but answers nothing: ${method} returned no result`);
+        throw new Error(
+          `${where}: the facade opens but answers nothing: ${method} returned no result`,
+        );
       }
     }
-    console.log(`${where}: the facade opens — GET / and /posts → 200, and post.list and post.listPublished answer`);
+    console.log(
+      `${where}: the facade opens — GET / and /posts → 200, and post.list and post.listPublished answer`,
+    );
   } finally {
     try {
       process.kill(-server.pid!, 'SIGTERM');

@@ -5,7 +5,7 @@ import type { Primary } from '@fougere/schema';
 export default class ArticleHandler extends Crud<Article> {
   /** Publish a draft. */
   async publish(id: Primary<Article>): Promise<Article> {
-    return await this.update(id, { status: 'published' }) as Article;
+    return (await this.update(id, { status: 'published' })) as Article;
   }
 
   /** Withdraw an article, and say nothing of it. */

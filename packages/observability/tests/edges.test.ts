@@ -11,7 +11,13 @@ import { scannedAppOptions } from '@fougere/compiler';
 import { entity, primary, text } from '@fougere/schema';
 import { describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
-import { createPeerRunner, createApp, createLocalRunner, Event, frond } from '@fougere/core';
+import {
+  createPeerRunner,
+  createApp,
+  createLocalRunner,
+  Event,
+  frond,
+} from '@fougere/core';
 import type { App, Emit, InvocationContext, TopologyReport } from '@fougere/core';
 import type { SpanSink } from '../src/index.js';
 import { Tracer } from '../src/tracing.js';
@@ -21,10 +27,12 @@ const fixturesDir = join(import.meta.dirname, 'fixtures-edge');
 const empty: InvocationContext = { params: {}, query: {}, input: undefined, state: {} };
 
 /** An app over the two-frond fixture, with its spans already taken. */
-async function watched(remotes?: Record<string, string>): Promise<{ app: App; measured: Metrics }> {
+async function watched(
+  remotes?: Record<string, string>,
+): Promise<{ app: App; measured: Metrics }> {
   const app = await createApp({
     ...(await scannedAppOptions(fixturesDir)),
-    ...(remotes ? { remotes, remoteTransport: () => (async () => 3) } : {}),
+    ...(remotes ? { remotes, remoteTransport: () => async () => 3 } : {}),
   });
   const measured = new Metrics(app);
   const takers: SpanSink[] = [measured.sink];
@@ -34,7 +42,10 @@ async function watched(remotes?: Record<string, string>): Promise<{ app: App; me
 }
 
 const topologyOf = async (app: App): Promise<TopologyReport> =>
-  await createPeerRunner(app)({ address: 'rpc', op: 'topology' }, empty) as TopologyReport;
+  (await createPeerRunner(app)(
+    { address: 'rpc', op: 'topology' },
+    empty,
+  )) as TopologyReport;
 
 describe('the edge that is counted', () => {
   it('names both ends when one frond reaches another', async () => {
@@ -64,13 +75,31 @@ describe('an event handed to a process whose code was never read', () => {
       async send(_post: PostPublished): Promise<void> {}
     }
     await using mail = await createApp({
-      fronds: [frond('mail', { entities: [PostPublished], handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Event(PostPublished) } } } }] } as never)],
+      fronds: [
+        frond('mail', {
+          entities: [PostPublished],
+          handlers: [
+            {
+              ctor: MailHandler,
+              operations: { send: { params: { post: Event(PostPublished) } } },
+            },
+          ],
+        } as never),
+      ],
     });
     await using app = await createApp({
-      fronds: [frond('blog', {
-        entities: [PostPublished],
-        handlers: [{ ctor: PostHandler, deps: ['Emit<PostPublished>'], operations: { publish: { params: {}, output: 'string' } } }],
-      } as never)],
+      fronds: [
+        frond('blog', {
+          entities: [PostPublished],
+          handlers: [
+            {
+              ctor: PostHandler,
+              deps: ['Emit<PostPublished>'],
+              operations: { publish: { params: {}, output: 'string' } },
+            },
+          ],
+        } as never),
+      ],
       remotes: { mail: 'mem://mail' },
       remoteTransport: () => createPeerRunner(mail),
     });
@@ -78,13 +107,19 @@ describe('an event handed to a process whose code was never read', () => {
     app.use(new Tracer([measured.sink]).middleware);
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, empty);
 
-    await vi.waitFor(() => { expect(measured.snapshot().edges).toEqual([{ from: 'blog', to: 'mail', count: 1, errors: 0 }]); });
+    await vi.waitFor(() => {
+      expect(measured.snapshot().edges).toEqual([
+        { from: 'blog', to: 'mail', count: 1, errors: 0 },
+      ]);
+    });
   });
 });
 
 describe('the edge that is declared', () => {
   it('names a frond the config moved out, address reduced to host and port', async () => {
-    const { app, measured } = await watched({ catalog: 'http://carrier:hidden@127.0.0.1:4100/rpc' });
+    const { app, measured } = await watched({
+      catalog: 'http://carrier:hidden@127.0.0.1:4100/rpc',
+    });
     await using held = app;
     measured.serveTopology(held);
 

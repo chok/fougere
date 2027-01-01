@@ -17,13 +17,23 @@ export interface CallIdentity {
 export async function identityFromEnv(
   env: Record<string, string | undefined> = Runtime.env,
 ): Promise<CallIdentity> {
-  const pemOf = (value: string) => (value.trimStart().startsWith('-----') ? value : textOf(unb64(value)));
+  const pemOf = (value: string) =>
+    value.trimStart().startsWith('-----') ? value : textOf(unb64(value));
   const { FOUGERE_ROOT_KEY, FOUGERE_KEY, FOUGERE_GRANT: grant } = env;
   const signer = FOUGERE_KEY ? await crypto.signerOf(pemOf(FOUGERE_KEY)) : undefined;
-  const root = FOUGERE_ROOT_KEY ? await crypto.verifierOf(pemOf(FOUGERE_ROOT_KEY)) : undefined;
+  const root = FOUGERE_ROOT_KEY
+    ? await crypto.verifierOf(pemOf(FOUGERE_ROOT_KEY))
+    : undefined;
 
   return {
-    ...(signer && grant ? { sign: (call: SignedCall) => new CallEnvelope(call).seal(signer, grant) } : {}),
-    ...(root ? { verify: (token: string, presented: SignedCall) => new CallEnvelope(presented).open(token, root) } : {}),
+    ...(signer && grant
+      ? { sign: (call: SignedCall) => new CallEnvelope(call).seal(signer, grant) }
+      : {}),
+    ...(root
+      ? {
+          verify: (token: string, presented: SignedCall) =>
+            new CallEnvelope(presented).open(token, root),
+        }
+      : {}),
   };
 }

@@ -9,7 +9,9 @@
  * It speaks OTLP/HTTP JSON, which is the encoding `@fougere/observability` sends: one
  * POST to /v1/traces carrying `resourceSpans`.
  */
-interface Env { DB: D1Database }
+interface Env {
+  DB: D1Database;
+}
 
 const CREATE = `create table if not exists spans (
   trace_id text not null, span_id text not null primary key, parent_id text,
@@ -23,10 +25,14 @@ td,th{padding:.2em .8em .2em 0;text-align:left}.err{color:#b91c1c}
 @media(prefers-color-scheme:dark){body{background:#111;color:#eee}}</style>
 <h1>Traces — ${rows.length} span(s)</h1>
 <table><tr><th>trace<th>span<th>parent<th>service<th>operation<th>ms<th>status</tr>
-${rows.map((r) => `<tr><td>${String(r.trace_id).slice(0, 8)}<td>${String(r.span_id).slice(0, 8)}
+${rows
+  .map(
+    (r) => `<tr><td>${String(r.trace_id).slice(0, 8)}<td>${String(r.span_id).slice(0, 8)}
 <td>${r.parent_id ? String(r.parent_id).slice(0, 8) : '—'}<td>${r.service}<td>${r.name}
 <td>${((Number(r.ended_ns) - Number(r.started_ns)) / 1e6).toFixed(1)}
-<td class="${r.status === 'ERROR' ? 'err' : ''}">${r.status}</tr>`).join('')}</table>`;
+<td class="${r.status === 'ERROR' ? 'err' : ''}">${r.status}</tr>`,
+  )
+  .join('')}</table>`;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -37,14 +43,27 @@ export default {
       const body = (await request.json()) as { resourceSpans?: unknown[] };
       const rows: unknown[][] = [];
       for (const resource of body.resourceSpans ?? []) {
-        const r = resource as { resource?: { attributes?: { key: string; value: { stringValue?: string } }[] }; scopeSpans?: unknown[] };
+        const r = resource as {
+          resource?: { attributes?: { key: string; value: { stringValue?: string } }[] };
+          scopeSpans?: unknown[];
+        };
         // The service name is a resource ATTRIBUTE in OTLP, never a column of its own.
-        const service = r.resource?.attributes?.find((a) => a.key === 'service.name')?.value?.stringValue ?? '?';
+        const service =
+          r.resource?.attributes?.find((a) => a.key === 'service.name')?.value
+            ?.stringValue ?? '?';
         for (const scope of r.scopeSpans ?? []) {
-          for (const span of ((scope as { spans?: unknown[] }).spans ?? [])) {
+          for (const span of (scope as { spans?: unknown[] }).spans ?? []) {
             const s = span as Record<string, any>;
-            rows.push([s.traceId, s.spanId, s.parentSpanId ?? null, service, s.name,
-              Number(s.startTimeUnixNano ?? 0), Number(s.endTimeUnixNano ?? 0), s.status?.code === 2 ? 'ERROR' : 'OK']);
+            rows.push([
+              s.traceId,
+              s.spanId,
+              s.parentSpanId ?? null,
+              service,
+              s.name,
+              Number(s.startTimeUnixNano ?? 0),
+              Number(s.endTimeUnixNano ?? 0),
+              s.status?.code === 2 ? 'ERROR' : 'OK',
+            ]);
           }
         }
       }
@@ -57,7 +76,9 @@ export default {
         await env.DB.batch(rows.map((r) => insert.bind(...r)));
       }
 
-      return new Response(JSON.stringify({ partialSuccess: {} }), { headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ partialSuccess: {} }), {
+        headers: { 'content-type': 'application/json' },
+      });
     }
 
     // The same rows as JSON, for a page that is not this one. CORS is open because what
@@ -68,7 +89,10 @@ export default {
       ).all();
 
       return new Response(JSON.stringify(results), {
-        headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' },
+        headers: {
+          'content-type': 'application/json',
+          'access-control-allow-origin': '*',
+        },
       });
     }
 
@@ -76,6 +100,8 @@ export default {
       'select * from spans order by started_ns desc limit 200',
     ).all();
 
-    return new Response(html(results as Record<string, unknown>[]), { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    return new Response(html(results as Record<string, unknown>[]), {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
   },
 };

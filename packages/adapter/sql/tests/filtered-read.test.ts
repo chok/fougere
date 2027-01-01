@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { entity, number, optional, primary, ref, text, type SchemaView } from '@fougere/schema';
+import {
+  entity,
+  number,
+  optional,
+  primary,
+  ref,
+  text,
+  type SchemaView,
+} from '@fougere/schema';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
 /**
@@ -18,7 +26,12 @@ class Line extends entity({
 
 async function seed() {
   const { database, storageFactory } = createSqliteSource({ path: ':memory:' });
-  const app = { entities: new Map<string, SchemaView>([['order', Order], ['line', Line]]) };
+  const app = {
+    entities: new Map<string, SchemaView>([
+      ['order', Order],
+      ['line', Line],
+    ]),
+  };
   await database.migrate(app as never);
 
   const orders = storageFactory(Order, 'order');
@@ -36,21 +49,25 @@ async function seed() {
 describe('lecture filtrée', () => {
   it('findBy rend un enregistrement par critère', async () => {
     const { lines, b } = await seed();
-    const found = await (lines as never as { findBy(c: object): Promise<{ quantity: number }> })
-      .findBy({ order_id: b.id });
+    const found = await (
+      lines as never as { findBy(c: object): Promise<{ quantity: number }> }
+    ).findBy({ order_id: b.id });
     expect(found.quantity).toBe(9);
   });
 
   it('findAllBy rend TOUS les enregistrements du critère — le dual de findBy', async () => {
     const { lines, a } = await seed();
-    const rows = await (lines as never as { findAllBy(c: object): Promise<unknown[]> }).findAllBy({ order_id: a.id });
+    const rows = await (
+      lines as never as { findAllBy(c: object): Promise<unknown[]> }
+    ).findAllBy({ order_id: a.id });
     expect(rows).toHaveLength(2);
   });
 
-  it("findAllBy ne rend rien pour un critère qui ne correspond à personne", async () => {
+  it('findAllBy ne rend rien pour un critère qui ne correspond à personne', async () => {
     const { lines } = await seed();
-    const rows = await (lines as never as { findAllBy(c: object): Promise<unknown[]> })
-      .findAllBy({ order_id: 'inexistant' });
+    const rows = await (
+      lines as never as { findAllBy(c: object): Promise<unknown[]> }
+    ).findAllBy({ order_id: 'inexistant' });
     expect(rows).toHaveLength(0);
   });
 
@@ -62,7 +79,9 @@ describe('lecture filtrée', () => {
     await tags.create({ label: 'a' });
     await tags.create({});
 
-    expect((await tags.findAllBy({ label: ['a', 'a'] })).map((tag) => tag.label)).toEqual(['a']);
+    expect((await tags.findAllBy({ label: ['a', 'a'] })).map((tag) => tag.label)).toEqual(
+      ['a'],
+    );
     expect((await tags.list({ where: { label: { notIn: ['b', 'b'] } } })).length).toBe(2);
   });
 
@@ -72,7 +91,7 @@ describe('lecture filtrée', () => {
     expect(filtered).toHaveLength(2);
   });
 
-  it("une clé inconnue posée à la racine des options reste ignorée", async () => {
+  it('une clé inconnue posée à la racine des options reste ignorée', async () => {
     const { lines, a } = await seed();
     // Le critère se nomme (`where`) plutôt que de se répandre dans les options : sans quoi
     // une faute de frappe dans une option deviendrait un filtre, et une liste tronquée en
@@ -102,7 +121,9 @@ describe('un critère peut comparer', () => {
 
   it('nomme un intervalle', async () => {
     const { lines } = await seed();
-    expect(await lines.list({ where: { quantity: { between: [1, 2] } } })).toHaveLength(2);
+    expect(await lines.list({ where: { quantity: { between: [1, 2] } } })).toHaveLength(
+      2,
+    );
   });
 
   it('exclut', async () => {

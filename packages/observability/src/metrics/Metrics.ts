@@ -1,4 +1,10 @@
-import { TopologyDeclaration, type App, type Edge, type FrondPlacement, type TopologyReport } from '@fougere/core';
+import {
+  TopologyDeclaration,
+  type App,
+  type Edge,
+  type FrondPlacement,
+  type TopologyReport,
+} from '@fougere/core';
 import type { FinishedSpan, SpanSink } from '../trace/FinishedSpan.js';
 import { Step } from '../trace/Step.js';
 import type { MetricsSnapshot } from './MetricsSnapshot.js';
@@ -7,7 +13,9 @@ import { OperationSeries } from './OperationSeries.js';
 /** What the operations of a process measured, and which frond called which. */
 export class Metrics {
   /** In seconds, as OpenTelemetry advises for a call. */
-  private static readonly BOUNDS: readonly number[] = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
+  private static readonly BOUNDS: readonly number[] = [
+    0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10,
+  ];
 
   /** Past this many, calls are counted together: a caller may invent names, and each would be kept. */
   private static readonly SERIES = 2000;
@@ -24,7 +32,10 @@ export class Metrics {
   private readonly reached = new Set<string>();
 
   /** `app` says which fronds run here. */
-  constructor(private readonly app?: App, private readonly bounds: readonly number[] = Metrics.BOUNDS) {}
+  constructor(
+    private readonly app?: App,
+    private readonly bounds: readonly number[] = Metrics.BOUNDS,
+  ) {}
 
   /** Hand to `onSpan` — it reads the same span the tracer hands to an exporter. */
   readonly sink: SpanSink = (span) => {
@@ -36,7 +47,13 @@ export class Metrics {
 
   /** What to publish now. */
   snapshot(): MetricsSnapshot {
-    return { since: this.since, series: [...this.series.values()], active: Step.active, topology: this.topology(), edges: [...this.edges.values()] };
+    return {
+      since: this.since,
+      series: [...this.series.values()],
+      active: Step.active,
+      topology: this.topology(),
+      edges: [...this.edges.values()],
+    };
   }
 
   /** Serves the topology on `rpc.topology` to another process, and hands it to this one as `TopologyReport`. */
@@ -44,7 +61,13 @@ export class Metrics {
     const report = (): TopologyReport => {
       const { since, active, topology, edges } = this.snapshot();
 
-      return { since, active, fronds: topology, edges, declared: TopologyDeclaration.read(app) };
+      return {
+        since,
+        active,
+        fronds: topology,
+        edges,
+        declared: TopologyDeclaration.read(app),
+      };
     };
     app.serveRpc('topology', report);
     app.container.registerValue('TopologyReport', report);
@@ -54,8 +77,20 @@ export class Metrics {
     const own = OperationSeries.keyOf(span);
     const isKept = this.series.has(own) || this.series.size < Metrics.SERIES;
     const key = isKept ? own : Metrics.OVERFLOW;
-    const together = { frond: undefined, address: Metrics.OVERFLOW, operation: Metrics.OVERFLOW, crossing: undefined, outcome: 'ok', error: undefined } as const;
-    const series = this.series.get(key) ?? new OperationSeries(isKept ? OperationSeries.dimensionsOf(span) : together, this.bounds);
+    const together = {
+      frond: undefined,
+      address: Metrics.OVERFLOW,
+      operation: Metrics.OVERFLOW,
+      crossing: undefined,
+      outcome: 'ok',
+      error: undefined,
+    } as const;
+    const series =
+      this.series.get(key) ??
+      new OperationSeries(
+        isKept ? OperationSeries.dimensionsOf(span) : together,
+        this.bounds,
+      );
     this.series.set(key, series);
 
     return series;
@@ -77,8 +112,20 @@ export class Metrics {
     const names = new Set(here.map(({ name }) => name));
 
     return [
-      ...local.map(({ name, entities, handlers }) => ({ frond: name, placement: 'local' as const, entities: entities.length, facades: handlers.length })),
-      ...[...this.reached].filter((name) => !names.has(name)).map((name) => ({ frond: name, placement: 'remote' as const, entities: 0, facades: 0 })),
+      ...local.map(({ name, entities, handlers }) => ({
+        frond: name,
+        placement: 'local' as const,
+        entities: entities.length,
+        facades: handlers.length,
+      })),
+      ...[...this.reached]
+        .filter((name) => !names.has(name))
+        .map((name) => ({
+          frond: name,
+          placement: 'remote' as const,
+          entities: 0,
+          facades: 0,
+        })),
     ];
   }
 }

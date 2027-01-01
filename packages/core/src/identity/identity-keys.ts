@@ -1,4 +1,9 @@
-import { createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
+import {
+  createPrivateKey,
+  createPublicKey,
+  generateKeyPairSync,
+  sign,
+} from 'node:crypto';
 import { b64url } from '../crypto/encoding.js';
 
 /** A fresh Ed25519 pair, PEM both ways. The root's and a frond's are the same kind. */
@@ -21,7 +26,9 @@ export function issueGrant(
   const jwk = createPublicKey(frondPublicKey).export({ format: 'jwk' });
   const now = Date.now();
   const header = b64url(JSON.stringify({ alg: 'EdDSA', typ: 'fougere-grant' }));
-  const payload = b64url(JSON.stringify({ sub: name, jwk, iat: now, exp: now + ttlDays * 86_400_000 }));
+  const payload = b64url(
+    JSON.stringify({ sub: name, jwk, iat: now, exp: now + ttlDays * 86_400_000 }),
+  );
   const signingInput = `${header}.${payload}`;
 
   return `${signingInput}.${b64url(new Uint8Array(sign(null, Buffer.from(signingInput), createPrivateKey(rootPrivateKey))))}`;

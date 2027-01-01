@@ -5,8 +5,18 @@ import { EntityGraph } from '../src/graph/EntityGraph.js';
 
 class Tag extends entity({ id: primary(), label: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}
-class Post extends entity({ id: primary(), title: text(), author: ref(User), tag: ref(Tag) }) {}
-class Comment extends entity({ id: primary(), body: text(), post: ref(Post), author: ref(User) }) {}
+class Post extends entity({
+  id: primary(),
+  title: text(),
+  author: ref(User),
+  tag: ref(Tag),
+}) {}
+class Comment extends entity({
+  id: primary(),
+  body: text(),
+  post: ref(Post),
+  author: ref(User),
+}) {}
 class Invoice extends entity({ id: primary(), total: text() }) {}
 class Line extends entity({ id: primary(), invoice: ref(Invoice) }) {}
 class Category extends entity({ id: primary(), parent: ref((): Entity => Category) }) {}
@@ -18,23 +28,54 @@ function frond(entities: Record<string, unknown>): FrondDescriptor {
   return {
     name: 'blog',
     source: { path: '/blog' } as FrondDescriptor['source'],
-    providers: [], handlers: [], presenters: [], collectors: [], seeds: [],
-    entities: Object.entries(entities).map(([name, entityClass]) => ({ name, entityClass, filePath: `${name}.ts` })) as EntityEntry[],
+    providers: [],
+    handlers: [],
+    presenters: [],
+    collectors: [],
+    seeds: [],
+    entities: Object.entries(entities).map(([name, entityClass]) => ({
+      name,
+      entityClass,
+      filePath: `${name}.ts`,
+    })) as EntityEntry[],
   };
 }
 
-const domains = frond({ tag: Tag, user: User, post: Post, comment: Comment, invoice: Invoice, line: Line, category: Category });
+const domains = frond({
+  tag: Tag,
+  user: User,
+  post: Post,
+  comment: Comment,
+  invoice: Invoice,
+  line: Line,
+  category: Category,
+});
 
 describe('the entity graph', () => {
   it('reads each ref() both ways', () => {
     expect(Object.fromEntries(new EntityGraph([domains]).nodes)).toEqual({
       tag: { name: 'tag', frond: 'blog', refs: [], referencedBy: ['post'] },
       user: { name: 'user', frond: 'blog', refs: [], referencedBy: ['post', 'comment'] },
-      post: { name: 'post', frond: 'blog', refs: ['user', 'tag'], referencedBy: ['comment'] },
-      comment: { name: 'comment', frond: 'blog', refs: ['post', 'user'], referencedBy: [] },
+      post: {
+        name: 'post',
+        frond: 'blog',
+        refs: ['user', 'tag'],
+        referencedBy: ['comment'],
+      },
+      comment: {
+        name: 'comment',
+        frond: 'blog',
+        refs: ['post', 'user'],
+        referencedBy: [],
+      },
       invoice: { name: 'invoice', frond: 'blog', refs: [], referencedBy: ['line'] },
       line: { name: 'line', frond: 'blog', refs: ['invoice'], referencedBy: [] },
-      category: { name: 'category', frond: 'blog', refs: ['category'], referencedBy: ['category'] },
+      category: {
+        name: 'category',
+        frond: 'blog',
+        refs: ['category'],
+        referencedBy: ['category'],
+      },
     });
   });
 
@@ -50,8 +91,16 @@ describe('the entity graph', () => {
     const connected = frond({ tag: Tag, user: User, post: Post, comment: Comment });
 
     expect(new EntityGraph([connected]).domains()).toEqual([
-      { name: 'tag', entities: ['tag', 'post'], crossRefs: [{ from: 'post', to: 'user', targetCluster: 'user' }] },
-      { name: 'user', entities: ['user', 'comment'], crossRefs: [{ from: 'comment', to: 'post', targetCluster: 'tag' }] },
+      {
+        name: 'tag',
+        entities: ['tag', 'post'],
+        crossRefs: [{ from: 'post', to: 'user', targetCluster: 'user' }],
+      },
+      {
+        name: 'user',
+        entities: ['user', 'comment'],
+        crossRefs: [{ from: 'comment', to: 'post', targetCluster: 'tag' }],
+      },
     ]);
   });
 

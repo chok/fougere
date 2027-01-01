@@ -12,7 +12,9 @@ export function stateOf(event: Pick<H3Event, 'context'>): Record<string, unknown
 }
 
 /** The state of the request a server-side call runs within; none outside a request. */
-export function stateOfRequest(eventNow: () => Pick<H3Event, 'context'> | undefined): Record<string, unknown> {
+export function stateOfRequest(
+  eventNow: () => Pick<H3Event, 'context'> | undefined,
+): Record<string, unknown> {
   try {
     const event = eventNow();
 

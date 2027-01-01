@@ -24,7 +24,13 @@ const repoRoot = ((d: string): string => {
 })(import.meta.dirname);
 
 const fixture = join(import.meta.dirname, 'fixtures-check');
-const ambiguousInputFixture = join(repoRoot, 'packages', 'compiler', 'tests', 'fixtures-input-contract');
+const ambiguousInputFixture = join(
+  repoRoot,
+  'packages',
+  'compiler',
+  'tests',
+  'fixtures-input-contract',
+);
 const check = () => new CheckHandler(new ProjectScan());
 
 describe('check', () => {
@@ -51,25 +57,39 @@ describe('check', () => {
 
     const result = await check().execute({ root });
 
-    expect(result.findings.find((f) => f.code === 'facade-stale')?.message)
-      .toContain('older than the handlers');
+    expect(result.findings.find((f) => f.code === 'facade-stale')?.message).toContain(
+      'older than the handlers',
+    );
   });
 
   it('names a Worker that keeps state without nodejs_compat, and says nothing once it has it', async () => {
     const root = await mkdtemp(join(tmpdir(), 'fougere-check-'));
     await cp(fixture, root, { recursive: true });
-    writeFileSync(join(root, 'fougere.config.ts'), "export default { state: { cart: { cookie: {} } } };\n");
-    writeFileSync(join(root, 'wrangler.jsonc'), '{ "main": "dist/worker.mjs", "compatibility_flags": [] }\n');
+    writeFileSync(
+      join(root, 'fougere.config.ts'),
+      'export default { state: { cart: { cookie: {} } } };\n',
+    );
+    writeFileSync(
+      join(root, 'wrangler.jsonc'),
+      '{ "main": "dist/worker.mjs", "compatibility_flags": [] }\n',
+    );
 
     const without = await check().execute({ root });
-    writeFileSync(join(root, 'wrangler.jsonc'), '{ "main": "dist/worker.mjs", "compatibility_flags": ["nodejs_compat"] }\n');
+    writeFileSync(
+      join(root, 'wrangler.jsonc'),
+      '{ "main": "dist/worker.mjs", "compatibility_flags": ["nodejs_compat"] }\n',
+    );
     const withFlag = await check().execute({ root });
 
-    expect(without.findings.find((f) => f.code === 'state-without-async-context')?.subject).toBe('cart');
-    expect(withFlag.findings.find((f) => f.code === 'state-without-async-context')).toBeUndefined();
+    expect(
+      without.findings.find((f) => f.code === 'state-without-async-context')?.subject,
+    ).toBe('cart');
+    expect(
+      withFlag.findings.find((f) => f.code === 'state-without-async-context'),
+    ).toBeUndefined();
   });
 
-  it('suit un extends vers une classe exportée par son nom, et compte ce qu\'il a vu', async () => {
+  it("suit un extends vers une classe exportée par son nom, et compte ce qu'il a vu", async () => {
     const result = await check().execute({ root: fixture });
 
     expect(result.fronds).toBe(1);
@@ -129,9 +149,17 @@ describe('check', () => {
 
 describe('check, on a project that would not start', () => {
   const cases = join(repoRoot, 'demos', 'boot-refusals', 'cases');
-  const blocking = async (root: string) => (await check().execute({ root })).findings.filter(({ severity }) => severity === 'blocking').map(({ code }) => code);
+  const blocking = async (root: string) =>
+    (await check().execute({ root })).findings
+      .filter(({ severity }) => severity === 'blocking')
+      .map(({ code }) => code);
 
-  it.each(['port-implemented-twice', 'aggregate-storage-reached', 'transaction-entity-unknown', 'frond-key-taken'])('says %s, as the start does', async (code) => {
+  it.each([
+    'port-implemented-twice',
+    'aggregate-storage-reached',
+    'transaction-entity-unknown',
+    'frond-key-taken',
+  ])('says %s, as the start does', async (code) => {
     expect(await blocking(join(cases, code))).toEqual([code]);
   });
 
@@ -139,7 +167,9 @@ describe('check, on a project that would not start', () => {
     const root = await mkdtemp(join(repoRoot, 'packages', 'cli', 'tests', 'tmp-check-'));
     try {
       await cp(fixture, root, { recursive: true });
-      writeFileSync(join(root, 'fougere.config.ts'), `
+      writeFileSync(
+        join(root, 'fougere.config.ts'),
+        `
 import { frond, LogLine } from '@fougere/core';
 class KeepHandler { constructor(lines) { this.lines = lines; } async record() {} }
 const binding = [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }];
@@ -148,7 +178,8 @@ export default { platform: [{
   fronds: [frond('keep', { handlers: [{ ctor: KeepHandler, deps: ['Lines'], operations: { record: { input: LogLine, binding } } }] })],
   up: (app) => { app.container.registerValue('Lines', []); },
 }] };
-`);
+`,
+      );
 
       expect(await blocking(root)).toEqual([]);
     } finally {
@@ -159,8 +190,14 @@ export default { platform: [{
   it('names the driver a database needs and nobody installed, whatever else it finds', async () => {
     const root = await mkdtemp(join(tmpdir(), 'fougere-check-'));
     await cp(fixture, root, { recursive: true });
-    writeFileSync(join(root, 'fougere.config.ts'), "export default { sources: { main: { type: 'pg', url: process.env.NOWHERE } } };\n");
-    const codes = async () => (await check().execute({ root })).findings.filter(({ code }) => code === 'driver-missing').map(({ message }) => message);
+    writeFileSync(
+      join(root, 'fougere.config.ts'),
+      "export default { sources: { main: { type: 'pg', url: process.env.NOWHERE } } };\n",
+    );
+    const codes = async () =>
+      (await check().execute({ root })).findings
+        .filter(({ code }) => code === 'driver-missing')
+        .map(({ message }) => message);
 
     expect(await codes()).toEqual([expect.stringContaining('Install it: pnpm add pg')]);
     mkdirSync(join(root, 'apps/web/node_modules/pg'), { recursive: true });
@@ -173,8 +210,11 @@ export default { platform: [{
     const root = await mkdtemp(join(repoRoot, 'packages', 'cli', 'tests', 'tmp-check-'));
     try {
       await cp(join(cases, 'port-implemented-twice'), root, { recursive: true });
-      writeFileSync(join(root, 'fougere.config.ts'), "import '@fougere/adapter-sql';\n"
-        + "export default { sources: { main: { type: 'sqlite', path: 'shop.db' }, stats: { type: 'pg', url: process.env.NO_SUCH_URL, rows: [] } } };\n");
+      writeFileSync(
+        join(root, 'fougere.config.ts'),
+        "import '@fougere/adapter-sql';\n" +
+          "export default { sources: { main: { type: 'sqlite', path: 'shop.db' }, stats: { type: 'pg', url: process.env.NO_SUCH_URL, rows: [] } } };\n",
+      );
 
       expect(await blocking(root)).toEqual(['driver-missing', 'port-implemented-twice']);
       expect(existsSync(join(root, 'shop.db'))).toBe(false);
@@ -189,7 +229,9 @@ describe('check, on a project that states its fronds by hand', () => {
 
   it('names a public method fronds.ts does not list, and never a private one', async () => {
     const result = await check().execute({ root: stated });
-    const unstated = result.findings.filter((f) => f.code === 'operation-unstated').map((f) => f.subject);
+    const unstated = result.findings
+      .filter((f) => f.code === 'operation-unstated')
+      .map((f) => f.subject);
 
     expect(unstated).toEqual(['ArticleHandler.archive']);
   });
@@ -197,6 +239,8 @@ describe('check, on a project that states its fronds by hand', () => {
   it('names a handler fronds.ts never states', async () => {
     const result = await check().execute({ root: stated });
 
-    expect(result.findings.filter((f) => f.code === 'handler-unstated').map((f) => f.subject)).toEqual(['WireHandler']);
+    expect(
+      result.findings.filter((f) => f.code === 'handler-unstated').map((f) => f.subject),
+    ).toEqual(['WireHandler']);
   });
 });

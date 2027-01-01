@@ -5,7 +5,10 @@ import { Traceparent } from './Traceparent.js';
 import { Waiting } from './Waiting.js';
 
 /** What a step is said to have been, once it is over. */
-type Ending = Omit<FinishedSpan, keyof SpanContext | 'parentId' | 'frond' | 'startedAt' | 'ms' | 'selfMs' | 'statements'>;
+type Ending = Omit<
+  FinishedSpan,
+  keyof SpanContext | 'parentId' | 'frond' | 'startedAt' | 'ms' | 'selfMs' | 'statements'
+>;
 
 /** One operation while it runs: where it stands in its trace, and what it waits for. */
 export class Step implements SpanContext {
@@ -58,8 +61,16 @@ export class Step implements SpanContext {
     this.around?.waiting.add(this.start, end);
 
     return {
-      traceId: this.traceId, spanId: this.spanId, sampled: this.sampled, parentId: this.parent?.spanId, frond: this.frond,
-      startedAt: this.startedAt, ms, selfMs: Math.max(0, ms - this.waiting.ms), statements: this.statements, ...ending,
+      traceId: this.traceId,
+      spanId: this.spanId,
+      sampled: this.sampled,
+      parentId: this.parent?.spanId,
+      frond: this.frond,
+      startedAt: this.startedAt,
+      ms,
+      selfMs: Math.max(0, ms - this.waiting.ms),
+      statements: this.statements,
+      ...ending,
     };
   }
 
@@ -71,8 +82,16 @@ export class Step implements SpanContext {
     this.statements += 1;
 
     return {
-      traceId: this.traceId, spanId: Traceparent.id(8), sampled: this.sampled, parentId: this.spanId, frond: this.frond,
-      startedAt: this.startedAt + start - this.start, ms, selfMs: ms, statements: 0, ...ending,
+      traceId: this.traceId,
+      spanId: Traceparent.id(8),
+      sampled: this.sampled,
+      parentId: this.spanId,
+      frond: this.frond,
+      startedAt: this.startedAt + start - this.start,
+      ms,
+      selfMs: ms,
+      statements: 0,
+      ...ending,
     };
   }
 }

@@ -4,7 +4,10 @@ import type { Rendered } from './Rendered.js';
 export class LineFormat {
   private static readonly RESET = '\x1b[0m';
 
-  private static readonly STYLES: Record<Rendered['level'], { badge: string; color: string }> = {
+  private static readonly STYLES: Record<
+    Rendered['level'],
+    { badge: string; color: string }
+  > = {
     debug: { badge: 'DBG', color: '\x1b[90m' },
     info: { badge: 'INF', color: '\x1b[32m' },
     warn: { badge: 'WRN', color: '\x1b[33m' },
@@ -20,7 +23,10 @@ export class LineFormat {
     return process.env.FORCE_COLOR === '1' || process.stdout?.isTTY === true;
   }
 
-  format({ level, name, message, args, at, during }: Rendered): { method: Rendered['level']; text: unknown[] } {
+  format({ level, name, message, args, at, during }: Rendered): {
+    method: Rendered['level'];
+    text: unknown[];
+  } {
     const { badge, color } = LineFormat.STYLES[level];
     const time = this.timeOf(at);
     const inside = during ? ` (${this.operationSeenFrom(name, during)})` : '';
@@ -45,7 +51,9 @@ export class LineFormat {
   private timeOf(at: number | Date): string {
     const date = new Date(at);
     const padded = (value: number, length = 2) => String(value).padStart(length, '0');
-    const time = [date.getHours(), date.getMinutes(), date.getSeconds()].map((value) => padded(value)).join(':');
+    const time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+      .map((value) => padded(value))
+      .join(':');
 
     return `${time}.${padded(date.getMilliseconds(), 3)}`;
   }

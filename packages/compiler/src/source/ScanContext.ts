@@ -35,13 +35,18 @@ export class ScanContext {
   }
 
   async directories(path: string): Promise<string[]> {
-    return (await this.entriesOf(path)).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+    return (await this.entriesOf(path))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
   }
 
   /** The source files of a directory, none when it is not there. */
   async files(path: string): Promise<string[]> {
     return (await this.entriesOf(path))
-      .filter((entry) => entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.js')))
+      .filter(
+        (entry) =>
+          entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.js')),
+      )
       .map((entry) => join(path, entry.name));
   }
 
@@ -54,7 +59,8 @@ export class ScanContext {
         severity: 'blocking',
         code: 'directory-unreadable',
         filePath: path,
-        message: 'This directory could not be read, so what it declares is missing from the app.',
+        message:
+          'This directory could not be read, so what it declares is missing from the app.',
         cause,
       });
 

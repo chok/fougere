@@ -28,7 +28,10 @@ function projectWith(fronds: Record<string, string[]>): string {
 }
 
 /** Run the plugin's config hook the way Vite does, and hand back what it wrote. */
-async function resolve(plugin: ReturnType<typeof fougere>, config: Record<string, any> = {}) {
+async function resolve(
+  plugin: ReturnType<typeof fougere>,
+  config: Record<string, any> = {},
+) {
   const hook = plugin.config as { handler: (c: Record<string, any>) => Promise<void> };
   await hook.handler(config);
 
@@ -40,10 +43,13 @@ describe('a project that renames its directories', () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-vite-'));
     mkdirSync(join(root, 'domains/catalog/models'), { recursive: true });
     writeFileSync(join(root, 'domains/catalog/models/Product.ts'), '');
-    writeFileSync(join(root, 'fougere.config.ts'), `export default {
+    writeFileSync(
+      join(root, 'fougere.config.ts'),
+      `export default {
   conventions: { scope: '@shop', fronds: 'domains', dirs: { entities: 'models' } },
 };
-`);
+`,
+    );
     const config = await resolve(fougere({ root }));
 
     expect(config.resolve.alias['@shop/catalog']).toBe(join(root, 'domains/catalog'));
@@ -85,7 +91,10 @@ describe('the plugin runs last and writes, rather than proposing', () => {
       root,
       build: { terserOptions: { mangle: { reserved: ['MyThing'] } } },
     });
-    expect(config.build.terserOptions.mangle.reserved.sort()).toEqual(['MyThing', 'Post']);
+    expect(config.build.terserOptions.mangle.reserved.sort()).toEqual([
+      'MyThing',
+      'Post',
+    ]);
   });
 
   it('takes extra names from the caller, for entities outside fronds/', async () => {
@@ -95,7 +104,9 @@ describe('the plugin runs last and writes, rather than proposing', () => {
   });
 
   it('touches no minifier when there is nothing to protect', async () => {
-    const config = await resolve(fougere(), { root: mkdtempSync(join(tmpdir(), 'empty-')) });
+    const config = await resolve(fougere(), {
+      root: mkdtempSync(join(tmpdir(), 'empty-')),
+    });
     expect(config.build).toBeUndefined();
   });
 

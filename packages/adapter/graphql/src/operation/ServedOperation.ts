@@ -25,7 +25,11 @@ export class ServedOperation {
   }
 
   /** The root field an operation answers to — what the frond stated, else what its name derives. */
-  static rootFieldOf(name: string, handler: string, meta: Pick<OperationMeta, 'protocols'>): string {
+  static rootFieldOf(
+    name: string,
+    handler: string,
+    meta: Pick<OperationMeta, 'protocols'>,
+  ): string {
     return meta.protocols?.graphql ?? ServedOperation.derivedField(name, handler);
   }
 
@@ -33,8 +37,10 @@ export class ServedOperation {
     const row = handler.charAt(0).toLowerCase() + handler.slice(1);
 
     switch (name) {
-      case 'list': return pluralOf(row);
-      case 'findById': return row;
+      case 'list':
+        return pluralOf(row);
+      case 'findById':
+        return row;
       case 'create':
       case 'update':
       case 'delete':

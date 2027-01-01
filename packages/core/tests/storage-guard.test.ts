@@ -1,4 +1,15 @@
-import { Boundaries, created, date, entity, many, number, optional, primary, readOnly, text } from '@fougere/schema';
+import {
+  Boundaries,
+  created,
+  date,
+  entity,
+  many,
+  number,
+  optional,
+  primary,
+  readOnly,
+  text,
+} from '@fougere/schema';
 import { describe, expect, it, vi } from 'vitest';
 import { StorageGuard } from '../src/dispatch/StorageGuard.js';
 import { storageOver, type Store } from '../src/storage/Store.js';
@@ -16,8 +27,10 @@ describe('StorageGuard', () => {
     };
     const guarded = new StorageGuard(fields, 'product').guard(storage);
 
-    await expect(guarded.create({ name: 'Fern', stock: 2 })).resolves
-      .toEqual({ name: 'Fern', stock: 2 });
+    await expect(guarded.create({ name: 'Fern', stock: 2 })).resolves.toEqual({
+      name: 'Fern',
+      stock: 2,
+    });
     expect(guarded.marker).toBe('storage');
   });
 
@@ -28,11 +41,10 @@ describe('StorageGuard', () => {
       update: vi.fn(async (_id: string, input: object) => input),
     });
 
-    await expect(guarded.create({ name: 'Fern', stock: -1 }))
-      .rejects.toMatchObject({
-        code: 'INTERNAL_ERROR',
-        message: expect.stringContaining('product.create'),
-      });
+    await expect(guarded.create({ name: 'Fern', stock: -1 })).rejects.toMatchObject({
+      code: 'INTERNAL_ERROR',
+      message: expect.stringContaining('product.create'),
+    });
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -42,9 +54,18 @@ describe('StorageGuard', () => {
     ['upsert', (guarded: any, row: object) => guarded.upsert(row), 'whole'],
     ['upsertAll', (guarded: any, row: object) => guarded.upsertAll([row]), 'whole'],
     ['update', (guarded: any, row: object) => guarded.update('n1', row), 'change'],
-    ['updateByKeys', (guarded: any, row: object) => guarded.updateByKeys(['n1'], () => row), 'change'],
+    [
+      'updateByKeys',
+      (guarded: any, row: object) => guarded.updateByKeys(['n1'], () => row),
+      'change',
+    ],
   ] as const)('%s', (_name, write, states) => {
-    const declared = { id: primary(), title: text({ min: 1 }), ownerId: readOnly(text()), tags: many(() => class Tag extends entity({ id: primary() }) {}) };
+    const declared = {
+      id: primary(),
+      title: text({ min: 1 }),
+      ownerId: readOnly(text()),
+      tags: many(() => class Tag extends entity({ id: primary() }) {}),
+    };
     const written: unknown[] = [];
     const guarded = new StorageGuard(declared, 'note').guard({
       create: async (row: object) => void written.push(row),
@@ -52,11 +73,12 @@ describe('StorageGuard', () => {
       upsert: async (row: object) => void written.push(row),
       upsertAll: async (rows: object[]) => void written.push(...rows),
       update: async (_id: string, row: object) => void written.push(row),
-      updateByKeys: async (_ids: string[], change: () => Promise<object>) => void written.push(await change()),
+      updateByKeys: async (_ids: string[], change: () => Promise<object>) =>
+        void written.push(await change()),
     });
     const whole = { title: 'Fern', ownerId: 'u1' };
 
-    it('writes a readOnly field, which is the server\'s to fill', async () => {
+    it("writes a readOnly field, which is the server's to fill", async () => {
       written.length = 0;
       await write(guarded, whole);
       expect(written).toEqual([whole]);
@@ -73,23 +95,43 @@ describe('StorageGuard', () => {
       expect(written).toEqual([]);
     });
 
-    it(states === 'whole' ? 'refuses a row missing a required field' : 'takes what changes, and an undefined is no change', async () => {
-      written.length = 0;
-      const partial = write(guarded, { title: 'Moss', ownerId: undefined });
-      if (states === 'whole') await expect(partial).rejects.toThrow(/ownerId: Required/);
-      else await partial;
-      expect(written).toEqual(states === 'whole' ? [] : [{ title: 'Moss' }]);
-    });
+    it(
+      states === 'whole'
+        ? 'refuses a row missing a required field'
+        : 'takes what changes, and an undefined is no change',
+      async () => {
+        written.length = 0;
+        const partial = write(guarded, { title: 'Moss', ownerId: undefined });
+        if (states === 'whole')
+          await expect(partial).rejects.toThrow(/ownerId: Required/);
+        else await partial;
+        expect(written).toEqual(states === 'whole' ? [] : [{ title: 'Moss' }]);
+      },
+    );
   });
 
   it('refuses a creation missing a field nothing fills, and lets through what something does', async () => {
-    const declared = { id: primary(), ownerId: readOnly(text()), rank: readOnly(number({ default: 0 })), note: optional(text()), at: created() };
+    const declared = {
+      id: primary(),
+      ownerId: readOnly(text()),
+      rank: readOnly(number({ default: 0 })),
+      note: optional(text()),
+      at: created(),
+    };
     const create = vi.fn(async (input: object) => input);
     const createAll = vi.fn(async (inputs: readonly object[]) => inputs);
-    const guarded = new StorageGuard(declared, 'note').guard({ create, createAll, update: vi.fn(async (_id: string, input: object) => input) });
+    const guarded = new StorageGuard(declared, 'note').guard({
+      create,
+      createAll,
+      update: vi.fn(async (_id: string, input: object) => input),
+    });
 
-    await expect(guarded.create({})).rejects.toThrow(/note\.create was given an invalid row: ownerId: Required$/);
-    await expect(guarded.createAll([{ ownerId: 'u1' }, {}])).rejects.toThrow(/row 1 of this page — ownerId: Required$/);
+    await expect(guarded.create({})).rejects.toThrow(
+      /note\.create was given an invalid row: ownerId: Required$/,
+    );
+    await expect(guarded.createAll([{ ownerId: 'u1' }, {}])).rejects.toThrow(
+      /row 1 of this page — ownerId: Required$/,
+    );
     await expect(guarded.create({ ownerId: 'u1' })).resolves.toEqual({ ownerId: 'u1' });
     await expect(guarded.update('n1', {})).resolves.toEqual({});
     expect(createAll).not.toHaveBeenCalled();
@@ -103,8 +145,9 @@ describe('StorageGuard', () => {
       list,
     });
 
-    await expect(guarded.list({ categoryId: 'c1' }))
-      .rejects.toThrow(/unknown option `categoryId`/);
+    await expect(guarded.list({ categoryId: 'c1' })).rejects.toThrow(
+      /unknown option `categoryId`/,
+    );
     expect(list).not.toHaveBeenCalled();
   });
 
@@ -116,8 +159,9 @@ describe('StorageGuard', () => {
       upsert,
     });
 
-    await expect(guarded.upsert({ name: 'Fern', stock: -1 }))
-      .rejects.toMatchObject({ message: expect.stringContaining('.upsert') });
+    await expect(guarded.upsert({ name: 'Fern', stock: -1 })).rejects.toMatchObject({
+      message: expect.stringContaining('.upsert'),
+    });
     expect(upsert).not.toHaveBeenCalled();
   });
 
@@ -129,8 +173,12 @@ describe('StorageGuard', () => {
       upsertAll,
     });
 
-    await expect(guarded.upsertAll([{ name: 'Fern', stock: 1 }, { name: 'Moss', stock: -1 }]))
-      .rejects.toThrow(/row 1 of this page — stock/);
+    await expect(
+      guarded.upsertAll([
+        { name: 'Fern', stock: 1 },
+        { name: 'Moss', stock: -1 },
+      ]),
+    ).rejects.toThrow(/row 1 of this page — stock/);
     expect(upsertAll).not.toHaveBeenCalled();
   });
 
@@ -161,7 +209,9 @@ describe('StorageGuard', () => {
     const store: Store = {
       get: async (key) => rows.get(key),
       has: async (key) => rows.has(key),
-      set: async (key, values) => { rows.set(key, values); },
+      set: async (key, values) => {
+        rows.set(key, values);
+      },
       delete: async (key) => rows.delete(key),
       all: async () => [...rows.values()],
       client: rows,
@@ -170,7 +220,10 @@ describe('StorageGuard', () => {
       id: primary(),
       amount: number().with({ boundary: { in: { decode: 'guardCents' } } }),
     };
-    const storage = storageOver(() => store)({ getFields: () => priced, getUnique: () => [] } as never, 'money');
+    const storage = storageOver(() => store)(
+      { getFields: () => priced, getUnique: () => [] } as never,
+      'money',
+    );
     const guarded = new StorageGuard(priced, 'money').guard(storage);
 
     await guarded.upsertAll([{ id: 'a', amount: 100 }]);

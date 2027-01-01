@@ -1570,6 +1570,7 @@ makes the page a 404. Metadata is the imported entity class.
 ## Conventions
 
 - TypeScript strict, ESM, ES2022, Node16 resolution ; pnpm ; vitest ; no decorators, no Zod
+- **Prettier writes the layout** (`.prettierrc`, 90 columns): `pnpm format` before a commit, `pnpm format:check` in CI.
 - **TS 7 (native tsc) at the root** ; `packages/core` compiles and scans with
   `@typescript/typescript6` — measured ~25 % faster than 5.9 on the scan's program, same
   answer. `unstable/` is not a destination yet, and neither is oxc while the scan reads types.

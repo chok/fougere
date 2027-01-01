@@ -17,13 +17,17 @@ export default class CheckCommand extends ReportCommand<CheckResult> {
   }
 
   protected show({ fronds, handlers, findings }: CheckResult): void {
-    if (fronds === 0) return this.ui.warn('No fronds found. Run this from a Fougere project.');
+    if (fronds === 0)
+      return this.ui.warn('No fronds found. Run this from a Fougere project.');
 
     this.ui.step(`${fronds} frond(s), ${handlers} handler(s)`);
     if (findings.length === 0) return this.ui.success('Nothing to report.');
 
     const blocking = findings.filter(({ severity }) => severity === 'blocking').length;
-    this.ui.section(findings.map((finding) => this.describe(finding)).join('\n\n'), 'Findings');
+    this.ui.section(
+      findings.map((finding) => this.describe(finding)).join('\n\n'),
+      'Findings',
+    );
     this.ui.line(`\n${blocking} blocking, ${findings.length - blocking} warning(s)`);
   }
 

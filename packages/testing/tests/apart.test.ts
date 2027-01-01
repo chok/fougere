@@ -33,19 +33,31 @@ describe('a process that calls another process, both apart', () => {
   it('reaches it where the topology placed it, as in production', async () => {
     await using app = await testApp({ root: chain, split: true });
 
-    expect(await createAppRunner(app)(checkout, Invocation.empty)).toEqual({ items: 0, cents: 0 });
+    expect(await createAppRunner(app)(checkout, Invocation.empty)).toEqual({
+      items: 0,
+      cents: 0,
+    });
   });
 
   it('breaks the call one process makes to the other', async () => {
-    await using app = await testApp({ root: chain, split: true, faults: { 'product.list': down() } });
+    await using app = await testApp({
+      root: chain,
+      split: true,
+      faults: { 'product.list': down() },
+    });
 
-    await expect(createAppRunner(app)(checkout, Invocation.empty)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    await expect(createAppRunner(app)(checkout, Invocation.empty)).rejects.toMatchObject({
+      code: 'SERVICE_UNAVAILABLE',
+    });
   });
 });
 
 describe('an operation called by its name, the app split', () => {
   it('crosses the processes the topology places', async () => {
-    await using app = await testApp({ root: join(import.meta.dirname, 'fixtures-chain'), split: true });
+    await using app = await testApp({
+      root: join(import.meta.dirname, 'fixtures-chain'),
+      split: true,
+    });
 
     expect(await app.call('cart.checkout')).toEqual({ items: 0, cents: 0 });
   });

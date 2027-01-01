@@ -10,7 +10,10 @@ export class Restarts {
 
   private unwatch?: () => void;
 
-  constructor(private readonly project: HostedProject, private readonly reload: () => Promise<unknown>) {
+  constructor(
+    private readonly project: HostedProject,
+    private readonly reload: () => Promise<unknown>,
+  ) {
     this.last = this.follow();
   }
 
@@ -23,7 +26,9 @@ export class Restarts {
   private async follow(): Promise<void> {
     const conventions = await this.project.conventions().catch(() => undefined);
     const sources = new ProjectSources(this.project.root, conventions);
-    this.unwatch = sources.watch(() => { this.last = this.last.then(() => this.restart(sources)); });
+    this.unwatch = sources.watch(() => {
+      this.last = this.last.then(() => this.restart(sources));
+    });
   }
 
   /** A refusal is said, and answered to who asks, until a file changes again. */

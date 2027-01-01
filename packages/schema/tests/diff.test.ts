@@ -1,8 +1,23 @@
 import { describe as group, it, expect } from 'vitest';
-import { Bundle, Card, type Change, created, date, entity, indexed, number, optional, primary, readOnly, text, type Fields } from '../src/index.js';
+import {
+  Bundle,
+  Card,
+  type Change,
+  created,
+  date,
+  entity,
+  indexed,
+  number,
+  optional,
+  primary,
+  readOnly,
+  text,
+  type Fields,
+} from '../src/index.js';
 
 /** Two shapes, as `fougere freeze` would have written them a year apart. */
-const shapeOf = (fields: Parameters<typeof entity>[0]) => Card.fromSchema(class extends entity(fields) {}, 'post');
+const shapeOf = (fields: Parameters<typeof entity>[0]) =>
+  Card.fromSchema(class extends entity(fields) {}, 'post');
 
 const V1 = shapeOf({
   id: primary(),
@@ -19,7 +34,9 @@ group('what separates two shapes', () => {
 
   it('reads the order of the types as no change', () => {
     const typed = (type: string[]) => {
-      const descriptor = structuredClone(V1.descriptor) as { properties: Record<string, { type: unknown }> };
+      const descriptor = structuredClone(V1.descriptor) as {
+        properties: Record<string, { type: unknown }>;
+      };
       descriptor.properties.body!.type = type;
 
       return Card.fromDescriptor(descriptor as never);
@@ -38,7 +55,12 @@ group('what separates two shapes', () => {
 
   it('an added OPTIONAL field is not the same news', () => {
     // The boot check turns on exactly this: an old writer can satisfy one and not the other.
-    const V2 = shapeOf({ id: primary(), title: text(), body: text(), slug: optional(text()) });
+    const V2 = shapeOf({
+      id: primary(),
+      title: text(),
+      body: text(),
+      slug: optional(text()),
+    });
     const [change] = V1.diff(V2).changes;
 
     expect(change).toMatchObject({ kind: 'added', field: 'slug', required: false });
@@ -56,7 +78,12 @@ group('what separates two shapes', () => {
     const V2 = shapeOf({ id: primary(), title: text(), body: number() });
     const [change] = V1.diff(V2).changes;
 
-    expect(change).toEqual({ kind: 'retyped', field: 'body', from: ['string'], to: ['number'] });
+    expect(change).toEqual({
+      kind: 'retyped',
+      field: 'body',
+      from: ['string'],
+      to: ['number'],
+    });
   });
 
   it('reads a field becoming nullable as a type change, because that is what it is', () => {
@@ -127,7 +154,12 @@ group('a rename is declared, never guessed', () => {
 
   it('reports every candidate rather than picking the likeliest', () => {
     // Two fields of the same shape appeared: both are reported, and neither is applied.
-    const V3 = shapeOf({ id: primary(), title: text(), content: text(), excerpt: text() });
+    const V3 = shapeOf({
+      id: primary(),
+      title: text(),
+      content: text(),
+      excerpt: text(),
+    });
     const answer = V1.diff(V3);
 
     expect(answer.ambiguous).toEqual([
@@ -166,16 +198,21 @@ group('what the readers will ask it', () => {
 });
 
 group('two sets of entities — what a freeze actually compares', () => {
-  const bundleOf = (cards: Record<string, ReturnType<typeof shapeOf>>) => Bundle.fromDescriptor({
-    $defs: Object.fromEntries(Object.entries(cards).map(([name, card]) => [name, card.descriptor])),
-    'x-fougere-version': 1 as const,
-    'x-fougere-vendor': 'fougere' as const,
-  });
+  const bundleOf = (cards: Record<string, ReturnType<typeof shapeOf>>) =>
+    Bundle.fromDescriptor({
+      $defs: Object.fromEntries(
+        Object.entries(cards).map(([name, card]) => [name, card.descriptor]),
+      ),
+      'x-fougere-version': 1 as const,
+      'x-fougere-vendor': 'fougere' as const,
+    });
 
   const AUTHOR = shapeOf({ id: primary(), email: text() });
 
   it('says nothing about an entity that did not move', () => {
-    const answer = bundleOf({ post: V1, author: AUTHOR }).diff(bundleOf({ post: V1, author: AUTHOR }));
+    const answer = bundleOf({ post: V1, author: AUTHOR }).diff(
+      bundleOf({ post: V1, author: AUTHOR }),
+    );
 
     expect(answer).toEqual({ entitiesAdded: [], entitiesRemoved: [], entities: {} });
   });
@@ -189,18 +226,21 @@ group('two sets of entities — what a freeze actually compares', () => {
 
   it('reports only the entities that differ, and keeps their ambiguity', () => {
     const V2 = shapeOf({ id: primary(), title: text(), content: text() });
-    const answer = bundleOf({ post: V1, author: AUTHOR }).diff(bundleOf({ post: V2, author: AUTHOR }));
+    const answer = bundleOf({ post: V1, author: AUTHOR }).diff(
+      bundleOf({ post: V2, author: AUTHOR }),
+    );
 
     expect(Object.keys(answer.entities)).toEqual(['post']);
-    expect(answer.entities.post!.ambiguous).toEqual([{ removed: 'body', added: 'content' }]);
+    expect(answer.entities.post!.ambiguous).toEqual([
+      { removed: 'body', added: 'content' },
+    ]);
   });
 
   it('takes the declaration per entity', () => {
     const V2 = shapeOf({ id: primary(), title: text(), content: text() });
-    const answer = bundleOf({ post: V1 }).diff(
-      bundleOf({ post: V2 }),
-      { renamed: { post: { body: 'content' } } },
-    );
+    const answer = bundleOf({ post: V1 }).diff(bundleOf({ post: V2 }), {
+      renamed: { post: { body: 'content' } },
+    });
 
     expect(answer.entities.post!.ambiguous).toEqual([]);
     expect(kinds(answer.entities.post!.changes)).toEqual(['renamed']);
@@ -209,19 +249,30 @@ group('two sets of entities — what a freeze actually compares', () => {
 
 group('the three axes a JSON Schema reader cannot see', () => {
   const axesOf = (changes: Change[]) =>
-    changes.filter((c) => c.kind === 'restated').map((c) => (c as Extract<Change, { kind: 'restated' }>).axis);
+    changes
+      .filter((c) => c.kind === 'restated')
+      .map((c) => (c as Extract<Change, { kind: 'restated' }>).axis);
 
   it('reports an index that appeared', () => {
     const V2 = shapeOf({ id: primary(), title: indexed(text()), body: text() });
 
     expect(V1.diff(V2).changes).toEqual([
-      { kind: 'restated', field: 'title', axis: 'role', from: undefined, to: { index: [['title']] } },
+      {
+        kind: 'restated',
+        field: 'title',
+        axis: 'role',
+        from: undefined,
+        to: { index: [['title']] },
+      },
     ]);
   });
 
   it('reports a unique group that moved', () => {
     const V2 = Card.fromSchema(
-      class extends entity({ id: primary(), title: text(), body: text() }, { unique: [['title', 'body']] }) {},
+      class extends entity(
+        { id: primary(), title: text(), body: text() },
+        { unique: [['title', 'body']] },
+      ) {},
       'post',
     );
 
@@ -242,7 +293,9 @@ group('the three axes a JSON Schema reader cannot see', () => {
   });
 
   it('says nothing when every axis stands still', () => {
-    expect(V1.diff(shapeOf({ id: primary(), title: text(), body: text() })).changes).toEqual([]);
+    expect(
+      V1.diff(shapeOf({ id: primary(), title: text(), body: text() })).changes,
+    ).toEqual([]);
   });
 
   it('says nothing between a shape and the file it was frozen into', () => {
@@ -257,13 +310,25 @@ group('a field whose name was used before', () => {
   const card = (fields: Fields) => Card.fromSchema(entity(fields));
 
   it('is added, when the one that had it was renamed', () => {
-    const { changes } = card({ id: primary(), title: text() })
-      .diff(card({ id: primary(), name: text(), title: number() }), { renamed: { title: 'name' } });
+    const { changes } = card({ id: primary(), title: text() }).diff(
+      card({ id: primary(), name: text(), title: number() }),
+      { renamed: { title: 'name' } },
+    );
 
-    expect(changes.map((change) => [change.kind, change.kind === 'added' ? change.field : undefined])).toEqual([['renamed', undefined], ['added', 'title']]);
+    expect(
+      changes.map((change) => [
+        change.kind,
+        change.kind === 'added' ? change.field : undefined,
+      ]),
+    ).toEqual([
+      ['renamed', undefined],
+      ['added', 'title'],
+    ]);
   });
 
   it('is added, when every object already has one', () => {
-    expect(card({ id: primary() }).diff(card({ id: primary(), constructor: text() })).changes).toMatchObject([{ kind: 'added', field: 'constructor' }]);
+    expect(
+      card({ id: primary() }).diff(card({ id: primary(), constructor: text() })).changes,
+    ).toMatchObject([{ kind: 'added', field: 'constructor' }]);
   });
 });

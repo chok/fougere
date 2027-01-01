@@ -23,13 +23,20 @@ export class ObservedApp {
   /** Where each line this app logs goes. */
   line: LogSink = () => {};
 
-  constructor(private readonly app: App, private readonly options: ObservabilityOptions) {
+  constructor(
+    private readonly app: App,
+    private readonly options: ObservabilityOptions,
+  ) {
     this.log = app.container.resolve<Logger>('Logger').child('observability');
   }
 
   async watch(): Promise<void> {
     const { onSpan, spanPerStatement, sample, bounds } = this.options;
-    const tracer = new Tracer(this.takers, { spanPerStatement, sample, hopsOf: this.hops() });
+    const tracer = new Tracer(this.takers, {
+      spanPerStatement,
+      sample,
+      hopsOf: this.hops(),
+    });
     this.app.within(tracer.middleware);
     this.stopStatements = await statementsUnder(tracer);
     this.warnWithoutParents();
@@ -61,13 +68,20 @@ export class ObservedApp {
     this.takers.push(spans.sink);
     this.line = logs.sink;
     this.exporters = [spans, logs];
-    this.log.info(`traces, metrics and logs are sent to ${collector.url} as '${resource.service}'.`);
+    this.log.info(
+      `traces, metrics and logs are sent to ${collector.url} as '${resource.service}'.`,
+    );
   }
 
   /** How many processes the work of each operation reaches, on whatever surface it is served. */
   private hops(): (address: string, operation: string) => number {
-    const operations = this.app.fronds.flatMap(({ handlers }) => handlers.flatMap(({ address, surface }) =>
-      [...this.app.operationsFor(address, surface) ?? []].map(([name, { reach }]) => [`${address}.${name}`, reach.hops] as const)));
+    const operations = this.app.fronds.flatMap(({ handlers }) =>
+      handlers.flatMap(({ address, surface }) =>
+        [...(this.app.operationsFor(address, surface) ?? [])].map(
+          ([name, { reach }]) => [`${address}.${name}`, reach.hops] as const,
+        ),
+      ),
+    );
     const hops = new Map(operations.toSorted(([, one], [, other]) => one - other));
 
     return (address, operation) => hops.get(`${address}.${operation}`) ?? 0;
@@ -77,8 +91,8 @@ export class ObservedApp {
     if (Tracer.findsParents) return;
 
     this.log.warn(
-      'This runtime has no async context, so calls inside this process start their own trace instead of joining '
-      + "the caller's. Add \"nodejs_compat\" to compatibility_flags to fix it.",
+      'This runtime has no async context, so calls inside this process start their own trace instead of joining ' +
+        'the caller\'s. Add "nodejs_compat" to compatibility_flags to fix it.',
     );
   }
 }

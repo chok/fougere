@@ -15,8 +15,12 @@ export abstract class Rest<H = never> {
   /** The request, answered by the method named after its op when there is one, by what comes next otherwise. */
   answer(request: RestRequest): Promise<ResponseResult> {
     const own = (this as unknown as Record<string, unknown>)[request.operation];
-    if (typeof own === 'function') return own.call(this, request) as Promise<ResponseResult>;
-    if (!this.inner) throw new Error(`${this.constructor.name} extends Rest and handed no inner to super: write super(inner).`);
+    if (typeof own === 'function')
+      return own.call(this, request) as Promise<ResponseResult>;
+    if (!this.inner)
+      throw new Error(
+        `${this.constructor.name} extends Rest and handed no inner to super: write super(inner).`,
+      );
 
     return this.inner.answer(request);
   }

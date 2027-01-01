@@ -25,23 +25,40 @@ const DISTINCT = 5;
 
 function build(userDoor: Record<string, Function>) {
   const orders = Array.from({ length: PAGE }, (_, i) => ({
-    id: `o${i}`, userId: `u${i % DISTINCT}`, label: `l${i}`,
+    id: `o${i}`,
+    userId: `u${i % DISTINCT}`,
+    label: `l${i}`,
   }));
   const app = {
-    fronds: [{
-      name: 'shop',
-      entities: [{ name: 'user', entityClass: User }, { name: 'order', entityClass: Order }],
-      handlers: [{ address: 'user', operations: new Map() }, { address: 'order', operations: new Map() }],
-      presenters: [],
-    }],
+    fronds: [
+      {
+        name: 'shop',
+        entities: [
+          { name: 'user', entityClass: User },
+          { name: 'order', entityClass: Order },
+        ],
+        handlers: [
+          { address: 'user', operations: new Map() },
+          { address: 'order', operations: new Map() },
+        ],
+        presenters: [],
+      },
+    ],
     presenterFor: () => undefined,
-    resolve: () => { throw new Error('no such registration'); },
-    facadeFor: (name: string) => (name === 'order'
-      ? { list: async () => orders, findById: async () => undefined }
-      : userDoor),
+    resolve: () => {
+      throw new Error('no such registration');
+    },
+    facadeFor: (name: string) =>
+      name === 'order'
+        ? { list: async () => orders, findById: async () => undefined }
+        : userDoor,
     operationsFor(this: any, address: string) {
-      return served(this.facadeFor(address), this.fronds.flatMap((frond: any) => frond.entities)
-        .find((entity: any) => entity.name === address)?.entityClass);
+      return served(
+        this.facadeFor(address),
+        this.fronds
+          .flatMap((frond: any) => frond.entities)
+          .find((entity: any) => entity.name === address)?.entityClass,
+      );
     },
   } as never;
 
@@ -63,7 +80,9 @@ describe('a relation is read by the page', () => {
   it('asks the facade ONCE for the whole page, deduplicating the keys', async () => {
     const calls: string[][] = [];
     const { orders, relation } = build({
-      findById: async () => { throw new Error('the row-at-a-time path must not be taken'); },
+      findById: async () => {
+        throw new Error('the row-at-a-time path must not be taken');
+      },
       list: async (inv: any) => {
         const ids = inv.query.where.id;
         calls.push(ids);
@@ -118,7 +137,9 @@ describe('a relation is read by the page', () => {
   it('a key with no row answers null, and the others still arrive', async () => {
     const { orders, relation } = build({
       list: async (inv: any) =>
-        inv.query.where.id.filter((id: string) => id !== 'u2').map((id: string) => ({ id, name: id })),
+        inv.query.where.id
+          .filter((id: string) => id !== 'u2')
+          .map((id: string) => ({ id, name: id })),
     });
 
     const users = await resolvePage(relation, orders, {});
@@ -130,11 +151,11 @@ describe('a relation is read by the page', () => {
   it('a facade that serves no list keeps the row-at-a-time path rather than losing the relation', async () => {
     let perRow = 0;
     const { orders, relation } = build({
+      findById: async (inv: any) => {
+        perRow++;
 
-
-
-
-      findById: async (inv: any) => { perRow++; return { id: inv.params.id, name: 'one by one' }; },
+        return { id: inv.params.id, name: 'one by one' };
+      },
     });
 
     const users = await resolvePage(relation, orders, {});
@@ -150,36 +171,59 @@ describe('a relation is read by the page', () => {
  * `one` and `many` walk the same relation from opposite ends, so they must not share
  * a batch: a key answers ONE row on one side and a GROUP on the other.
  */
-class Slot extends entity({ id: primary(), shelfId: ref(class Shelf extends entity({ id: primary() }) {}), title: text() }) {}
+class Slot extends entity({
+  id: primary(),
+  shelfId: ref(class Shelf extends entity({ id: primary() }) {}),
+  title: text(),
+}) {}
 
 describe('the many side of a relation', () => {
   it('reads every parent\u2019s children in one query, grouped', async () => {
-    const slots = Array.from({ length: 30 }, (_, i) => ({ id: `s${i}`, shelfId: `sh${i % 3}`, title: `t${i}` }));
+    const slots = Array.from({ length: 30 }, (_, i) => ({
+      id: `s${i}`,
+      shelfId: `sh${i % 3}`,
+      title: `t${i}`,
+    }));
     const calls: string[][] = [];
     class Shelf extends entity({ id: primary(), label: text(), slots: many(Slot) }) {}
     const app = {
-      fronds: [{
-        name: 'lib',
-        entities: [{ name: 'shelf', entityClass: Shelf }, { name: 'slot', entityClass: Slot }],
-        handlers: [{ address: 'shelf', operations: new Map() }, { address: 'slot', operations: new Map() }],
-        presenters: [],
-      }],
+      fronds: [
+        {
+          name: 'lib',
+          entities: [
+            { name: 'shelf', entityClass: Shelf },
+            { name: 'slot', entityClass: Slot },
+          ],
+          handlers: [
+            { address: 'shelf', operations: new Map() },
+            { address: 'slot', operations: new Map() },
+          ],
+          presenters: [],
+        },
+      ],
       presenterFor: () => undefined,
-      resolve: () => { throw new Error('no such registration'); },
-      facadeFor: (name: string) => (name === 'slot'
-        ? {
-          list: async (inv: any) => {
-            const keys = inv.query.where.shelfId;
-            calls.push(keys);
+      resolve: () => {
+        throw new Error('no such registration');
+      },
+      facadeFor: (name: string) =>
+        name === 'slot'
+          ? {
+              list: async (inv: any) => {
+                const keys = inv.query.where.shelfId;
+                calls.push(keys);
 
-            return slots.filter((s) => keys.includes(s.shelfId));
-          },
-        }
-        : { list: async () => [] }),
+                return slots.filter((s) => keys.includes(s.shelfId));
+              },
+            }
+          : { list: async () => [] },
       operationsFor(this: any, address: string) {
-      return served(this.facadeFor(address), this.fronds.flatMap((frond: any) => frond.entities)
-        .find((entity: any) => entity.name === address)?.entityClass);
-    },
+        return served(
+          this.facadeFor(address),
+          this.fronds
+            .flatMap((frond: any) => frond.entities)
+            .find((entity: any) => entity.name === address)?.entityClass,
+        );
+      },
     } as never;
 
     const builder = new SchemaBuilder({});
@@ -193,7 +237,9 @@ describe('the many side of a relation', () => {
     // ONE context object for the page — what graphql-js hands every resolver of a
     // request. A fresh one per call is a different caller, and gets its own read.
     const ctx = {};
-    const groups = await Promise.all(shelves.map((sh) => relation.resolve(sh, {}, ctx, {})));
+    const groups = await Promise.all(
+      shelves.map((sh) => relation.resolve(sh, {}, ctx, {})),
+    );
 
     expect(calls).toHaveLength(1);
     expect([...calls[0]!].sort()).toEqual(['sh0', 'sh1', 'sh2']);

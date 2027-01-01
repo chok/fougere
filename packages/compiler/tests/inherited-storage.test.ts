@@ -12,7 +12,9 @@ const root = join(import.meta.dirname, 'fixtures-inherited-storage');
 describe('the storage a repository inherits', () => {
   let shelf: FrondDescriptor;
   const askedBy = (name: string) => {
-    const { deps, extends: extended } = shelf.providers.find((provider) => provider.name === name)!;
+    const { deps, extends: extended } = shelf.providers.find(
+      (provider) => provider.name === name,
+    )!;
 
     return { deps, extends: extended?.map((one) => one.name) };
   };
@@ -23,23 +25,38 @@ describe('the storage a repository inherits', () => {
 
   it('is read through a repository that names its queries', () => {
     expect(shelf.handlers[0]).toMatchObject({ deps: ['Storage<Book>'] });
-    expect(shelf.handlers[0]!.extends?.map((one) => one.name)).toEqual(['Repository', 'Book']);
+    expect(shelf.handlers[0]!.extends?.map((one) => one.name)).toEqual([
+      'Repository',
+      'Book',
+    ]);
     expect(shelf.handlers[0]!.operations.has('titled')).toBe(true);
   });
 
   it('is read through a generic base in between', () => {
-    expect(askedBy('BookMirror')).toEqual({ extends: ['Repository', 'Book'], deps: ['Storage<Book>'] });
+    expect(askedBy('BookMirror')).toEqual({
+      extends: ['Repository', 'Book'],
+      deps: ['Storage<Book>'],
+    });
   });
 
   it('is one per entity of an aggregate, in the order it names them', () => {
-    expect(askedBy('LoanRepository')).toEqual({ extends: ['Repository', 'Reader', 'Loan'], deps: ['Storage<Reader>', 'Storage<Loan>'] });
+    expect(askedBy('LoanRepository')).toEqual({
+      extends: ['Repository', 'Reader', 'Loan'],
+      deps: ['Storage<Reader>', 'Storage<Loan>'],
+    });
   });
 
   it('is told apart from a storage asked for beside it', () => {
-    expect(askedBy('ReaderRepository')).toEqual({ extends: ['Repository', 'Reader'], deps: ['Storage<Reader>', 'Storage<Loan>'] });
+    expect(askedBy('ReaderRepository')).toEqual({
+      extends: ['Repository', 'Reader'],
+      deps: ['Storage<Reader>', 'Storage<Loan>'],
+    });
   });
 
-  it('is the anchor\'s when the entity is a view', () => {
-    expect(askedBy('BookCards')).toEqual({ extends: ['Repository', 'BookCard'], deps: ['Storage<Book>'] });
+  it("is the anchor's when the entity is a view", () => {
+    expect(askedBy('BookCards')).toEqual({
+      extends: ['Repository', 'BookCard'],
+      deps: ['Storage<Book>'],
+    });
   });
 });

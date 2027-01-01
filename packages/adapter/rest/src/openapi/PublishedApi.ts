@@ -13,7 +13,8 @@ export class PublishedApi {
   /** What it answers at this path, or nothing for any other request. */
   at(method: string, path: string): ResponseResult | undefined {
     if (method !== 'GET' || !this.paths.includes(path)) return undefined;
-    if (path === this.documentPath) return { status: 200, data: new OpenApi(this.app).document };
+    if (path === this.documentPath)
+      return { status: 200, data: new OpenApi(this.app).document };
 
     return {
       status: 200,

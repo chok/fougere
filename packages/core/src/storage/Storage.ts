@@ -53,8 +53,12 @@ export abstract class Storage<T = Record<string, unknown>> {
     (this as Record<symbol, unknown>)[BEHIND] = inner;
   }
 
-  list(options?: ListOptions): Promise<ListResult<T>> { return Storage.behind<T>(this).list(options); }
-  findById(id: string): Promise<T | undefined> { return Storage.behind<T>(this).findById(id); }
+  list(options?: ListOptions): Promise<ListResult<T>> {
+    return Storage.behind<T>(this).list(options);
+  }
+  findById(id: string): Promise<T | undefined> {
+    return Storage.behind<T>(this).findById(id);
+  }
   findBy(criteria: Partial<T> | Record<string, unknown>): Promise<T | undefined> {
     return Storage.behind<T>(this).findBy(criteria);
   }
@@ -67,9 +71,15 @@ export abstract class Storage<T = Record<string, unknown>> {
   findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, T[]>> {
     return Storage.behind<T>(this).findAllByKeys(field, keys);
   }
-  create(input: Partial<T>): Promise<T> { return Storage.behind<T>(this).create(input); }
-  createAll(inputs: readonly Partial<T>[]): Promise<T[]> { return Storage.behind<T>(this).createAll(inputs); }
-  upsert(input: Partial<T>): Promise<T> { return Storage.behind<T>(this).upsert(input); }
+  create(input: Partial<T>): Promise<T> {
+    return Storage.behind<T>(this).create(input);
+  }
+  createAll(inputs: readonly Partial<T>[]): Promise<T[]> {
+    return Storage.behind<T>(this).createAll(inputs);
+  }
+  upsert(input: Partial<T>): Promise<T> {
+    return Storage.behind<T>(this).upsert(input);
+  }
   upsertAll(inputs: readonly Partial<T>[]): Promise<number> {
     return Storage.behind<T>(this).upsertAll(inputs);
   }
@@ -79,10 +89,16 @@ export abstract class Storage<T = Record<string, unknown>> {
   updateByKeys(ids: readonly string[], change: Change<T>): Promise<Map<string, T>> {
     return Storage.behind<T>(this).updateByKeys(ids, change);
   }
-  delete(id: string): Promise<boolean> { return Storage.behind<T>(this).delete(id); }
-  output(schema: SchemaView): Storage<T> { return Storage.behind<T>(this).output(schema); }
+  delete(id: string): Promise<boolean> {
+    return Storage.behind<T>(this).delete(id);
+  }
+  output(schema: SchemaView): Storage<T> {
+    return Storage.behind<T>(this).output(schema);
+  }
   /** What this storage wraps — the Kysely instance for the SQL one, something else elsewhere. */
-  client(entities?: QueriedEntities): unknown { return Storage.behind<T>(this).client(entities); }
+  client(entities?: QueriedEntities): unknown {
+    return Storage.behind<T>(this).client(entities);
+  }
 
   private static behind<T>(wrapper: object): Storage<T> {
     return (wrapper as Record<symbol, unknown>)[BEHIND] as Storage<T>;

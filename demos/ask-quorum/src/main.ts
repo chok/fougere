@@ -25,12 +25,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
-ProjectFile.loader = (filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>;
+const jiti = createJiti(import.meta.url, {
+  interopDefault: false,
+  alias: await new Project(root).aliases(),
+});
+ProjectFile.loader = (filePath) =>
+  jiti.import(filePath) as Promise<Record<string, unknown>>;
 
 /** The whole topology statement. Without it, the same three fronds run here. */
 const remotes = process.env.SPLIT
-  ? { rooms: 'http://127.0.0.1:4701', billing: 'http://127.0.0.1:4702', calendar: 'http://127.0.0.1:4703' }
+  ? {
+      rooms: 'http://127.0.0.1:4701',
+      billing: 'http://127.0.0.1:4702',
+      calendar: 'http://127.0.0.1:4703',
+    }
   : undefined;
 
 const app = await createApp({
@@ -38,12 +46,17 @@ const app = await createApp({
   ...(remotes ? { remotes } : {}),
 });
 
-console.log(`\n  the subscribers are ${remotes ? 'in THREE other processes' : 'here, in this process'}\n`);
+console.log(
+  `\n  the subscribers are ${remotes ? 'in THREE other processes' : 'here, in this process'}\n`,
+);
 
 const run = createLocalRunner(app);
 for (const room of ['library', 'atrium']) {
   try {
-    const asked = await run({ address: 'booking', op: 'reserve' }, { ...Invocation.empty, params: { room } });
+    const asked = await run(
+      { address: 'booking', op: 'reserve' },
+      { ...Invocation.empty, params: { room } },
+    );
     const verdict = asked as { booked: boolean; said: string[] };
 
     console.log(`  ${room.padEnd(8)} → ${verdict.booked ? 'BOOKED' : 'refused'}`);
@@ -51,7 +64,9 @@ for (const room of ['library', 'atrium']) {
   } catch (refused) {
     // Not a shrunken answer: a subscriber that did not answer refuses the announcement, or
     // the announcer's own law would read silence as consent.
-    console.log(`  ${room.padEnd(8)} → unanswered — ${(refused as Error).message.split('\n')[0]}`);
+    console.log(
+      `  ${room.padEnd(8)} → unanswered — ${(refused as Error).message.split('\n')[0]}`,
+    );
   }
 }
 

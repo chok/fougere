@@ -13,31 +13,49 @@ import { frond, State } from '@fougere/core';
 process.env.FOUGERE_STATE_KEY = 'a key for the test, long enough to sign with';
 
 class CartHandler {
-  async open(state: State) { state.set('cart', 'c42'); return { opened: true }; }
-  async current(state: State) { return { cart: state.get('cart') ?? null }; }
+  async open(state: State) {
+    state.set('cart', 'c42');
+
+    return { opened: true };
+  }
+  async current(state: State) {
+    return { cart: state.get('cart') ?? null };
+  }
 }
 
 configureFougere({
   migrates: true,
   config: { protocols: { rest: {} }, state: { cart: { cookie: { maxAge: 3600 } } } },
-  fronds: [frond('shop', {
-    handlers: [{ ctor: CartHandler, operations: {
-      open: { params: { state: State } },
-      current: { params: { state: State } },
-    } }],
-  })],
+  fronds: [
+    frond('shop', {
+      handlers: [
+        {
+          ctor: CartHandler,
+          operations: {
+            open: { params: { state: State } },
+            current: { params: { state: State } },
+          },
+        },
+      ],
+    }),
+  ],
 });
 const app = await useFougereApp();
 
-const call = async (path: string, cookie?: string) => (await answered(app, 'POST', path, { headers: cookie ? { cookie } : {} }))!;
+const call = async (path: string, cookie?: string) =>
+  (await answered(app, 'POST', path, { headers: cookie ? { cookie } : {} }))!;
 
 describe('a state kept in a cookie', () => {
   it('leaves signed with the answer, and comes back as the value it was', async () => {
     const opened = await call('/api/shop/carts/open');
     const line = opened.cookies[0]!;
 
-    expect(line).toMatch(/^cart=[\w-]+\.[\w-]+; Path=\/; SameSite=Lax; HttpOnly; Max-Age=3600$/);
-    expect(await call('/api/shop/carts/current', line.split(';')[0])).toMatchObject({ body: { cart: 'c42' } });
+    expect(line).toMatch(
+      /^cart=[\w-]+\.[\w-]+; Path=\/; SameSite=Lax; HttpOnly; Max-Age=3600$/,
+    );
+    expect(await call('/api/shop/carts/current', line.split(';')[0])).toMatchObject({
+      body: { cart: 'c42' },
+    });
   });
 
   it('reads a cookie the caller changed as absent', async () => {
@@ -45,7 +63,9 @@ describe('a state kept in a cookie', () => {
     const [, signature] = opened.cookies[0]!.split(';')[0]!.split('=')[1]!.split('.');
     const forged = `cart=${Buffer.from(JSON.stringify('c99')).toString('base64url')}.${signature}`;
 
-    expect(await call('/api/shop/carts/current', forged)).toMatchObject({ body: { cart: null } });
+    expect(await call('/api/shop/carts/current', forged)).toMatchObject({
+      body: { cart: null },
+    });
   });
 
   it('travels the same through the envelope a page calls, where the host writes the line', async () => {
@@ -57,6 +77,8 @@ describe('a state kept in a cookie', () => {
 
     const opened = await page('cart.open');
     expect(opened.cookies).toHaveLength(1);
-    expect((await page('cart.current', opened.cookies[0]!.split(';')[0])).answered).toMatchObject({ result: { cart: 'c42' } });
+    expect(
+      (await page('cart.current', opened.cookies[0]!.split(';')[0])).answered,
+    ).toMatchObject({ result: { cart: 'c42' } });
   });
 });

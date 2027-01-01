@@ -32,16 +32,25 @@ export class OpenApi {
       const meta = this.app.operationsFor(route.address)?.get(route.operationName);
       if (!meta) continue;
       const path = route.path.replace(/:(\w+)/g, '{$1}');
-      paths[path] = { ...paths[path], [route.method.toLowerCase()]: this.operation(route, meta) };
+      paths[path] = {
+        ...paths[path],
+        [route.method.toLowerCase()]: this.operation(route, meta),
+      };
     }
 
     return paths;
   }
 
   private operation(route: RouteDefinition, meta: OperationMeta): JsonObject {
-    const frond = this.app.fronds.find(({ handlers }) => handlers.some(({ address }) => address === route.address))!.name;
+    const frond = this.app.fronds.find(({ handlers }) =>
+      handlers.some(({ address }) => address === route.address),
+    )!.name;
     this.tags.add(frond);
-    const { outsideBody, body, designatesRow } = new OperationParameters(route, meta, this.schemas);
+    const { outsideBody, body, designatesRow } = new OperationParameters(
+      route,
+      meta,
+      this.schemas,
+    );
 
     return {
       operationId: `${route.address}.${route.operationName}`,
@@ -49,7 +58,8 @@ export class OpenApi {
       ...(meta.description && { description: meta.description }),
       ...(outsideBody.length > 0 && { parameters: outsideBody }),
       ...(body && { requestBody: body }),
-      responses: new OperationResponses(route, meta, designatesRow, this.schemas).byStatus,
+      responses: new OperationResponses(route, meta, designatesRow, this.schemas)
+        .byStatus,
     };
   }
 }

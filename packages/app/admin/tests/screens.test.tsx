@@ -1,5 +1,13 @@
 /** @vitest-environment jsdom */
-import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { FougereAdmin } from '../src/react.js';
 import { Instant } from '../src/screen/FieldValue.js';
@@ -8,7 +16,9 @@ import { shop } from './shop.js';
 configure({ asyncUtilTimeout: 60_000 });
 
 let running: Awaited<ReturnType<typeof shop>>;
-beforeAll(async () => { running = await shop(); }, 30_000);
+beforeAll(async () => {
+  running = await shop();
+}, 30_000);
 afterAll(() => running.app.dispose());
 afterEach(cleanup);
 
@@ -28,7 +38,9 @@ describe('the screens of a shop', () => {
   it('name a customer where the row holds a key', async () => {
     open('/order');
 
-    expect(await screen.findAllByRole('link', { name: 'Alice Martin' })).not.toHaveLength(0);
+    expect(await screen.findAllByRole('link', { name: 'Alice Martin' })).not.toHaveLength(
+      0,
+    );
     expect(screen.getAllByRole('button', { name: 'Import today' })).toHaveLength(1);
   });
 
@@ -36,11 +48,17 @@ describe('the screens of a shop', () => {
     open('/order/order-09/show');
     fireEvent.click(await screen.findByRole('button', { name: 'Refund' }));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText(/Amount/), { target: { value: '5000' } });
-    fireEvent.change(within(dialog).getByLabelText(/Reason/), { target: { value: 'Late' } });
+    fireEvent.change(within(dialog).getByLabelText(/Amount/), {
+      target: { value: '5000' },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/Reason/), {
+      target: { value: 'Late' },
+    });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Refund' }));
 
-    expect(await within(dialog).findByText('No more than 157.5 can be paid back.')).toBeTruthy();
+    expect(
+      await within(dialog).findByText('No more than 157.5 can be paid back.'),
+    ).toBeTruthy();
   });
 
   it('keep what an action answers on the screen', async () => {
@@ -63,7 +81,9 @@ describe('the screens of a shop', () => {
     fireEvent.click(screen.getAllByRole('checkbox')[0]!);
     fireEvent.click(await screen.findByRole('button', { name: /Delete/ }));
     const dialog = await screen.findByRole('dialog');
-    expect(await running.app.storageFor('customer')!.findById('customer-1')).toMatchObject({ name: 'Alice Martin' });
+    expect(
+      await running.app.storageFor('customer')!.findById('customer-1'),
+    ).toMatchObject({ name: 'Alice Martin' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
 
     expect(await screen.findByText(/^0 deleted, \d+ refused\./)).toBeTruthy();
@@ -71,7 +91,11 @@ describe('the screens of a shop', () => {
   });
   it('say that a value kept from every answer is there, where it would be replaced', async () => {
     open('/ticket/T-1');
-    expect(await screen.findByText('For the team. Its value is not shown. What you write here replaces it.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'For the team. Its value is not shown. What you write here replaces it.',
+      ),
+    ).toBeTruthy();
     cleanup();
 
     open('/ticket/create');
@@ -103,8 +127,12 @@ describe('the screens of a shop', () => {
   it('add a line from its order, and go back to it', async () => {
     open('/order/order-11/show');
     fireEvent.click(await screen.findByRole('link', { name: 'Add: Order line' }));
-    fireEvent.change(await screen.findByLabelText(/Quantity/), { target: { value: '3' } });
-    await waitFor(() => expect((screen.getByLabelText(/Order/) as HTMLInputElement).value).toBe('CMD-0011'));
+    fireEvent.change(await screen.findByLabelText(/Quantity/), {
+      target: { value: '3' },
+    });
+    await waitFor(() =>
+      expect((screen.getByLabelText(/Order/) as HTMLInputElement).value).toBe('CMD-0011'),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('heading', { name: 'CMD-0011' })).toBeTruthy();
@@ -112,7 +140,12 @@ describe('the screens of a shop', () => {
   });
 
   it('write a day as a day, and an hour without its seconds', () => {
-    const { container } = render(<><Instant value="2026-12-30T00:00:00.000Z" />|<Instant value={new Date(2026, 11, 23, 20, 5, 9)} />|<Instant value={null} /></>);
+    const { container } = render(
+      <>
+        <Instant value="2026-12-30T00:00:00.000Z" />|
+        <Instant value={new Date(2026, 11, 23, 20, 5, 9)} />|<Instant value={null} />
+      </>,
+    );
 
     expect(container.textContent).toMatch(/^12\/30\/2026\|12\/23\/26, 8:05.PM\|—$/);
   });

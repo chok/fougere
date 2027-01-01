@@ -25,7 +25,9 @@ export class Lifecycle {
     .key('update', Format.tokens(Lifecycle.UPDATE))
     .closed();
 
-  readonly create: { now?: true; optional?: true; value?: unknown; generate?: string } | undefined;
+  readonly create:
+    | { now?: true; optional?: true; value?: unknown; generate?: string }
+    | undefined;
   readonly update: LifecycleRules['update'];
 
   constructor({ lifecycle: { create, update } = {} }: { lifecycle?: LifecycleRules }) {
@@ -42,7 +44,9 @@ export class Lifecycle {
     if (create?.now) return { value: new Date(instant) };
     if (create?.generate) return { value: Generators.resolve(create.generate)() };
 
-    return create && 'value' in create ? { value: structuredClone(create.value) } : undefined;
+    return create && 'value' in create
+      ? { value: structuredClone(create.value) }
+      : undefined;
   }
 }
 

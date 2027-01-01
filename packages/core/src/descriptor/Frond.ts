@@ -21,14 +21,20 @@ export class Frond {
   }
 
   get parent(): Frond | undefined {
-    const parent = this.extends === undefined ? undefined : this.#fronds.named(this.extends);
+    const parent =
+      this.extends === undefined ? undefined : this.#fronds.named(this.extends);
 
     return parent === this ? undefined : parent;
   }
 
   get ancestors(): Frond[] {
     const ancestors: Frond[] = [];
-    for (let parent = this.parent; parent && parent !== this && !ancestors.includes(parent); parent = parent.parent) ancestors.push(parent);
+    for (
+      let parent = this.parent;
+      parent && parent !== this && !ancestors.includes(parent);
+      parent = parent.parent
+    )
+      ancestors.push(parent);
 
     return ancestors;
   }
@@ -77,7 +83,9 @@ export class Frond {
   }
 
   surfaceNames(): string[] {
-    const names = this.handlers.flatMap((handler) => this.surfacesOf(handler)).filter((surface) => surface !== undefined);
+    const names = this.handlers
+      .flatMap((handler) => this.surfacesOf(handler))
+      .filter((surface) => surface !== undefined);
 
     return [...new Set(names)].sort();
   }
@@ -103,15 +111,24 @@ export class Frond {
 
   /** Whether an abstract class of its scope has this name. */
   declaresPort(name: string): boolean {
-    return this.providersInScope.some((provider) => provider.abstract && nameOf(provider) === name);
+    return this.providersInScope.some(
+      (provider) => provider.abstract && nameOf(provider) === name,
+    );
   }
 
   /** What could answer each port here, `isAnswered` telling which class names are keys. */
   portCandidates(isRegistered: (name: string) => boolean): PortCandidates {
-    const collectors = this.collectors.map((collector) => this.realizing(collector, 'Collect', collector.typeName));
-    const presenters = this.presenters.map((presenter) => this.realizing(presenter, 'Present', presenter.entityName));
+    const collectors = this.collectors.map((collector) =>
+      this.realizing(collector, 'Collect', collector.typeName),
+    );
+    const presenters = this.presenters.map((presenter) =>
+      this.realizing(presenter, 'Present', presenter.entityName),
+    );
 
-    return new PortCandidates([...this.providers, ...collectors, ...presenters], isRegistered);
+    return new PortCandidates(
+      [...this.providers, ...collectors, ...presenters],
+      isRegistered,
+    );
   }
 
   /** The other fronds these dependencies call through a facade. */
@@ -136,7 +153,9 @@ export class Frond {
 
   /** The keys those answers are waited under, each as its handler writes it. */
   awaitKeys(): string[] {
-    const keys = this.handlers.flatMap((handler) => handler.deps).filter((key) => new Key(key).awaitedEvent() !== undefined);
+    const keys = this.handlers
+      .flatMap((handler) => handler.deps)
+      .filter((key) => new Key(key).awaitedEvent() !== undefined);
 
     return [...new Set(keys)];
   }
@@ -147,30 +166,63 @@ export class Frond {
       .flatMap((handler) => [...handler.operations.values()])
       .flatMap((contract) => contract.binding ?? []);
 
-    return [...new Set(bindings.flatMap(({ source }) => (source.kind === 'event' ? [source.eventName] : [])))];
+    return [
+      ...new Set(
+        bindings.flatMap(({ source }) =>
+          source.kind === 'event' ? [source.eventName] : [],
+        ),
+      ),
+    ];
   }
 
   /** What its scope answers, by key, with the kind of thing answering. */
   registrations(): Map<string, string> {
     return new Map([
       ...this.providers.map((provider) => [provider.ctor.name, 'provider'] as const),
-      ...this.presenters.map((presenter) => [Key.present(presenter.entityName), 'presenter'] as const),
-      ...this.collectors.map((collector) => [Key.collect(collector.typeName), 'collector'] as const),
-      ...this.entities.flatMap(({ name }) => [[Key.storage(name), 'storage'], [Key.repository(name), 'repository']] as const),
+      ...this.presenters.map(
+        (presenter) => [Key.present(presenter.entityName), 'presenter'] as const,
+      ),
+      ...this.collectors.map(
+        (collector) => [Key.collect(collector.typeName), 'collector'] as const,
+      ),
+      ...this.entities.flatMap(
+        ({ name }) =>
+          [
+            [Key.storage(name), 'storage'],
+            [Key.repository(name), 'repository'],
+          ] as const,
+      ),
     ]);
   }
 
   /** The same frond extending `parent`: it serves its parent's handlers with its own. */
   extending(parent: Frond): FrondDescriptor {
-    return { ...this, extends: parent.name, handlers: [...parent.handlers, ...this.handlers] };
+    return {
+      ...this,
+      extends: parent.name,
+      handlers: [...parent.handlers, ...this.handlers],
+    };
   }
 
-  private realizing({ ctor, asks, deps, filePath }: Subject, port: string, subject: string): ProviderEntry {
-    return { ctor, asks, deps, filePath, name: ctor.name, implements: [Key.join(port, upperFirst(subject))] };
+  private realizing(
+    { ctor, asks, deps, filePath }: Subject,
+    port: string,
+    subject: string,
+  ): ProviderEntry {
+    return {
+      ctor,
+      asks,
+      deps,
+      filePath,
+      name: ctor.name,
+      implements: [Key.join(port, upperFirst(subject))],
+    };
   }
 
   private hasHandlerOn(surface: string, address: string): boolean {
-    return this.handlers.some((handler) => handler.address === address && handler.surface === surface);
+    return this.handlers.some(
+      (handler) => handler.address === address && handler.surface === surface,
+    );
   }
 
   private eventsBehind(eventOf: (key: Key) => string | undefined): string[] {

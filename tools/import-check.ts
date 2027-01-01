@@ -24,12 +24,20 @@ import path from 'node:path';
 const root = process.cwd();
 
 const tracked = (...globs: string[]): string[] =>
-  execSync(`git ls-files ${globs.map((g) => `'${g}'`).join(' ')}`, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 })
-    .trim().split('\n').filter(Boolean);
+  execSync(`git ls-files ${globs.map((g) => `'${g}'`).join(' ')}`, {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 1 << 28,
+  })
+    .trim()
+    .split('\n')
+    .filter(Boolean);
 
 /** Every workspace package, by the name the outside types. */
 const packages = new Map<string, string>();
-for (const manifest of tracked('packages/**/package.json').filter((p) => p.split('/').length <= 4)) {
+for (const manifest of tracked('packages/**/package.json').filter(
+  (p) => p.split('/').length <= 4,
+)) {
   const declared = JSON.parse(readFileSync(path.join(root, manifest), 'utf8'));
   if (declared.name) packages.set(declared.name, path.join(root, path.dirname(manifest)));
 }
@@ -44,16 +52,28 @@ function entryOf(specifier: string): string | undefined {
   const declared = JSON.parse(readFileSync(path.join(directory, 'package.json'), 'utf8'));
   const subpath = specifier === name ? '.' : `.${specifier.slice(name!.length)}`;
   const exported = declared.exports?.[subpath];
-  const file = typeof exported === 'string' ? exported : exported?.import ?? exported?.default ?? declared.main;
+  const file =
+    typeof exported === 'string'
+      ? exported
+      : (exported?.import ?? exported?.default ?? declared.main);
 
   return file ? path.resolve(directory, file) : undefined;
 }
 
 /** A named import of a package of ours — never `import type`, never a `type a` specifier. */
-const NAMED = /import\s+(type\s+)?\{([^}]*)\}\s*from\s*['"](@fougere\/[^'"]+|fougere)['"]/g;
+const NAMED =
+  /import\s+(type\s+)?\{([^}]*)\}\s*from\s*['"](@fougere\/[^'"]+|fougere)['"]/g;
 
 const wanted = new Map<string, Map<string, string>>();
-for (const file of tracked('*.ts', '*.tsx', '*.mjs', '*.js', '*.vue', '*.md', '*.svelte')) {
+for (const file of tracked(
+  '*.ts',
+  '*.tsx',
+  '*.mjs',
+  '*.js',
+  '*.vue',
+  '*.md',
+  '*.svelte',
+)) {
   let text: string;
   try {
     text = readFileSync(path.join(root, file), 'utf8');
@@ -80,7 +100,9 @@ const unreadable: string[] = [];
 for (const [specifier, names] of [...wanted].sort()) {
   const entry = entryOf(specifier);
   if (!entry || !existsSync(entry)) {
-    unreadable.push(`${specifier} — ${entry ? 'not built' : 'no such export'}: ${entry ?? '(unresolved)'}`);
+    unreadable.push(
+      `${specifier} — ${entry ? 'not built' : 'no such export'}: ${entry ?? '(unresolved)'}`,
+    );
     continue;
   }
   let facade: Record<string, unknown>;
@@ -91,7 +113,10 @@ for (const [specifier, names] of [...wanted].sort()) {
     continue;
   }
   for (const [name, file] of names) {
-    if (!(name in facade)) closed.push(`${file} imports '${name}' from '${specifier}', which does not export it`);
+    if (!(name in facade))
+      closed.push(
+        `${file} imports '${name}' from '${specifier}', which does not export it`,
+      );
   }
 }
 
@@ -105,6 +130,8 @@ if (closed.length > 0) {
 }
 console.log(`every imported name is exported — ${counted}`);
 if (unreadable.length > 0) {
-  console.log(`${unreadable.length} entry point(s) could not be read; run \`pnpm run build\` first`);
+  console.log(
+    `${unreadable.length} entry point(s) could not be read; run \`pnpm run build\` first`,
+  );
   process.exit(1);
 }

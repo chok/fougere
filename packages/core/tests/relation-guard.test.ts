@@ -18,12 +18,16 @@ const storage = () => ({
 });
 
 /** A relation whose target holds exactly these keys. */
-const authors = (held: string[]): RelationCheck & { missing: ReturnType<typeof vi.fn> } => ({
+const authors = (
+  held: string[],
+): RelationCheck & { missing: ReturnType<typeof vi.fn> } => ({
   field: 'authorId',
   target: 'author',
   inAnotherSource: false,
   isLocked: false,
-  missing: vi.fn(async (keys: readonly unknown[]) => keys.filter((key) => !held.includes(String(key)))),
+  missing: vi.fn(async (keys: readonly unknown[]) =>
+    keys.filter((key) => !held.includes(String(key))),
+  ),
 });
 
 describe('RelationGuard', () => {
@@ -37,8 +41,11 @@ describe('RelationGuard', () => {
     const rows = storage();
     const guarded = new RelationGuard('post', [authors(['ada'])]).guard(rows);
 
-    await expect(guarded.create({ id: 'p1', title: 't', authorId: 'bob' }))
-      .rejects.toThrow(/post\.create names rows that do not exist: authorId "bob" — no author holds it/);
+    await expect(
+      guarded.create({ id: 'p1', title: 't', authorId: 'bob' }),
+    ).rejects.toThrow(
+      /post\.create names rows that do not exist: authorId "bob" — no author holds it/,
+    );
     expect(rows.create).not.toHaveBeenCalled();
   });
 
@@ -55,7 +62,11 @@ describe('RelationGuard', () => {
     const relation = authors(['ada', 'bob']);
     const guarded = new RelationGuard('post', [relation]).guard(storage());
 
-    await guarded.upsertAll([{ authorId: 'ada' }, { authorId: 'bob' }, { authorId: 'ada' }]);
+    await guarded.upsertAll([
+      { authorId: 'ada' },
+      { authorId: 'bob' },
+      { authorId: 'ada' },
+    ]);
 
     expect(relation.missing).toHaveBeenCalledTimes(1);
     expect(relation.missing).toHaveBeenCalledWith(['ada', 'bob']);
@@ -73,20 +84,35 @@ describe('RelationGuard', () => {
   it('releases what names a row before the row goes, and answers what the storage answered', async () => {
     const order: string[] = [];
     const rows = storage();
-    rows.delete.mockImplementation(async () => { order.push('row'); return true; });
+    rows.delete.mockImplementation(async () => {
+      order.push('row');
+
+      return true;
+    });
     const releasing: Releasing = {
       dependentsOf: () => [],
       namersOf: () => [],
-      whileDeleting: async (_namer, _target, _keys, read) => ({ answer: await read(undefined as never), leaving: [] }),
+      whileDeleting: async (_namer, _target, _keys, read) => ({
+        answer: await read(undefined as never),
+        leaving: [],
+      }),
       forget: async () => undefined,
       rowsOf: () => undefined,
       schemaOf: () => undefined,
       journal: () => undefined,
-      peersNaming: async () => [{
-        refuses: async () => { order.push('asked'); return []; },
-        release: async () => { order.push('peer'); },
-        forget: async () => undefined,
-      }],
+      peersNaming: async () => [
+        {
+          refuses: async () => {
+            order.push('asked');
+
+            return [];
+          },
+          release: async () => {
+            order.push('peer');
+          },
+          forget: async () => undefined,
+        },
+      ],
     };
 
     const gone = await new RelationGuard('post', [], releasing).guard(rows).delete('p1');
@@ -97,10 +123,13 @@ describe('RelationGuard', () => {
 
   it('stands under the validating guard: a row the guard refuses is never read across', async () => {
     const relation = authors(['ada']);
-    const guarded = new StorageGuard(Post.getFields(), 'post')
-      .guard(new RelationGuard('post', [relation]).guard(storage()));
+    const guarded = new StorageGuard(Post.getFields(), 'post').guard(
+      new RelationGuard('post', [relation]).guard(storage()),
+    );
 
-    await expect(guarded.create({ id: 'p1', title: 't', authorId: 'ada', nawak: 1 })).rejects.toThrow();
+    await expect(
+      guarded.create({ id: 'p1', title: 't', authorId: 'ada', nawak: 1 }),
+    ).rejects.toThrow();
     expect(relation.missing).not.toHaveBeenCalled();
   });
 });

@@ -24,8 +24,14 @@ export class FrondPorts {
 
   private hostChains: readonly PortChain[] = [];
 
-  constructor(private readonly installed: InstalledFrond, private readonly parent: FrondPorts | undefined) {
-    const { frond, assembly: { options, findings } } = installed;
+  constructor(
+    private readonly installed: InstalledFrond,
+    private readonly parent: FrondPorts | undefined,
+  ) {
+    const {
+      frond,
+      assembly: { options, findings },
+    } = installed;
 
     this.order = new PortOrder({ ...options.ports, ...frond.ports }, findings);
   }
@@ -40,24 +46,35 @@ export class FrondPorts {
     for (const chain of this.chainPorts()) this.bind(chain);
 
     if (frond.providers.length > 0) {
-      log.debug(`${frond.providers.length} provider(s): ${frond.providers.map(nameOf).join(', ')}`);
+      log.debug(
+        `${frond.providers.length} provider(s): ${frond.providers.map(nameOf).join(', ')}`,
+      );
     }
   }
 
   /** The realization of a host port behind this frond's wrappers, themselves behind its parent's. */
-  inFrontOf<T extends object>(port: string, realization: T, resolve: (dependency: string) => unknown): T {
-    const own = this.ownWrappers(port).reduceRight((inner, wrapper) => new PortWrapper(wrapper, port).over(inner, resolve), realization);
+  inFrontOf<T extends object>(
+    port: string,
+    realization: T,
+    resolve: (dependency: string) => unknown,
+  ): T {
+    const own = this.ownWrappers(port).reduceRight(
+      (inner, wrapper) => new PortWrapper(wrapper, port).over(inner, resolve),
+      realization,
+    );
 
     return this.parent?.inFrontOf(port, own, resolve) ?? own;
   }
 
   /** What stands in front of a host port here, its parent's wrappers first. */
   wrappersOf(port: string): readonly ProviderEntry[] {
-    return [...this.parent?.wrappersOf(port) ?? [], ...this.ownWrappers(port)];
+    return [...(this.parent?.wrappersOf(port) ?? []), ...this.ownWrappers(port)];
   }
 
   private ownWrappers(port: string): readonly ProviderEntry[] {
-    return this.hostChains.filter((chain) => chain.port === port).flatMap((chain) => chain.wrappers);
+    return this.hostChains
+      .filter((chain) => chain.port === port)
+      .flatMap((chain) => chain.wrappers);
   }
 
   /** Each class under its own name; those in front of a host port are built with the realization. */
@@ -65,7 +82,9 @@ export class FrondPorts {
     const { frond } = this.installed;
     const wrappers = new Set(this.hostChains.flatMap((chain) => chain.wrappers));
     const names = frond.providers.map(nameOf);
-    const services = frond.providers.filter((provider, at) => !wrappers.has(provider) && names.indexOf(nameOf(provider)) === at);
+    const services = frond.providers.filter(
+      (provider, at) => !wrappers.has(provider) && names.indexOf(nameOf(provider)) === at,
+    );
 
     for (const service of services) {
       if (!service.abstract) this.installed.registerClass(nameOf(service), service);
@@ -78,13 +97,20 @@ export class FrondPorts {
       .filter(({ provider, port }) => port !== undefined && this.asksFor(port, provider));
     const byPort = Map.groupBy(candidates, ({ port }) => port!);
 
-    return [...byPort].map(([port, wrappers]) => this.order.chainOf(port, wrappers.map(({ provider }) => provider)));
+    return [...byPort].map(([port, wrappers]) =>
+      this.order.chainOf(
+        port,
+        wrappers.map(({ provider }) => provider),
+      ),
+    );
   }
 
   private hostPortOf(provider: ProviderEntry): string | undefined {
     const parent = Object.getPrototypeOf(provider.ctor) as { name?: string } | null;
 
-    return [...provider.implements ?? [], parent?.name].find((port) => port !== undefined && FrondPorts.HOST_PORTS.has(port));
+    return [...(provider.implements ?? []), parent?.name].find(
+      (port) => port !== undefined && FrondPorts.HOST_PORTS.has(port),
+    );
   }
 
   private asksFor(port: string, provider: ProviderEntry): boolean {
@@ -95,8 +121,9 @@ export class FrondPorts {
       code: 'seam-not-wrapped',
       filePath: provider.filePath,
       subject: nameOf(provider),
-      message: `${nameOf(provider)} extends ${port} but takes no ${port}. To wrap it, take it: `
-        + `constructor(private inner: ${port}). To keep rows somewhere new, register a source type instead (Sources.register).`,
+      message:
+        `${nameOf(provider)} extends ${port} but takes no ${port}. To wrap it, take it: ` +
+        `constructor(private inner: ${port}). To keep rows somewhere new, register a source type instead (Sources.register).`,
     });
 
     return false;
@@ -104,7 +131,9 @@ export class FrondPorts {
 
   private chainPorts(): PortChain[] {
     const { frond, scope } = this.installed;
-    const candidates = frond.portCandidates((name) => scope.has(name) || frond.declaresPort(name));
+    const candidates = frond.portCandidates(
+      (name) => scope.has(name) || frond.declaresPort(name),
+    );
 
     return candidates.entries
       .filter(([port]) => !FrondPorts.HOST_PORTS.has(port))
@@ -133,12 +162,20 @@ export class FrondPorts {
     this.logImplementation(chain, realization ? undefined : this.innermostOf(port));
   }
 
-  private registrationOf(provider: ProviderEntry, port: string, inner: string): Registration {
+  private registrationOf(
+    provider: ProviderEntry,
+    port: string,
+    inner: string,
+  ): Registration {
     const deps = this.installed.ownLoggers.depsOf(nameOf(provider), provider.deps);
 
     return {
       ctor: new PortWrapper(provider, port).ctor,
-      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...new AppClass(provider).lifetime, force: true },
+      options: {
+        deps: deps.map((dependency) => (dependency === port ? inner : dependency)),
+        ...new AppClass(provider).lifetime,
+        force: true,
+      },
     };
   }
 
@@ -151,14 +188,20 @@ export class FrondPorts {
     const handler = new Key(port).handler();
     if (!handler) return false;
 
-    return options.remotes !== undefined || fronds.some((frond) => frond.handlers.some(({ ctor }) => ctor.name === handler));
+    return (
+      options.remotes !== undefined ||
+      fronds.some((frond) => frond.handlers.some(({ ctor }) => ctor.name === handler))
+    );
   }
 
   /** Keeps what the scope answered before a wrapper took the port, under a key of its own. */
   private setAside(port: string): string {
     const { scope } = this.installed;
     const key = `held:${port}`;
-    scope.registerValue(key, this.isServedFacade(port) ? this.facadeAtCall(port) : scope.resolve(port));
+    scope.registerValue(
+      key,
+      this.isServedFacade(port) ? this.facadeAtCall(port) : scope.resolve(port),
+    );
 
     return key;
   }
@@ -167,7 +210,13 @@ export class FrondPorts {
   private facadeAtCall(port: string): object {
     const { container } = this.installed.assembly;
 
-    return new Proxy({}, { get: (_, operation) => container.resolve<Record<PropertyKey, unknown>>(port)[operation] });
+    return new Proxy(
+      {},
+      {
+        get: (_, operation) =>
+          container.resolve<Record<PropertyKey, unknown>>(port)[operation],
+      },
+    );
   }
 
   /** What a chain with no realization of its own reaches last, as `fougere ports` says it. */
@@ -179,15 +228,27 @@ export class FrondPorts {
   }
 
   private logImplementation(chain: PortChain, innermost?: string): void {
-    const { frond, log, assembly: { boundPorts, plugged } } = this.installed;
+    const {
+      frond,
+      log,
+      assembly: { boundPorts, plugged },
+    } = this.installed;
 
     boundPorts.add(chain.port);
-    plugged.push({ point: chain.port, by: 'type', frond: frond.name, answers: [...chain.names, ...(innermost ? [innermost] : [])] });
+    plugged.push({
+      point: chain.port,
+      by: 'type',
+      frond: frond.name,
+      answers: [...chain.names, ...(innermost ? [innermost] : [])],
+    });
     log.debug(`port ${chain.port} → ${chain}${innermost ? ` → ${innermost}` : ''}`);
   }
 
   private refuseUnreached({ port, providers }: PortChain): void {
-    const { frond, assembly: { findings } } = this.installed;
+    const {
+      frond,
+      assembly: { findings },
+    } = this.installed;
     const wrapper = providers.at(-1)!;
     const handler = new Key(port).handler();
 

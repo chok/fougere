@@ -57,8 +57,9 @@ export class WrittenClass<Declared extends DeclaredDependencies> {
     throw new BootError({
       code: 'repository-entities-unstated',
       subject: name,
-      message: `${name} extends Repository and asks for ${storages.length} storages, so it must say which entities are its own: `
-        + `{ ctor: ${name}, extends: [Repository, ${storages.join(', ')}], … }.`,
+      message:
+        `${name} extends Repository and asks for ${storages.length} storages, so it must say which entities are its own: ` +
+        `{ ctor: ${name}, extends: [Repository, ${storages.join(', ')}], … }.`,
     });
   }
 }

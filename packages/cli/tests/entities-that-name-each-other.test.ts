@@ -11,12 +11,20 @@ afterEach(() => rm(root, { recursive: true, force: true }));
 
 it('are migrated, then read, over a database', async () => {
   root = await copyOf('fixtures-cycle');
-  const adapter = createRequire(fileURLToPath(import.meta.resolve('@fougere/adapter-sql')));
+  const adapter = createRequire(
+    fileURLToPath(import.meta.resolve('@fougere/adapter-sql')),
+  );
   await mkdir(join(root, 'node_modules'));
-  await symlink(dirname(adapter.resolve('better-sqlite3/package.json')), join(root, 'node_modules/better-sqlite3'));
-  await writeFile(join(root, 'fougere.config.ts'), `import '@fougere/adapter-sql';
+  await symlink(
+    dirname(adapter.resolve('better-sqlite3/package.json')),
+    join(root, 'node_modules/better-sqlite3'),
+  );
+  await writeFile(
+    join(root, 'fougere.config.ts'),
+    `import '@fougere/adapter-sql';
 export default { sources: { main: { type: 'sqlite', path: 'shop.db' } } };
-`);
+`,
+  );
   const migrated = await fougere(root, ['migrate', '--latest', '--apply']);
   const listed = await fougere(root, ['call', 'customer.list', '--json']);
 

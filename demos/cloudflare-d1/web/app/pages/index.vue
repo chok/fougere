@@ -61,9 +61,9 @@ async function submit() {
     </ul>
 
     <form @submit.prevent="submit">
-      <input v-model="form.name" placeholder="name" >
-      <input v-model="form.sku" placeholder="sku" >
-      <input v-model.number="form.cents" type="number" placeholder="cents" >
+      <input v-model="form.name" placeholder="name" />
+      <input v-model="form.sku" placeholder="sku" />
+      <input v-model.number="form.cents" type="number" placeholder="cents" />
       <button type="submit">add</button>
     </form>
     <ul v-if="errors.length" class="err">
@@ -73,17 +73,57 @@ async function submit() {
 </template>
 
 <style>
-body { font: 16px/1.6 ui-sans-serif, system-ui; margin: 0; }
-main { max-width: 44rem; margin: 4rem auto; padding: 0 1.5rem; }
-code { background: #f4f4f5; padding: .1em .35em; border-radius: .25em; }
-.sub { color: #52525b; }
-.err { color: #b91c1c; }
-form { display: flex; gap: .5rem; margin-top: 2rem; flex-wrap: wrap; }
-input, button { font: inherit; padding: .4em .6em; border: 1px solid #d4d4d8; border-radius: .3em; }
+body {
+  font:
+    16px/1.6 ui-sans-serif,
+    system-ui;
+  margin: 0;
+}
+main {
+  max-width: 44rem;
+  margin: 4rem auto;
+  padding: 0 1.5rem;
+}
+code {
+  background: #f4f4f5;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25em;
+}
+.sub {
+  color: #52525b;
+}
+.err {
+  color: #b91c1c;
+}
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+input,
+button {
+  font: inherit;
+  padding: 0.4em 0.6em;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.3em;
+}
 @media (prefers-color-scheme: dark) {
-  body { background: #111; color: #eee; }
-  code { background: #27272a; }
-  .sub { color: #a1a1aa; }
-  input, button { background: #18181b; color: #eee; border-color: #3f3f46; }
+  body {
+    background: #111;
+    color: #eee;
+  }
+  code {
+    background: #27272a;
+  }
+  .sub {
+    color: #a1a1aa;
+  }
+  input,
+  button {
+    background: #18181b;
+    color: #eee;
+    border-color: #3f3f46;
+  }
 }
 </style>

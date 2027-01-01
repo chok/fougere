@@ -13,7 +13,10 @@ export class RequestState {
     private readonly carrier: unknown,
     carriedOver: string | undefined,
   ) {
-    const declaredNames = carrier === undefined ? [] : keeping.declared.filter(({ keeper }) => keeper.over === carriedOver);
+    const declaredNames =
+      carrier === undefined
+        ? []
+        : keeping.declared.filter(({ keeper }) => keeper.over === carriedOver);
     this.namesByKeeper = Map.groupBy(declaredNames, ({ keeper }) => keeper);
   }
 
@@ -23,7 +26,8 @@ export class RequestState {
       for (const { name } of names) {
         this.request.keepable.add(name);
         const token = tokens.get(name);
-        const value = token === undefined ? undefined : await this.keeping.seal.open(token);
+        const value =
+          token === undefined ? undefined : await this.keeping.seal.open(token);
         if (value !== undefined) this.request.arrived.set(name, value);
       }
     }
@@ -35,7 +39,13 @@ export class RequestState {
       const changed = names.filter(({ name }) => this.request.written.has(name));
       if (changed.length === 0) continue;
 
-      const written = await Promise.all(changed.map(async ({ name, options }) => ({ name, options, token: await this.tokenOf(name) })));
+      const written = await Promise.all(
+        changed.map(async ({ name, options }) => ({
+          name,
+          options,
+          token: await this.tokenOf(name),
+        })),
+      );
       await keeper.write(this.carrier, written, this.keeping.storageFor);
     }
   }

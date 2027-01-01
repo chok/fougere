@@ -16,10 +16,19 @@ export interface RawType {
  * What a parameter is: a schema, a field of an entity, a primitive, a rule of its own, a list of either, or a type core has a marker for.
  * Ex: `Post`, `[Post, 'title']`, `'string'`, `oneOf('small', 'large')`, `Create(Post)`, `State`.
  */
-export type DeclaredType = SchemaView | readonly [SchemaView, string] | readonly [SchemaView | Primitive | Field | RawType] | Primitive | Field | TypeNode | RawType;
+export type DeclaredType =
+  | SchemaView
+  | readonly [SchemaView, string]
+  | readonly [SchemaView | Primitive | Field | RawType]
+  | Primitive
+  | Field
+  | TypeNode
+  | RawType;
 
 /** A parameter, required unless it says otherwise. */
-export type DeclaredParam = DeclaredType | { type: DeclaredType; optional?: true; nullable?: true };
+export type DeclaredParam =
+  | DeclaredType
+  | { type: DeclaredType; optional?: true; nullable?: true };
 
 /**
  * What an operation answers: one, several, or a type core has a marker for — `optional` when there may be none.

@@ -34,7 +34,10 @@ export class StepPort {
     this.rest = {
       [gesture]: (value) => {
         const step = this.pendingSteps.get(value);
-        if (!step) throw new Error(`A wrapper in front of ${port} handed on a value it was not given. Hand the inner what you received.`);
+        if (!step)
+          throw new Error(
+            `A wrapper in front of ${port} handed on a value it was not given. Hand the inner what you received.`,
+          );
 
         return step.next();
       },
@@ -48,18 +51,36 @@ export class StepPort {
 
   /** What stands at this step for the frond once its wrappers are chained — the frond's chain first, then each handler's. */
   standing(frond: Frond, plugged: readonly Plugged[]): Standing[] {
-    const chained = (key: string) => plugged.some((one) => one.frond === frond.name && one.point === key);
+    const chained = (key: string) =>
+      plugged.some((one) => one.frond === frond.name && one.point === key);
     const byHandler = frond.handlerNames.flatMap((name) => {
       const key = Key.join(this.port, name);
 
-      return chained(key) ? [{ key, at: new Set(frond.handlers.filter((one) => one.name === name).map((one) => one.address)) }] : [];
+      return chained(key)
+        ? [
+            {
+              key,
+              at: new Set(
+                frond.handlers
+                  .filter((one) => one.name === name)
+                  .map((one) => one.address),
+              ),
+            },
+          ]
+        : [];
     });
 
     return [...(chained(this.port) ? [{ key: this.port }] : []), ...byHandler];
   }
 
   /** Hands one value to the chain under `key`, its innermost reaching `next`. */
-  hand(scope: Container, key: string, value: object, next: () => Promise<unknown>, refused?: (failure: unknown) => unknown): Promise<unknown> {
+  hand(
+    scope: Container,
+    key: string,
+    value: object,
+    next: () => Promise<unknown>,
+    refused?: (failure: unknown) => unknown,
+  ): Promise<unknown> {
     this.pendingSteps.set(value, { next, ...(refused && { refused }) });
 
     return scope.resolve<StepPort['rest']>(key)[this.gesture]!(value);

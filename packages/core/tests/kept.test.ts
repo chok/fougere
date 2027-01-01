@@ -73,31 +73,60 @@ describe('a provider its scope keeps', () => {
 });
 
 describe('a port realization that closes', () => {
-  abstract class Payment { abstract charge(): string; }
+  abstract class Payment {
+    abstract charge(): string;
+  }
 
   class StripePayment extends Payment {
     static opened = 0;
     static closed = 0;
 
-    constructor() { super(); StripePayment.opened += 1; }
+    constructor() {
+      super();
+      StripePayment.opened += 1;
+    }
 
-    charge(): string { return 'charged'; }
+    charge(): string {
+      return 'charged';
+    }
 
-    [Symbol.dispose](): void { StripePayment.closed += 1; }
+    [Symbol.dispose](): void {
+      StripePayment.closed += 1;
+    }
   }
 
-  class CartHandler { constructor(private payment: Payment) {} async pay() { return this.payment.charge(); } }
-  class RefundHandler { constructor(private payment: Payment) {} async pay() { return this.payment.charge(); } }
+  class CartHandler {
+    constructor(private payment: Payment) {}
+    async pay() {
+      return this.payment.charge();
+    }
+  }
+  class RefundHandler {
+    constructor(private payment: Payment) {}
+    async pay() {
+      return this.payment.charge();
+    }
+  }
 
   it('is kept under the port and closed with the app — a sync close counts', async () => {
     const app = await createApp({
-      fronds: [frond('billing', {
-        providers: [Payment, StripePayment],
-        handlers: [
-          { ctor: CartHandler, deps: ['Payment'], operations: { pay: op({ cardinality: 'one' }) } },
-          { ctor: RefundHandler, deps: ['Payment'], operations: { pay: op({ cardinality: 'one' }) } },
-        ],
-      })],
+      fronds: [
+        frond('billing', {
+          providers: [Payment, StripePayment],
+          handlers: [
+            {
+              ctor: CartHandler,
+              deps: ['Payment'],
+              operations: { pay: op({ cardinality: 'one' }) },
+            },
+            {
+              ctor: RefundHandler,
+              deps: ['Payment'],
+              operations: { pay: op({ cardinality: 'one' }) },
+            },
+          ],
+        }),
+      ],
       storageFactory,
     });
 

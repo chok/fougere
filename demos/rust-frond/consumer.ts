@@ -13,7 +13,14 @@
  */
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { Card, Visibility } from '@fougere/schema';
-import { FougereError, type FrondCall, type IdentityCard, type InvocationContext, type Transport, Invocation } from '@fougere/core/contract';
+import {
+  FougereError,
+  type FrondCall,
+  type IdentityCard,
+  type InvocationContext,
+  type Transport,
+  Invocation,
+} from '@fougere/core/contract';
 
 const RUST_FROND = process.env.RUST_FROND_URL ?? 'http://localhost:4200';
 
@@ -22,22 +29,35 @@ const RUST_FROND = process.env.RUST_FROND_URL ?? 'http://localhost:4200';
  * Elle est reproduite ici parce qu'elle n'est pas exportée hors de bootstrap ;
  * c'est le même Proxy, à la lettre.
  */
-function doublure(address: string, transport: Transport): Record<string, (input?: Partial<InvocationContext>) => Promise<unknown>> {
-  return new Proxy({} as Record<string, (input?: Partial<InvocationContext>) => Promise<unknown>>, {
-    get(_target, prop) {
-      if (typeof prop !== 'string' || prop === 'then') return undefined;
+function doublure(
+  address: string,
+  transport: Transport,
+): Record<string, (input?: Partial<InvocationContext>) => Promise<unknown>> {
+  return new Proxy(
+    {} as Record<string, (input?: Partial<InvocationContext>) => Promise<unknown>>,
+    {
+      get(_target, prop) {
+        if (typeof prop !== 'string' || prop === 'then') return undefined;
 
-      return async (input: Partial<InvocationContext> = {}) => {
-        const call: FrondCall = { address, op: prop };
+        return async (input: Partial<InvocationContext> = {}) => {
+          const call: FrondCall = { address, op: prop };
 
-        return transport(call, { ...Invocation.empty, ...input });
-      };
+          return transport(call, { ...Invocation.empty, ...input });
+        };
+      },
     },
-  });
+  );
 }
 
-const title = (step: string, text: string) => console.log(`\n\x1b[36m${step}\x1b[0m ${text}`);
-const show = (value: unknown) => console.log(JSON.stringify(value, null, 2).split('\n').map((l) => `   ${l}`).join('\n'));
+const title = (step: string, text: string) =>
+  console.log(`\n\x1b[36m${step}\x1b[0m ${text}`);
+const show = (value: unknown) =>
+  console.log(
+    JSON.stringify(value, null, 2)
+      .split('\n')
+      .map((l) => `   ${l}`)
+      .join('\n'),
+  );
 
 async function main(): Promise<void> {
   const transport = createHttpTransport(RUST_FROND);
@@ -45,10 +65,15 @@ async function main(): Promise<void> {
   // ─── 1. Découverte ───────────────────────────────────────────────
   title('1.', 'Découverte — le TS ne sait rien, il demande');
 
-  const card = (await transport({ address: 'rpc', op: 'discover' }, Invocation.empty)) as IdentityCard;
+  const card = (await transport(
+    { address: 'rpc', op: 'discover' },
+    Invocation.empty,
+  )) as IdentityCard;
   for (const frond of card.fronds) {
     for (const facade of frond.facades) {
-      console.log(`   ${frond.name} › ${facade.name} — ops: ${facade.ops.map((o) => o.name).join(', ')}`);
+      console.log(
+        `   ${frond.name} › ${facade.name} — ops: ${facade.ops.map((o) => o.name).join(', ')}`,
+      );
     }
     // Ce frond n'annonce rien ; un qui le ferait publierait ici la forme de ses faits.
     for (const event of frond.events) {
@@ -62,17 +87,24 @@ async function main(): Promise<void> {
   // Un frond peut ne rien stocker — la carte publie alors ses ops et aucune entité.
   // Ce frond en déclare une, donc l'absence est une panne, pas un cas à contourner.
   const descriptor = card.fronds[0]!.entities[0]?.schema;
-  if (!descriptor) throw new Error("le frond Rust n'a publié aucun schéma — la carte est incomplète");
+  if (!descriptor)
+    throw new Error("le frond Rust n'a publié aucun schéma — la carte est incomplète");
 
-  console.log(`   ${Object.keys(descriptor.properties).length} champs · requis à la création : ${descriptor.required?.join(', ')}`);
+  console.log(
+    `   ${Object.keys(descriptor.properties).length} champs · requis à la création : ${descriptor.required?.join(', ')}`,
+  );
   show(descriptor.properties.recordedAt);
 
   // ─── 3. Reconstruction ───────────────────────────────────────────
   title('3.', 'Card.toSchema() — le comportement se rebâtit côté TS');
 
   const Sensor = Card.fromDescriptor(descriptor).toSchema();
-  console.log(`   entrée (ce qu'un client peut fournir) : ${Object.keys(new Visibility(Sensor.getFields()).input).join(', ')}`);
-  console.log(`   sortie (ce qu'un client peut lire)    : ${Object.keys(new Visibility(Sensor.getFields()).output).join(', ')}`);
+  console.log(
+    `   entrée (ce qu'un client peut fournir) : ${Object.keys(new Visibility(Sensor.getFields()).input).join(', ')}`,
+  );
+  console.log(
+    `   sortie (ce qu'un client peut lire)    : ${Object.keys(new Visibility(Sensor.getFields()).output).join(', ')}`,
+  );
 
   // ─── 4. Le juge local ────────────────────────────────────────────
   title('4.', 'Le juge local refuse AVANT tout réseau — règles venues de Rust');
@@ -80,34 +112,56 @@ async function main(): Promise<void> {
   const bad = { label: 'x', celsius: 250, checksum: 'forgé', couleur: 'rouge' };
   const verdict = Sensor.validate(bad);
   console.log(`   payload : ${JSON.stringify(bad)}`);
-  if (!verdict.success) for (const error of verdict.errors) console.log(`   ✗ ${error.path || '.'} — ${error.message}`);
+  if (!verdict.success)
+    for (const error of verdict.errors)
+      console.log(`   ✗ ${error.path || '.'} — ${error.message}`);
 
   const good = { label: 'cuve-est', celsius: 3.7 };
   console.log(`   payload : ${JSON.stringify(good)}`);
-  console.log(`   ${Sensor.validate(good).success ? '✓ accepté localement' : '✗ refusé'}`);
+  console.log(
+    `   ${Sensor.validate(good).success ? '✓ accepté localement' : '✗ refusé'}`,
+  );
 
   // ─── 5. Les appels ───────────────────────────────────────────────
-  title('5.', 'Les appels — la doublure ne distingue pas Rust d\'un frond local');
+  title('5.', "Les appels — la doublure ne distingue pas Rust d'un frond local");
 
   const sensor = doublure('sensor', transport);
 
   const listed = (await sensor.list!()) as { id: string; label: string }[];
-  console.log(`   sensor.list()      → ${listed.length} relevés : ${listed.map((s) => s.label).join(', ')}`);
+  console.log(
+    `   sensor.list()      → ${listed.length} relevés : ${listed.map((s) => s.label).join(', ')}`,
+  );
 
-  const created = (await sensor.record!({ input: good })) as { id: string; checksum: string; recordedAt: string };
+  const created = (await sensor.record!({ input: good })) as {
+    id: string;
+    checksum: string;
+    recordedAt: string;
+  };
   console.log(`   sensor.record()    → ${created.id}`);
-  console.log(`                        checksum ${created.checksum} — calculé en Rust, illisible d'ici`);
-  console.log(`                        recordedAt ${created.recordedAt} — lifecycle create:'now', réalisé là-bas`);
+  console.log(
+    `                        checksum ${created.checksum} — calculé en Rust, illisible d'ici`,
+  );
+  console.log(
+    `                        recordedAt ${created.recordedAt} — lifecycle create:'now', réalisé là-bas`,
+  );
 
-  const found = (await sensor.findById!({ params: { id: created.id } })) as { label: string };
+  const found = (await sensor.findById!({ params: { id: created.id } })) as {
+    label: string;
+  };
   console.log(`   sensor.findById()  → ${found.label}`);
 
   // ─── 6. L'erreur typée traverse ──────────────────────────────────
-  title('6.', 'L\'erreur traverse le fil et redevient typée');
+  title('6.', "L'erreur traverse le fil et redevient typée");
 
   for (const attempt of [
-    { what: 'findById sur un id absent', run: () => sensor.findById!({ params: { id: 'nexiste-pas' } }) },
-    { what: 'record avec le payload refusé plus haut', run: () => sensor.record!({ input: bad }) },
+    {
+      what: 'findById sur un id absent',
+      run: () => sensor.findById!({ params: { id: 'nexiste-pas' } }),
+    },
+    {
+      what: 'record avec le payload refusé plus haut',
+      run: () => sensor.record!({ input: bad }),
+    },
   ]) {
     try {
       await attempt.run();
@@ -119,7 +173,9 @@ async function main(): Promise<void> {
     }
   }
 
-  console.log('\n\x1b[32m✓\x1b[0m Un frond hors TypeScript, indistinguable derrière le contrat.\n');
+  console.log(
+    '\n\x1b[32m✓\x1b[0m Un frond hors TypeScript, indistinguable derrière le contrat.\n',
+  );
 }
 
 main().catch((error: unknown) => {

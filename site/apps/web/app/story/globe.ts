@@ -37,12 +37,18 @@ export default class Globe {
   ) {}
 
   draw(state: GlobeState, ratio: number) {
-    const layers = { back: this.cleared(this.back, ratio), front: this.cleared(this.front, ratio) };
+    const layers = {
+      back: this.cleared(this.back, ratio),
+      front: this.cleared(this.front, ratio),
+    };
     if (state.sphere <= 0 || state.lines <= 0) return;
     const width = this.back.clientWidth;
     const height = this.back.clientHeight;
     const shell = state.marble * state.unit * (1 + 1.05 * state.sphere);
-    const middle = { x: width / 2 + state.center[0] * state.unit, y: height / 2 - state.center[1] * state.unit };
+    const middle = {
+      x: width / 2 + state.center[0] * state.unit,
+      y: height / 2 - state.center[1] * state.unit,
+    };
     const apart = state.split * 0.09 * state.unit;
     const strokes = new Map<string, Stroke>();
 
@@ -82,25 +88,47 @@ export default class Globe {
       for (let meridian = 0; meridian < MERIDIANS; meridian++) {
         const longitude = (meridian * Math.PI) / MERIDIANS;
         trace(
-          range(96, (t) => project(shell * Math.sin(t * drawn) * Math.cos(longitude), shell * Math.cos(t * drawn), shell * Math.sin(t * drawn) * Math.sin(longitude))),
-          GRAPHITE, 1, 0.42,
+          range(96, (t) =>
+            project(
+              shell * Math.sin(t * drawn) * Math.cos(longitude),
+              shell * Math.cos(t * drawn),
+              shell * Math.sin(t * drawn) * Math.sin(longitude),
+            ),
+          ),
+          GRAPHITE,
+          1,
+          0.42,
         );
       }
       for (const latitude of PARALLELS) {
         trace(
-          range(96, (t) => project(shell * Math.cos(latitude) * Math.cos(t * drawn), shell * Math.sin(latitude), shell * Math.cos(latitude) * Math.sin(t * drawn))),
-          GRAPHITE, 1, 0.42,
+          range(96, (t) =>
+            project(
+              shell * Math.cos(latitude) * Math.cos(t * drawn),
+              shell * Math.sin(latitude),
+              shell * Math.cos(latitude) * Math.sin(t * drawn),
+            ),
+          ),
+          GRAPHITE,
+          1,
+          0.42,
         );
       }
       if (state.wound <= 0) continue;
       THREADS.forEach((colour, thread) => {
-        const rising = range(30, (t) => project(0, shell * t * Math.min(1, state.wound * 6), 0));
+        const rising = range(30, (t) =>
+          project(0, shell * t * Math.min(1, state.wound * 6), 0),
+        );
         const winding = range(240, (t) => {
           const along = state.wound * t;
           const latitude = Math.PI / 2 - along * Math.PI;
           const longitude = thread * Math.PI + along * Math.PI * 2 * TURNS;
 
-          return project(shell * Math.cos(latitude) * Math.cos(longitude), shell * Math.sin(latitude), shell * Math.cos(latitude) * Math.sin(longitude));
+          return project(
+            shell * Math.cos(latitude) * Math.cos(longitude),
+            shell * Math.sin(latitude),
+            shell * Math.cos(latitude) * Math.sin(longitude),
+          );
         });
         trace([project(0, 0, 0), ...rising, ...winding.slice(1)], colour, 2.6, 1);
       });

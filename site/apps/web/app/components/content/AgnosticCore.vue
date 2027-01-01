@@ -7,10 +7,31 @@
 const { t } = useI18n();
 
 const families = computed(() => [
-  { title: t('diagram.core.host'), lines: ['Nuxt · Next · SvelteKit', 'TanStack · React Router · Express · none'], x: 24, y: 24 },
-  { title: t('diagram.core.storage'), lines: ['SQLite · Postgres', 'MySQL · SQL Server'], x: 646, y: 24 },
-  { title: t('diagram.core.facade'), lines: ['in memory · JSON-RPC', 'REST · GraphQL'], x: 24, y: 284 },
-  { title: t('diagram.core.place'), lines: ['same process · another process', 'another repo · another language'], x: 646, y: 284, note: t('diagram.core.gradientNote') },
+  {
+    title: t('diagram.core.host'),
+    lines: ['Nuxt · Next · SvelteKit', 'TanStack · React Router · Express · none'],
+    x: 24,
+    y: 24,
+  },
+  {
+    title: t('diagram.core.storage'),
+    lines: ['SQLite · Postgres', 'MySQL · SQL Server'],
+    x: 646,
+    y: 24,
+  },
+  {
+    title: t('diagram.core.facade'),
+    lines: ['in memory · JSON-RPC', 'REST · GraphQL'],
+    x: 24,
+    y: 284,
+  },
+  {
+    title: t('diagram.core.place'),
+    lines: ['same process · another process', 'another repo · another language'],
+    x: 646,
+    y: 284,
+    note: t('diagram.core.gradientNote'),
+  },
 ]);
 
 // Core edge → the corner of each family box. Nothing points inward.
@@ -24,9 +45,22 @@ const rays = [
 
 <template>
   <div class="not-prose my-2">
-    <svg viewBox="0 0 960 420" class="deriv-svg hidden lg:block w-full h-auto" role="img" :aria-label="t('diagram.core.caption')">
+    <svg
+      viewBox="0 0 960 420"
+      class="deriv-svg hidden lg:block w-full h-auto"
+      role="img"
+      :aria-label="t('diagram.core.caption')"
+    >
       <defs>
-        <marker id="core-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id="core-arrow"
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 0 L 8 4 L 0 8 z" class="deriv-arrowhead" />
         </marker>
       </defs>
@@ -41,14 +75,34 @@ const rays = [
       <!-- The four families, none of them named by the Frond -->
       <g>
         <template v-for="(f, i) in families" :key="'f' + i">
-          <rect :x="f.x" :y="f.y" width="290" height="112" rx="10" class="deriv-node-rect" />
+          <rect
+            :x="f.x"
+            :y="f.y"
+            width="290"
+            height="112"
+            rx="10"
+            class="deriv-node-rect"
+          />
           <text :x="f.x + 22" :y="f.y + 30" class="deriv-node-label">{{ f.title }}</text>
-          <line :x1="f.x + 22" :y1="f.y + 44" :x2="f.x + 268" :y2="f.y + 44" class="deriv-sep" />
+          <line
+            :x1="f.x + 22"
+            :y1="f.y + 44"
+            :x2="f.x + 268"
+            :y2="f.y + 44"
+            class="deriv-sep"
+          />
           <text
-            v-for="(line, l) in f.lines" :key="l"
-            :x="f.x + 22" :y="f.y + 64 + l * 17" class="deriv-node-hint"
-          >{{ line }}</text>
-          <text v-if="f.note" :x="f.x + 22" :y="f.y + 102" class="deriv-validator">{{ f.note }}</text>
+            v-for="(line, l) in f.lines"
+            :key="l"
+            :x="f.x + 22"
+            :y="f.y + 64 + l * 17"
+            class="deriv-node-hint"
+          >
+            {{ line }}
+          </text>
+          <text v-if="f.note" :x="f.x + 22" :y="f.y + 102" class="deriv-validator">
+            {{ f.note }}
+          </text>
         </template>
       </g>
 
@@ -56,25 +110,45 @@ const rays = [
       <g>
         <rect x="340" y="138" width="280" height="144" rx="16" class="deriv-envelope" />
         <rect x="352" y="150" width="256" height="120" rx="10" class="deriv-core-rect" />
-        <text x="480" y="128" text-anchor="middle" class="deriv-core-label">{{ t('diagram.core.coreLabel').toUpperCase() }}</text>
+        <text x="480" y="128" text-anchor="middle" class="deriv-core-label">
+          {{ t('diagram.core.coreLabel').toUpperCase() }}
+        </text>
         <text x="376" y="182" class="deriv-code">entities · operations</text>
         <text x="376" y="205" class="deriv-code">its validator</text>
         <text x="376" y="228" class="deriv-code">its events</text>
-        <text x="480" y="256" text-anchor="middle" class="deriv-validator">{{ t('diagram.core.coreNote') }}</text>
+        <text x="480" y="256" text-anchor="middle" class="deriv-validator">
+          {{ t('diagram.core.coreNote') }}
+        </text>
       </g>
     </svg>
 
     <!-- Small screens: the core card, then the four families -->
     <div class="lg:hidden">
       <div class="rounded-[var(--radius-card)] border border-accented bg-default p-4">
-        <p class="text-xs uppercase tracking-wider text-muted mb-2">{{ t('diagram.core.coreLabel') }}</p>
-        <p class="font-mono text-xs text-highlighted">entities · operations · its validator · its events</p>
-        <p class="mt-2 pt-2 border-t border-default text-xs italic text-muted">{{ t('diagram.core.coreNote') }}</p>
+        <p class="text-xs uppercase tracking-wider text-muted mb-2">
+          {{ t('diagram.core.coreLabel') }}
+        </p>
+        <p class="font-mono text-xs text-highlighted">
+          entities · operations · its validator · its events
+        </p>
+        <p class="mt-2 pt-2 border-t border-default text-xs italic text-muted">
+          {{ t('diagram.core.coreNote') }}
+        </p>
       </div>
       <div class="mt-3 grid sm:grid-cols-2 gap-2">
-        <div v-for="f in families" :key="f.title" class="rounded-[var(--radius-small)] border border-default px-3 py-2">
+        <div
+          v-for="f in families"
+          :key="f.title"
+          class="rounded-[var(--radius-small)] border border-default px-3 py-2"
+        >
           <p class="text-sm font-medium text-highlighted">{{ f.title }}</p>
-          <p v-for="line in f.lines" :key="line" class="font-mono text-xs text-muted mt-0.5">{{ line }}</p>
+          <p
+            v-for="line in f.lines"
+            :key="line"
+            class="font-mono text-xs text-muted mt-0.5"
+          >
+            {{ line }}
+          </p>
           <p v-if="f.note" class="text-xs italic text-muted mt-1">{{ f.note }}</p>
         </div>
       </div>

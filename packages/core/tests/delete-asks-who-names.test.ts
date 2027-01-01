@@ -1,7 +1,13 @@
 /** A deletion asks the processes whose rows may name the one that goes, and no other: one that is down stops nothing else. */
 import { entity, primary, ref, text } from '@fougere/schema';
 import { describe, expect, it } from 'vitest';
-import { createApp, createPeerRunner, frond, RPC_ADDRESS, type Transport } from '../src/index.js';
+import {
+  createApp,
+  createPeerRunner,
+  frond,
+  RPC_ADDRESS,
+  type Transport,
+} from '../src/index.js';
 import { sharedMemory } from './memory.js';
 
 class Note extends entity({ id: primary(), body: text() }) {}
@@ -16,7 +22,9 @@ const mail = () => frond('mail', {});
 async function boot(carried: ReturnType<typeof frond>[]) {
   const storageFactory = sharedMemory();
   const peers: Record<string, Transport> = {
-    'mem://blog': createPeerRunner(await createApp({ fronds: [blog(), people()], storageFactory })),
+    'mem://blog': createPeerRunner(
+      await createApp({ fronds: [blog(), people()], storageFactory }),
+    ),
     'mem://mail': createPeerRunner(await createApp({ fronds: [mail()] })),
   };
   const asked: string[] = [];
@@ -32,13 +40,19 @@ async function boot(carried: ReturnType<typeof frond>[]) {
       return peers[url]!(call, invocation);
     },
   });
-  const [notes, users, posts] = ['note', 'user', 'post'].map((name) => storageFactory({ note: Note, user: User, post: Post }[name]!, name));
+  const [notes, users, posts] = ['note', 'user', 'post'].map((name) =>
+    storageFactory({ note: Note, user: User, post: Post }[name]!, name),
+  );
   await notes!.create({ id: 'n', body: 'x' });
   await users!.create({ id: 'ada', name: 'Ada' });
   await users!.create({ id: 'bob', name: 'Bob' });
   await posts!.create({ id: 'p', authorId: 'ada' });
 
-  return { asked, down, remove: (name: string, id: string) => app.storageFor(name)!.delete(id) };
+  return {
+    asked,
+    down,
+    remove: (name: string, id: string) => app.storageFor(name)!.delete(id),
+  };
 }
 
 describe('a deletion, when every frond is in this project', () => {
@@ -53,7 +67,9 @@ describe('a deletion, when every frond is in this project', () => {
   it('asks the one whose rows may name it, and that one alone', async () => {
     const { asked, remove } = await boot([people(), blog(), mail()]);
 
-    await expect(remove('user', 'ada')).rejects.toThrow(/1 post row\(s\) still point to this one/);
+    await expect(remove('user', 'ada')).rejects.toThrow(
+      /1 post row\(s\) still point to this one/,
+    );
     await expect(remove('user', 'bob')).resolves.toBe(true);
     expect(new Set(asked.map((one) => one.split(' ')[0]))).toEqual(new Set(['blog']));
   });
@@ -70,11 +86,16 @@ describe('a deletion, when the other fronds are in another repository', () => {
   it('asks each process once whether it names the entity, then only the one that does', async () => {
     const { asked, remove } = await boot([people()]);
     await expect(remove('user', 'ada')).rejects.toThrow(/still point to this one/);
-    expect(asked.filter((one) => one.endsWith('dependents')).sort()).toEqual(['blog dependents', 'mail dependents']);
+    expect(asked.filter((one) => one.endsWith('dependents')).sort()).toEqual([
+      'blog dependents',
+      'mail dependents',
+    ]);
 
     asked.length = 0;
     await expect(remove('user', 'bob')).resolves.toBe(true);
-    expect(asked.some((one) => one.startsWith('mail') || one.endsWith('dependents'))).toBe(false);
+    expect(
+      asked.some((one) => one.startsWith('mail') || one.endsWith('dependents')),
+    ).toBe(false);
   });
 
   it('asks again when the first question met no answer', async () => {

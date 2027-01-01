@@ -14,8 +14,12 @@ import { configureFougere, useFougereApp } from '../src/server/boot.js';
 class Post extends entity({ id: primary(), title: text() }) {}
 class User extends entity({ id: primary(), name: text() }) {}
 class PostHandler {
-  list(): Post[] { return []; }
-  publish(id: string): Post { return { id, title: '' } as Post; }
+  list(): Post[] {
+    return [];
+  }
+  publish(id: string): Post {
+    return { id, title: '' } as Post;
+  }
 }
 
 describe('a host that states what it hosts', () => {
@@ -35,18 +39,28 @@ describe('a host that states what it hosts', () => {
     // The scan reads it from SOURCE, so a statement that drops it leaves the route unbuilt
     // — measured on a real app, which served its five CRUD ops and not one of its own.
     configureFougere({
-      fronds: [frond('blog', {
-        entities: [Post],
-        handlers: [{
-          ctor: PostHandler,
-          operations: {
-            publish: {
-              cardinality: 'one',
-              binding: [{ name: 'id', source: { kind: 'param', name: 'id' }, optional: false }],
+      fronds: [
+        frond('blog', {
+          entities: [Post],
+          handlers: [
+            {
+              ctor: PostHandler,
+              operations: {
+                publish: {
+                  cardinality: 'one',
+                  binding: [
+                    {
+                      name: 'id',
+                      source: { kind: 'param', name: 'id' },
+                      optional: false,
+                    },
+                  ],
+                },
+              },
             },
-          },
-        }],
-      })],
+          ],
+        }),
+      ],
     });
     const app = await useFougereApp();
 
@@ -57,19 +71,26 @@ describe('a host that states what it hosts', () => {
     // esbuild lowers a `static readonly` field and renames the declaration doing it, so
     // the class arrives as `_Weather` and every handler asking for `Weather` misses. What
     // the scan read is written down; `ctor.name` answers only where nobody wrote it.
-    class _Weather { static readonly SOURCE = 'https://example.org'; }
+    class _Weather {
+      static readonly SOURCE = 'https://example.org';
+    }
 
     configureFougere({
-      fronds: [frond('blog', {
-        entities: [Post],
-        providers: [{ ctor: _Weather, name: 'Weather' }],
-      })],
+      fronds: [
+        frond('blog', {
+          entities: [Post],
+          providers: [{ ctor: _Weather, name: 'Weather' }],
+        }),
+      ],
     });
     const app = await useFougereApp();
 
     expect(app.container.resolve('frond:blog')).toBeDefined();
-    expect(() => (app.container.resolve('frond:blog') as { resolve(n: string): unknown }).resolve('Weather'))
-      .not.toThrow();
+    expect(() =>
+      (app.container.resolve('frond:blog') as { resolve(n: string): unknown }).resolve(
+        'Weather',
+      ),
+    ).not.toThrow();
   });
 
   it('keys a collector the way a binding looks one up', async () => {
@@ -77,21 +98,34 @@ describe('a host that states what it hosts', () => {
     // lookup asked for `user`: a handler taking one fell through to the request input,
     // and the boot refused a contract it had everything to resolve.
     class CurrentUser extends Collect<User> {
-      collect() { return undefined; }
+      collect() {
+        return undefined;
+      }
     }
     class Reader {
-      mine(user?: User): User[] { return user ? [user] : []; }
+      mine(user?: User): User[] {
+        return user ? [user] : [];
+      }
     }
 
     configureFougere({
-      fronds: [frond('blog', {
-        entities: [Post, User],
-        collectors: [{ ctor: CurrentUser, extends: [Collect, User] }],
-        handlers: [{
-          ctor: Reader,
-          operations: { mine: { params: { user: { type: User, optional: true } }, output: [User] } },
-        }],
-      })],
+      fronds: [
+        frond('blog', {
+          entities: [Post, User],
+          collectors: [{ ctor: CurrentUser, extends: [Collect, User] }],
+          handlers: [
+            {
+              ctor: Reader,
+              operations: {
+                mine: {
+                  params: { user: { type: User, optional: true } },
+                  output: [User],
+                },
+              },
+            },
+          ],
+        }),
+      ],
     });
     const app = await useFougereApp();
 
@@ -102,8 +136,10 @@ describe('a host that states what it hosts', () => {
     // The DELTA, not the count: a test runner has its own reasons to hold `typescript`,
     // and measuring presence rather than arrival is how this assertion was wrong first.
     // `scanProject` loads the compiler lazily, so a boot that reached it moves this number.
-    const modules = () => (process as unknown as { moduleLoadList: string[] }).moduleLoadList
-      .filter((m) => m.includes('typescript')).length;
+    const modules = () =>
+      (process as unknown as { moduleLoadList: string[] }).moduleLoadList.filter((m) =>
+        m.includes('typescript'),
+      ).length;
 
     const before = modules();
     configureFougere({ fronds: [frond('blog', { entities: [Post] })] });

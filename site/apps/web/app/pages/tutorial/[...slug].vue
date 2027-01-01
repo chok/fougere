@@ -5,15 +5,21 @@ const route = useRoute();
 const path = computed(() => route.path.replace(/\/$/, '') || '/');
 
 const { data: steps } = await useAsyncData('tutorial-steps', () =>
-  queryCollection('tutorial').select('path', 'step', 'name').order('step', 'ASC').all());
+  queryCollection('tutorial').select('path', 'step', 'name').order('step', 'ASC').all(),
+);
 
-const { data: step } = await useAsyncData(`tutorial:${path.value}`, () => queryCollection('tutorial').path(path.value).first());
+const { data: step } = await useAsyncData(`tutorial:${path.value}`, () =>
+  queryCollection('tutorial').path(path.value).first(),
+);
 
 if (!step.value) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true });
 }
 
-useSeoMeta({ title: `${step.value.title} — Fougere tutorial`, description: step.value.lede });
+useSeoMeta({
+  title: `${step.value.title} — Fougere tutorial`,
+  description: step.value.lede,
+});
 </script>
 
 <template>

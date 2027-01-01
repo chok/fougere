@@ -16,19 +16,27 @@ const EMPTY: InvocationContext = { params: {}, query: {}, input: undefined, stat
 type Facade = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
 const statement = await scannedAppOptions(fixturesDir);
-const boot = (extensions: Parameters<typeof createApp>[0]['extensions']) => createApp({
-  ...statement, storageFactory: createStorageFactory(), extensions,
-});
+const boot = (extensions: Parameters<typeof createApp>[0]['extensions']) =>
+  createApp({
+    ...statement,
+    storageFactory: createStorageFactory(),
+    extensions,
+  });
 
 describe('observability as an extension', () => {
   it('wires itself and answers rpc.topology, with nothing declared by the host', async () => {
     await using app = await boot([observability()]);
 
     expect(app.extensions()).toContain('observability');
-    const report = await createPeerRunner(app)({ address: 'rpc', op: 'topology' }, EMPTY) as {
+    const report = (await createPeerRunner(app)(
+      { address: 'rpc', op: 'topology' },
+      EMPTY,
+    )) as {
       fronds: { frond: string; placement: string }[];
     };
-    expect(report.fronds).toEqual([{ frond: 'catalog', placement: 'local', entities: 1, facades: 1 }]);
+    expect(report.fronds).toEqual([
+      { frond: 'catalog', placement: 'local', entities: 1, facades: 1 },
+    ]);
   });
 
   /**
@@ -37,7 +45,7 @@ describe('observability as an extension', () => {
    * instance rather than per app made the old app's release take down the new app's — after
    * which the panel still answers and every counter stays frozen.
    */
-  it('keeps each app\'s withdrawals apart when one instance serves two', async () => {
+  it("keeps each app's withdrawals apart when one instance serves two", async () => {
     const declared = observability();
     const first = await boot([declared]);
     const second = await boot([declared]);
@@ -47,10 +55,11 @@ describe('observability as an extension', () => {
     // The second app is still observed: its own sink was never withdrawn.
     let underway = 0;
 
+    second.use('product', async (_ctx, next) => {
+      underway = activeCalls();
 
-
-
-    second.use('product', async (_ctx, next) => { underway = activeCalls(); return next(); });
+      return next();
+    });
 
     await second.resolve<Facade>('Facade<ProductHandler>').list!();
 

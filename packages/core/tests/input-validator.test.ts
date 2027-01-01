@@ -6,7 +6,6 @@ import { InputView } from '../src/dispatch/InputView.js';
 class Product extends entity({ name: text(), price: number({ min: 0 }) }) {}
 
 describe('InputView', () => {
-
   it('returns a decoded invocation for a valid input', () => {
     const invocation = Invocation.from({ input: { name: 'Fern', price: 12 } });
 
@@ -26,9 +25,10 @@ describe('InputView', () => {
   it('returns a typed refusal', () => {
     const invocation = Invocation.from({ input: { name: 'Fern', price: -1 } });
 
-    expect(() => new InputView(Product).judge(invocation))
-      .toThrow(expect.objectContaining({
+    expect(() => new InputView(Product).judge(invocation)).toThrow(
+      expect.objectContaining({
         code: 'VALIDATION_FAILED',
-      }));
+      }),
+    );
   });
 });

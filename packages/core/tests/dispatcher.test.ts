@@ -21,7 +21,11 @@ function setup(execute: Route['execute']) {
     dispatcher: new Dispatcher(
       routes,
       inFlight,
-      new DispatchLifecycle([(transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); }]),
+      new DispatchLifecycle([
+        (transition) => {
+          if (transition instanceof DispatchTransition) transitions.push(transition);
+        },
+      ]),
     ),
     transitions,
     inFlight,
@@ -36,8 +40,12 @@ describe('Dispatcher', () => {
     await expect(dispatcher.dispatch(call)).resolves.toEqual(['fern']);
 
     expect(execute).toHaveBeenCalledWith(call);
-    expect(transitions.map(({ stage }) => stage))
-      .toEqual(['received', 'resolved', 'completed', 'settled']);
+    expect(transitions.map(({ stage }) => stage)).toEqual([
+      'received',
+      'resolved',
+      'completed',
+      'settled',
+    ]);
     expect(transitions.every(Object.isFrozen)).toBe(true);
   });
 
@@ -46,7 +54,11 @@ describe('Dispatcher', () => {
     const dispatcher = new Dispatcher(
       new RouteRegistry(),
       new InFlight(),
-      new DispatchLifecycle([(transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); }]),
+      new DispatchLifecycle([
+        (transition) => {
+          if (transition instanceof DispatchTransition) transitions.push(transition);
+        },
+      ]),
     );
     const call = new Call(new RouteAddress({ address: 'missing', operation: 'list' }));
 
@@ -55,22 +67,36 @@ describe('Dispatcher', () => {
       address: 'missing',
       operation: 'list',
     });
-    expect(transitions.map(({ stage }) => stage)).toEqual(['received', 'failed', 'settled']);
+    expect(transitions.map(({ stage }) => stage)).toEqual([
+      'received',
+      'failed',
+      'settled',
+    ]);
   });
 
   it('observes execution failures without rewriting them', async () => {
     const failure = new Error('storage unavailable');
-    const { dispatcher, call, transitions } = setup(async () => { throw failure; });
+    const { dispatcher, call, transitions } = setup(async () => {
+      throw failure;
+    });
 
     await expect(dispatcher.dispatch(call)).rejects.toBe(failure);
-    expect(transitions.map(({ stage }) => stage))
-      .toEqual(['received', 'resolved', 'failed', 'settled']);
-    expect(transitions.find(({ stage }) => stage === 'failed')).toMatchObject({ error: failure });
+    expect(transitions.map(({ stage }) => stage)).toEqual([
+      'received',
+      'resolved',
+      'failed',
+      'settled',
+    ]);
+    expect(transitions.find(({ stage }) => stage === 'failed')).toMatchObject({
+      error: failure,
+    });
   });
 
   it('owns admission for the whole route execution', async () => {
     let finish!: (value: string) => void;
-    const execution = new Promise<string>((resolve) => { finish = resolve; });
+    const execution = new Promise<string>((resolve) => {
+      finish = resolve;
+    });
     const { dispatcher, call, inFlight } = setup(() => execution);
 
     const result = dispatcher.dispatch(call);
@@ -88,13 +114,23 @@ describe('Dispatcher', () => {
     const dispatcher = new Dispatcher(
       new RouteRegistry(),
       inFlight,
-      new DispatchLifecycle([(transition) => { if (transition instanceof DispatchTransition) transitions.push(transition); }]),
+      new DispatchLifecycle([
+        (transition) => {
+          if (transition instanceof DispatchTransition) transitions.push(transition);
+        },
+      ]),
     );
 
-    await expect(dispatcher.dispatch(new Call(
-      new RouteAddress({ address: 'product', operation: 'list' }),
-    ))).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
-    expect(transitions.map(({ stage }) => stage)).toEqual(['received', 'failed', 'settled']);
+    await expect(
+      dispatcher.dispatch(
+        new Call(new RouteAddress({ address: 'product', operation: 'list' })),
+      ),
+    ).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
+    expect(transitions.map(({ stage }) => stage)).toEqual([
+      'received',
+      'failed',
+      'settled',
+    ]);
     expect(inFlight.count).toBe(0);
   });
 
@@ -104,10 +140,22 @@ describe('Dispatcher', () => {
     routes.register({ kind: 'system', address, execute: async () => 2 });
     const failure = new Error('metrics failed');
     const diagnose = vi.fn();
-    const lifecycle = new DispatchLifecycle([() => { throw failure; }], diagnose);
+    const lifecycle = new DispatchLifecycle(
+      [
+        () => {
+          throw failure;
+        },
+      ],
+      diagnose,
+    );
 
-    await expect(new Dispatcher(routes, new InFlight(), lifecycle).dispatch(new Call(address))).resolves.toBe(2);
+    await expect(
+      new Dispatcher(routes, new InFlight(), lifecycle).dispatch(new Call(address)),
+    ).resolves.toBe(2);
     expect(diagnose).toHaveBeenCalledTimes(4);
-    expect(diagnose).toHaveBeenCalledWith(failure, expect.objectContaining({ stage: 'received' }));
+    expect(diagnose).toHaveBeenCalledWith(
+      failure,
+      expect.objectContaining({ stage: 'received' }),
+    );
   });
 });

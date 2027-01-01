@@ -14,7 +14,10 @@ export interface ExpressRequest {
 
 /** A request as Express hands it, its body read already when a parser ran before. */
 export class ExpressCall {
-  constructor(private readonly received: ExpressRequest, private readonly response: unknown) {}
+  constructor(
+    private readonly received: ExpressRequest,
+    private readonly response: unknown,
+  ) {}
 
   /** What an auth middleware of the host resolved; without one, the app reads the cookie itself. */
   get state(): Record<string, unknown> | undefined {
@@ -24,28 +27,37 @@ export class ExpressCall {
   }
 
   get request(): Request {
-    return this.isParsed() ? this.withParsedBody() : new NodeRequest({ req: this.received as never, res: this.response as never });
+    return this.isParsed()
+      ? this.withParsedBody()
+      : new NodeRequest({ req: this.received as never, res: this.response as never });
   }
 
   private isParsed(): boolean {
-    return this.received.body !== undefined && !['GET', 'HEAD'].includes(this.received.method.toUpperCase());
+    return (
+      this.received.body !== undefined &&
+      !['GET', 'HEAD'].includes(this.received.method.toUpperCase())
+    );
   }
 
   private withParsedBody(): Request {
     const { method, protocol = 'http', originalUrl, url, body } = this.received;
     const { headers } = this;
 
-    return new Request(`${protocol}://${headers.get('host') ?? 'localhost'}${originalUrl ?? url}`, {
-      method: method.toUpperCase(),
-      headers,
-      body: JSON.stringify(body),
-    });
+    return new Request(
+      `${protocol}://${headers.get('host') ?? 'localhost'}${originalUrl ?? url}`,
+      {
+        method: method.toUpperCase(),
+        headers,
+        body: JSON.stringify(body),
+      },
+    );
   }
 
   private get headers(): Headers {
     const headers = new Headers();
     for (const [name, value] of Object.entries(this.received.headers)) {
-      if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
+      if (value !== undefined)
+        headers.set(name, Array.isArray(value) ? value.join(', ') : value);
     }
     headers.set('content-type', 'application/json');
     headers.delete('content-length');

@@ -1,6 +1,11 @@
 import { Card, type Entity, type FieldDescriptor } from '@fougere/schema';
 import type { CardOp } from '@fougere/core/contract';
-import { AppClient, FieldLabel, type CallInput, type FormField } from '@fougere/app/client';
+import {
+  AppClient,
+  FieldLabel,
+  type CallInput,
+  type FormField,
+} from '@fougere/app/client';
 import { AdminForm } from './AdminForm.js';
 import type { ResourceSettings } from './ResourceSettings.js';
 
@@ -24,7 +29,12 @@ export class AdminAction {
 
   private readonly parameters: AdminForm;
 
-  constructor(private readonly address: string, operation: CardOp, resolve: Resolve, settings: ResourceSettings = {}) {
+  constructor(
+    private readonly address: string,
+    operation: CardOp,
+    resolve: Resolve,
+    settings: ResourceSettings = {},
+  ) {
     const setting = settings.operations?.[operation.name];
     const parameters = operation.params.filter(({ from }) => from === 'param');
     const row = parameters.find(({ identifies }) => identifies !== undefined);
@@ -35,12 +45,26 @@ export class AdminAction {
     this.description = operation.description;
     this.confirm = setting?.confirm;
     this.rowParameter = row?.name;
-    this.body = operation.input && new AdminForm(Card.fromDescriptor(operation.input).toSchema(resolve), operation.name);
-    this.parameters = new AdminForm(AdminAction.entityOf(asked.map(({ name, schema, optional }) => ({ name, schema, isRequired: !optional }))), operation.name);
+    this.body =
+      operation.input &&
+      new AdminForm(
+        Card.fromDescriptor(operation.input).toSchema(resolve),
+        operation.name,
+      );
+    this.parameters = new AdminForm(
+      AdminAction.entityOf(
+        asked.map(({ name, schema, optional }) => ({
+          name,
+          schema,
+          isRequired: !optional,
+        })),
+      ),
+      operation.name,
+    );
   }
 
   get fields(): readonly FormField[] {
-    return [...this.parameters.fields, ...this.body?.fields ?? []];
+    return [...this.parameters.fields, ...(this.body?.fields ?? [])];
   }
 
   /** Whether something is asked before it runs. */
@@ -52,22 +76,45 @@ export class AdminAction {
     return this.parameters.isLong(field);
   }
 
-  run(client: AppClient, values: Record<string, unknown>, row?: string | number): Promise<unknown> {
+  run(
+    client: AppClient,
+    values: Record<string, unknown>,
+    row?: string | number,
+  ): Promise<unknown> {
     const named = new Set(this.parameters.fields.map(({ name }) => name));
-    const split = (isParameter: boolean) => Object.fromEntries(Object.entries(values).filter(([name]) => named.has(name) === isParameter));
+    const split = (isParameter: boolean) =>
+      Object.fromEntries(
+        Object.entries(values).filter(([name]) => named.has(name) === isParameter),
+      );
     const call: CallInput = {
-      params: { ...this.parameters.payload(split(true)), ...(this.rowParameter && row !== undefined ? { [this.rowParameter]: String(row) } : {}) },
+      params: {
+        ...this.parameters.payload(split(true)),
+        ...(this.rowParameter && row !== undefined
+          ? { [this.rowParameter]: String(row) }
+          : {}),
+      },
       ...(this.body ? { input: this.body.payload(split(false)) } : {}),
     };
 
     return client.send({ address: this.address, op: this.name }, call);
   }
 
-  private static entityOf(parameters: readonly { name: string; schema?: FieldDescriptor; isRequired: boolean }[]): Entity {
-    const properties = Object.fromEntries(parameters.map(({ name, schema, isRequired }) => [
-      name,
-      { ...(schema ?? { type: 'string' }), ...(isRequired ? {} : { 'x-fougere': { lifecycle: { create: 'optional' } } }) } as FieldDescriptor,
-    ]));
+  private static entityOf(
+    parameters: readonly {
+      name: string;
+      schema?: FieldDescriptor;
+      isRequired: boolean;
+    }[],
+  ): Entity {
+    const properties = Object.fromEntries(
+      parameters.map(({ name, schema, isRequired }) => [
+        name,
+        {
+          ...(schema ?? { type: 'string' }),
+          ...(isRequired ? {} : { 'x-fougere': { lifecycle: { create: 'optional' } } }),
+        } as FieldDescriptor,
+      ]),
+    );
 
     return Card.fromDescriptor({
       type: 'object',

@@ -16,8 +16,12 @@ export class SearchOutput extends entity({
 export default class ProductHandler {
   constructor(private products: Repository<Product>) {}
 
-  async list() { return this.products.list(); }
-  async findById(id: string) { return this.products.findById(id); }
+  async list() {
+    return this.products.list();
+  }
+  async findById(id: string) {
+    return this.products.findById(id);
+  }
 
   /** Find products by name. Matches on a prefix, never on the description. */
   async search(input: SearchInput): Promise<SearchOutput[]> {

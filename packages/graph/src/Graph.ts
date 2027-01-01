@@ -72,7 +72,10 @@ export class Graph<N = string, L = string> {
     for (const name of this.nodes) {
       if (grouped.has(name)) continue;
 
-      const group = this.#nodes.walk(name, (node) => [...node.targets(), ...node.sources()]);
+      const group = this.#nodes.walk(name, (node) => [
+        ...node.targets(),
+        ...node.sources(),
+      ]);
       for (const member of group) grouped.add(member);
       groups.push(group);
     }

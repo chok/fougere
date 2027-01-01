@@ -28,7 +28,10 @@ export class OperationAddress {
 
   /** What the frond said of this route, then what the app says of a frond that is not its own. */
   get settings(): RestRoute {
-    const key = new RouteAddress({ address: this.address, operation: this.operation }).toString();
+    const key = new RouteAddress({
+      address: this.address,
+      operation: this.operation,
+    }).toString();
 
     return { ...this.meta.protocols?.rest, ...this.protocols?.rest?.overrides?.[key] };
   }
@@ -40,15 +43,19 @@ export class OperationAddress {
   get path(): string {
     const segment = this.frond.protocols?.rest?.path ?? this.frond.name;
 
-    return RestPath.join(OperationAddress.prefixOf(this.protocols), segment, this.settings.path ?? this.derivedPath());
+    return RestPath.join(
+      OperationAddress.prefixOf(this.protocols),
+      segment,
+      this.settings.path ?? this.derivedPath(),
+    );
   }
 
   private derivedMethod(): HttpMethod {
     const { kind } = this.meta;
     if (!kind) {
       throw new Error(
-        `REST cannot project '${this.operation}' without its resolved operation kind. `
-        + 'Build routes from App.operationsFor(), the EffectiveOperation table produced by core.',
+        `REST cannot project '${this.operation}' without its resolved operation kind. ` +
+          'Build routes from App.operationsFor(), the EffectiveOperation table produced by core.',
       );
     }
     if (kind === 'query') return 'GET';
@@ -64,8 +71,15 @@ export class OperationAddress {
   private derivedPath(): string {
     const inBody = RowChange.in(this.meta)?.fields ?? [];
     const required = (this.meta.binding ?? []).flatMap(({ source, optional }) =>
-      (source.kind === 'param' && !optional && !inBody.includes(source.name) && Shapes.withoutNull(source.shape)?.type !== 'array' ? [source] : []));
-    const segments = (parameters: typeof required) => parameters.map(({ name }) => `:${name}`);
+      source.kind === 'param' &&
+      !optional &&
+      !inBody.includes(source.name) &&
+      Shapes.withoutNull(source.shape)?.type !== 'array'
+        ? [source]
+        : [],
+    );
+    const segments = (parameters: typeof required) =>
+      parameters.map(({ name }) => `:${name}`);
     const verb = CRUD.has(this.operation) ? [] : [kebabOf(this.operation)];
 
     return [

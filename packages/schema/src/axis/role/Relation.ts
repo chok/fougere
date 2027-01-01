@@ -13,7 +13,11 @@ export type Relation = NonNullable<RoleRules['relation']>;
 /** Builds what `ref()` and `many()` write on a field. */
 export const Relation = {
   one(target: Entity | (() => Entity), onDelete?: OnDelete): Relation {
-    return { to: Relation.to(target), kind: 'one', ...(onDelete === undefined ? {} : { onDelete }) };
+    return {
+      to: Relation.to(target),
+      kind: 'one',
+      ...(onDelete === undefined ? {} : { onDelete }),
+    };
   },
 
   many(target: Entity | (() => Entity)): Relation & { kind: 'many' } {

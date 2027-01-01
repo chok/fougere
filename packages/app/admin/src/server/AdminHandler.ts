@@ -12,6 +12,11 @@ export class AdminHandler {
     const { title, surface, resources } = this.admin;
     const user = call.state.user as AdminSession['user'];
 
-    return { title, resources, ...(surface && { surface }), ...(user && { user: { name: user.name, email: user.email } }) };
+    return {
+      title,
+      resources,
+      ...(surface && { surface }),
+      ...(user && { user: { name: user.name, email: user.email } }),
+    };
   }
 }

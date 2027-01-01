@@ -98,7 +98,11 @@ describe('sessionOf, accountOf — FK target', () => {
   });
 
   it('falls back to the default user, named for the model better-auth writes', () => {
-    expect(new Table('sessions', AuthSession).createSQL(dialects.pg)).toContain('references "users" ("id")');
-    expect(new Table('accounts', AuthAccount).createSQL(dialects.pg)).toContain('references "users" ("id")');
+    expect(new Table('sessions', AuthSession).createSQL(dialects.pg)).toContain(
+      'references "users" ("id")',
+    );
+    expect(new Table('accounts', AuthAccount).createSQL(dialects.pg)).toContain(
+      'references "users" ("id")',
+    );
   });
 });

@@ -1,4 +1,13 @@
-import { entity, primary, text, number, oneOf, created, immutable, readOnly } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  created,
+  immutable,
+  readOnly,
+} from '@fougere/schema';
 
 /**
  * One instance of each way an input can be refused, so a single payload

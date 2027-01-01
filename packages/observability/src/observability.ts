@@ -14,15 +14,28 @@ export function observability(options: ObservabilityOptions = {}): Extension {
   return {
     name: 'observability',
 
-    fronds: [frond('observability', {
-      handlers: [{
-        ctor: ExportHandler,
-        deps: ['LogExport'],
-        operations: {
-          record: { input: LogLine, binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }] },
-        },
-      }],
-    })],
+    fronds: [
+      frond('observability', {
+        handlers: [
+          {
+            ctor: ExportHandler,
+            deps: ['LogExport'],
+            operations: {
+              record: {
+                input: LogLine,
+                binding: [
+                  {
+                    name: 'line',
+                    optional: false,
+                    source: { kind: 'event', eventName: 'logLine' },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      }),
+    ],
 
     async up(app) {
       const watched = new ObservedApp(app, options);

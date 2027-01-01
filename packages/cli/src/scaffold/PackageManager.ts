@@ -9,7 +9,10 @@ export class PackageManager {
   static readonly names = ['npm', 'pnpm', 'bun', 'yarn'] as const;
 
   /** Which dependencies may run their install script — one statement, written in each tool's own words. */
-  static readonly builds: Record<string, boolean> = { esbuild: true, 'better-sqlite3': false };
+  static readonly builds: Record<string, boolean> = {
+    esbuild: true,
+    'better-sqlite3': false,
+  };
 
   readonly name: Name;
   readonly version?: string;
@@ -23,7 +26,8 @@ export class PackageManager {
   static fromAgent(agent = process.env.npm_config_user_agent): PackageManager {
     const [name, version] = agent?.split(' ')[0]?.split('/') ?? [];
     const known = PackageManager.names.find((candidate) => candidate === name);
-    if (!known || (known === 'yarn' && version?.startsWith('1.'))) return new PackageManager('npm');
+    if (!known || (known === 'yarn' && version?.startsWith('1.')))
+      return new PackageManager('npm');
 
     return new PackageManager(known, version);
   }
@@ -57,26 +61,42 @@ export class PackageManager {
 
   /** Packages added to the project — to its dev dependencies when `dev`. */
   add(packages: string, dev = false): string {
-    const flag = dev ? { npm: ' -D', pnpm: ' -D', bun: ' -d', yarn: ' -D' }[this.name] : '';
+    const flag = dev
+      ? { npm: ' -D', pnpm: ' -D', bun: ' -d', yarn: ' -D' }[this.name]
+      : '';
 
-    return this.name === 'npm' ? `npm install${flag} ${packages}` : `${this.name} add${flag} ${packages}`;
+    return this.name === 'npm'
+      ? `npm install${flag} ${packages}`
+      : `${this.name} add${flag} ${packages}`;
   }
 
   /** A package's binary, fetched and run once — the line a reader types, where `exec` is what this process spawns. */
   x(command: string): string {
-    const runners: Record<Name, string> = { npm: 'npx', pnpm: 'pnpm dlx', bun: 'bunx', yarn: 'yarn dlx' };
+    const runners: Record<Name, string> = {
+      npm: 'npx',
+      pnpm: 'pnpm dlx',
+      bun: 'bunx',
+      yarn: 'yarn dlx',
+    };
 
     return `${runners[this.name]} ${command}`;
   }
 
   /** A script of the project's own `package.json`. */
   script(name: string): string {
-    return this.name === 'npm' || this.name === 'bun' ? `${this.name} run ${name}` : `${this.name} ${name}`;
+    return this.name === 'npm' || this.name === 'bun'
+      ? `${this.name} run ${name}`
+      : `${this.name} ${name}`;
   }
 
   /** A binary the project installed, run from inside it — `npx` finds it before fetching anything, `dlx` never looks. */
   bin(command: string): string {
-    const runners: Record<Name, string> = { npm: 'npx', pnpm: 'pnpm exec', bun: 'bunx', yarn: 'yarn' };
+    const runners: Record<Name, string> = {
+      npm: 'npx',
+      pnpm: 'pnpm exec',
+      bun: 'bunx',
+      yarn: 'yarn',
+    };
 
     return `${runners[this.name]} ${command}`;
   }
@@ -91,7 +111,17 @@ export class PackageManager {
       [/^npm test(.*)$/, (rest) => this.script('test') + rest],
       [/^npx -y (.+)$/, (bin) => this.x(bin)],
       [/^npx (.+)$/, (bin) => this.bin(bin)],
-      [/^npm create (\S+)((?: \S+)*)$/, (entry, args) => this.create(args.replace(/--packageManager npm\b/, `--packageManager ${this.name}`).split(' ').filter((arg) => arg && arg !== '--'), entry)],
+      [
+        /^npm create (\S+)((?: \S+)*)$/,
+        (entry, args) =>
+          this.create(
+            args
+              .replace(/--packageManager npm\b/, `--packageManager ${this.name}`)
+              .split(' ')
+              .filter((arg) => arg && arg !== '--'),
+            entry,
+          ),
+      ],
     ];
     for (const [form, say] of forms) {
       const parts = command.match(form);

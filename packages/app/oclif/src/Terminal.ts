@@ -9,14 +9,22 @@ export class Terminal {
   readonly commands: OperationCommand['entry'][];
 
   constructor(app: App) {
-    this.commands = app.fronds.flatMap((frond) => frond.handlers.flatMap((handler) =>
-      [...handler.operations].map(([operation, contract]) => new OperationCommand(app, frond, handler, operation, contract).entry)));
+    this.commands = app.fronds.flatMap((frond) =>
+      frond.handlers.flatMap((handler) =>
+        [...handler.operations].map(
+          ([operation, contract]) =>
+            new OperationCommand(app, frond, handler, operation, contract).entry,
+        ),
+      ),
+    );
   }
 
   async run(argv: string[]): Promise<void> {
     const config = await Config.load({ root: Terminal.directory });
     config.pjson.oclif.topicSeparator ??= ' ';
-    (config as unknown as { insertLegacyPlugins(plugins: unknown[]): void }).insertLegacyPlugins([this.plugin]);
+    (
+      config as unknown as { insertLegacyPlugins(plugins: unknown[]): void }
+    ).insertLegacyPlugins([this.plugin]);
 
     await run(argv, config).catch(handle);
   }
@@ -51,7 +59,8 @@ export class Terminal {
       options: {},
       commandsDir: undefined,
       load: async () => {},
-      findCommand: async (id: string) => commands.find((command) => command.id === id)?.load(),
+      findCommand: async (id: string) =>
+        commands.find((command) => command.id === id)?.load(),
     };
   }
 }

@@ -11,7 +11,9 @@ describe('RouteAddress', () => {
     });
 
     expect(address.equals(new RouteAddress(address.toJSON()))).toBe(true);
-    expect(address.equals(new RouteAddress({ ...address.toJSON(), surface: 'admin' }))).toBe(false);
+    expect(
+      address.equals(new RouteAddress({ ...address.toJSON(), surface: 'admin' })),
+    ).toBe(false);
     expect(address.toString()).toBe('public/product.list');
   });
 
@@ -23,8 +25,12 @@ describe('RouteAddress', () => {
   });
 
   it('refuses incomplete identities', () => {
-    expect(() => new RouteAddress({ address: ' ', operation: 'list' })).toThrow(/address/);
-    expect(() => new RouteAddress({ address: 'product', operation: '' })).toThrow(/operation/);
+    expect(() => new RouteAddress({ address: ' ', operation: 'list' })).toThrow(
+      /address/,
+    );
+    expect(() => new RouteAddress({ address: 'product', operation: '' })).toThrow(
+      /operation/,
+    );
   });
 });
 

@@ -22,7 +22,13 @@ export interface ResourceSource {
 
 /** One address of the app as its screens: a list, a row, two forms, and what else can be done. */
 export class AdminResource {
-  static readonly SHARED: ReadonlySet<string> = new Set(['list', 'findById', 'create', 'update', 'delete']);
+  static readonly SHARED: ReadonlySet<string> = new Set([
+    'list',
+    'findById',
+    'create',
+    'update',
+    'delete',
+  ]);
 
   readonly name: string;
 
@@ -62,14 +68,17 @@ export class AdminResource {
 
   constructor(source: ResourceSource, settings: ResourceSettings = {}) {
     const { operations, rows, row } = source;
-    const operation = (name: string): CardOp | undefined => operations.find((one) => one.name === name);
+    const operation = (name: string): CardOp | undefined =>
+      operations.find((one) => one.name === name);
     const formOf = (name: string): AdminForm | undefined => {
       const input = operation(name) && (source.schemaOf(operation(name)) ?? row);
 
       return input && new AdminForm(input, source.name, settings);
     };
-    const primary = new FieldSet(rows.getFields()).primary ?? new FieldSet(row.getFields()).primary;
-    if (primary === undefined) throw new Error(`The rows of '${source.name}' have no primary field.`);
+    const primary =
+      new FieldSet(rows.getFields()).primary ?? new FieldSet(row.getFields()).primary;
+    if (primary === undefined)
+      throw new Error(`The rows of '${source.name}' have no primary field.`);
 
     this.name = source.name;
     this.frond = source.frond;
@@ -82,12 +91,21 @@ export class AdminResource {
     this.page = new RowColumns(row, source.name, primary, settings);
     this.createForm = formOf('create');
     this.updateForm = formOf('update');
-    this.isPaged = operation('list')?.params.some(({ from }) => from === 'query') ?? false;
+    this.isPaged =
+      operation('list')?.params.some(({ from }) => from === 'query') ?? false;
     this.filters = this.isPaged ? this.list.filters : [];
 
     const actions = operations
-      .filter(({ name, kind }) => kind === 'command' && !AdminResource.SHARED.has(name) && !settings.operations?.[name]?.hidden)
-      .map((one) => new AdminAction(source.name, one, (name) => source.resolve(name), settings));
+      .filter(
+        ({ name, kind }) =>
+          kind === 'command' &&
+          !AdminResource.SHARED.has(name) &&
+          !settings.operations?.[name]?.hidden,
+      )
+      .map(
+        (one) =>
+          new AdminAction(source.name, one, (name) => source.resolve(name), settings),
+      );
     this.rowActions = actions.filter(({ rowParameter }) => rowParameter !== undefined);
     this.pageActions = actions.filter(({ rowParameter }) => rowParameter === undefined);
   }

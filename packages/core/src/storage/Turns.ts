@@ -25,7 +25,10 @@ export class Turns {
   take<R>(key: string, work: () => Promise<R>): Promise<R> {
     const before = this.last.get(key) ?? Promise.resolve();
     const mine = before.then(work);
-    const settled = mine.then(() => undefined, () => undefined);
+    const settled = mine.then(
+      () => undefined,
+      () => undefined,
+    );
     this.last.set(key, settled);
     void settled.then(() => {
       if (this.last.get(key) === settled) this.last.delete(key);

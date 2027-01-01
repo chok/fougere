@@ -1,5 +1,11 @@
 import { ConflictError, NotFoundError } from '@fougere/error';
-import { type Fields, FieldSet, Generators, RowLifecycle, type SchemaView } from '@fougere/schema';
+import {
+  type Fields,
+  FieldSet,
+  Generators,
+  RowLifecycle,
+  type SchemaView,
+} from '@fougere/schema';
 import type { Change } from './Change.js';
 import type { ListOptions } from './ListOptions.js';
 import { ListPage } from './ListPage.js';
@@ -35,7 +41,9 @@ export class StoreStorage implements Storage {
     private readonly entity: SchemaView,
     private readonly name: string,
     private readonly store: Store,
-    private readonly shown: ReadonlySet<string> = new Set(Object.keys(entity.getFields())),
+    private readonly shown: ReadonlySet<string> = new Set(
+      Object.keys(entity.getFields()),
+    ),
   ) {
     this.fields = entity.getFields();
     this.lifecycle = new RowLifecycle(this.fields);
@@ -50,7 +58,12 @@ export class StoreStorage implements Storage {
   }
 
   output(schema: SchemaView): Storage {
-    return new StoreStorage(this.entity, this.name, this.store, new Set(Object.keys(schema.getFields())));
+    return new StoreStorage(
+      this.entity,
+      this.name,
+      this.store,
+      new Set(Object.keys(schema.getFields())),
+    );
   }
 
   async list(options: ListOptions = {}): Promise<ListResult<Values>> {
@@ -95,13 +108,20 @@ export class StoreStorage implements Storage {
     return found;
   }
 
-  async findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, Values[]>> {
+  async findAllByKeys(
+    field: string,
+    keys: readonly string[],
+  ): Promise<Map<string, Values[]>> {
     if (keys.length === 0) return new Map();
     const keySet = new Set(keys.map(String));
     const rows = (await this.store.all()).filter((row) => keySet.has(String(row[field])));
     const byKey = Map.groupBy(rows, (row) => String(row[field]));
 
-    return new Map([...byKey].map(([key, named]) => [key, named.map((row) => this.show(row))] as const));
+    return new Map(
+      [...byKey].map(
+        ([key, named]) => [key, named.map((row) => this.show(row))] as const,
+      ),
+    );
   }
 
   create(input: Partial<Values>): Promise<Values> {
@@ -118,7 +138,8 @@ export class StoreStorage implements Storage {
     return this.keepingUnique(async () => {
       const rows = await Promise.all(inputs.map((input) => this.newRow(input)));
       this.refuseRepeated(rows);
-      for (const [at, row] of rows.entries()) await this.refuseTaken(row, rows.slice(0, at));
+      for (const [at, row] of rows.entries())
+        await this.refuseTaken(row, rows.slice(0, at));
       for (const row of rows) await this.keep(row);
 
       return rows.map((row) => this.show(row));
@@ -140,21 +161,27 @@ export class StoreStorage implements Storage {
     const key = String(id);
 
     return this.turns.take(key, async () => {
-      const row = await this.store.get(key) ?? this.refuseMissing(id);
+      const row = (await this.store.get(key)) ?? this.refuseMissing(id);
       const patch = typeof input === 'function' ? await input(this.show(row)) : input;
 
       return this.change(row, patch);
     });
   }
 
-  async updateByKeys(ids: readonly string[], change: Change<Values>): Promise<Map<string, Values>> {
+  async updateByKeys(
+    ids: readonly string[],
+    change: Change<Values>,
+  ): Promise<Map<string, Values>> {
     this.refuseUnnamed();
     const keys = [...new Set(ids.map(String))].sort();
 
     return this.turns.takeAll(keys, async () => {
-      const rows = await Promise.all(keys.map(async (key) => await this.store.get(key) ?? this.refuseMissing(key)));
+      const rows = await Promise.all(
+        keys.map(async (key) => (await this.store.get(key)) ?? this.refuseMissing(key)),
+      );
       const updated = new Map<string, Values>();
-      for (const [at, row] of rows.entries()) updated.set(keys[at]!, await this.change(row, await change(this.show(row))));
+      for (const [at, row] of rows.entries())
+        updated.set(keys[at]!, await this.change(row, await change(this.show(row))));
 
       return updated;
     });
@@ -171,7 +198,8 @@ export class StoreStorage implements Storage {
 
     return this.keepingUnique(async () => {
       const created = this.lifecycle.create(this.lifecycle.upsert(input));
-      if (created[primary] === undefined) throw new Error(`${this.name}.upsert() needs a ${primary}.`);
+      if (created[primary] === undefined)
+        throw new Error(`${this.name}.upsert() needs a ${primary}.`);
 
       const known = await this.store.get(this.keyOf(created));
       const row = known ? { ...known, ...this.lifecycle.upsert(input, known) } : created;
@@ -184,7 +212,11 @@ export class StoreStorage implements Storage {
 
   private change(row: Values, patch: Partial<Values>): Promise<Values> {
     const primary = this.refuseUnnamed();
-    const changed = { ...row, ...this.lifecycle.update(patch, row), [primary]: row[primary] };
+    const changed = {
+      ...row,
+      ...this.lifecycle.update(patch, row),
+      [primary]: row[primary],
+    };
 
     return this.keepingUnique(async () => {
       await this.refuseTaken(changed);
@@ -198,9 +230,14 @@ export class StoreStorage implements Storage {
     const row = this.lifecycle.create(input);
     if (this.primary === undefined) return row;
     const id = row[this.primary];
-    if (id === undefined) throw new Error(`${this.name}.create() needs a ${this.primary}: nothing generates it. Pass one.`);
+    if (id === undefined)
+      throw new Error(
+        `${this.name}.create() needs a ${this.primary}: nothing generates it. Pass one.`,
+      );
     if (await this.store.has(this.keyOf(row))) {
-      this.refuseConflict(`${this.name}.create: '${this.primary}' ${JSON.stringify(id)} already exists.`);
+      this.refuseConflict(
+        `${this.name}.create: '${this.primary}' ${JSON.stringify(id)} already exists.`,
+      );
     }
 
     return row;
@@ -211,7 +248,9 @@ export class StoreStorage implements Storage {
   }
 
   private keyOf(row: Values): string {
-    return this.primary === undefined ? Generators.resolve('uuidv7')() : String(row[this.primary]);
+    return this.primary === undefined
+      ? Generators.resolve('uuidv7')()
+      : String(row[this.primary]);
   }
 
   /** The field that names a row, or a refusal when none does. */
@@ -222,7 +261,9 @@ export class StoreStorage implements Storage {
   }
 
   private show(row: Values): Values {
-    return Object.fromEntries(Object.entries(row).filter(([field]) => this.shown.has(field)));
+    return Object.fromEntries(
+      Object.entries(row).filter(([field]) => this.shown.has(field)),
+    );
   }
 
   private async matching(criteria: Values): Promise<Values[]> {
@@ -232,22 +273,37 @@ export class StoreStorage implements Storage {
   }
 
   private keepingUnique<R>(write: () => Promise<R>): Promise<R> {
-    return this.unique.isEmpty() ? write() : this.turns.take(StoreStorage.UNIQUE_TURN, write);
+    return this.unique.isEmpty()
+      ? write()
+      : this.turns.take(StoreStorage.UNIQUE_TURN, write);
   }
 
   /** Refuses a row whose `unique` fields another one holds — among those kept, and those written with it. */
-  private async refuseTaken(row: Values, alsoWritten: readonly Values[] = [], key = this.keyOf(row)): Promise<void> {
+  private async refuseTaken(
+    row: Values,
+    alsoWritten: readonly Values[] = [],
+    key = this.keyOf(row),
+  ): Promise<void> {
     if (this.unique.isEmpty()) return;
 
-    const others = [...(await this.store.all()).filter((other) => this.keyOf(other) !== key), ...alsoWritten];
+    const others = [
+      ...(await this.store.all()).filter((other) => this.keyOf(other) !== key),
+      ...alsoWritten,
+    ];
     const shared = this.unique.sharedWith(others, row);
-    if (shared) this.refuseConflict(`A row with these values already exists in ${this.name}: ${shared.join(', ')}.`);
+    if (shared)
+      this.refuseConflict(
+        `A row with these values already exists in ${this.name}: ${shared.join(', ')}.`,
+      );
   }
 
   private refuseRepeated(rows: readonly Values[]): void {
     const keys = rows.map((row) => this.keyOf(row));
     const repeated = keys.find((key, at) => keys.indexOf(key) !== at);
-    if (repeated !== undefined) this.refuseConflict(`${this.name}.createAll: '${this.primary}' ${JSON.stringify(repeated)} is given twice.`);
+    if (repeated !== undefined)
+      this.refuseConflict(
+        `${this.name}.createAll: '${this.primary}' ${JSON.stringify(repeated)} is given twice.`,
+      );
   }
 
   private refuseConflict(message: string): never {

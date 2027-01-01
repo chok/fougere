@@ -13,11 +13,19 @@ export default class ShopHandler {
     private accounts: Repository<Customer>,
   ) {}
 
-  async addProduct(product: Product): Promise<Product> { return this.stock.create(product); }
-  async addCustomer(customer: Customer): Promise<Customer> { return this.accounts.create(customer); }
+  async addProduct(product: Product): Promise<Product> {
+    return this.stock.create(product);
+  }
+  async addCustomer(customer: Customer): Promise<Customer> {
+    return this.accounts.create(customer);
+  }
 
-  async findProduct(id: Primary<Product>): Promise<Product | undefined> { return this.products.get(id); }
-  async findCustomer(id: Primary<Customer>): Promise<Customer | undefined> { return this.customers.get(id); }
+  async findProduct(id: Primary<Product>): Promise<Product | undefined> {
+    return this.products.get(id);
+  }
+  async findCustomer(id: Primary<Customer>): Promise<Customer | undefined> {
+    return this.customers.get(id);
+  }
 
   /** How many reads each cache answered without asking the repository. */
   async countServed(): Promise<{ products: number; customers: number }> {

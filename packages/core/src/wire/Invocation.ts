@@ -20,7 +20,8 @@ export class Invocation implements InvocationContext {
     this.params = Frozen.record(context.params);
     this.query = Frozen.record(context.query);
     this.input = Frozen.value(context.input);
-    if (context.args !== undefined) this.args = Frozen.value(context.args) as readonly unknown[];
+    if (context.args !== undefined)
+      this.args = Frozen.value(context.args) as readonly unknown[];
     this.state = context.state ?? {};
     if (context.trace !== undefined) this.trace = context.trace;
     if (context.identity !== undefined) this.identity = context.identity;
@@ -33,7 +34,6 @@ export class Invocation implements InvocationContext {
   static from(context?: Partial<InvocationContext>): Invocation {
     return context instanceof Invocation ? context : new Invocation(context ?? {});
   }
-
 
   withInput(input: unknown): Invocation {
     return new Invocation({ ...this, input });

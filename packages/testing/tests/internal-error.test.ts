@@ -14,20 +14,31 @@ const SECRET = 'secret at /etc/db.sqlite';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 class NoteHandler {
-  find(id: string): Note { return { id, title: 'kept' } as Note; }
-  boom(): Note { throw new Error(SECRET); }
+  find(id: string): Note {
+    return { id, title: 'kept' } as Note;
+  }
+  boom(): Note {
+    throw new Error(SECRET);
+  }
 }
 
 configureFougere({
   migrates: true,
   config: { protocols: { rest: {}, graphql: {} } },
-  fronds: [frond('desk', {
-    entities: [Note],
-    handlers: [{ ctor: NoteHandler, operations: {
-      find: { params: { id: [Note, 'id'] }, output: Note },
-      boom: { params: {}, output: Note },
-    } }],
-  })],
+  fronds: [
+    frond('desk', {
+      entities: [Note],
+      handlers: [
+        {
+          ctor: NoteHandler,
+          operations: {
+            find: { params: { id: [Note, 'id'] }, output: Note },
+            boom: { params: {}, output: Note },
+          },
+        },
+      ],
+    }),
+  ],
 });
 const app = await useFougereApp();
 
@@ -39,12 +50,17 @@ describe('an accidental error, at every door', () => {
   });
 
   it('reads Internal error on REST', async () => {
-    expect(await answered(app, 'POST', '/api/desk/notes/boom')).toMatchObject({ status: 500, body: { message: 'Internal error' } });
+    expect(await answered(app, 'POST', '/api/desk/notes/boom')).toMatchObject({
+      status: 500,
+      body: { message: 'Internal error' },
+    });
   });
 
   it('reads Internal error on GraphQL', async () => {
     const answer = await executeOn(app, { query: 'mutation { boom { id } }' });
     expect(JSON.stringify(answer)).not.toContain(SECRET);
-    expect(answer.errors?.map((error) => [error.message, error.extensions?.code])).toEqual([['Internal error', 'INTERNAL_ERROR']]);
+    expect(
+      answer.errors?.map((error) => [error.message, error.extensions?.code]),
+    ).toEqual([['Internal error', 'INTERNAL_ERROR']]);
   });
 });

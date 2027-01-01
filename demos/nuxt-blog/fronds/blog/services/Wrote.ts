@@ -8,12 +8,16 @@ import { Logger, type Call, type Dispatcher } from '@fougere/core';
  * `blog:` without anyone writing it down.
  */
 export default class Wrote implements Partial<Dispatcher> {
-  constructor(private inner: Dispatcher, private log: Logger) {}
+  constructor(
+    private inner: Dispatcher,
+    private log: Logger,
+  ) {}
 
   async dispatch(call: Call): Promise<unknown> {
     const answer = await this.inner.dispatch(call);
     const { address, operation } = call.address;
-    if (operation !== 'list' && operation !== 'find') this.log.info(`${address}.${operation}`);
+    if (operation !== 'list' && operation !== 'find')
+      this.log.info(`${address}.${operation}`);
 
     return answer;
   }

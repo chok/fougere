@@ -18,14 +18,19 @@ export interface RegisterAllOptions {
 export class AppSchema {
   private readonly entities: EntityTypes;
 
-  constructor(private readonly draft: SchemaDraft, private readonly app: AppLike, private readonly options: RegisterAllOptions = {}) {
+  constructor(
+    private readonly draft: SchemaDraft,
+    private readonly app: AppLike,
+    private readonly options: RegisterAllOptions = {},
+  ) {
     this.entities = new EntityTypes(draft, app);
   }
 
   register(): void {
     for (const frond of this.app.fronds) {
       if (Object.hasOwn(this.app.remotes ?? {}, frond.name)) continue;
-      for (const address of new Set(frond.handlers.map((handler) => handler.address))) this.registerAddress(frond, address);
+      for (const address of new Set(frond.handlers.map((handler) => handler.address)))
+        this.registerAddress(frond, address);
     }
     this.entities.relate();
   }
@@ -34,7 +39,12 @@ export class AppSchema {
     const { surface, filter } = this.options;
     const facade = this.app.facadeFor(address, surface);
     const handler = this.handlerAt(frond, address);
-    if (!facade || (filter && !filter(address, frond.name)) || (!surface && handler?.exposed === false)) return;
+    if (
+      !facade ||
+      (filter && !filter(address, frond.name)) ||
+      (!surface && handler?.exposed === false)
+    )
+      return;
 
     const operations = this.operationsAt(address);
     if (operations.size === 0) return;
@@ -54,7 +64,8 @@ export class AppSchema {
       operations,
       inputOwner: (view) => this.entities.ownerOf(view),
       origin: `${frond.name}/${handler?.ctor?.name ?? `${name}Handler`}`,
-      viewType: (view, operation) => this.entities.typeOf(view, names.ofAnswer(address, operation)),
+      viewType: (view, operation) =>
+        this.entities.typeOf(view, names.ofAnswer(address, operation)),
     }).register();
   }
 
@@ -62,14 +73,22 @@ export class AppSchema {
     const { surface } = this.options;
     const atAddress = handlers.filter((handler) => handler.address === address);
 
-    return (surface ? atAddress.find((handler) => handler.surface === surface) : undefined) ?? atAddress.find((handler) => !handler.surface);
+    return (
+      (surface ? atAddress.find((handler) => handler.surface === surface) : undefined) ??
+      atAddress.find((handler) => !handler.surface)
+    );
   }
 
   /** Those a caller of this process reaches: neither served elsewhere, nor called by an announcement. */
   private operationsAt(address: string): Map<string, OperationMeta> {
     const effective = this.app.operationsFor(address, this.options.surface);
-    if (!effective) throw new Error(`GraphQL cannot project '${address}' without its EffectiveOperation table.`);
+    if (!effective)
+      throw new Error(
+        `GraphQL cannot project '${address}' without its EffectiveOperation table.`,
+      );
 
-    return new Map([...effective].filter(([, meta]) => meta.placement !== 'remote' && !listens(meta)));
+    return new Map(
+      [...effective].filter(([, meta]) => meta.placement !== 'remote' && !listens(meta)),
+    );
   }
 }

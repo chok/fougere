@@ -1,4 +1,7 @@
 {
-  "singleQuote": true,
-  "printWidth": 90
+  'singleQuote': true,
+  'printWidth': 90,
+  'embeddedLanguageFormatting': 'off',
+  'overrides':
+    [{ 'files': '*.vue', 'options': { 'embeddedLanguageFormatting': 'auto' } }],
 }

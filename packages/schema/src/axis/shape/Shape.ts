@@ -4,14 +4,24 @@ import type { StringFormat } from './StringFormat.js';
 import type { ShapeType } from './ShapeType.js';
 import { isArrayOf } from '../../lib/utils.js';
 
-type Exhaustive<All, Listed extends All> = [Exclude<All, Listed>] extends [never] ? Listed : never;
+type Exhaustive<All, Listed extends All> = [Exclude<All, Listed>] extends [never]
+  ? Listed
+  : never;
 
 type Nullably<T extends string> = T | readonly [T, 'null'];
 
-export type Judged = keyof { [K in keyof Schema as string extends K ? never : K extends `__${string}` ? never : K]: true };
+export type Judged = keyof {
+  [K in keyof Schema as string extends K
+    ? never
+    : K extends `__${string}`
+      ? never
+      : K]: true;
+};
 
 interface Narrowed {
-  type: Nullably<Exhaustive<Exclude<JSONSchema7TypeName, 'null'>, (typeof SHAPE_TYPES)[number]>>;
+  type: Nullably<
+    Exhaustive<Exclude<JSONSchema7TypeName, 'null'>, (typeof SHAPE_TYPES)[number]>
+  >;
   items?: Shape;
   prefixItems?: readonly Shape[];
   enum?: readonly (string | number | null)[];
@@ -29,7 +39,9 @@ interface Narrowed {
 
 export type Shape = Omit<Pick<Schema, Judged>, keyof Narrowed> & Narrowed;
 
-export type NullableShape = Shape & { type: readonly [Exclude<Shape['type'], readonly unknown[]>, 'null'] };
+export type NullableShape = Shape & {
+  type: readonly [Exclude<Shape['type'], readonly unknown[]>, 'null'];
+};
 
 export const SHAPE_TYPES = [
   'string',
@@ -41,7 +53,11 @@ export const SHAPE_TYPES = [
 ] as const;
 
 type BaseShape = Shape extends infer Each
-  ? Each extends { type: infer Type } ? Omit<Each, 'type'> & { type: Type extends readonly [infer One, 'null'] ? One : Type } : never
+  ? Each extends { type: infer Type }
+    ? Omit<Each, 'type'> & {
+        type: Type extends readonly [infer One, 'null'] ? One : Type;
+      }
+    : never
   : never;
 
 interface ShapeParts {
@@ -72,25 +88,39 @@ export class Shapes {
     }
     if (typeof value !== 'object' || value === null) return;
 
-    if ('pattern' in value && typeof value.pattern === 'string') found.push(value.pattern);
+    if ('pattern' in value && typeof value.pattern === 'string')
+      found.push(value.pattern);
 
     for (const member of Object.values(value)) Shapes.collectPatterns(member, found);
   }
 
-  private static readonly BOUNDS = [['minLength', 'maxLength'], ['minimum', 'maximum'], ['minItems', 'maxItems']] as const;
+  private static readonly BOUNDS = [
+    ['minLength', 'maxLength'],
+    ['minimum', 'maximum'],
+    ['minItems', 'maxItems'],
+  ] as const;
 
   /** Ex: `minLength 120 is above maxLength 1, so nothing fits`. */
   static crossedBounds(shape: Shape): string | undefined {
-    const crossed = this.BOUNDS.find(([min, max]) => Number(shape[min]) > Number(shape[max]));
+    const crossed = this.BOUNDS.find(
+      ([min, max]) => Number(shape[min]) > Number(shape[max]),
+    );
 
-    return crossed && `${crossed.map((bound) => `${bound} ${shape[bound]}`).join(' is above ')}, so nothing fits`;
+    return (
+      crossed &&
+      `${crossed.map((bound) => `${bound} ${shape[bound]}`).join(' is above ')}, so nothing fits`
+    );
   }
 
   static choice(values: readonly unknown[]): Shape | undefined {
     if (values.length === 0) return undefined;
-    if (isArrayOf(values, (value) => typeof value === 'string')) return { type: 'string', enum: values };
+    if (isArrayOf(values, (value) => typeof value === 'string'))
+      return { type: 'string', enum: values };
     if (isArrayOf(values, (value) => typeof value === 'number'))
-      return { type: values.every(Number.isInteger) ? 'integer' : 'number', enum: values };
+      return {
+        type: values.every(Number.isInteger) ? 'integer' : 'number',
+        enum: values,
+      };
 
     return undefined;
   }
@@ -119,9 +149,7 @@ export class Shapes {
         const baseType = shape.type.find((t) => t !== 'null');
         const base = { ...shape, type: baseType };
         if ('enum' in base && base.enum) {
-          base.enum = base.enum.filter(
-            (v) => v !== null,
-          );
+          base.enum = base.enum.filter((v) => v !== null);
         }
         parts = { base, nullable: true };
       } else {
@@ -161,10 +189,17 @@ export class Shapes {
     const read = this.fromText(shape, value);
     if (base?.type !== 'array' || read === undefined) return read;
 
-    return (Array.isArray(read) ? read : [read]).map((one) => this.fromText(base.items, one));
+    return (Array.isArray(read) ? read : [read]).map((one) =>
+      this.fromText(base.items, one),
+    );
   }
 
-  private static readonly BOOLEANS: Readonly<Record<string, boolean>> = { true: true, false: false, 1: true, 0: false };
+  private static readonly BOOLEANS: Readonly<Record<string, boolean>> = {
+    true: true,
+    false: false,
+    1: true,
+    0: false,
+  };
 
   private static json(text: string): unknown {
     try {

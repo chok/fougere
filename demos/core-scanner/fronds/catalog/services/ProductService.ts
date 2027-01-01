@@ -7,8 +7,8 @@ export default class ProductService {
     this.logger.info('listing products');
 
     return [
-      { id: '1', name: 'Fougère royale', price: 24.90 },
-      { id: '2', name: 'Asplenium nidus', price: 19.90 },
+      { id: '1', name: 'Fougère royale', price: 24.9 },
+      { id: '2', name: 'Asplenium nidus', price: 19.9 },
     ];
   }
 }

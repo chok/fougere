@@ -8,13 +8,22 @@ import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
 
 class Author extends entity({ id: primary(), name: text() }) {}
 class PostV1 extends entity({ id: primary(), body: text() }) {}
-class PostV2 extends entity({ id: primary(), content: text(), views: number({ default: 0 }), slug: unique(text({ default: '' })) }) {}
+class PostV2 extends entity({
+  id: primary(),
+  content: text(),
+  views: number({ default: 0 }),
+  slug: unique(text({ default: '' })),
+}) {}
 class Comment extends entity({ id: primary(), authorId: ref(Author) }) {}
 
-const appOf = (entityClass: unknown, name = 'post') => ({ entities: new Map([[name, entityClass]]) });
+const appOf = (entityClass: unknown, name = 'post') => ({
+  entities: new Map([[name, entityClass]]),
+});
 
 let source: SqliteSource;
-beforeEach(() => { source = createSqliteSource({ path: ':memory:' }); });
+beforeEach(() => {
+  source = createSqliteSource({ path: ':memory:' });
+});
 
 describe('what a boot refuses on', () => {
   it('names a missing table, and writes nothing', async () => {
@@ -26,7 +35,9 @@ describe('what a boot refuses on', () => {
     await source.database.migrate(appOf(PostV1) as never);
 
     expect(await source.pending(appOf(PostV2) as never)).toEqual([
-      'posts.content — no column', 'posts.views — no column', 'posts.slug — no column',
+      'posts.content — no column',
+      'posts.views — no column',
+      'posts.slug — no column',
     ]);
   });
 
@@ -55,8 +66,20 @@ describe('an undeclared column', () => {
 
 describe('a step against a database the additive pass has not reached', () => {
   it('skips a rename on a table that is not there — it will be created at its final shape', () => {
-    const step = { entities: { post: { changes: [{ kind: 'renamed', from: 'body', to: 'content' }], ambiguous: [] } }, entitiesAdded: [], entitiesRemoved: [] };
+    const step = {
+      entities: {
+        post: {
+          changes: [{ kind: 'renamed', from: 'body', to: 'content' }],
+          ambiguous: [],
+        },
+      },
+      entitiesAdded: [],
+      entitiesRemoved: [],
+    };
 
-    expect(source.database.plan(step as never, appOf(PostV2) as never, new DatabaseSchema()).changes).toEqual([]);
+    expect(
+      source.database.plan(step as never, appOf(PostV2) as never, new DatabaseSchema())
+        .changes,
+    ).toEqual([]);
   });
 });

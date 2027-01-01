@@ -14,9 +14,14 @@ describe('boot, on a project that states its fronds', () => {
     await using app = await bootApp(root, { migrates: true });
     const run = createLocalRunner(app);
 
-    await run({ address: 'note', op: 'create' }, Invocation.from({ input: { body: 'fern' } }));
+    await run(
+      { address: 'note', op: 'create' },
+      Invocation.from({ input: { body: 'fern' } }),
+    );
 
-    await expect(run({ address: 'note', op: 'list' }, Invocation.empty)).resolves.toMatchObject({ items: [{ body: 'fern' }] });
+    await expect(
+      run({ address: 'note', op: 'list' }, Invocation.empty),
+    ).resolves.toMatchObject({ items: [{ body: 'fern' }] });
   });
 
   it('reads nothing the statement leaves out, even where the scan would look', async () => {

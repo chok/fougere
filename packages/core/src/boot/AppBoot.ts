@@ -57,10 +57,23 @@ export class AppBoot {
   /** Puts back the terms of the app before it, which goes on when this one does not start. */
   private uninstallTerms = (): void => {};
 
-  constructor(options: CreateAppOptions, moduleTypes: readonly ModuleType[], private readonly registries: readonly Registry<unknown>[] = []) {
-    this.options = { ...options, extensions: this.lastOfEachName(options.extensions), ...(options.remotes && { remotes: this.withoutPrototype(options.remotes) }) };
+  constructor(
+    options: CreateAppOptions,
+    moduleTypes: readonly ModuleType[],
+    private readonly registries: readonly Registry<unknown>[] = [],
+  ) {
+    this.options = {
+      ...options,
+      extensions: this.lastOfEachName(options.extensions),
+      ...(options.remotes && { remotes: this.withoutPrototype(options.remotes) }),
+    };
     this.modules = new Modules(moduleTypes, this.options);
-    this.lifecycle = new AppLifecycle().add(checking(options.pending), ...this.modules.extensions(), seeding(), ...(this.options.extensions ?? []));
+    this.lifecycle = new AppLifecycle().add(
+      checking(options.pending),
+      ...this.modules.extensions(),
+      seeding(),
+      ...(this.options.extensions ?? []),
+    );
     this.log = new Logger('boot:app', { lineBuffer: this.lineBuffer });
     this.findings = new Findings(this.log);
   }
@@ -97,19 +110,33 @@ export class AppBoot {
 
   /** What an extension's own frond asks for, and a value, come as the app rises: neither is missing yet. */
   private scopeRefusals({ container, fronds, remotes }: Assembly): Diagnostic[] {
-    const checks = new ScopeChecks(container, Fronds.list(fronds.filter((frond) => !frond.fromExtension)), remotes, new Conventions(this.options.conventions), (key) => this.modules.holds(lowerFirst(key)));
+    const checks = new ScopeChecks(
+      container,
+      Fronds.list(fronds.filter((frond) => !frond.fromExtension)),
+      remotes,
+      new Conventions(this.options.conventions),
+      (key) => this.modules.holds(lowerFirst(key)),
+    );
 
     return [...checks.cycles(), ...checks.missingDependencies()];
   }
 
   private async assemble(): Promise<Assembly> {
     const { options, container, log, findings } = this;
-    if (options.vocabulary) this.uninstallTerms = InstalledTerms.install(options.vocabulary);
-    container.registerValue('Logger', new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }));
+    if (options.vocabulary)
+      this.uninstallTerms = InstalledTerms.install(options.vocabulary);
+    container.registerValue(
+      'Logger',
+      new Logger('app', { lineBuffer: this.lineBuffer, during: operation.current }),
+    );
     log.debug('builtins registered (Logger)');
 
     const { fronds, operationModel } = new FrondReader(options, log, this.modules).read();
-    this.lifecycle.add(...fronds.flatMap((frond) => (frond.extensions ?? []).map(({ name, extension }) => ({ name, ...extension }))));
+    this.lifecycle.add(
+      ...fronds.flatMap((frond) =>
+        (frond.extensions ?? []).map(({ name, extension }) => ({ name, ...extension })),
+      ),
+    );
     const missingModules = this.modules.missingModules(fronds);
     if (missingModules.length > 0) throw new BootError(missingModules);
     const remotes = await Remotes.open(fronds, options);
@@ -117,12 +144,31 @@ export class AppBoot {
     this.findings.settle();
 
     const entityByName = this.tables(fronds);
-    const frondOf = new Map(fronds.flatMap((frond) => frond.entities.map((entity) => [entity.name, frond.name] as const)));
+    const frondOf = new Map(
+      fronds.flatMap((frond) =>
+        frond.entities.map((entity) => [entity.name, frond.name] as const),
+      ),
+    );
     const dispatch = new AppDispatch(log, fronds, () => membership.journal());
-    const membership: Membership = new Membership({ container, fronds, remotes, dispatch });
+    const membership: Membership = new Membership({
+      container,
+      fronds,
+      remotes,
+      dispatch,
+    });
 
     const assembly: Assembly = {
-      container, options, log, findings, fronds, operationModel, entityByName, frondOf, remotes, membership, dispatch,
+      container,
+      options,
+      log,
+      findings,
+      fronds,
+      operationModel,
+      entityByName,
+      frondOf,
+      remotes,
+      membership,
+      dispatch,
       hiding: this.hidingEntity(entityByName),
       targetLocks: this.lifecycle.targetLocks(),
       state: this.lifecycle.state(),
@@ -153,21 +199,40 @@ export class AppBoot {
   /** A frond that fails once a check refused it is answered by the check, so the ones after it are still judged. */
   private async installFrond(frond: Frond, assembly: Assembly): Promise<void> {
     try {
-      await (frond.isRemote() ? new RemoteFrond(frond, assembly) : new InstalledFrond(frond, assembly)).install();
+      await (
+        frond.isRemote()
+          ? new RemoteFrond(frond, assembly)
+          : new InstalledFrond(frond, assembly)
+      ).install();
     } catch (failure) {
       if (!this.findings.isBlocking()) throw failure;
     }
   }
 
   /** Raises the extensions, then judges what the app answers once they have registered what they bring. */
-  private async raise(app: App, { container, fronds, remotes, dispatch }: Assembly): Promise<void> {
+  private async raise(
+    app: App,
+    { container, fronds, remotes, dispatch }: Assembly,
+  ): Promise<void> {
     const { options } = this;
     dispatch.serveSystem('discover', ({ address, invocation }) =>
-      (invocation.fromAnotherProcess ? AppCard.write(app, address.surface) : AppCard.forPage(app, address.surface, remotes?.router.pageCards(address.surface))));
+      invocation.fromAnotherProcess
+        ? AppCard.write(app, address.surface)
+        : AppCard.forPage(
+            app,
+            address.surface,
+            remotes?.router.pageCards(address.surface),
+          ),
+    );
     this.modules.raise(app);
 
     await this.lifecycle.up(app);
-    const checks = new ScopeChecks(container, fronds, remotes, new Conventions(options.conventions));
+    const checks = new ScopeChecks(
+      container,
+      fronds,
+      remotes,
+      new Conventions(options.conventions),
+    );
     BootError.refuse(checks.missingDependencies());
     BootError.refuse(checks.cycles());
     new ServedProtocols(options.protocols).build(app);
@@ -180,11 +245,14 @@ export class AppBoot {
     this.modules.release();
     this.lineBuffer.drop();
 
-    await AppLifecycle.closeAll([
-      ...(app ? [() => this.lifecycle.down(app)] : []),
-      () => this.container.dispose(),
-      () => this.options.onDispose?.(),
-    ], 'refusal(s) while releasing the app');
+    await AppLifecycle.closeAll(
+      [
+        ...(app ? [() => this.lifecycle.down(app)] : []),
+        () => this.container.dispose(),
+        () => this.options.onDispose?.(),
+      ],
+      'refusal(s) while releasing the app',
+    );
   }
 
   private async abandon(cause: unknown): Promise<never> {
@@ -203,49 +271,72 @@ export class AppBoot {
 
   private tables(fronds: Fronds): Map<string, SchemaView> {
     const { all: tables, contradictions } = new SharedTables(fronds);
-    this.findings.push(...contradictions.map((contradiction) => this.contradicted(contradiction)));
+    this.findings.push(
+      ...contradictions.map((contradiction) => this.contradicted(contradiction)),
+    );
     if (!tables.has(LOG_LINE)) tables.set(LOG_LINE, LogLine);
 
     return tables;
   }
 
   private hidingEntity(schemas: ReadonlyMap<string, SchemaView>): string | undefined {
-    return [...schemas.values()].find((schema) => new Visibility(schema.getFields()).hides())?.name;
+    return [...schemas.values()].find((schema) =>
+      new Visibility(schema.getFields()).hides(),
+    )?.name;
   }
 
-  private contradicted({ entity, field, primaries, fronds: [one, other], filePath }: Contradiction): Diagnostic {
-    const [onePrimary, otherPrimary] = (primaries ?? []).map((name) => (name === undefined ? 'no primary()' : `${name} as its primary()`));
+  private contradicted({
+    entity,
+    field,
+    primaries,
+    fronds: [one, other],
+    filePath,
+  }: Contradiction): Diagnostic {
+    const [onePrimary, otherPrimary] = (primaries ?? []).map((name) =>
+      name === undefined ? 'no primary()' : `${name} as its primary()`,
+    );
 
     return {
       severity: 'blocking',
       code: 'table-contradicted',
       subject: field === undefined ? entity : `${entity}.${field}`,
       filePath,
-      message: field === undefined
-        ? `The fronds '${one}' and '${other}' both declare ${entity}, '${one}' with ${onePrimary} and '${other}' with ${otherPrimary}. `
-          + 'They are two views of one table, and a table has one primary field: declare the same one in both.'
-        : `The fronds '${one}' and '${other}' both declare ${entity}.${field}, differently. They are two views of one `
-          + `table, and one column has one shape: declare ${field} the same way in both, or leave it out of one.`,
+      message:
+        field === undefined
+          ? `The fronds '${one}' and '${other}' both declare ${entity}, '${one}' with ${onePrimary} and '${other}' with ${otherPrimary}. ` +
+            'They are two views of one table, and a table has one primary field: declare the same one in both.'
+          : `The fronds '${one}' and '${other}' both declare ${entity}.${field}, differently. They are two views of one ` +
+            `table, and one column has one shape: declare ${field} the same way in both, or leave it out of one.`,
     };
   }
 
   private unboundPorts({ boundPorts }: Assembly): Diagnostic[] {
-    return Object.keys(this.options.ports ?? {}).filter((port) => !boundPorts.has(port)).map((port) => ({
-      severity: 'warning',
-      code: 'port-unbound',
-      subject: `ports.${port}`,
-      filePath: 'fougere.config.ts',
-      message: `It is in fougere.config.ts, but no class extends ${port}. Check the spelling, or remove the entry.`,
-    }));
+    return Object.keys(this.options.ports ?? {})
+      .filter((port) => !boundPorts.has(port))
+      .map((port) => ({
+        severity: 'warning',
+        code: 'port-unbound',
+        subject: `ports.${port}`,
+        filePath: 'fougere.config.ts',
+        message: `It is in fougere.config.ts, but no class extends ${port}. Check the spelling, or remove the entry.`,
+      }));
   }
 
   /** One replaced by its name is not there: neither what it does nor the fronds it brings. */
   private lastOfEachName(extensions: CreateAppOptions['extensions'] = []): Extension[] {
-    return [...new Map(extensions.filter((extension) => extension !== undefined).map((extension) => [extension.name, extension])).values()];
+    return [
+      ...new Map(
+        extensions
+          .filter((extension) => extension !== undefined)
+          .map((extension) => [extension.name, extension]),
+      ).values(),
+    ];
   }
 
   /** A frond may be called `constructor`: a table without a prototype answers for its own names alone. */
-  private withoutPrototype(remotes: Readonly<Record<string, string>>): Record<string, string> {
+  private withoutPrototype(
+    remotes: Readonly<Record<string, string>>,
+  ): Record<string, string> {
     return Object.assign(Object.create(null) as Record<string, string>, remotes);
   }
 }

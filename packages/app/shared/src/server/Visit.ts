@@ -7,7 +7,11 @@ type State = Record<string, unknown>;
 export class Visit {
   private caller?: Promise<Caller | undefined>;
 
-  constructor(private readonly app: App, private readonly headers: Headers, private readonly given?: State) {}
+  constructor(
+    private readonly app: App,
+    private readonly headers: Headers,
+    private readonly given?: State,
+  ) {}
 
   /** What the host resolved itself, else what the cookie says. */
   readonly state = async (): Promise<State> => {
@@ -25,6 +29,10 @@ export class Visit {
     const headers = new Headers(response.headers);
     for (const cookie of cookies) headers.append('set-cookie', cookie);
 
-    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   }
 }

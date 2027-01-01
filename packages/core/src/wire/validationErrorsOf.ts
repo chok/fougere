@@ -8,9 +8,10 @@ export function validationErrorsOf(error: unknown): ValidationError[] | undefine
   if (!Array.isArray(errors)) return undefined;
   const refusals = errors.filter(
     (entry): entry is ValidationError =>
-      typeof entry === 'object' && entry !== null
-      && Array.isArray((entry as ValidationError).path)
-      && typeof (entry as ValidationError).message === 'string',
+      typeof entry === 'object' &&
+      entry !== null &&
+      Array.isArray((entry as ValidationError).path) &&
+      typeof (entry as ValidationError).message === 'string',
   );
 
   return refusals.length === errors.length ? refusals : undefined;

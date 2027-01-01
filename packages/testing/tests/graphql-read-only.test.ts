@@ -12,14 +12,27 @@ class PostHandler {
   }
 }
 
-const blog = frond('blog', { entities: [Post], handlers: [{ ctor: PostHandler, operations: { findLatest: { params: {}, output: [Post] } } }] });
+const blog = frond('blog', {
+  entities: [Post],
+  handlers: [
+    { ctor: PostHandler, operations: { findLatest: { params: {}, output: [Post] } } },
+  ],
+});
 
 describe('an app that only reads', () => {
   it('boots and answers over GraphQL', async () => {
-    await using app = await createApp({ fronds: [blog], protocols: { graphql: {} } } as never) as App;
+    await using app = (await createApp({
+      fronds: [blog],
+      protocols: { graphql: {} },
+    } as never)) as App;
 
-    expect((await answered(app, 'POST', '/graphql', { body: { query: '{ findLatest { title } }' } }))?.body)
-      .toEqual({ data: { findLatest: [{ title: 'Hello' }] } });
+    expect(
+      (
+        await answered(app, 'POST', '/graphql', {
+          body: { query: '{ findLatest { title } }' },
+        })
+      )?.body,
+    ).toEqual({ data: { findLatest: [{ title: 'Hello' }] } });
   });
 
   it('answers on a surface that only reads, beside a default one that writes', async () => {
@@ -37,12 +50,24 @@ describe('an app that only reads', () => {
       entities: [Post],
       handlers: [
         { ctor: PostHandler, operations: { publish: { params: {}, output: 'boolean' } } },
-        { ctor: PublicPost, surface: 'public', operations: { findLatest: { params: {}, output: [Post] } } },
+        {
+          ctor: PublicPost,
+          surface: 'public',
+          operations: { findLatest: { params: {}, output: [Post] } },
+        },
       ],
     });
-    await using app = await createApp({ fronds: [press], protocols: { graphql: {} } } as never) as App;
+    await using app = (await createApp({
+      fronds: [press],
+      protocols: { graphql: {} },
+    } as never)) as App;
 
-    expect((await answered(app, 'POST', '/graphql/public', { body: { query: '{ findLatest { title } }' } }))?.body)
-      .toEqual({ data: { findLatest: [{ title: 'Public' }] } });
+    expect(
+      (
+        await answered(app, 'POST', '/graphql/public', {
+          body: { query: '{ findLatest { title } }' },
+        })
+      )?.body,
+    ).toEqual({ data: { findLatest: [{ title: 'Public' }] } });
   });
 });

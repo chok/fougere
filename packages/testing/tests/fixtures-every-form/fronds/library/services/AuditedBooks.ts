@@ -5,5 +5,7 @@ import type BookHandler from '../handlers/BookHandler.js';
 export default class AuditedBooks implements Partial<Dispatcher<BookHandler>> {
   constructor(private inner: Dispatcher<BookHandler>) {}
 
-  dispatch(call: Call): Promise<unknown> { return this.inner.dispatch(call); }
+  dispatch(call: Call): Promise<unknown> {
+    return this.inner.dispatch(call);
+  }
 }

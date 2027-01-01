@@ -16,9 +16,10 @@ async function login() {
     await refresh();
     navigateTo('/');
   } catch (e: any) {
-    error.value = e.data?.code === 'INVALID_EMAIL_OR_PASSWORD'
-      ? 'Wrong email or password'
-      : (e.data?.message || 'Login failed');
+    error.value =
+      e.data?.code === 'INVALID_EMAIL_OR_PASSWORD'
+        ? 'Wrong email or password'
+        : e.data?.message || 'Login failed';
   }
 }
 </script>
@@ -26,7 +27,10 @@ async function login() {
 <template>
   <div class="flex items-center justify-center min-h-screen">
     <UCard class="w-full max-w-md">
-      <NuxtLink to="/" class="flex items-center gap-2 text-sm text-muted hover:text-highlighted mb-6">
+      <NuxtLink
+        to="/"
+        class="flex items-center gap-2 text-sm text-muted hover:text-highlighted mb-6"
+      >
         <UIcon name="i-lucide-arrow-left" class="size-4" />
         Back to home
       </NuxtLink>
@@ -37,11 +41,23 @@ async function login() {
 
       <form class="space-y-4" @submit.prevent="login">
         <UFormField label="Email">
-          <UInput v-model="email" type="email" placeholder="you@example.com" required class="w-full" />
+          <UInput
+            v-model="email"
+            type="email"
+            placeholder="you@example.com"
+            required
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField label="Password">
-          <UInput v-model="password" type="password" placeholder="Password" required class="w-full" />
+          <UInput
+            v-model="password"
+            type="password"
+            placeholder="Password"
+            required
+            class="w-full"
+          />
         </UFormField>
 
         <UButton type="submit" label="Login" block />

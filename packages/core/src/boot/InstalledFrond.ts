@@ -38,14 +38,23 @@ export class InstalledFrond {
 
   private doorMiddlewares: DoorAround[] = [];
 
-  constructor(readonly frond: Frond, readonly assembly: Assembly) {
+  constructor(
+    readonly frond: Frond,
+    readonly assembly: Assembly,
+  ) {
     const { container, installed, log } = assembly;
 
     this.parent = installed.get(frond.extends ?? '');
     this.scope = this.createScope();
     this.log = log.child(frond.name);
-    this.scope.registerValue('Logger', container.resolve<Logger>('Logger').child(frond.name));
-    this.ownLoggers = new OwnLoggers(this.scope, frond.portCandidates((name) => name === 'Logger').has('Logger'));
+    this.scope.registerValue(
+      'Logger',
+      container.resolve<Logger>('Logger').child(frond.name),
+    );
+    this.ownLoggers = new OwnLoggers(
+      this.scope,
+      frond.portCandidates((name) => name === 'Logger').has('Logger'),
+    );
     this.owners = new AggregateOwners(frond, assembly.findings);
     this.storages = new FrondStorages(this, this.owners);
     this.ports = new FrondPorts(this, this.parent?.ports);
@@ -66,8 +75,15 @@ export class InstalledFrond {
   }
 
   /** Registers a class under a key, its `Logger` named after it. */
-  registerClass(key: string, { ctor, deps }: Pick<Subject, 'ctor' | 'deps'>, name = key): void {
-    this.scope.register(key, ctor, { deps: this.ownLoggers.depsOf(name, deps), ...new AppClass({ ctor }).lifetime });
+  registerClass(
+    key: string,
+    { ctor, deps }: Pick<Subject, 'ctor' | 'deps'>,
+    name = key,
+  ): void {
+    this.scope.register(key, ctor, {
+      deps: this.ownLoggers.depsOf(name, deps),
+      ...new AppClass({ ctor }).lifetime,
+    });
   }
 
   private createScope(): Container {
@@ -82,7 +98,9 @@ export class InstalledFrond {
 
     this.owners.refuseSharedNames();
     this.refuseUntypedParameters();
-    this.owners.refuseStorageReached((entity) => entityByName.has(entity) && !modules.holds(entity));
+    this.owners.refuseStorageReached(
+      (entity) => entityByName.has(entity) && !modules.holds(entity),
+    );
   }
 
   /** A constructor that takes more arguments than its `deps` name. */
@@ -95,9 +113,10 @@ export class InstalledFrond {
         filePath,
         frond: this.frond.name,
         subject: ctor.name,
-        message: `${ctor.name}'s constructor takes ${ctor.length} parameter(s), but only ${deps.length} `
-          + `${deps.length === 1 ? 'is' : 'are'} typed (${deps.join(', ') || 'none'}). Type each parameter, `
-          + 'or the others receive undefined.',
+        message:
+          `${ctor.name}'s constructor takes ${ctor.length} parameter(s), but only ${deps.length} ` +
+          `${deps.length === 1 ? 'is' : 'are'} typed (${deps.join(', ') || 'none'}). Type each parameter, ` +
+          'or the others receive undefined.',
       });
     }
   }
@@ -106,7 +125,8 @@ export class InstalledFrond {
   private registerSteps(): void {
     for (const step of [CallStep.DISPATCHER, ...DoorStep.all()]) {
       this.registerCoreAnswer(step.port, step.rest, step.innermost);
-      for (const handler of this.frond.handlerNames) this.scope.registerValue(Key.join(step.port, handler), step.rest);
+      for (const handler of this.frond.handlerNames)
+        this.scope.registerValue(Key.join(step.port, handler), step.rest);
     }
   }
 
@@ -133,18 +153,29 @@ export class InstalledFrond {
   private registerMiddlewares(): void {
     const { dispatch, plugged, findings, doorMiddlewaresAt } = this.assembly;
     const addresses = new Set(this.frond.handlers.map((handler) => handler.address));
-    const calls = CallStep.DISPATCHER.standing(this.frond, plugged)
-      .map(({ key, at }) => ({ at, around: CallStep.DISPATCHER.middleware(this.scope, key) }));
-    const doors = DoorStep.all().flatMap((step) => step.wrappersOf(this.frond, this.scope, plugged, findings));
+    const calls = CallStep.DISPATCHER.standing(this.frond, plugged).map(
+      ({ key, at }) => ({ at, around: CallStep.DISPATCHER.middleware(this.scope, key) }),
+    );
+    const doors = DoorStep.all().flatMap((step) =>
+      step.wrappersOf(this.frond, this.scope, plugged, findings),
+    );
     const inheritedDoors = this.parent?.doorMiddlewares ?? [];
 
-    this.middlewares = [...this.parent?.middlewares ?? [], ...calls.filter((call) => !call.at).map((call) => call.around)];
+    this.middlewares = [
+      ...(this.parent?.middlewares ?? []),
+      ...calls.filter((call) => !call.at).map((call) => call.around),
+    ];
     this.doorMiddlewares = [...inheritedDoors, ...doors.filter((door) => !door.at)];
 
-    for (const middleware of this.middlewares) for (const address of addresses) dispatch.use(middleware, address);
-    for (const { at, around } of calls) for (const address of at ?? []) dispatch.use(around, address);
+    for (const middleware of this.middlewares)
+      for (const address of addresses) dispatch.use(middleware, address);
+    for (const { at, around } of calls)
+      for (const address of at ?? []) dispatch.use(around, address);
     for (const address of addresses) {
-      doorMiddlewaresAt.set(address, [...inheritedDoors, ...doors.filter((door) => !door.at || door.at.has(address))]);
+      doorMiddlewaresAt.set(address, [
+        ...inheritedDoors,
+        ...doors.filter((door) => !door.at || door.at.has(address)),
+      ]);
     }
   }
 
@@ -154,10 +185,13 @@ export class InstalledFrond {
 
     this.assembly.container.registerValue(`frond:${name}`, this.scope);
     this.assembly.installed.set(name, this);
-    this.log.info(`registered — ${entities.length} entities, ${handlers.length} handlers, ${seeds.length} seeds`);
+    this.log.info(
+      `registered — ${entities.length} entities, ${handlers.length} handlers, ${seeds.length} seeds`,
+    );
   }
 
   sayRegistered(kind: string, names: readonly string[]): void {
-    if (names.length > 0) this.log.debug(`${names.length} ${kind}(s): ${names.join(', ')}`);
+    if (names.length > 0)
+      this.log.debug(`${names.length} ${kind}(s): ${names.join(', ')}`);
   }
 }

@@ -23,7 +23,8 @@ describe('the names file', () => {
 
   /** A kind with nothing in it says `never`, so a config naming one is refused rather than free. */
   it('says never for a kind the project declares nothing of', async () => {
-    const written = new NamesModule(await scanProject(at('fixtures-config-contract'))).text;
+    const written = new NamesModule(await scanProject(at('fixtures-config-contract')))
+      .text;
 
     expect(written).toMatch(/provider: never;/);
   });
@@ -35,21 +36,26 @@ describe('the names file', () => {
    * answer `Payment` with any of the others, which is what the boot refuses at its own level.
    */
   it('maps a port to the classes that extend it', async () => {
-    const written = new NamesModule(await scanProject(at('../../../demos/ports-swap'))).text;
+    const written = new NamesModule(await scanProject(at('../../../demos/ports-swap')))
+      .text;
 
-    expect(written).toMatch(/Payment: 'AuditingPayment' \| 'OgonePayment' \| 'StripePayment';/);
+    expect(written).toMatch(
+      /Payment: 'AuditingPayment' \| 'OgonePayment' \| 'StripePayment';/,
+    );
     expect(written).not.toMatch(/Payment: .*'ProductHandler'/);
   });
 
   it('names a collector and the wrapper in front of it under Collect<Visitor>, which ports: may then choose', async () => {
-    const written = new NamesModule(await scanProject(at('fixtures-collector-refuses'))).text;
+    const written = new NamesModule(await scanProject(at('fixtures-collector-refuses')))
+      .text;
 
     expect(written).toMatch(/'Collect<Visitor>': 'LockedVisitor' \| 'VisitorCollector';/);
   });
 
   /** `RepositoryBase` is returned by a call and declared in no file — the boot skips it too. */
   it('leaves out a base no file declares', async () => {
-    const written = new NamesModule(await scanProject(at('../../../demos/ports-swap'))).text;
+    const written = new NamesModule(await scanProject(at('../../../demos/ports-swap')))
+      .text;
 
     expect(written).not.toMatch(/RepositoryBase/);
   });

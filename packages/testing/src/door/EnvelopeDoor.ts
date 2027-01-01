@@ -10,10 +10,14 @@ export class EnvelopeDoor extends LocalDoor {
   override async call(op: string, sent?: DoorInput): Promise<unknown> {
     const { app, name, surface } = this.address;
     const call = { address: name, op };
-    const response = await answer(app, new Request(`http://localhost/_fougere/call${surface ? `/${surface}` : ''}`, {
-      method: 'POST',
-      body: JSON.stringify(frameCall(call, this.invocation(op, sent), 1)),
-    }), { state: {} });
+    const response = await answer(
+      app,
+      new Request(`http://localhost/_fougere/call${surface ? `/${surface}` : ''}`, {
+        method: 'POST',
+        body: JSON.stringify(frameCall(call, this.invocation(op, sent), 1)),
+      }),
+      { state: {} },
+    );
 
     return unframeResponse(await response!.json(), call);
   }

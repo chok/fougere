@@ -27,7 +27,12 @@ export class Ring<Entry extends { seq: number }> {
   since(cursor: number, run = this.run): RingPage<Entry> {
     const from = run === this.run ? cursor : 0;
 
-    return { entries: this.entries.filter(({ seq }) => seq > from), cursor: this.lastSeq, dropped: this.dropped, run: this.run };
+    return {
+      entries: this.entries.filter(({ seq }) => seq > from),
+      cursor: this.lastSeq,
+      dropped: this.dropped,
+      run: this.run,
+    };
   }
 
   /** Tells each entry as it is added or moves, and answers how to stop. */
@@ -59,7 +64,11 @@ export class Ring<Entry extends { seq: number }> {
 
   private tell(entry: Entry): void {
     for (const listener of this.listeners) {
-      try { listener(entry); } catch { /* watching never refuses a call */ }
+      try {
+        listener(entry);
+      } catch {
+        /* watching never refuses a call */
+      }
     }
   }
 }

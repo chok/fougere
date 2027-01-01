@@ -11,7 +11,9 @@ import { entity, number, optional, primary, text } from '@fougere/schema';
 
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
-const viewOf = (entityClass: unknown, name: string) => ({ entities: new Map([[name, entityClass]]) });
+const viewOf = (entityClass: unknown, name: string) => ({
+  entities: new Map([[name, entityClass]]),
+});
 
 /** Une base née d'une déclaration, puis relue contre une autre. */
 async function moved(before: unknown, after: unknown) {
@@ -29,7 +31,12 @@ describe('une déclaration qui a bougé sans sa table', () => {
     const found = await moved(Was, Now);
 
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ table: 'rows', column: 'label', declared: 'optional', actual: 'NOT NULL' });
+    expect(found[0]).toMatchObject({
+      table: 'rows',
+      column: 'label',
+      declared: 'optional',
+      actual: 'NOT NULL',
+    });
   });
 
   it('nomme un champ devenu requis que la table accepte encore vide', async () => {
@@ -43,7 +50,11 @@ describe('une déclaration qui a bougé sans sa table', () => {
   });
 
   it('se tait quand les deux disent la même chose', async () => {
-    class Row extends entity({ id: primary(), label: text(), count: optional(number()) }) {}
+    class Row extends entity({
+      id: primary(),
+      label: text(),
+      count: optional(number()),
+    }) {}
 
     expect(await moved(Row, Row)).toEqual([]);
   });

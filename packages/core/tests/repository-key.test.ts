@@ -11,22 +11,34 @@ import { memory } from './memory.js';
 class Post extends entity({ id: primary(), title: text() }) {}
 
 class PostQueries extends Repository<Post> {
-  async titled(title: string) { return this.findBy({ title }); }
+  async titled(title: string) {
+    return this.findBy({ title });
+  }
 }
 class Drafts extends Repository<Post> {}
 
 class Digest {
-  constructor(readonly posts: Repository<Post>, readonly queries: PostQueries) {}
+  constructor(
+    readonly posts: Repository<Post>,
+    readonly queries: PostQueries,
+  ) {}
 }
 
-const boot = (extra: unknown[] = []) => createApp({
-  storageFactory: memory,
-  migrates: true,
-  fronds: [frond('blog', {
-    entities: [Post],
-    providers: [{ ctor: PostQueries, deps: ['Storage<Post>'] }, ...extra as never[], { ctor: Digest, deps: ['Repository<Post>', 'PostQueries'] }],
-  })],
-} as never);
+const boot = (extra: unknown[] = []) =>
+  createApp({
+    storageFactory: memory,
+    migrates: true,
+    fronds: [
+      frond('blog', {
+        entities: [Post],
+        providers: [
+          { ctor: PostQueries, deps: ['Storage<Post>'] },
+          ...(extra as never[]),
+          { ctor: Digest, deps: ['Repository<Post>', 'PostQueries'] },
+        ],
+      }),
+    ],
+  } as never);
 
 describe('a service extending Repository<Post>', () => {
   it('answers Repository<Post> and its own name, the default stepping aside', async () => {
@@ -41,6 +53,8 @@ describe('a service extending Repository<Post>', () => {
   });
 
   it('refuses two, naming both', async () => {
-    await expect(boot([{ ctor: Drafts, deps: ['Storage<Post>'] }])).rejects.toThrow(/PostQueries and Drafts both extend/);
+    await expect(boot([{ ctor: Drafts, deps: ['Storage<Post>'] }])).rejects.toThrow(
+      /PostQueries and Drafts both extend/,
+    );
   });
 });

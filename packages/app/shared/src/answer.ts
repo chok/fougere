@@ -12,14 +12,22 @@ export interface AnswerOptions {
 }
 
 /** What the app answers to this request, or `undefined` when no door of it is the request's. */
-export async function answer(app: App, request: Request, options: AnswerOptions = {}): Promise<Response | undefined> {
+export async function answer(
+  app: App,
+  request: Request,
+  options: AnswerOptions = {},
+): Promise<Response | undefined> {
   const visit = new Visit(app, request.headers, options.state);
   const response = await answerOf(app, request, visit.state);
 
   return response && visit.answered(response);
 }
 
-async function answerOf(app: App, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
+async function answerOf(
+  app: App,
+  request: Request,
+  state: () => Promise<Record<string, unknown>>,
+): Promise<Response | undefined> {
   const envelope = new PageEnvelope(request);
   if (envelope.isPosted()) return envelope.answer(app, state);
 
@@ -35,7 +43,15 @@ async function answerOf(app: App, request: Request, state: () => Promise<Record<
 export async function answerCall(
   app: App,
   request: Request,
-  { endpoint, state, admit }: { endpoint: string; state: () => Promise<Record<string, unknown>>; admit?: (call: FrondCall) => Promise<void> },
+  {
+    endpoint,
+    state,
+    admit,
+  }: {
+    endpoint: string;
+    state: () => Promise<Record<string, unknown>>;
+    admit?: (call: FrondCall) => Promise<void>;
+  },
 ): Promise<Response | undefined> {
   const envelope = new PageEnvelope(request, endpoint);
 
@@ -43,7 +59,11 @@ export async function answerCall(
 }
 
 /** What an extension answers under its own path, or `undefined` when the request is under none. */
-export async function mounted(app: App, request: Request, options: AnswerOptions = {}): Promise<Response | undefined> {
+export async function mounted(
+  app: App,
+  request: Request,
+  options: AnswerOptions = {},
+): Promise<Response | undefined> {
   const visit = new Visit(app, request.headers, options.state);
   const response = await new Mounts(app).answer(request, visit.state);
 

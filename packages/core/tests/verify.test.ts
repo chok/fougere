@@ -21,7 +21,7 @@ const frond = (name: string, parts: Partial<FrondDescriptor>): FrondDescriptor =
   presenters: [],
   collectors: [],
   seeds: [],
- 
+
   ...parts,
 });
 
@@ -30,13 +30,27 @@ const frond = (name: string, parts: Partial<FrondDescriptor>): FrondDescriptor =
 // scan produces. Which is why the collector rule below is tested on a scanned
 // fixture, not on this.
 const handler = (ctor: Function, entityName: string, deps: string[]) =>
-  ({ name: `${entityName}Handler`, entityName, ctor, operations: new Map(), deps, filePath: `/app/${ctor.name}.ts` }) as never;
+  ({
+    name: `${entityName}Handler`,
+    entityName,
+    ctor,
+    operations: new Map(),
+    deps,
+    filePath: `/app/${ctor.name}.ts`,
+  }) as never;
 
 const collector = (typeName: string, ctor: Function) =>
   ({ typeName, ctor, deps: [], filePath: `/app/${ctor.name}.ts` }) as never;
 
 const presenter = (entityName: string, ctor: Function, deps: string[]) =>
-  ({ entityName, ctor, fields: [], fieldMeta: [], deps, filePath: `/app/${ctor.name}.ts` }) as never;
+  ({
+    entityName,
+    ctor,
+    fields: [],
+    fieldMeta: [],
+    deps,
+    filePath: `/app/${ctor.name}.ts`,
+  }) as never;
 
 describe('Splittability — cross-frond dependency', () => {
   it('names the handler that will lose its collector at the split', () => {
@@ -61,7 +75,11 @@ describe('Splittability — cross-frond dependency', () => {
     // The target as a FIELD, not as prose. A reader deciding whether this
     // violation concerns a frond named in `remotes:` reads it here — parsing the
     // sentence would be a second opinion on a fact already held.
-    expect(violations[0]!.dependsOn).toEqual({ key: 'Collect<User>', frond: 'identity', kind: 'collector' });
+    expect(violations[0]!.dependsOn).toEqual({
+      key: 'Collect<User>',
+      frond: 'identity',
+      kind: 'collector',
+    });
   });
 
   it('says nothing when the collector lives in the consuming frond', () => {
@@ -89,7 +107,16 @@ describe('Splittability — cross-frond dependency', () => {
     const app = {
       fronds: [
         frond('blog', { presenters: [presenter('post', PostPresenter, ['Mailer'])] }),
-        frond('ops', { providers: [{ name: 'mailer', ctor: Mailer, deps: [], filePath: '/app/Mailer.ts' } as never] }),
+        frond('ops', {
+          providers: [
+            {
+              name: 'mailer',
+              ctor: Mailer,
+              deps: [],
+              filePath: '/app/Mailer.ts',
+            } as never,
+          ],
+        }),
       ],
     };
 
@@ -108,7 +135,9 @@ describe('Splittability — cross-frond dependency', () => {
       ],
     };
 
-    expect(() => Splittability.fromApp(app).assert()).toThrow(/would break this app once its fronds run in separate processes/);
+    expect(() => Splittability.fromApp(app).assert()).toThrow(
+      /would break this app once its fronds run in separate processes/,
+    );
     expect(() => Splittability.fromApp(app).assert()).toThrow(/PostHandler/);
   });
 
@@ -119,7 +148,9 @@ describe('Splittability — cross-frond dependency', () => {
 
 describe('Splittability — collector in another frond', () => {
   it('names each parameter read from the request while another frond collects its type', async () => {
-    const violations = Splittability.fromApp({ fronds: split }).violations().filter((v) => v.code === 'collector-in-another-frond');
+    const violations = Splittability.fromApp({ fronds: split })
+      .violations()
+      .filter((v) => v.code === 'collector-in-another-frond');
 
     // Two ops, same misplacement — the spelling of the param changes nothing.
     expect(violations).toHaveLength(2);
@@ -129,9 +160,15 @@ describe('Splittability — collector in another frond', () => {
     ]);
     expect(violations[0]!.frond).toBe('blog');
     expect(violations[0]!.severity).toBe('warning');
-    expect(violations[0]!.message).toContain("takes user from the request, but the frond 'identity' has a User collector that 'blog' cannot see");
+    expect(violations[0]!.message).toContain(
+      "takes user from the request, but the frond 'identity' has a User collector that 'blog' cannot see",
+    );
     // What the boot filters on when `remotes:` names a frond.
-    expect(violations[0]!.dependsOn).toEqual({ key: 'Collect<User>', frond: 'identity', kind: 'collector' });
+    expect(violations[0]!.dependsOn).toEqual({
+      key: 'Collect<User>',
+      frond: 'identity',
+      kind: 'collector',
+    });
     // The consumer is 'blog', the target is 'identity' — two different fields,
     // and the pair is what a caller needs to decide anything.
     expect(violations[0]!.frond).not.toBe(violations[0]!.dependsOn.frond);
@@ -142,16 +179,30 @@ describe('Splittability — collector in another frond', () => {
   // neither confirmed the collector was local nor found it elsewhere, so the one case
   // the rule exists for went unreported.
   it('reports a two-word entity, whose key is not its lowercase name', () => {
-    const op = { signature: { name: 'draft', params: [{ name: 'author', type: { raw: 'AuthorUser', name: 'AuthorUser' } }] } };
+    const op = {
+      signature: {
+        name: 'draft',
+        params: [{ name: 'author', type: { raw: 'AuthorUser', name: 'AuthorUser' } }],
+      },
+    };
     const withOp = (ctor: Function, entityName: string) =>
-      ({ name: `${entityName}Handler`, entityName, ctor, operations: new Map([['draft', op]]), deps: [], filePath: `/app/${ctor.name}.ts` }) as never;
+      ({
+        name: `${entityName}Handler`,
+        entityName,
+        ctor,
+        operations: new Map([['draft', op]]),
+        deps: [],
+        filePath: `/app/${ctor.name}.ts`,
+      }) as never;
 
     const violations = Splittability.fromApp({
       fronds: [
         frond('blog', { handlers: [withOp(PostHandler, 'post')] }),
         frond('identity', { collectors: [collector('authorUser', UserCollector)] }),
       ],
-    }).violations().filter((v) => v.code === 'collector-in-another-frond');
+    })
+      .violations()
+      .filter((v) => v.code === 'collector-in-another-frond');
 
     expect(violations).toHaveLength(1);
     expect(violations[0]!.subject).toBe('PostHandler.draft(author)');

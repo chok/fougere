@@ -6,7 +6,16 @@
  * `oneOf('draft','published')` used to let `'brouillon'` land and stay.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { entity, Field, primary, text, number, oneOf, optional, created } from '@fougere/schema';
+import {
+  entity,
+  Field,
+  primary,
+  text,
+  number,
+  oneOf,
+  optional,
+  created,
+} from '@fougere/schema';
 import { Table, dialects } from '../src/index.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
@@ -81,13 +90,17 @@ describe('what is emitted', () => {
       slug: text({ pattern: '^[a-z-]+$' }),
     }) {}
 
-    expect(new Table('slugs', WithPattern).createSQL(dialects.sqlite)).not.toContain('check');
+    expect(new Table('slugs', WithPattern).createSQL(dialects.sqlite)).not.toContain(
+      'check',
+    );
   });
 
   it('holds an exclusive bound and a const like the inclusive ones', async () => {
     class Rating extends entity({
       id: primary(),
-      stars: new Field({ shape: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 6 } }),
+      stars: new Field({
+        shape: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 6 },
+      }),
       kind: new Field({ shape: { type: 'string', const: 'review' } }),
     }) {}
     const rated = createSqliteSource({ path: ':memory:' });

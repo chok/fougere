@@ -13,22 +13,31 @@ const storageFactory = () => ({}) as never;
 
 describe('a provider named like a key core answers', () => {
   it('is answered by the check that names it, not by the container', async () => {
-    await expect(createApp({
-      fronds: [frond('blog', { entities: [Post], providers: [Dispatcher] })],
-      storageFactory,
-    })).rejects.toThrow(/\[port-key-taken\] Dispatcher/);
+    await expect(
+      createApp({
+        fronds: [frond('blog', { entities: [Post], providers: [Dispatcher] })],
+        storageFactory,
+      }),
+    ).rejects.toThrow(/\[port-key-taken\] Dispatcher/);
   });
 
   it('names every frond that does it, not the first', async () => {
     class Item extends entity({ id: primary(), name: text() }) {}
 
-    await expect(createApp({
-      fronds: [
-        frond('blog', { entities: [Post], providers: [Dispatcher] }),
-        frond('shop', { entities: [Item], providers: [Dispatcher] }),
+    await expect(
+      createApp({
+        fronds: [
+          frond('blog', { entities: [Post], providers: [Dispatcher] }),
+          frond('shop', { entities: [Item], providers: [Dispatcher] }),
+        ],
+        storageFactory,
+      }),
+    ).rejects.toMatchObject({
+      reasons: [
+        { code: 'port-key-taken', frond: 'blog' },
+        { code: 'port-key-taken', frond: 'shop' },
       ],
-      storageFactory,
-    })).rejects.toMatchObject({ reasons: [{ code: 'port-key-taken', frond: 'blog' }, { code: 'port-key-taken', frond: 'shop' }] });
+    });
   });
 
   it('boots once it is named for what it is', async () => {
@@ -50,15 +59,23 @@ describe('a class name two files share', () => {
     class Pricing {}
     const SecondPricing = class Pricing {};
 
-    await expect(createApp({
-      fronds: [frond('shop', {
-        providers: [
-          { ctor: Pricing, filePath: 'services/Pricing.ts' },
-          { ctor: SecondPricing, filePath: 'services/PricingRate.ts' },
-          Payment, StripePayment, OgonePayment,
-        ] as never,
-      })],
-      storageFactory,
-    })).rejects.toThrow(/\[provider-name-taken\] Pricing[\s\S]*\[port-implemented-twice\] Payment/);
+    await expect(
+      createApp({
+        fronds: [
+          frond('shop', {
+            providers: [
+              { ctor: Pricing, filePath: 'services/Pricing.ts' },
+              { ctor: SecondPricing, filePath: 'services/PricingRate.ts' },
+              Payment,
+              StripePayment,
+              OgonePayment,
+            ] as never,
+          }),
+        ],
+        storageFactory,
+      }),
+    ).rejects.toThrow(
+      /\[provider-name-taken\] Pricing[\s\S]*\[port-implemented-twice\] Payment/,
+    );
   });
 });

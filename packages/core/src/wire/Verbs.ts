@@ -2,8 +2,27 @@ import { Registry } from '@fougere/registry';
 import type { OperationKind } from './OperationKind.js';
 
 const QUERY = [
-  'all', 'can', 'check', 'count', 'exists', 'fetch', 'find', 'get', 'has', 'health', 'is',
-  'list', 'load', 'mine', 'ping', 'quote', 'read', 'search', 'stats', 'status', 'who',
+  'all',
+  'can',
+  'check',
+  'count',
+  'exists',
+  'fetch',
+  'find',
+  'get',
+  'has',
+  'health',
+  'is',
+  'list',
+  'load',
+  'mine',
+  'ping',
+  'quote',
+  'read',
+  'search',
+  'stats',
+  'status',
+  'who',
 ];
 
 /**

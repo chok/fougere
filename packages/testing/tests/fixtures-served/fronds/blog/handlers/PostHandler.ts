@@ -21,7 +21,8 @@ export default class PostHandler {
 
   async find(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.findById(id);
-    if (!post || post.status !== 'published') throw new NotFoundError(`Post '${id}' not found`);
+    if (!post || post.status !== 'published')
+      throw new NotFoundError(`Post '${id}' not found`);
 
     return post;
   }

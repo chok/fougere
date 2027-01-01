@@ -1,12 +1,33 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { Card, entity, primary, text, email, url, number, bool, date, created, oneOf, ref, many, optional, writeOnly, nullable } from '@fougere/schema';
+import {
+  Card,
+  entity,
+  primary,
+  text,
+  email,
+  url,
+  number,
+  bool,
+  date,
+  created,
+  oneOf,
+  ref,
+  many,
+  optional,
+  writeOnly,
+  nullable,
+} from '@fougere/schema';
 import { EntityForm } from '../src/form/EntityForm.js';
 import { ConflictError, ValidationFailedError } from '@fougere/core/contract';
 import { Choices } from '../src/form/Choices.js';
 import { Submission } from '../src/form/Submission.js';
 import { EntityTable } from '../src/form/EntityTable.js';
 
-class Author extends entity({ id: primary(), password: writeOnly(text()), name: text() }) {}
+class Author extends entity({
+  id: primary(),
+  password: writeOnly(text()),
+  name: text(),
+}) {}
 class Tag extends entity({ code: primary(), weight: number() }) {}
 
 class Article extends entity({
@@ -60,7 +81,11 @@ describe('EntityForm.fields — membership and axes', () => {
   it('a reference chooses among its target rows, named by the first text they show', () => {
     expect(byName.authorId!.control).toBe('reference');
     // `password` comes first and is text, but a choice is read by whoever fills the form.
-    expect(byName.authorId!.reference).toEqual({ to: 'author', key: 'id', label: 'name' });
+    expect(byName.authorId!.reference).toEqual({
+      to: 'author',
+      key: 'id',
+      label: 'name',
+    });
     expect(byName.authorId!.attrs).toEqual({ required: true });
   });
 
@@ -75,7 +100,11 @@ describe('EntityForm.fields — membership and axes', () => {
 });
 
 describe('a field admitting null — no choice is the answer', () => {
-  class Draft extends entity({ id: primary(), title: text(), editorId: nullable(ref(Author)) }) {}
+  class Draft extends entity({
+    id: primary(),
+    title: text(),
+    editorId: nullable(ref(Author)),
+  }) {}
   const editor = new EntityForm(Draft).fields.find((field) => field.name === 'editorId')!;
 
   it('is not required, so the empty choice can be taken', () => {
@@ -84,30 +113,53 @@ describe('a field admitting null — no choice is the answer', () => {
   });
 
   it('sends null for an empty control where another field would be absent', () => {
-    expect(new EntityForm(Draft).payload({ title: '', editorId: '' })).toEqual({ editorId: null });
-    expect(new EntityForm(Draft).payload({ title: 'a', editorId: undefined })).toEqual({ title: 'a', editorId: null });
-    expect(Draft.validate({ title: 'a', ...new EntityForm(Draft).payload({ editorId: '' }) }).success).toBe(true);
+    expect(new EntityForm(Draft).payload({ title: '', editorId: '' })).toEqual({
+      editorId: null,
+    });
+    expect(new EntityForm(Draft).payload({ title: 'a', editorId: undefined })).toEqual({
+      title: 'a',
+      editorId: null,
+    });
+    expect(
+      Draft.validate({ title: 'a', ...new EntityForm(Draft).payload({ editorId: '' }) })
+        .success,
+    ).toBe(true);
   });
 });
 
 describe('EntityForm.payload — an empty control is an absent value', () => {
   it('drops empty strings and undefined, keeps everything else — an optional field empties to null', () => {
-    expect(new EntityForm(Article).payload({ title: 'a', contact: '', subtitle: '', views: 0, published: false, secret: undefined }))
-      .toEqual({ title: 'a', subtitle: null, views: 0, published: false });
+    expect(
+      new EntityForm(Article).payload({
+        title: 'a',
+        contact: '',
+        subtitle: '',
+        views: 0,
+        published: false,
+        secret: undefined,
+      }),
+    ).toEqual({ title: 'a', subtitle: null, views: 0, published: false });
   });
 
   it('restores a number the browser handed back as a string, and nothing else', () => {
-    expect(new EntityForm(Article).payload({ views: '12', title: '12' })).toEqual({ views: 12, title: '12' });
+    expect(new EntityForm(Article).payload({ views: '12', title: '12' })).toEqual({
+      views: 12,
+      title: '12',
+    });
   });
 
   it('leaves what does not read as a number for the judge to refuse by name', () => {
     expect(new EntityForm(Article).payload({ views: 'abc' })).toEqual({ views: 'abc' });
-    expect(Article.validate({ ...new EntityForm(Article).payload({ views: 'abc' }) }).success).toBe(false);
+    expect(
+      Article.validate({ ...new EntityForm(Article).payload({ views: 'abc' }) }).success,
+    ).toBe(false);
   });
 });
 
 describe('a day and an hour typed without a zone', () => {
-  afterEach(() => { vi.unstubAllEnvs(); });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it('are those of who types them, and reach the judge as an instant', () => {
     vi.stubEnv('TZ', 'America/New_York');
@@ -121,7 +173,9 @@ describe('a day and an hour typed without a zone', () => {
     const values = { publishAt: '2026-12-24T09:30:00.000Z', title: '2026-12-24T09:30' };
 
     expect(new EntityForm(Article).payload(values)).toEqual(values);
-    expect(new EntityForm(Article).payload({ publishAt: '2026-19-24T09:30' })).toEqual({ publishAt: '2026-19-24T09:30' });
+    expect(new EntityForm(Article).payload({ publishAt: '2026-19-24T09:30' })).toEqual({
+      publishAt: '2026-19-24T09:30',
+    });
   });
 });
 
@@ -130,18 +184,36 @@ describe('a set of numbers', () => {
   const [angle] = new EntityForm(Turn).fields;
 
   it('is a select over its members, not a free number input', () => {
-    expect(angle).toMatchObject({ name: 'angle', control: 'select', options: [0, 90, 180, 270] });
+    expect(angle).toMatchObject({
+      name: 'angle',
+      control: 'select',
+      options: [0, 90, 180, 270],
+    });
   });
 
   it('reaches the judge as the number its option stood for', () => {
-    expect(Turn.validate(new EntityForm(Turn).payload({ angle: '90' })).success).toBe(true);
+    expect(Turn.validate(new EntityForm(Turn).payload({ angle: '90' })).success).toBe(
+      true,
+    );
   });
 });
 
 describe('EntityForm.errorsByField — local validator and wire validator share the shape', () => {
   it('indexes by first path segment, keeps the first message per field', () => {
-    const local = (Article as never as { validate(i: unknown): { success: false; errors: { path: string[]; message: string }[] } })
-      .validate({ views: 1, published: true, status: 'draft', secret: 'x', authorId: 'a1' });
+    const local = (
+      Article as never as {
+        validate(i: unknown): {
+          success: false;
+          errors: { path: string[]; message: string }[];
+        };
+      }
+    ).validate({
+      views: 1,
+      published: true,
+      status: 'draft',
+      secret: 'x',
+      authorId: 'a1',
+    });
     expect(local.success).toBe(false);
     const byField = EntityForm.errorsByField(local.errors);
     expect(byField.title).toBeTruthy();
@@ -204,7 +276,11 @@ describe('EntityForm.fields — what the browser enforces, under the names it kn
   });
 
   it('gives a date the control of a day and an hour, whose seconds are kept', () => {
-    expect(byName.publishAt!.attrs).toEqual({ type: 'datetime-local', step: 'any', required: true });
+    expect(byName.publishAt!.attrs).toEqual({
+      type: 'datetime-local',
+      step: 'any',
+      required: true,
+    });
   });
 
   it('gives a checkbox no `required`: there it would mean "must be checked"', () => {
@@ -270,7 +346,10 @@ describe('EntityTable — the dual', () => {
 });
 
 describe('EntityForm.opening', () => {
-  class Ranked extends entity({ id: primary(), rank: optional(number({ default: 5 })) }) {}
+  class Ranked extends entity({
+    id: primary(),
+    rank: optional(number({ default: 5 })),
+  }) {}
   const form = new EntityForm(Ranked);
 
   it('opens an edited row on its `null`, never on the default', () => {
@@ -285,24 +364,40 @@ describe('EntityForm.opening', () => {
 
 describe('a form that edits a row', () => {
   const form = new EntityForm(Article);
-  afterEach(() => { vi.unstubAllEnvs(); });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it('opens a date as its control writes it, in the zone of who reads it', () => {
     vi.stubEnv('TZ', 'America/New_York');
 
-    expect(form.opening({ publishAt: new Date('2027-01-03T16:00:00Z') }).publishAt).toBe('2027-01-03T11:00');
-    expect(form.opening({ publishAt: '2027-01-03T16:00:00.000Z' }).publishAt).toBe('2027-01-03T11:00');
+    expect(form.opening({ publishAt: new Date('2027-01-03T16:00:00Z') }).publishAt).toBe(
+      '2027-01-03T11:00',
+    );
+    expect(form.opening({ publishAt: '2027-01-03T16:00:00.000Z' }).publishAt).toBe(
+      '2027-01-03T11:00',
+    );
   });
 
   it('sends back the instant it opened on, to the millisecond', () => {
-    for (const instant of ['2027-01-03T16:00:00.000Z', '2027-07-03T16:00:12.000Z', '2027-07-03T16:00:00.250Z']) {
-      expect(form.payload(form.opening({ publishAt: new Date(instant) }))).toMatchObject({ publishAt: instant });
+    for (const instant of [
+      '2027-01-03T16:00:00.000Z',
+      '2027-07-03T16:00:12.000Z',
+      '2027-07-03T16:00:00.250Z',
+    ]) {
+      expect(form.payload(form.opening({ publishAt: new Date(instant) }))).toMatchObject({
+        publishAt: instant,
+      });
     }
   });
 
   it('says a refusal once: under its field, or beside the form when no field is about it', () => {
-    const under = new ValidationFailedError('title: too long', { details: { errors: [{ path: ['title'], message: 'too long' }] } });
-    const elsewhere = new ValidationFailedError('slug: taken', { details: { errors: [{ path: ['slug'], message: 'taken' }] } });
+    const under = new ValidationFailedError('title: too long', {
+      details: { errors: [{ path: ['title'], message: 'too long' }] },
+    });
+    const elsewhere = new ValidationFailedError('slug: taken', {
+      details: { errors: [{ path: ['slug'], message: 'taken' }] },
+    });
     const conflict = new ConflictError('already published');
 
     expect(form.errorBeside(under)).toBeNull();
@@ -316,21 +411,33 @@ describe('Submission', () => {
     const submission = new Submission();
     const send = vi.fn(async () => 'created');
 
-    expect(await Promise.all([submission.run(send), submission.run(send)])).toEqual(['created', null]);
+    expect(await Promise.all([submission.run(send), submission.run(send)])).toEqual([
+      'created',
+      null,
+    ]);
     expect(await submission.run(send)).toBe('created');
     expect(send).toHaveBeenCalledTimes(2);
   });
 });
 
 describe('Choices', () => {
-  const authors = Array.from({ length: 30 }, (_, index) => ({ id: `a${index}`, name: `Author ${index}` }));
+  const authors = Array.from({ length: 30 }, (_, index) => ({
+    id: `a${index}`,
+    name: `Author ${index}`,
+  }));
   const asked: Record<string, any>[] = [];
   const fetcher = async (_url: string, { body }: any) => {
     const { query } = body.params;
     if (body.method === 'author.list') asked.push(query);
-    const rows = query?.where?.id ? authors.filter(({ id }) => id === query.where.id) : authors.slice(0, query?.limit);
+    const rows = query?.where?.id
+      ? authors.filter(({ id }) => id === query.where.id)
+      : authors.slice(0, query?.limit);
 
-    return { jsonrpc: '2.0', id: body.id, result: body.method === 'author.list' ? rows : null };
+    return {
+      jsonrpc: '2.0',
+      id: body.id,
+      result: body.method === 'author.list' ? rows : null,
+    };
   };
   const choicesOf = () => new Choices(fetcher as never, new EntityForm(Article).fields);
 
@@ -349,6 +456,9 @@ describe('Choices', () => {
   });
 
   it('names by its key a row the app does not show', async () => {
-    expect((await choicesOf().search('authorId', '', 'gone'))!.choices[0]).toEqual({ value: 'gone', label: 'gone' });
+    expect((await choicesOf().search('authorId', '', 'gone'))!.choices[0]).toEqual({
+      value: 'gone',
+      label: 'gone',
+    });
   });
 });

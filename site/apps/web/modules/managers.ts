@@ -13,7 +13,8 @@ export default defineNuxtModule({
   setup(_, nuxt) {
     nuxt.hook('content:file:beforeParse', ({ file }) => {
       // Read the way Content reads it: `extension` is optional, and `extname` keeps the dot.
-      if ((file.extension ?? extname(file.id)).replace(/^\./, '') === 'md') file.body = withManagers(file.body);
+      if ((file.extension ?? extname(file.id)).replace(/^\./, '') === 'md')
+        file.body = withManagers(file.body);
     });
   },
 });
@@ -43,7 +44,13 @@ function saidBy(line: string, manager: PackageManager): [string, string] {
 
 /** The comments of a block in one column, wherever the longest command now ends. */
 function aligned(lines: [string, string][]): string[] {
-  const column = Math.max(0, ...lines.filter(([, comment]) => comment).map(([command]) => command.length)) + 3;
+  const column =
+    Math.max(
+      0,
+      ...lines.filter(([, comment]) => comment).map(([command]) => command.length),
+    ) + 3;
 
-  return lines.map(([command, comment]) => (comment ? command.padEnd(column) + comment : command));
+  return lines.map(([command, comment]) =>
+    comment ? command.padEnd(column) + comment : command,
+  );
 }

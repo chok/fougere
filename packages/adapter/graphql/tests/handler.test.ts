@@ -1,11 +1,28 @@
 import { describe, it, expect, vi } from 'vitest';
 import SchemaBuilder from '@pothos/core';
-import { entity, primary, text, number, created, ref, many, Primary, Update, type Entity } from '@fougere/schema';
-import { ListOptions, ListResult, Protocols, type EffectiveOperation } from '@fougere/core';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  created,
+  ref,
+  many,
+  Primary,
+  Update,
+  type Entity,
+} from '@fougere/schema';
+import {
+  ListOptions,
+  ListResult,
+  Protocols,
+  type EffectiveOperation,
+} from '@fougere/core';
 import { WrittenOperation, type DeclaredOperation } from '@fougere/core/node';
 import { registerAll } from '../src/index.js';
 
-const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) =>
+  new WrittenOperation(...args).contract();
 
 // ─── Fixtures ──────────────────────────────────
 
@@ -32,17 +49,32 @@ function fakeCrud(data: Record<string, unknown>[] = []) {
   };
 }
 
-const operation = (name: string, kind: 'query' | 'command', declared: DeclaredOperation) =>
-  [name, { kind, ...contractOf(name, declared) }] as const;
+const operation = (
+  name: string,
+  kind: 'query' | 'command',
+  declared: DeclaredOperation,
+) => [name, { kind, ...contractOf(name, declared) }] as const;
 
 /** The five a `Crud<Entity>` serves. */
 function crudOps(schema: any): Map<string, any> {
   return new Map([
-    operation('list', 'query', { params: { options: { type: ListOptions, optional: true } }, output: ListResult(schema) }),
-    operation('findById', 'query', { params: { id: Primary(schema) }, output: { type: schema, optional: true } }),
+    operation('list', 'query', {
+      params: { options: { type: ListOptions, optional: true } },
+      output: ListResult(schema),
+    }),
+    operation('findById', 'query', {
+      params: { id: Primary(schema) },
+      output: { type: schema, optional: true },
+    }),
     operation('create', 'command', { params: { input: schema }, output: schema }),
-    operation('update', 'command', { params: { id: Primary(schema), input: Update(schema) }, output: schema }),
-    operation('delete', 'command', { params: { id: Primary(schema) }, output: 'boolean' }),
+    operation('update', 'command', {
+      params: { id: Primary(schema), input: Update(schema) },
+      output: schema,
+    }),
+    operation('delete', 'command', {
+      params: { id: Primary(schema) },
+      output: 'boolean',
+    }),
   ]);
 }
 
@@ -60,7 +92,10 @@ function pickOps(ops: Map<string, any>, names: string[]): Map<string, any> {
 /** Add custom ops to an existing map. */
 function withCustomOps(
   base: Map<string, any>,
-  custom: Record<string, { kind: 'query' | 'command'; input?: any; output?: any; signature?: any }>,
+  custom: Record<
+    string,
+    { kind: 'query' | 'command'; input?: any; output?: any; signature?: any }
+  >,
 ): Map<string, any> {
   const result = new Map(base);
   for (const [name, meta] of Object.entries(custom)) {
@@ -76,15 +111,20 @@ function fakeApp(
   handlers?: { address: string; operations: Map<string, any> }[],
   surfaces?: Record<string, string[]>,
 ) {
-  const effectiveHandlers = handlers !== undefined ? handlers : entities
-    .filter((e) => facades[`${e.name}Handler`])
-    .map((e) => ({
-      address: e.name,
-      operations: crudOps(e.entityClass),
-    }));
+  const effectiveHandlers =
+    handlers !== undefined
+      ? handlers
+      : entities
+          .filter((e) => facades[`${e.name}Handler`])
+          .map((e) => ({
+            address: e.name,
+            operations: crudOps(e.entityClass),
+          }));
 
   return {
-    fronds: [{ name: 'test', entities, handlers: effectiveHandlers, presenters: [], surfaces }],
+    fronds: [
+      { name: 'test', entities, handlers: effectiveHandlers, presenters: [], surfaces },
+    ],
     resolve: <T>(name: string) => facades[name] as unknown as T,
     // Mirrors App.facadeFor (bootstrap.ts): naming an audience closes it —
     // the `surfaces:` list when it exists, else a façade under the surface key.
@@ -105,9 +145,10 @@ function fakeApp(
     // Tests exercise the same canonical table the real App exposes. The operation
     // metadata above deliberately states its kind; this double must not recreate
     // core's query/command inference inside the GraphQL adapter.
-    operationsFor: (entity: string) => effectiveHandlers.find(
-      (handler) => handler.address.toLowerCase() === entity.toLowerCase(),
-    )?.operations ?? new Map(),
+    operationsFor: (entity: string) =>
+      effectiveHandlers.find(
+        (handler) => handler.address.toLowerCase() === entity.toLowerCase(),
+      )?.operations ?? new Map(),
   };
 }
 
@@ -118,13 +159,13 @@ describe('registerAll', () => {
     const builder = new SchemaBuilder({});
     builder.queryType({});
     builder.mutationType({});
-    const app = fakeApp(
-      [{ name: 'post', entityClass: Post }],
-      { postHandler: fakeCrud() },
-    );
+    const app = fakeApp([{ name: 'post', entityClass: Post }], {
+      postHandler: fakeCrud(),
+    });
 
-    expect(() => registerAll(builder, { ...app, operationsFor: () => undefined }))
-      .toThrow(/without its EffectiveOperation table/);
+    expect(() =>
+      registerAll(builder, { ...app, operationsFor: () => undefined }),
+    ).toThrow(/without its EffectiveOperation table/);
   });
 
   it('generates types, inputs, queries and mutations for all entities', () => {
@@ -170,10 +211,9 @@ describe('registerAll', () => {
     builder.queryType({});
     builder.mutationType({});
 
-    const app = fakeApp(
-      [{ name: 'post', entityClass: Post }],
-      { postHandler: fakeCrud() },
-    );
+    const app = fakeApp([{ name: 'post', entityClass: Post }], {
+      postHandler: fakeCrud(),
+    });
 
     registerAll(builder, app);
     const schema = builder.toSchema();
@@ -192,10 +232,9 @@ describe('registerAll', () => {
     builder.queryType({});
     builder.mutationType({});
 
-    const app = fakeApp(
-      [{ name: 'author', entityClass: Author }],
-      { authorHandler: fakeCrud() },
-    );
+    const app = fakeApp([{ name: 'author', entityClass: Author }], {
+      authorHandler: fakeCrud(),
+    });
 
     registerAll(builder, app);
     const schema = builder.toSchema();
@@ -339,15 +378,15 @@ describe('registerAll', () => {
     builder.mutationType({});
 
     const searchFn = vi.fn(async () => []);
-    const ops = withCustomOps(
-      crudOps(Post),
-      {
-        searchByTitle: {
-          kind: 'query',
-          ...contractOf('searchByTitle', { params: { input: Post.pick('title') }, output: [Post.pick('id', 'title')] }),
-        },
+    const ops = withCustomOps(crudOps(Post), {
+      searchByTitle: {
+        kind: 'query',
+        ...contractOf('searchByTitle', {
+          params: { input: Post.pick('title') },
+          output: [Post.pick('id', 'title')],
+        }),
       },
-    );
+    });
 
     const app = fakeApp(
       [{ name: 'post', entityClass: Post }],
@@ -373,15 +412,15 @@ describe('registerAll', () => {
     builder.mutationType({});
 
     const publishFn = vi.fn(async () => ({ id: '1' }));
-    const ops = withCustomOps(
-      crudOps(Post),
-      {
-        publish: {
-          kind: 'command',
-          ...contractOf('publish', { params: { input: Post.pick('id') }, output: Post.pick('id', 'title') }),
-        },
+    const ops = withCustomOps(crudOps(Post), {
+      publish: {
+        kind: 'command',
+        ...contractOf('publish', {
+          params: { input: Post.pick('id') },
+          output: Post.pick('id', 'title'),
+        }),
       },
-    );
+    });
 
     const app = fakeApp(
       [{ name: 'post', entityClass: Post }],
@@ -404,20 +443,17 @@ describe('registerAll', () => {
     builder.queryType({});
     builder.mutationType({});
 
-    const ops = withCustomOps(
-      pickOps(crudOps(Post), ['list', 'findById']),
-      {
-        listFeatured: {
-          kind: 'query',
-          output: Post.pick('id', 'title'),
-          signature: {
-            name: 'listFeatured',
-            params: [],
-            returnType: { raw: 'Post[]', name: 'Post', array: true },
-          },
+    const ops = withCustomOps(pickOps(crudOps(Post), ['list', 'findById']), {
+      listFeatured: {
+        kind: 'query',
+        output: Post.pick('id', 'title'),
+        signature: {
+          name: 'listFeatured',
+          params: [],
+          returnType: { raw: 'Post[]', name: 'Post', array: true },
         },
       },
-    );
+    });
 
     const app = fakeApp(
       [{ name: 'post', entityClass: Post }],
@@ -516,7 +552,11 @@ describe('registerAll', () => {
         { name: 'author', entityClass: Author },
         { name: 'post', entityClass: Post },
       ],
-      { authorHandler: fakeCrud(), postHandler: fakeCrud(), 'public:postHandler': fakeCrud() },
+      {
+        authorHandler: fakeCrud(),
+        postHandler: fakeCrud(),
+        'public:postHandler': fakeCrud(),
+      },
     );
 
     registerAll(builder, app, { surface: 'public' });
@@ -602,7 +642,9 @@ describe('registerAll', () => {
 
           return ids ? authorData.filter((d) => ids.includes(d.id)) : authorData;
         }),
-        findById: vi.fn(async (ctx: any) => authorData.find((d) => d.id === ctx.params.id)),
+        findById: vi.fn(async (ctx: any) =>
+          authorData.find((d) => d.id === ctx.params.id),
+        ),
       };
       const postCrud = fakeCrud(postData);
 
@@ -639,37 +681,51 @@ describe('registerAll', () => {
  * demos/nuxt-blog, where `stats` was announced as `[Category]`.
  */
 describe('an operation that declares its return type', () => {
-  const declaredOp = (output: any) => withCustomOps(crudOps(Post), {
-    digest: {
-      kind: 'query',
-      output,
-      signature: { name: 'digest', params: [], returnType: { raw: 'X[]', name: 'X', array: true } },
-    },
-  });
+  const declaredOp = (output: any) =>
+    withCustomOps(crudOps(Post), {
+      digest: {
+        kind: 'query',
+        output,
+        signature: {
+          name: 'digest',
+          params: [],
+          returnType: { raw: 'X[]', name: 'X', array: true },
+        },
+      },
+    });
 
   it('gets its own GraphQL type, named after the entity and the op', () => {
     const builder = new SchemaBuilder({});
-    builder.queryType({}); builder.mutationType({});
+    builder.queryType({});
+    builder.mutationType({});
 
     class PostDigest extends Post.pick('id', 'title') {}
-    const app = fakeApp([{ name: 'post', entityClass: Post }],
+    const app = fakeApp(
+      [{ name: 'post', entityClass: Post }],
       { postHandler: { ...fakeCrud(), digest: vi.fn(async () => []) } },
-      [{ address: 'post', operations: declaredOp(PostDigest) }]);
+      [{ address: 'post', operations: declaredOp(PostDigest) }],
+    );
 
     registerAll(builder, app);
     const typeMap = builder.toSchema().getTypeMap();
 
     expect(typeMap['TestPostDigest']).toBeDefined();
-    expect(Object.keys((typeMap['TestPostDigest'] as any).getFields()).sort()).toEqual(['id', 'title']);
+    expect(Object.keys((typeMap['TestPostDigest'] as any).getFields()).sort()).toEqual([
+      'id',
+      'title',
+    ]);
   });
 
   it('reuses the entity type when what it declares IS the entity', () => {
     const builder = new SchemaBuilder({});
-    builder.queryType({}); builder.mutationType({});
+    builder.queryType({});
+    builder.mutationType({});
 
-    const app = fakeApp([{ name: 'post', entityClass: Post }],
+    const app = fakeApp(
+      [{ name: 'post', entityClass: Post }],
       { postHandler: { ...fakeCrud(), digest: vi.fn(async () => []) } },
-      [{ address: 'post', operations: declaredOp(Post) }]);
+      [{ address: 'post', operations: declaredOp(Post) }],
+    );
 
     registerAll(builder, app);
     const typeMap = builder.toSchema().getTypeMap();
@@ -681,7 +737,7 @@ describe('an operation that declares its return type', () => {
 });
 
 describe('the operation in words', () => {
-  it('publishes the method\'s doc sentence on its GraphQL field', () => {
+  it("publishes the method's doc sentence on its GraphQL field", () => {
     // The sentence reached this projection already — `handler.operations` is core's
     // Map<string, OperationContract>. It was dropped here, so an explorer showed every
     // field undocumented while the sentence sat one property away.
@@ -717,7 +773,9 @@ describe('an entity a client can supply nothing for', () => {
     builder.queryType({});
     builder.mutationType({});
 
-    const app = fakeApp([{ name: 'stamp', entityClass: Stamp }], { stampHandler: fakeCrud() });
+    const app = fakeApp([{ name: 'stamp', entityClass: Stamp }], {
+      stampHandler: fakeCrud(),
+    });
     registerAll(builder, app);
     const schema = builder.toSchema();
 
@@ -729,7 +787,7 @@ describe('an entity a client can supply nothing for', () => {
 });
 
 describe('a root field per address, a type per schema returned', () => {
-  it('serves an address other than the entity it answers, and reuses that entity\'s type', () => {
+  it("serves an address other than the entity it answers, and reuses that entity's type", () => {
     const builder = new SchemaBuilder({});
     builder.queryType({});
     builder.mutationType({});
@@ -744,7 +802,9 @@ describe('a root field per address, a type per schema returned', () => {
 
     const articles = schema.getQueryType()!.getFields().articles!;
     expect(String(articles.type)).toBe('TestArticleList!');
-    expect(String((schema.getTypeMap()['TestArticleList'] as any).getFields().items.type)).toBe('[TestPost!]!');
+    expect(
+      String((schema.getTypeMap()['TestArticleList'] as any).getFields().items.type),
+    ).toBe('[TestPost!]!');
   });
 
   it('serves an address that names no entity', () => {
@@ -752,14 +812,29 @@ describe('a root field per address, a type per schema returned', () => {
     const builder = new SchemaBuilder({});
     builder.queryType({});
     builder.mutationType({});
-    const app = fakeApp([], { checkoutHandler: { pay: vi.fn(async () => ({ reference: 'ch_1' })) } }, [{
-      address: 'checkout',
-      operations: new Map([['pay', {
-        kind: 'command',
-        output: Receipt,
-        signature: { name: 'pay', params: [], returnType: { raw: 'Receipt', name: 'Receipt' } },
-      }]]),
-    }]);
+    const app = fakeApp(
+      [],
+      { checkoutHandler: { pay: vi.fn(async () => ({ reference: 'ch_1' })) } },
+      [
+        {
+          address: 'checkout',
+          operations: new Map([
+            [
+              'pay',
+              {
+                kind: 'command',
+                output: Receipt,
+                signature: {
+                  name: 'pay',
+                  params: [],
+                  returnType: { raw: 'Receipt', name: 'Receipt' },
+                },
+              },
+            ],
+          ]),
+        },
+      ],
+    );
 
     registerAll(builder, app);
     const schema = builder.toSchema();
@@ -771,22 +846,50 @@ describe('a root field per address, a type per schema returned', () => {
 describe('GraphQL answersAt', () => {
   it('names the root field the schema registers, under the root its kind decides', () => {
     const operations = withCustomOps(crudOps(Post), {
-      publish: { kind: 'command', ...contractOf('publish', { params: { id: 'string' }, output: Post }) },
-      search: { kind: 'query', output: Post, signature: { name: 'search', params: [], returnType: { raw: 'Post', name: 'Post' } } },
+      publish: {
+        kind: 'command',
+        ...contractOf('publish', { params: { id: 'string' }, output: Post }),
+      },
+      search: {
+        kind: 'query',
+        output: Post,
+        signature: {
+          name: 'search',
+          params: [],
+          returnType: { raw: 'Post', name: 'Post' },
+        },
+      },
     });
-    operations.set('search', { ...operations.get('search'), protocols: { graphql: 'findPosts' } });
+    operations.set('search', {
+      ...operations.get('search'),
+      protocols: { graphql: 'findPosts' },
+    });
     const builder = new SchemaBuilder({});
     builder.queryType({});
     builder.mutationType({});
-    registerAll(builder, fakeApp([{ name: 'post', entityClass: Post }], { postHandler: { ...fakeCrud(), publish: vi.fn(), search: vi.fn() } }, [{ address: 'post', operations }]));
+    registerAll(
+      builder,
+      fakeApp(
+        [{ name: 'post', entityClass: Post }],
+        { postHandler: { ...fakeCrud(), publish: vi.fn(), search: vi.fn() } },
+        [{ address: 'post', operations }],
+      ),
+    );
     const schema = builder.toSchema();
     const registered = [
       ...Object.keys(schema.getQueryType()!.getFields()).map((field) => `query ${field}`),
-      ...Object.keys(schema.getMutationType()!.getFields()).map((field) => `mutation ${field}`),
+      ...Object.keys(schema.getMutationType()!.getFields()).map(
+        (field) => `mutation ${field}`,
+      ),
     ];
 
     const answers = [...operations].map(([name, meta]) =>
-      Protocols.resolve('graphql').answersAt!({ ...meta, name, handler: { address: 'post' } } as EffectiveOperation, {}, undefined as never));
+      Protocols.resolve('graphql').answersAt!(
+        { ...meta, name, handler: { address: 'post' } } as EffectiveOperation,
+        {},
+        undefined as never,
+      ),
+    );
 
     expect(answers.sort()).toEqual(registered.sort());
     expect(answers).toContain('mutation publish');

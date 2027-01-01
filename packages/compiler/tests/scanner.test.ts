@@ -41,7 +41,10 @@ describe('scanProject', () => {
   it('reads a repository and a service from services/ into one provider list', async () => {
     const result = await scanProject(fixturesRoot);
     const orders = result.fronds.find((f) => f.name === 'orders')!;
-    expect(orders.providers.map((p) => p.ctor.name).sort()).toEqual(['OrderRepository', 'OrderService']);
+    expect(orders.providers.map((p) => p.ctor.name).sort()).toEqual([
+      'OrderRepository',
+      'OrderService',
+    ]);
   });
 
   it('stores the constructor from default export', async () => {
@@ -138,9 +141,12 @@ describe('scanProject', () => {
    * projection announced a lone value for a field carrying several.
    */
   it('tells a computed list from a computed scalar', async () => {
-    const result = await scanProject(join(import.meta.dirname, 'fixtures-presenter-reader'));
+    const result = await scanProject(
+      join(import.meta.dirname, 'fixtures-presenter-reader'),
+    );
     const listes = result.fronds.find((f) => f.name === 'listes')!;
-    const meta = (name: string) => listes.presenters[0].fieldMeta.find((m) => m.name === name)!;
+    const meta = (name: string) =>
+      listes.presenters[0].fieldMeta.find((m) => m.name === name)!;
 
     expect(meta('tags')).toMatchObject({ output: ['string'] });
     expect(meta('canEdit')).toMatchObject({ output: 'boolean' });
@@ -245,13 +251,19 @@ describe('frond naming', () => {
 
 describe('the project root', () => {
   it('is not a frond, even carrying entities/ — the fronds are the directories under fronds/', async () => {
-    const result = await scanProject(join(import.meta.dirname, 'fixtures-root-frond', 'mixed'));
+    const result = await scanProject(
+      join(import.meta.dirname, 'fixtures-root-frond', 'mixed'),
+    );
 
     expect(result.fronds.map((f) => f.name)).toEqual(['billing']);
   });
 
   it('leaves a project that keeps everything under fronds/ untouched', async () => {
     const result = await scanProject(fixturesRoot);
-    expect(result.fronds.map((f) => f.name).sort()).toEqual(['catalog', 'inventory', 'orders']);
+    expect(result.fronds.map((f) => f.name).sort()).toEqual([
+      'catalog',
+      'inventory',
+      'orders',
+    ]);
   });
 });

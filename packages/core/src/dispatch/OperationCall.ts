@@ -17,28 +17,46 @@ export class OperationCall {
   ) {}
 
   /** Takes the call in; the process that sent it has already judged its state. */
-  static receive(reached: Reached, sent: Partial<InvocationContext> | undefined, shape: StateShape): OperationCall {
+  static receive(
+    reached: Reached,
+    sent: Partial<InvocationContext> | undefined,
+    shape: StateShape,
+  ): OperationCall {
     const received = Invocation.from(sent);
     const state = received.fromAnotherProcess
       ? { ...received.state }
       : shape.judge(received.state, reached.address, reached.operation);
 
-    return new OperationCall({ ...reached, args: [], state, invocation: received.withState(state) }, shape, { ...state });
+    return new OperationCall(
+      { ...reached, args: [], state, invocation: received.withState(state) },
+      shape,
+      { ...state },
+    );
   }
 
   /** Runs the middlewares, then `answer` with the invocation as they left it. */
-  run(middlewares: readonly AppMiddleware[], answer: (invocation: InvocationContext) => Promise<unknown>): Promise<unknown> {
+  run(
+    middlewares: readonly AppMiddleware[],
+    answer: (invocation: InvocationContext) => Promise<unknown>,
+  ): Promise<unknown> {
     const { context } = this;
 
-    return this.addressing(() => this.through(middlewares, () => this.addressing(async () => {
-      context.invocation = this.judgedInvocation();
+    return this.addressing(() =>
+      this.through(middlewares, () =>
+        this.addressing(async () => {
+          context.invocation = this.judgedInvocation();
 
-      return answer(context.invocation);
-    })));
+          return answer(context.invocation);
+        }),
+      ),
+    );
   }
 
   /** The outermost first, each running the next. */
-  private through([first, ...others]: readonly AppMiddleware[], answer: () => Promise<unknown>): Promise<unknown> {
+  private through(
+    [first, ...others]: readonly AppMiddleware[],
+    answer: () => Promise<unknown>,
+  ): Promise<unknown> {
     return first ? first(this.context, () => this.through(others, answer)) : answer();
   }
 
@@ -46,7 +64,10 @@ export class OperationCall {
   private judgedInvocation(): InvocationContext {
     const { address, operation, state, invocation } = this.context;
 
-    return { ...invocation, state: this.state.judge(state, address, operation, this.enteredState) };
+    return {
+      ...invocation,
+      state: this.state.judge(state, address, operation, this.enteredState),
+    };
   }
 
   /** A refusal names the operation it came from, before a middleware reads it as after. */

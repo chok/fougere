@@ -28,11 +28,18 @@ describe('LineFormat', () => {
   it('prints a line read back as an event exactly as the record it came from', () => {
     const line = new LogLine({ ...record, at: new Date(at) });
 
-    expect(new LineFormat(false).format(line)).toEqual(new LineFormat(false).format(record));
+    expect(new LineFormat(false).format(line)).toEqual(
+      new LineFormat(false).format(record),
+    );
   });
 
   it('leaves the operation out when the line carries none, and the arguments when it has none', () => {
-    const { text } = new LineFormat(false).format({ level: 'info', name: 'app', message: 'ready', at });
+    const { text } = new LineFormat(false).format({
+      level: 'info',
+      name: 'app',
+      message: 'ready',
+      at,
+    });
 
     expect(String(text[0])).toMatch(/ INF \[app\]$/);
     expect(text.slice(1)).toEqual(['ready']);

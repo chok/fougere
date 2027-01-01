@@ -17,7 +17,8 @@ export class ErrorClasses {
 
   private async load(symbol: ts.Symbol): Promise<DeclaredError | undefined> {
     const value = await this.context.modules.valueOf(symbol);
-    if (typeof value === 'function' && 'kind' in value) return value as unknown as DeclaredError;
+    if (typeof value === 'function' && 'kind' in value)
+      return value as unknown as DeclaredError;
     this.refuse(symbol);
 
     return undefined;
@@ -29,8 +30,9 @@ export class ErrorClasses {
       code: 'error-not-exported',
       filePath: declarations?.[0]?.getSourceFile().fileName,
       subject: name,
-      message: `${name} is thrown by an operation and its file does not export it, so what the operation refuses cannot be told. `
-        + `Write \`export class ${name}\`.`,
+      message:
+        `${name} is thrown by an operation and its file does not export it, so what the operation refuses cannot be told. ` +
+        `Write \`export class ${name}\`.`,
     });
   }
 }

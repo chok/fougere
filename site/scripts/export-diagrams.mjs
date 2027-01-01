@@ -28,8 +28,20 @@ const WANTED = [
 
 /** Nuxt UI's zinc/green, resolved. The only thing duplicated here, and deliberately. */
 const THEMES = {
-  light: { ink: '#18181b', faint: '#a1a1aa', accent: '#16a34a', dim: '#a1a1aa', muted: '#71717a' },
-  dark: { ink: '#fafafa', faint: '#71717a', accent: '#22c55e', dim: '#71717a', muted: '#a1a1aa' },
+  light: {
+    ink: '#18181b',
+    faint: '#a1a1aa',
+    accent: '#16a34a',
+    dim: '#a1a1aa',
+    muted: '#71717a',
+  },
+  dark: {
+    ink: '#fafafa',
+    faint: '#71717a',
+    accent: '#22c55e',
+    dim: '#71717a',
+    muted: '#a1a1aa',
+  },
 };
 
 /** The subsetted woff2 the site is already serving, so the export needs no font of its own. */

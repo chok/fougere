@@ -25,7 +25,9 @@ describe('update(id, change) over a Map', () => {
     await first.create({ sku: 'widget', units: 10 });
 
     const replies = await Promise.allSettled(
-      Array.from({ length: 20 }, (_, index) => (index % 2 ? first : second).update('widget', sell)),
+      Array.from({ length: 20 }, (_, index) =>
+        (index % 2 ? first : second).update('widget', sell),
+      ),
     );
 
     expect(replies.filter((reply) => reply.status === 'fulfilled')).toHaveLength(10);
@@ -37,7 +39,9 @@ describe('update(id, change) over a Map', () => {
     const storage = storageFactory(Stock as never, 'Stock');
     await storage.create({ sku: 'widget', units: 0 });
 
-    await expect(storage.update('widget', sell)).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(storage.update('widget', sell)).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
     await storage.update('widget', () => ({ units: 3 }));
 
     expect(await storage.findById('widget')).toEqual({ sku: 'widget', units: 3 });
@@ -50,7 +54,12 @@ describe('update(id, change) over a Map', () => {
     await storage.create({ sku: 'gadget', units: 10 });
 
     const replies = await Promise.allSettled(
-      Array.from({ length: 20 }, (_, index) => storage.updateByKeys(index % 2 ? ['widget', 'gadget'] : ['gadget', 'widget'], sell)),
+      Array.from({ length: 20 }, (_, index) =>
+        storage.updateByKeys(
+          index % 2 ? ['widget', 'gadget'] : ['gadget', 'widget'],
+          sell,
+        ),
+      ),
     );
 
     expect(replies.filter((reply) => reply.status === 'fulfilled')).toHaveLength(10);
@@ -64,10 +73,28 @@ describe('createAll over a Map', () => {
     const storage = storageFactory(Stock as never, 'Stock');
     await storage.create({ sku: 'widget', units: 1 });
 
-    await expect(storage.createAll([{ sku: 'gadget', units: 1 }, { sku: 'widget', units: 2 }])).rejects.toMatchObject({ code: 'CONFLICT' });
-    await expect(storage.createAll([{ sku: 'bolt', units: 1 }, { sku: 'bolt', units: 2 }])).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(
+      storage.createAll([
+        { sku: 'gadget', units: 1 },
+        { sku: 'widget', units: 2 },
+      ]),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(
+      storage.createAll([
+        { sku: 'bolt', units: 1 },
+        { sku: 'bolt', units: 2 },
+      ]),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
     expect(await storage.findAllBy({})).toEqual([{ sku: 'widget', units: 1 }]);
 
-    expect(await storage.createAll([{ sku: 'b', units: 2 }, { sku: 'a', units: 1 }])).toEqual([{ sku: 'b', units: 2 }, { sku: 'a', units: 1 }]);
+    expect(
+      await storage.createAll([
+        { sku: 'b', units: 2 },
+        { sku: 'a', units: 1 },
+      ]),
+    ).toEqual([
+      { sku: 'b', units: 2 },
+      { sku: 'a', units: 1 },
+    ]);
   });
 });

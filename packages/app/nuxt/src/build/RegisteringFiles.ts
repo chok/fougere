@@ -20,7 +20,9 @@ export class RegisteringFiles {
 
   /** A package that lists none, or says `true`, is left to Nitro. */
   private listedIn(directory: string): ReadonlySet<string> {
-    const { sideEffects } = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8')) as { sideEffects?: boolean | string[] };
+    const { sideEffects } = JSON.parse(
+      readFileSync(join(directory, 'package.json'), 'utf8'),
+    ) as { sideEffects?: boolean | string[] };
 
     return new Set(Array.isArray(sideEffects) ? sideEffects : []);
   }
@@ -28,6 +30,8 @@ export class RegisteringFiles {
   private packageOf(directory: string): string | undefined {
     if (existsSync(join(directory, 'package.json'))) return directory;
 
-    return dirname(directory) === directory ? undefined : this.packageOf(dirname(directory));
+    return dirname(directory) === directory
+      ? undefined
+      : this.packageOf(dirname(directory));
   }
 }

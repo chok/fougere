@@ -4,5 +4,7 @@ import ReadingRepository from '../services/ReadingRepository.js';
 export default class ReadingHandler {
   constructor(private readingRepository: ReadingRepository) {}
 
-  async loud() { return this.readingRepository.loud(); }
+  async loud() {
+    return this.readingRepository.loud();
+  }
 }

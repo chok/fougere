@@ -3,7 +3,10 @@ import RateCard from '../entities/RateCard.js';
 
 /** What the partner would answer. A demo says out loud what an API would hand back. */
 export const upstream: { code: string; rate: number }[][] = [
-  [{ code: 'EUR', rate: 1.00 }, { code: 'USD', rate: 1.09 }],
+  [
+    { code: 'EUR', rate: 1.0 },
+    { code: 'USD', rate: 1.09 },
+  ],
 ];
 
 /**

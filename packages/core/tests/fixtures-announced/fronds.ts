@@ -9,15 +9,41 @@ export default [
   frond('blog', {
     entities: [PostPublished],
     handlers: [
-      { ctor: ArchiveHandler, operations: { keep: op({ args: [event('event', 'postPublished')], cardinality: 'none', description: 'Keep what went out.' }) } },
+      {
+        ctor: ArchiveHandler,
+        operations: {
+          keep: op({
+            args: [event('event', 'postPublished')],
+            cardinality: 'none',
+            description: 'Keep what went out.',
+          }),
+        },
+      },
       {
         ctor: PostHandler,
         deps: ['Emit<PostPublished>'],
-        operations: { publish: op({ args: [param('id')], cardinality: 'one', description: 'Publish a draft, and say so.' }) },
+        operations: {
+          publish: op({
+            args: [param('id')],
+            cardinality: 'one',
+            description: 'Publish a draft, and say so.',
+          }),
+        },
       },
     ],
   }),
   frond('index', {
-    handlers: [{ ctor: IndexHandler, operations: { reindex: op({ args: [event('event', 'postPublished')], cardinality: 'none', description: 'Re-index what was published.' }) } }],
+    handlers: [
+      {
+        ctor: IndexHandler,
+        operations: {
+          reindex: op({
+            args: [event('event', 'postPublished')],
+            cardinality: 'none',
+            description: 'Re-index what was published.',
+          }),
+        },
+      },
+    ],
   }),
 ];

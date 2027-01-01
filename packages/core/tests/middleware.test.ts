@@ -6,16 +6,29 @@ import { FougereError, NotFoundError, ValidationFailedError } from '@fougere/err
 
 const reached = { address: 'product', operation: 'create', kind: 'command' } as const;
 
-const run = (middlewares: readonly AppMiddleware[], handler: () => Promise<unknown>): Promise<unknown> =>
+const run = (
+  middlewares: readonly AppMiddleware[],
+  handler: () => Promise<unknown>,
+): Promise<unknown> =>
   OperationCall.receive(reached, {}, StateShape.empty).run(middlewares, handler);
 
 describe('the middlewares of a call', () => {
   it('runs the rest of the chain again when a middleware calls next twice', async () => {
     const ran: string[] = [];
-    const twice: AppMiddleware = async (_ctx, next) => { await next(); return next(); };
-    const inner: AppMiddleware = async (_ctx, next) => { ran.push('inner'); return next(); };
+    const twice: AppMiddleware = async (_ctx, next) => {
+      await next();
 
-    await run([twice, inner], async () => { ran.push('handler'); });
+      return next();
+    };
+    const inner: AppMiddleware = async (_ctx, next) => {
+      ran.push('inner');
+
+      return next();
+    };
+
+    await run([twice, inner], async () => {
+      ran.push('handler');
+    });
 
     expect(ran).toEqual(['inner', 'handler', 'inner', 'handler']);
   });
@@ -52,7 +65,13 @@ describe('the middlewares of a call', () => {
       return 'done';
     });
 
-    expect(order).toEqual(['mw1:before', 'mw2:before', 'handler', 'mw2:after', 'mw1:after']);
+    expect(order).toEqual([
+      'mw1:before',
+      'mw2:before',
+      'handler',
+      'mw2:after',
+      'mw1:after',
+    ]);
   });
 
   it('allows middleware to short-circuit', async () => {
@@ -91,7 +110,11 @@ describe('the middlewares of a call', () => {
 
   it('hands every middleware the same context', async () => {
     const seen: unknown[] = [];
-    const keep: AppMiddleware = async (context, next) => { seen.push(context); return next(); };
+    const keep: AppMiddleware = async (context, next) => {
+      seen.push(context);
+
+      return next();
+    };
 
     await run([keep, keep], async () => 'ok');
 
@@ -104,7 +127,10 @@ describe('the middlewares of a call', () => {
 
 describe('FougereError', () => {
   it('has code, address, operation', () => {
-    const err = new NotFoundError('Product not found', { address: 'product', operation: 'findById' });
+    const err = new NotFoundError('Product not found', {
+      address: 'product',
+      operation: 'findById',
+    });
 
     expect(err).toBeInstanceOf(Error);
     expect(err.name).toBe('NotFoundError');
@@ -115,7 +141,10 @@ describe('FougereError', () => {
   });
 
   it('serializes to JSON', () => {
-    const err = new ValidationFailedError('Invalid input', { address: 'order', operation: 'create' });
+    const err = new ValidationFailedError('Invalid input', {
+      address: 'order',
+      operation: 'create',
+    });
 
     expect(err.toJSON()).toEqual({
       code: 'VALIDATION_FAILED',

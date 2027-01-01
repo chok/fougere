@@ -10,7 +10,8 @@ registerHooks({
     if (!broken || !url.endsWith(broken.file)) return loaded;
 
     const source = String(loaded.source);
-    if (!source.includes(broken.from)) throw new Error(`${broken.file} no longer holds ${broken.from}`);
+    if (!source.includes(broken.from))
+      throw new Error(`${broken.file} no longer holds ${broken.from}`);
 
     return { ...loaded, source: source.replaceAll(broken.from, broken.to) };
   },

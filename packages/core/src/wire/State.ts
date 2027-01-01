@@ -15,20 +15,24 @@ export class State {
   get<T = unknown>(name: string): T | undefined {
     if (!this.request) return undefined;
 
-    return (this.request.written.has(name) ? this.request.written.get(name) : this.request.arrived.get(name)) as T | undefined;
+    return (
+      this.request.written.has(name)
+        ? this.request.written.get(name)
+        : this.request.arrived.get(name)
+    ) as T | undefined;
   }
 
   set(name: string, value: unknown): void {
     if (!this.request) {
       throw new FougereError(
-        `state.set('${name}') ran outside any request at a door, so there is no caller to keep it — `
-        + 'a call made in process, or a runtime with no async context (on a Worker, add "nodejs_compat").',
+        `state.set('${name}') ran outside any request at a door, so there is no caller to keep it — ` +
+          'a call made in process, or a runtime with no async context (on a Worker, add "nodejs_compat").',
       );
     }
     if (!this.request.keepable.has(name)) {
       throw new FougereError(
-        `'${name}' cannot be kept at the door '${this.request.door}'. It keeps `
-        + `${[...this.request.keepable].join(', ') || 'nothing'}: declare '${name}' in state:, with a way this door carries.`,
+        `'${name}' cannot be kept at the door '${this.request.door}'. It keeps ` +
+          `${[...this.request.keepable].join(', ') || 'nothing'}: declare '${name}' in state:, with a way this door carries.`,
       );
     }
     this.request.written.set(name, value);

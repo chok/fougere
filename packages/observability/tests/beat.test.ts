@@ -7,7 +7,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Beat } from '../src/export/Beat.js';
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('Beat', () => {
   it('tries again where a timer was refused, and sets one only', () => {
@@ -60,7 +62,12 @@ describe('Beat', () => {
   it('sends one batch at a time, a slow one holding the next back', async () => {
     vi.useFakeTimers();
     let arrive = () => {};
-    const run = vi.fn(() => new Promise<void>((resolve) => { arrive = resolve; }));
+    const run = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          arrive = resolve;
+        }),
+    );
     new Beat(run, 100);
 
     await vi.advanceTimersByTimeAsync(500);

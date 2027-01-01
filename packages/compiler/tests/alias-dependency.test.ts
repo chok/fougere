@@ -12,15 +12,22 @@ describe('a constructor asking through an alias', () => {
 
   it('asks for what the alias names', async () => {
     const file = join(dir, 'Keeper.ts');
-    writeFileSync(file, `
+    writeFileSync(
+      file,
+      `
       import type { Emit, Repository } from '@fougere/core';
       class Line {}
       type Log = Emit<Line>;
       export default class Keeper {
         constructor(private log: Log, private lines: Repository<Line>) {}
       }
-    `);
+    `,
+    );
 
-    expect((await new ConstructorDependencies(new ScanContext(dir).classIn(file)).read()).map((one) => Key.fromDependency(one))).toEqual(['Emit<Line>', 'Repository<Line>']);
+    expect(
+      (await new ConstructorDependencies(new ScanContext(dir).classIn(file)).read()).map(
+        (one) => Key.fromDependency(one),
+      ),
+    ).toEqual(['Emit<Line>', 'Repository<Line>']);
   });
 });

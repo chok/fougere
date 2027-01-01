@@ -9,7 +9,12 @@ const log = new Logger('error');
 export function toPublicError(thrown: unknown): Create<ErrorRecord> {
   const error = FougereError.from(thrown);
   const { address, operation, trackingId } = error;
-  if (!error.isRefusal()) log.error([address, operation].filter(Boolean).join('.') || 'internal', error);
+  if (!error.isRefusal())
+    log.error([address, operation].filter(Boolean).join('.') || 'internal', error);
 
-  return (error instanceof PublicError ? error : new FougereError('Internal error', { address, operation, trackingId })).toJSON();
+  return (
+    error instanceof PublicError
+      ? error
+      : new FougereError('Internal error', { address, operation, trackingId })
+  ).toJSON();
 }

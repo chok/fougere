@@ -47,8 +47,11 @@ export class Topology {
 
   /** Where each frond `processes:` places answers. */
   addresses(): Record<string, string> {
-    return Object.fromEntries(Object.values(this.statement.processes ?? {})
-      .flatMap((entry) => entry.fronds.map((frond) => [frond, entry.url])));
+    return Object.fromEntries(
+      Object.values(this.statement.processes ?? {}).flatMap((entry) =>
+        entry.fronds.map((frond) => [frond, entry.url]),
+      ),
+    );
   }
 
   /**
@@ -58,13 +61,23 @@ export class Topology {
   placement(name?: string, app?: string): ProcessPlacement {
     const fallback = this.statement.platform ?? [];
     if (name === undefined) {
-      return { remotes: this.addresses(), platform: (app && this.statement.apps?.[app]?.platform) || fallback };
+      return {
+        remotes: this.addresses(),
+        platform: (app && this.statement.apps?.[app]?.platform) || fallback,
+      };
     }
 
     const here = this.process(name);
-    const remotes = Object.entries(this.addresses()).filter(([frond]) => !here.fronds.includes(frond));
+    const remotes = Object.entries(this.addresses()).filter(
+      ([frond]) => !here.fronds.includes(frond),
+    );
 
-    return { only: [...here.fronds], remotes: Object.fromEntries(remotes), url: here.url, platform: here.platform ?? fallback };
+    return {
+      only: [...here.fronds],
+      remotes: Object.fromEntries(remotes),
+      url: here.url,
+      platform: here.platform ?? fallback,
+    };
   }
 
   private process(name: string): ProcessEntry {
@@ -74,10 +87,16 @@ export class Topology {
 
     const names = Object.keys(processes);
     if (names.length === 0) {
-      new ConfigEntry('processes').refuse('process-unknown', `It states no processes:, so this project runs as one process — start it without naming '${name}'.`);
+      new ConfigEntry('processes').refuse(
+        'process-unknown',
+        `It states no processes:, so this project runs as one process — start it without naming '${name}'.`,
+      );
     }
 
-    return new ConfigEntry('processes').refuse('process-unknown', `It states no process '${name}'. It states ${names.join(', ')}.`);
+    return new ConfigEntry('processes').refuse(
+      'process-unknown',
+      `It states no process '${name}'. It states ${names.join(', ')}.`,
+    );
   }
 
   private refuseFrondTwice(): void {
@@ -86,7 +105,10 @@ export class Topology {
       for (const frond of entry.fronds) {
         const first = runBy.get(frond);
         if (first !== undefined) {
-          new ConfigEntry(`processes.${name}`).refuse('frond-runs-twice', `It runs '${frond}', which processes.${first} runs too. A frond runs in one process.`);
+          new ConfigEntry(`processes.${name}`).refuse(
+            'frond-runs-twice',
+            `It runs '${frond}', which processes.${first} runs too. A frond runs in one process.`,
+          );
         }
         runBy.set(frond, name);
       }

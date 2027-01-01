@@ -1,4 +1,11 @@
-import { ErrorParser, type ErrorKind, type FougereError, type FrondCall, type Transport, ServiceUnavailableError } from '@fougere/core';
+import {
+  ErrorParser,
+  type ErrorKind,
+  type FougereError,
+  type FrondCall,
+  type Transport,
+  ServiceUnavailableError,
+} from '@fougere/core';
 
 /** What happens to one operation on its way to another process, in place of the line that works. */
 export type Fault = (call: FrondCall, answer: () => Promise<unknown>) => Promise<unknown>;
@@ -36,8 +43,14 @@ export function flaky(times: number): Fault {
  */
 export function refused(refusal: ErrorKind | FougereError): Fault {
   return async ({ address, op }) => {
-    if (typeof refusal !== 'string') throw ErrorParser.parse({ ...refusal.toJSON(), address, operation: op });
-    throw ErrorParser.parse({ code: refusal, message: `${address}.${op} refused ${refusal}`, address, operation: op });
+    if (typeof refusal !== 'string')
+      throw ErrorParser.parse({ ...refusal.toJSON(), address, operation: op });
+    throw ErrorParser.parse({
+      code: refusal,
+      message: `${address}.${op} refused ${refusal}`,
+      address,
+      operation: op,
+    });
   };
 }
 
@@ -45,7 +58,10 @@ export function refused(refusal: ErrorKind | FougereError): Fault {
  * The transport to another process, with a fault in front of the operations named `address.op`.
  * Ex: `faulty(transport, { 'price.total': down() })`.
  */
-export function faulty(inner: Transport, faults: Readonly<Record<string, Fault>>): Transport {
+export function faulty(
+  inner: Transport,
+  faults: Readonly<Record<string, Fault>>,
+): Transport {
   return (call, invocation) => {
     const fault = faults[`${call.address}.${call.op}`];
 

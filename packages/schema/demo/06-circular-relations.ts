@@ -26,7 +26,7 @@
  * - cible déclarée plus bas → thunk `many(() => Post)`
  * - relation circulaire → thunk annoté `many((): Entity => Post)`
  */
-import { entity, primary, text, ref, many, type Entity } from "../src/index.js";
+import { entity, primary, text, ref, many, type Entity } from '../src/index.js';
 
 // Author référence Post, qui est déclaré APRÈS → thunk obligatoire, et annoté
 // parce que Post référence Author en retour.
@@ -47,14 +47,12 @@ class Post extends entity({
 const authorPosts = Author.getFields().posts.role!.relation!;
 const postAuthor = Post.getFields().authorId.role!.relation!;
 
-console.log("--- Author.posts ---");
+console.log('--- Author.posts ---');
 console.log(`  kind: ${authorPosts.kind}`); // many
 console.log(`  → ${authorPosts.to().name}`); // Post
 
-console.log("\n--- Post.authorId ---");
+console.log('\n--- Post.authorId ---');
 console.log(`  kind: ${postAuthor.kind}`); // one
 console.log(`  → ${postAuthor.to().name}`); // Author
 
-console.log(
-  "\nLa relation circulaire Author ⇄ Post est résolue, sans erreur de TDZ.",
-);
+console.log('\nLa relation circulaire Author ⇄ Post est résolue, sans erreur de TDZ.');

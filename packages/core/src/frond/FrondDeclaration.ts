@@ -11,13 +11,16 @@ import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
 
 /** What a declaration states about one frond. Everything else is derived from the classes. */
-export interface FrondDeclaration extends Pick<FrondConfig, 'surfaces' | 'protocols' | 'ports'> {
+export interface FrondDeclaration extends Pick<
+  FrondConfig,
+  'surfaces' | 'protocols' | 'ports'
+> {
   /** An entity, or one named otherwise than its class — a derivation's name is its file's. */
   entities?: (SchemaView | { entity: SchemaView; name: string })[];
   handlers?: (Ctor | DeclaredHandler)[];
   /** A computed field IS a method; what TypeScript erases of it — its type, its parameters — is `fieldMeta`. */
-  presenters?: (Ctor | DeclaredSubject & { fieldMeta?: PresenterFieldMeta[] })[];
-  collectors?: (Ctor | DeclaredSubject & Pick<CollectorEntry, 'errors'>)[];
+  presenters?: (Ctor | (DeclaredSubject & { fieldMeta?: PresenterFieldMeta[] }))[];
+  collectors?: (Ctor | (DeclaredSubject & Pick<CollectorEntry, 'errors'>))[];
   providers?: Declared[];
   seeds?: { entityName: string; data: SeedEntry['data'] }[];
   /** The import scope this frond answers under. Defaults to the conventional one. */

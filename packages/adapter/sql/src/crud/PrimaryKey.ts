@@ -17,7 +17,9 @@ export class PrimaryKey {
 
   /** The key of a row being written, `undefined` while it has none. */
   idOf(data: Record<string, unknown>): string | undefined {
-    return this.field === undefined ? undefined : data[this.field] as string | undefined;
+    return this.field === undefined
+      ? undefined
+      : (data[this.field] as string | undefined);
   }
 
   /** The key of a row as one text, to find it again among others. */
@@ -39,10 +41,17 @@ export class PrimaryKey {
   }
 
   /** The rows holding one of these keys. */
-  whereAny<Query extends FilterableQuery<Query>>(query: Query, ids: readonly string[]): Query {
+  whereAny<Query extends FilterableQuery<Query>>(
+    query: Query,
+    ids: readonly string[],
+  ): Query {
     const field = this.refuseUnnamed();
     if (ids.length === 1) return this.where(query, ids[0]!);
 
-    return query.where(this.rows.column(field), 'in', ids.map((id) => this.rows.filterValue(field, id)));
+    return query.where(
+      this.rows.column(field),
+      'in',
+      ids.map((id) => this.rows.filterValue(field, id)),
+    );
   }
 }

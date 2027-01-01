@@ -8,11 +8,16 @@ import Money from './Money.js';
  * declared, which is inheriting the code and not the context.
  */
 export default class Audit implements Partial<Dispatcher> {
-  constructor(private inner: Dispatcher, private money: Money) {}
+  constructor(
+    private inner: Dispatcher,
+    private money: Money,
+  ) {}
 
   async dispatch(call: Call): Promise<unknown> {
     const answer = await this.inner.dispatch(call);
-    console.log(`  audit  ${call.address.address}.${call.address.operation} → ${this.money.format(1250)}`);
+    console.log(
+      `  audit  ${call.address.address}.${call.address.operation} → ${this.money.format(1250)}`,
+    );
 
     return answer;
   }

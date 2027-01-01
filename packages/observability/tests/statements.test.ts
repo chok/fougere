@@ -29,7 +29,12 @@ let running: number[] = [];
 async function ran(on: Tracer, ms: number): Promise<void> {
   const start = performance.now();
   await new Promise((wake) => setTimeout(wake, ms));
-  on.statement({ subject: 'product', verb: 'select', ms: performance.now() - start, failed: false });
+  on.statement({
+    subject: 'product',
+    verb: 'select',
+    ms: performance.now() - start,
+    failed: false,
+  });
 }
 
 /** Long enough that a statement of 5 ms is a fraction of the op, whatever the machine. */
@@ -51,8 +56,13 @@ beforeAll(async () => {
   });
 }, 30_000);
 
-afterEach(() => { takers.length = 0; running = []; });
-afterAll(async () => { await app?.dispose(); });
+afterEach(() => {
+  takers.length = 0;
+  running = [];
+});
+afterAll(async () => {
+  await app?.dispose();
+});
 
 function collect(): void {
   spans = [];
@@ -113,17 +123,27 @@ describe('what a statement took is taken out of the step that waited for it', ()
     // 30 ms is reported as 29.94 often enough to fail a run. CI, 2026-09-13.
     expect(op!.ms).toBeGreaterThan(SLOW * 0.9);
     // The subject: what the two statements took comes OUT of the step that waited for them.
-    expect(op!.ms - op!.selfMs).toBeCloseTo(statements().reduce((sum, { ms }) => sum + ms, 0), 1);
+    expect(op!.ms - op!.selfMs).toBeCloseTo(
+      statements().reduce((sum, { ms }) => sum + ms, 0),
+      1,
+    );
   });
 
   it('waits once for what ran together', async () => {
     const taken: FinishedSpan[] = [];
     const together = new Tracer([(span) => taken.push(span)]);
-    await together.middleware({ address: 'product', operation: 'list', kind: 'query', args: [], state: {} }, async () => {
-      await Promise.all([ran(together, SLOW), ran(together, SLOW), ran(together, SLOW)]);
-      const until = performance.now() + SLOW;
-      while (performance.now() < until);
-    });
+    await together.middleware(
+      { address: 'product', operation: 'list', kind: 'query', args: [], state: {} },
+      async () => {
+        await Promise.all([
+          ran(together, SLOW),
+          ran(together, SLOW),
+          ran(together, SLOW),
+        ]);
+        const until = performance.now() + SLOW;
+        while (performance.now() < until);
+      },
+    );
 
     expect(taken[0]!.statements).toBe(3);
     expect(taken[0]!.selfMs).toBeGreaterThan(SLOW * 0.9);
@@ -150,15 +170,16 @@ describe('what a statement took is taken out of the step that waited for it', ()
 describe('a statement is charged upward without a span of its own', () => {
   const kept: FinishedSpan[] = [];
   const quiet = new Tracer([(span) => kept.push(span)]);
-  const call = (each: number[]) => quiet.middleware(
-    { address: 'product', operation: 'list', kind: 'query', args: [], state: {} },
-    async () => {
-      await new Promise((wake) => setTimeout(wake, SLOW));
-      for (const ms of each) await ran(quiet, ms);
+  const call = (each: number[]) =>
+    quiet.middleware(
+      { address: 'product', operation: 'list', kind: 'query', args: [], state: {} },
+      async () => {
+        await new Promise((wake) => setTimeout(wake, SLOW));
+        for (const ms of each) await ran(quiet, ms);
 
-      return 'answered';
-    },
-  );
+        return 'answered';
+      },
+    );
 
   it('reports the same self time and the same count, and exports one span', async () => {
     kept.length = 0;
@@ -183,7 +204,9 @@ describe('the one reader that has to choose', () => {
     const { series } = measured.snapshot();
     // `product.select` is not an operation this process answers: published as one, it would
     // appear in the topology, in the saturation figure and in every rate built on them.
-    expect(series.map((row) => `${row.dimensions.address}.${row.dimensions.operation}`)).toEqual(['product.list']);
+    expect(
+      series.map((row) => `${row.dimensions.address}.${row.dimensions.operation}`),
+    ).toEqual(['product.list']);
     expect(series[0]!.duration.count).toBe(1);
     expect(series[0]!.statements).toBe(3);
   });

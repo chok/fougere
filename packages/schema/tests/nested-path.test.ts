@@ -24,16 +24,24 @@ const refusalOf = (input: Record<string, unknown>) => {
 
 describe('a refusal inside a nested object', () => {
   it('names the field under the field, not just the field', () => {
-    expect(refusalOf({ id: '1', addr: { street: 'a', zip: 75000 } }).path).toEqual(['addr', 'street']);
+    expect(refusalOf({ id: '1', addr: { street: 'a', zip: 75000 } }).path).toEqual([
+      'addr',
+      'street',
+    ]);
   });
 
   it('gives the reason the shape refused, not the parent complaint', () => {
     // `Property "street" does not match schema.` is what `errors[0]` used to answer.
-    expect(refusalOf({ id: '1', addr: { street: 'a', zip: 75000 } }).message).toMatch(/too short/);
+    expect(refusalOf({ id: '1', addr: { street: 'a', zip: 75000 } }).message).toMatch(
+      /too short/,
+    );
   });
 
   it('reaches whichever key failed', () => {
-    const refusal = refusalOf({ id: '1', addr: { street: 'rue Vaugirard', zip: 'nope' } });
+    const refusal = refusalOf({
+      id: '1',
+      addr: { street: 'rue Vaugirard', zip: 'nope' },
+    });
 
     expect(refusal.path).toEqual(['addr', 'zip']);
     expect(refusal.message).toMatch(/Expected number/);
@@ -49,7 +57,9 @@ describe('a refusal inside a nested object', () => {
   });
 
   it('writes as a message names it', () => {
-    expect(dotted(refusalOf({ id: '1', addr: { street: 'a', zip: 1 } }).path)).toBe('addr.street');
+    expect(dotted(refusalOf({ id: '1', addr: { street: 'a', zip: 1 } }).path)).toBe(
+      'addr.street',
+    );
   });
 });
 
@@ -66,9 +76,15 @@ describe('a key the inner entity does not declare', () => {
   class Order extends entity({ id: primary(), lines: list(json(Address)) }) {}
 
   it('is refused under its own path, in a json() and in a list of them', () => {
-    expect(refusalOf({ id: '1', addr: { street: 'rue Vaugirard', zip: 75000, floor: 3 } }).path).toEqual(['addr', 'floor']);
+    expect(
+      refusalOf({ id: '1', addr: { street: 'rue Vaugirard', zip: 75000, floor: 3 } })
+        .path,
+    ).toEqual(['addr', 'floor']);
 
-    const refused = Order.validate({ id: '1', lines: [{ street: 'rue Vaugirard', zip: 75000, price: 0 }] });
+    const refused = Order.validate({
+      id: '1',
+      lines: [{ street: 'rue Vaugirard', zip: 75000, price: 0 }],
+    });
     expect(refused.success).toBe(false);
   });
 });

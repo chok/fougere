@@ -16,8 +16,12 @@ export default class Recording extends Storage {
     super(inner);
   }
 
-  override async create(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-    console.log(`   [catalog] a row was written through the wrapper: ${JSON.stringify(input)}`);
+  override async create(
+    input: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    console.log(
+      `   [catalog] a row was written through the wrapper: ${JSON.stringify(input)}`,
+    );
 
     return this.inner.create(input);
   }

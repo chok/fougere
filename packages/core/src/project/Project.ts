@@ -13,7 +13,12 @@ import { FrondDirectories } from './FrondDirectories.js';
 export class Project {
   private static readonly APPS = 'apps';
 
-  private static readonly FRONDS_FILES = ['fronds.ts', 'fronds.mts', 'fronds.js', 'fronds.mjs'];
+  private static readonly FRONDS_FILES = [
+    'fronds.ts',
+    'fronds.mts',
+    'fronds.js',
+    'fronds.mjs',
+  ];
 
   readonly root: string;
 
@@ -25,7 +30,11 @@ export class Project {
   static around(directory: string): Project {
     const above = Project.upFrom(directory);
 
-    return above.find((project) => project.hasFronds()) ?? above.find((project) => project.configFile) ?? new Project(directory);
+    return (
+      above.find((project) => project.hasFronds()) ??
+      above.find((project) => project.configFile) ??
+      new Project(directory)
+    );
   }
 
   exists(): boolean {
@@ -35,7 +44,9 @@ export class Project {
   /** What its `package.json` says, or the name of its directory. */
   get name(): string {
     const manifest = join(this.root, 'package.json');
-    const { name } = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string } : {};
+    const { name } = existsSync(manifest)
+      ? (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string })
+      : {};
 
     return name ?? basename(this.root);
   }
@@ -46,12 +57,14 @@ export class Project {
 
   /** The `fronds.ts` written by hand, booted with no scan. */
   get frondsFile(): string | undefined {
-    return Project.FRONDS_FILES.map((name) => resolve(this.root, name)).find((path) => existsSync(path));
+    return Project.FRONDS_FILES.map((name) => resolve(this.root, name)).find((path) =>
+      existsSync(path),
+    );
   }
 
   /** Empty when the project has no config file. */
   async config(options?: { fresh?: boolean }): Promise<FougereConfig> {
-    return await this.configFile?.load(options) ?? {};
+    return (await this.configFile?.load(options)) ?? {};
   }
 
   /** The names it uses, changed or not. */
@@ -64,7 +77,10 @@ export class Project {
     const directory = join(this.root, Project.APPS);
     if (!existsSync(directory)) return [];
 
-    return readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+    return readdirSync(directory, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
   }
 
   /**
@@ -83,8 +99,11 @@ export class Project {
     const unknown = Object.keys(apps).find((name) => !names.includes(name));
     if (unknown === undefined) return;
 
-    new ConfigEntry(`apps.${unknown}`).refuse('app-unknown', `apps.${unknown} names no directory under ${Project.APPS}/. `
-      + `The project has ${names.map((name) => `'${name}'`).join(', ') || 'none'}.`);
+    new ConfigEntry(`apps.${unknown}`).refuse(
+      'app-unknown',
+      `apps.${unknown} names no directory under ${Project.APPS}/. ` +
+        `The project has ${names.map((name) => `'${name}'`).join(', ') || 'none'}.`,
+    );
   }
 
   frondDirectories(conventions = Conventions.default): FrondDirectories {

@@ -12,8 +12,15 @@ export class CommandHelp {
   render(): string {
     const { name, description } = this.command;
     const flags = this.flags();
-    const optional = flags.some(({ name: flag, isRequired }) => flag.startsWith('--') && !isRequired);
-    const required = flags.filter(({ isRequired, name: flag }) => isRequired || flag.startsWith('<') || flag.startsWith('[')).map(({ name: flag }) => (flag.startsWith('--') ? `${flag} …` : flag));
+    const optional = flags.some(
+      ({ name: flag, isRequired }) => flag.startsWith('--') && !isRequired,
+    );
+    const required = flags
+      .filter(
+        ({ isRequired, name: flag }) =>
+          isRequired || flag.startsWith('<') || flag.startsWith('['),
+      )
+      .map(({ name: flag }) => (flag.startsWith('--') ? `${flag} …` : flag));
 
     return [
       description,
@@ -29,10 +36,16 @@ export class CommandHelp {
       .filter(([name]) => !this.shown.hidden?.includes(name))
       .map(([name, definition]) => this.flagOf(name, definition));
 
-    return [...all.filter(({ name }) => !name.startsWith('--')), ...all.filter(({ name }) => name.startsWith('--'))];
+    return [
+      ...all.filter(({ name }) => !name.startsWith('--')),
+      ...all.filter(({ name }) => name.startsWith('--')),
+    ];
   }
 
-  private flagOf(name: string, { type, required, description, valueHint, default: value, ...rest }: ArgDef): Flag {
+  private flagOf(
+    name: string,
+    { type, required, description, valueHint, default: value, ...rest }: ArgDef,
+  ): Flag {
     const options = (rest as { options?: readonly string[] }).options;
     const isPositional = type === 'positional';
 
@@ -41,7 +54,9 @@ export class CommandHelp {
       type: options?.join('|') ?? valueHint ?? (type === 'boolean' ? 'flag' : 'text'),
       isRequired: required === true && type !== 'boolean',
       description,
-      ...(value === undefined || value === '' || value === false ? {} : { default: String(value) }),
+      ...(value === undefined || value === '' || value === false
+        ? {}
+        : { default: String(value) }),
     };
   }
 }

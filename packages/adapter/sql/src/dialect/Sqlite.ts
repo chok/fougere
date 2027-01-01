@@ -15,7 +15,11 @@ export class Sqlite extends Dialect {
 
   override readonly addsRequiredColumns = false;
 
-  protected readonly parts = { adapter: SqliteAdapter, compiler: SqliteQueryCompiler, introspector: SqliteIntrospector };
+  protected readonly parts = {
+    adapter: SqliteAdapter,
+    compiler: SqliteQueryCompiler,
+    introspector: SqliteIntrospector,
+  };
 
   protected readonly uniqueViolation = /UNIQUE constraint failed/i;
 
@@ -28,7 +32,12 @@ export class Sqlite extends Dialect {
     select m.name as "table", k."from" as "column", k.on_delete as "rule"
     from sqlite_master m, pragma_foreign_key_list(m.name) k, pragma_foreign_keys e where m.type = 'table' and e.foreign_keys = 1`;
 
-  protected readonly indexColumns = sql<{ table: string; name: string; column: string | null; uniqueness: unknown }>`
+  protected readonly indexColumns = sql<{
+    table: string;
+    name: string;
+    column: string | null;
+    uniqueness: unknown;
+  }>`
     select m.name as "table", i.name as "name", c.name as "column", i."unique" as "uniqueness"
     from sqlite_master m, pragma_index_list(m.name) i, pragma_index_info(i.name) c
     where m.type = 'table' and i.partial = 0 order by m.name, i.name, c.seqno`;

@@ -19,7 +19,10 @@ import { MissingSchema, dialects, Tables } from '@fougere/adapter-sql';
 import { createJiti } from 'jiti';
 
 const root = new URL('..', import.meta.url).pathname;
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
+const jiti = createJiti(import.meta.url, {
+  interopDefault: false,
+  alias: await new Project(root).aliases(),
+});
 ProjectFile.loader = (filePath) => jiti.import(filePath);
 
 // No storage: generating DDL reads the entities and nothing else, so the app never
@@ -29,8 +32,13 @@ const app = await createApp({
   storageFactory: () => ({}) as unknown as Storage,
 });
 
-const statements = new MissingSchema(Tables.fromView(new SourceTables(app.fronds).view()).all, dialects.sqlite).statements();
+const statements = new MissingSchema(
+  Tables.fromView(new SourceTables(app.fronds).view()).all,
+  dialects.sqlite,
+).statements();
 const out = new URL('../.fougere/schema.sql', import.meta.url).pathname;
 await mkdir(new URL('../.fougere/', import.meta.url).pathname, { recursive: true });
 await writeFile(out, statements.map((statement) => `${statement};\n`).join(''));
-console.log(`\n  .fougere/schema.sql — ${statements.length} statement(s), derived from the entities\n`);
+console.log(
+  `\n  .fougere/schema.sql — ${statements.length} statement(s), derived from the entities\n`,
+);

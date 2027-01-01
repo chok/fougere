@@ -11,22 +11,24 @@ export default frond('stock', {
   entities: [Article, User],
   collectors: [{ ctor: CurrentUserCollector, extends: [Collect, User] }],
   presenters: [{ ctor: ArticlePresenter, extends: [Present, Article] }],
-  handlers: [{
-    ctor: ArticleHandler,
-    operations: {
-      restock: op({
-        args: [param('id'), input(), collected('user', 'user', { optional: true })],
-        input: Restock,
-        cardinality: 'one',
-        description: 'Put stock back on the shelf, and say who did.',
-      }),
-      record: op({
-        args: [event('restock', 'restock')],
-        input: Restock,
-        cardinality: 'one',
-        description: 'What a restock adds up to, read off the event.',
-      }),
+  handlers: [
+    {
+      ctor: ArticleHandler,
+      operations: {
+        restock: op({
+          args: [param('id'), input(), collected('user', 'user', { optional: true })],
+          input: Restock,
+          cardinality: 'one',
+          description: 'Put stock back on the shelf, and say who did.',
+        }),
+        record: op({
+          args: [event('restock', 'restock')],
+          input: Restock,
+          cardinality: 'one',
+          description: 'What a restock adds up to, read off the event.',
+        }),
+      },
     },
-  }],
+  ],
   operationsOverrides: { 'article.restock': { kind: 'command' } },
 });

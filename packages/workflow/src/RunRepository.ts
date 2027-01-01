@@ -5,27 +5,39 @@ import Run from './Run.js';
 export default class RunRepository extends Repository<Run> {
   private static readonly LEASE_MS = 30_000;
 
-  constructor(storage: Storage<Run>, private now: () => number = Date.now) {
+  constructor(
+    storage: Storage<Run>,
+    private now: () => number = Date.now,
+  ) {
     super(storage);
   }
 
   /** Take this release on, or say it is already someone's — the same row either way. */
   async open(entity: string, key: string, owner: string): Promise<'taken' | 'busy'> {
     const id = RunRepository.idOf(entity, key);
-    if (!await this.findById(id) && await this.begin(id, entity, key, owner)) return 'taken';
+    if (!(await this.findById(id)) && (await this.begin(id, entity, key, owner)))
+      return 'taken';
 
     let answer: 'taken' | 'busy' = 'busy';
     await this.storages[0].update(id, ({ status, leaseUntil, leaseOwner }) => {
-      answer = status === 'running' && leaseUntil > this.now() && leaseOwner !== owner ? 'busy' : 'taken';
+      answer =
+        status === 'running' && leaseUntil > this.now() && leaseOwner !== owner
+          ? 'busy'
+          : 'taken';
 
-      return answer === 'taken' ? { status: 'running', ...this.lease(owner), finishedAt: null } : {};
+      return answer === 'taken'
+        ? { status: 'running', ...this.lease(owner), finishedAt: null }
+        : {};
     });
 
     return answer;
   }
 
   async close(entity: string, key: string): Promise<void> {
-    await this.update(RunRepository.idOf(entity, key), { status: 'done', finishedAt: this.now() });
+    await this.update(RunRepository.idOf(entity, key), {
+      status: 'done',
+      finishedAt: this.now(),
+    });
   }
 
   /** Give the lease up and leave the run open, so the next sweep finishes it. */
@@ -41,9 +53,20 @@ export default class RunRepository extends Repository<Run> {
   }
 
   /** False when another process began it first. */
-  private async begin(id: string, entity: string, key: string, owner: string): Promise<boolean> {
+  private async begin(
+    id: string,
+    entity: string,
+    key: string,
+    owner: string,
+  ): Promise<boolean> {
     try {
-      await this.create({ id, entity, key: String(key), status: 'running', ...this.lease(owner) });
+      await this.create({
+        id,
+        entity,
+        key: String(key),
+        status: 'running',
+        ...this.lease(owner),
+      });
 
       return true;
     } catch (refusal) {

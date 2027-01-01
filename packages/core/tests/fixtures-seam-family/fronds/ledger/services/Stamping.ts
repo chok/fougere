@@ -6,8 +6,12 @@ export default class Stamping extends Storage {
     super(inner);
   }
 
-  override async create(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-    ((globalThis as Record<string, unknown>).__wrote as string[]).push(`stamping(${String(input.label)})`);
+  override async create(
+    input: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    ((globalThis as Record<string, unknown>).__wrote as string[]).push(
+      `stamping(${String(input.label)})`,
+    );
 
     return this.inner.create(input);
   }

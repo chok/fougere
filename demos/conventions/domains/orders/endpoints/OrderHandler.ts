@@ -14,6 +14,9 @@ export default class OrderHandler {
     const product = await this.products.findById(productId);
     if (!product) throw new NotFoundError(`No product '${productId}'`);
 
-    return this.orders.create({ product: product.title, cents: this.till.total(product.cents) });
+    return this.orders.create({
+      product: product.title,
+      cents: this.till.total(product.cents),
+    });
   }
 }

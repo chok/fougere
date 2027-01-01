@@ -12,7 +12,9 @@ export class ModuleOptions {
   constructor(private readonly options: FougereModuleOptions) {}
 
   rootFrom(directory: string): string {
-    return this.options.root ? resolve(directory, this.options.root) : Project.around(directory).root;
+    return this.options.root
+      ? resolve(directory, this.options.root)
+      : Project.around(directory).root;
   }
 
   /**
@@ -20,7 +22,9 @@ export class ModuleOptions {
    * Ex: `fougere: { platform: [log()] }` is refused, since `log()` belongs in fougere.config.ts.
    */
   get config(): Partial<FougereConfig> {
-    const entries = Object.entries(this.options).filter(([key, value]) => key !== 'root' && value !== undefined);
+    const entries = Object.entries(this.options).filter(
+      ([key, value]) => key !== 'root' && value !== undefined,
+    );
     const code = entries.find(([, value]) => ModuleOptions.holdsCode(value))?.[0];
     if (code !== undefined) {
       throw new BootError({

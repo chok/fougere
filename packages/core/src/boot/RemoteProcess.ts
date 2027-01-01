@@ -15,7 +15,11 @@ export class RemoteProcess {
 
   private askedAt = 0;
 
-  constructor(readonly url: string, readonly fronds: readonly string[], private readonly transportAt: (url: string) => Transport) {}
+  constructor(
+    readonly url: string,
+    readonly fronds: readonly string[],
+    private readonly transportAt: (url: string) => Transport,
+  ) {}
 
   get transport(): Transport {
     return this.transportAt(this.url);
@@ -47,6 +51,8 @@ export class RemoteProcess {
 
   /** Why it has no card, ex: `stock (rpc.discover: Parse error)`. */
   whyUnread(): string {
-    return this.failure === undefined ? this.toString() : `${this} (rpc.discover: ${this.failure})`;
+    return this.failure === undefined
+      ? this.toString()
+      : `${this} (rpc.discover: ${this.failure})`;
   }
 }

@@ -8,7 +8,10 @@ import type { RemoteListeners } from '../../wire/RemoteListeners.js';
 export class EventListeners {
   private readonly byEvent = new Map<string, Listener[]>();
 
-  constructor(private readonly log: Logger, private readonly remote?: RemoteListeners) {}
+  constructor(
+    private readonly log: Logger,
+    private readonly remote?: RemoteListeners,
+  ) {}
 
   add(event: string, listener: Listener): void {
     this.byEvent.set(event, [...this.local(event), listener]);
@@ -35,9 +38,16 @@ export class EventListeners {
       .filter((listener) => !this.local(event).some((one) => one.isSame(listener)));
   }
 
-  private sayUnreachable(event: string, processes: readonly string[], needsAll: boolean): void {
+  private sayUnreachable(
+    event: string,
+    processes: readonly string[],
+    needsAll: boolean,
+  ): void {
     const unknown = `${event}: ${processes.join(', ')} did not answer`;
-    if (needsAll) throw new Error(`${unknown}, so its subscribers could not be asked. Emit<${event}, …> needs every answer.`);
+    if (needsAll)
+      throw new Error(
+        `${unknown}, so its subscribers could not be asked. Emit<${event}, …> needs every answer.`,
+      );
 
     this.log.warn(`${unknown}, so its subscribers did not receive the event.`);
   }

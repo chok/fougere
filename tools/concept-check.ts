@@ -56,7 +56,16 @@ import ts from '@typescript/typescript6';
 import { Conventions } from '../packages/core/src/config/Conventions.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SKIP = new Set(['node_modules', 'dist', 'tests', 'test', '__tests__', 'template', 'templates', '.fougere']);
+const SKIP = new Set([
+  'node_modules',
+  'dist',
+  'tests',
+  'test',
+  '__tests__',
+  'template',
+  'templates',
+  '.fougere',
+]);
 
 /** A file in one of these is placed by the scan, so where it sits IS its declaration. */
 const PLACED = new Set(Object.values(Conventions.default.dirs));
@@ -66,22 +75,36 @@ function sources(dir: string, found: string[] = []): string[] {
     if (SKIP.has(entry)) continue;
     const full = path.join(dir, entry);
     if (statSync(full).isDirectory()) sources(full, found);
-    else if (entry.endsWith('.ts') && !entry.endsWith('.d.ts') && !/\.(test|spec)\.ts$/.test(entry)) found.push(full);
+    else if (
+      entry.endsWith('.ts') &&
+      !entry.endsWith('.d.ts') &&
+      !/\.(test|spec)\.ts$/.test(entry)
+    )
+      found.push(full);
   }
 
   return found;
 }
 
-type Named = ts.ClassDeclaration | ts.InterfaceDeclaration | ts.TypeAliasDeclaration | ts.EnumDeclaration | ts.FunctionDeclaration;
+type Named =
+  | ts.ClassDeclaration
+  | ts.InterfaceDeclaration
+  | ts.TypeAliasDeclaration
+  | ts.EnumDeclaration
+  | ts.FunctionDeclaration;
 
 const NAMED = (node: ts.Node): node is Named =>
-  ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node) ||
-  ts.isTypeAliasDeclaration(node) || ts.isEnumDeclaration(node) || ts.isFunctionDeclaration(node);
+  ts.isClassDeclaration(node) ||
+  ts.isInterfaceDeclaration(node) ||
+  ts.isTypeAliasDeclaration(node) ||
+  ts.isEnumDeclaration(node) ||
+  ts.isFunctionDeclaration(node);
 
 const isType = (node: ts.Node) => !ts.isFunctionDeclaration(node);
 
 const exported = (node: ts.Node) =>
-  ts.canHaveModifiers(node) && ts.getModifiers(node)?.some(m => m.kind === ts.SyntaxKind.ExportKeyword);
+  ts.canHaveModifiers(node) &&
+  ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
 
 function declaredNames(node: ts.Node): string[] {
   const names: string[] = [];
@@ -95,7 +118,8 @@ function declaredNames(node: ts.Node): string[] {
     if (ts.isTypeReferenceNode(n)) {
       names.push(ts.isIdentifier(n.typeName) ? n.typeName.text : n.typeName.right.text);
     }
-    if (ts.isExpressionWithTypeArguments(n) && ts.isIdentifier(n.expression)) names.push(n.expression.text);
+    if (ts.isExpressionWithTypeArguments(n) && ts.isIdentifier(n.expression))
+      names.push(n.expression.text);
     ts.forEachChild(n, walk);
   };
   ts.forEachChild(node, walk);
@@ -111,7 +135,12 @@ const published = new Set<string>();
 const files = sources(path.join(ROOT, 'packages'));
 
 for (const file of files) {
-  const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ESNext, true);
+  const src = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.ESNext,
+    true,
+  );
   for (const node of src.statements) {
     if (NAMED(node) && node.name && exported(node)) {
       const name = node.name.text;
@@ -120,16 +149,25 @@ for (const file of files) {
       if (isType(node)) types.add(name);
       declares.set(name, declaredNames(node));
     }
-    if (path.basename(file) === 'index.ts' && ts.isExportDeclaration(node) && node.exportClause &&
-        ts.isNamedExports(node.exportClause)) {
-      for (const spec of node.exportClause.elements) published.add(spec.propertyName?.text ?? spec.name.text);
+    if (
+      path.basename(file) === 'index.ts' &&
+      ts.isExportDeclaration(node) &&
+      node.exportClause &&
+      ts.isNamedExports(node.exportClause)
+    ) {
+      for (const spec of node.exportClause.elements)
+        published.add(spec.propertyName?.text ?? spec.name.text);
     }
   }
 }
 
 const parent = new Map<string, string>();
-const find = (a: string): string => (parent.get(a) === a || !parent.has(a) ? a : find(parent.get(a)!));
-const union = (a: string, b: string) => { const [x, y] = [find(a), find(b)]; if (x !== y) parent.set(x, y); };
+const find = (a: string): string =>
+  parent.get(a) === a || !parent.has(a) ? a : find(parent.get(a)!);
+const union = (a: string, b: string) => {
+  const [x, y] = [find(a), find(b)];
+  if (x !== y) parent.set(x, y);
+};
 
 for (const name of types) parent.set(name, name);
 const inDegree = new Map<string, Set<string>>();
@@ -150,7 +188,10 @@ const split: string[] = [];
 for (const [file, names] of byFile) {
   if (path.basename(file) === 'index.ts') continue;
   const parts = new Set(names.map(find));
-  if (parts.size > 1) split.push(`  ${path.relative(ROOT, file)} — ${parts.size} concepts : ${names.join(', ')}`);
+  if (parts.size > 1)
+    split.push(
+      `  ${path.relative(ROOT, file)} — ${parts.size} concepts : ${names.join(', ')}`,
+    );
 }
 
 const scatter: string[] = [];
@@ -159,15 +200,26 @@ for (const [name, from] of inDegree) {
   const holder = [...from][0]!;
   const file = owner.get(name)!;
   if (owner.get(holder) === file) continue;
-  if (path.dirname(file).split(path.sep).some(part => PLACED.has(part))) continue;
+  if (
+    path
+      .dirname(file)
+      .split(path.sep)
+      .some((part) => PLACED.has(part))
+  )
+    continue;
   scatter.push(`  ${name} → ${holder}  [${path.relative(ROOT, file)}]`);
 }
 
-console.log(`concept-check: ${types.size} types among ${owner.size} exported names, ${files.length} files\n`);
+console.log(
+  `concept-check: ${types.size} types among ${owner.size} exported names, ${files.length} files\n`,
+);
 console.log(`SPLIT — a file holding several concepts: ${split.length}`);
 for (const line of split.sort()) console.log(line);
 console.log(`\nSCATTER — a concept spread over several files: ${scatter.length}`);
 for (const line of scatter.sort()) console.log(line);
-if (ambiguous.size) console.log(`\nambiguous (one name, two packages): ${[...ambiguous].sort().join(', ')}`);
+if (ambiguous.size)
+  console.log(
+    `\nambiguous (one name, two packages): ${[...ambiguous].sort().join(', ')}`,
+  );
 
 process.exit(split.length ? 1 : 0);

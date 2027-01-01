@@ -13,9 +13,27 @@ export interface Scaffold {
 
 /** The one config gesture that makes a host serve Fougere — three forms, one per kind of host. */
 export type Wire =
-  | { kind: 'nuxtModule'; file: string; module: string; configKey?: string; options?: Record<string, unknown> }
-  | { kind: 'vitePlugin'; file: string; from: string; imported: string; options?: Record<string, unknown> }
-  | { kind: 'wrapExport'; file: string; from: string; imported: string; options?: Record<string, unknown> };
+  | {
+      kind: 'nuxtModule';
+      file: string;
+      module: string;
+      configKey?: string;
+      options?: Record<string, unknown>;
+    }
+  | {
+      kind: 'vitePlugin';
+      file: string;
+      from: string;
+      imported: string;
+      options?: Record<string, unknown>;
+    }
+  | {
+      kind: 'wrapExport';
+      file: string;
+      from: string;
+      imported: string;
+      options?: Record<string, unknown>;
+    };
 
 /** Where the facade path is written: `paths` in a tsconfig, or `kit.alias` for a host that owns its `paths`. */
 export type FacadePath =

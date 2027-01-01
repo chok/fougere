@@ -21,21 +21,27 @@ beforeEach(async () => {
   await cp(fixture, root, { recursive: true });
 });
 
-const migrate = (apply = false, latest = true) => new MigrateHandler(new ProjectScan()).execute({ root, apply, latest });
+const migrate = (apply = false, latest = true) =>
+  new MigrateHandler(new ProjectScan()).execute({ root, apply, latest });
 
 const shared = (apply = false) => migrate(apply, false);
 
-const freeze = (version: string) => new FreezeHandler(new ProjectScan()).execute({ version, root });
+const freeze = (version: string) =>
+  new FreezeHandler(new ProjectScan()).execute({ version, root });
 
 /** A v1 cut from yesterday's entity — written by hand, since a module is imported once per process. */
 const frozenYesterday = async () => {
   const Post = class Post extends entity({ id: primary(), body: text() }) {};
   const directory = join(root, 'fronds/blog/versions/v1');
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, 'shape.json'), JSON.stringify(new EntityShapes([{ name: 'Post', entityClass: Post }]).bundle()));
+  await writeFile(
+    join(directory, 'shape.json'),
+    JSON.stringify(new EntityShapes([{ name: 'Post', entityClass: Post }]).bundle()),
+  );
 };
 
-const entityNow = (source: string) => writeFile(join(root, 'fronds/blog/entities/Post.ts'), source);
+const entityNow = (source: string) =>
+  writeFile(join(root, 'fronds/blog/entities/Post.ts'), source);
 
 const rows = async () => {
   const db = createSqliteSource({ path: join(root, 'app.db') });
@@ -49,7 +55,9 @@ const rows = async () => {
 /** The table the fixture's entity made, with a row in it — written by hand, since a module is imported once per process. */
 const tableOfYesterday = async () => {
   const db = createSqliteSource({ path: join(root, 'app.db') });
-  db.sqlite.exec("create table posts (id text primary key, body text not null); insert into posts values ('p1', 'hello')");
+  db.sqlite.exec(
+    "create table posts (id text primary key, body text not null); insert into posts values ('p1', 'hello')",
+  );
   await db.close?.();
 };
 
@@ -77,7 +85,9 @@ export default class Post extends entity({ id: primary(), content: text() }, { p
 `);
     const plan = await migrate(true);
 
-    expect(plan.changes).toEqual([{ kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' }]);
+    expect(plan.changes).toEqual([
+      { kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' },
+    ]);
     expect(plan.added).toEqual([]);
     expect(await rows()).toEqual([{ id: 'p1', content: 'hello' }]);
   });
@@ -104,10 +114,14 @@ export default class Post extends entity({ id: primary(), body: text(), summary:
     for (const isApplied of [false, true]) {
       const plan = await migrate(isApplied);
 
-      expect(plan.refusals).toEqual([{
-        entity: 'posts', field: 'summary',
-        reason: "required, and 1 row is already there with nothing to put in it. Say what they get, text({ default: '…' }), or let it be absent, optional(text()).",
-      }]);
+      expect(plan.refusals).toEqual([
+        {
+          entity: 'posts',
+          field: 'summary',
+          reason:
+            "required, and 1 row is already there with nothing to put in it. Say what they get, text({ default: '…' }), or let it be absent, optional(text()).",
+        },
+      ]);
       expect(plan.ran).toEqual([]);
     }
     expect(await rows()).toEqual([{ id: 'p1', body: 'hello' }]);
@@ -119,7 +133,12 @@ describe('fougere migrate, without --latest — what was frozen', () => {
     const plan = await shared(true);
 
     expect(plan.refusals).toEqual([
-      { entity: 'blog', field: '*', reason: 'never frozen — fougere freeze v1, or migrate --latest on a local database' },
+      {
+        entity: 'blog',
+        field: '*',
+        reason:
+          'never frozen — fougere freeze v1, or migrate --latest on a local database',
+      },
     ]);
     expect(plan.ran).toEqual([]);
     await expect(access(join(root, 'app.db'))).rejects.toThrow();
@@ -140,7 +159,12 @@ export default class Post extends entity({ id: primary(), body: text(), title: t
 `);
 
     expect((await shared(true)).refusals).toEqual([
-      { entity: 'post', field: '*', reason: 'changed since v1 — freeze it (fougere freeze <version>), or migrate --latest on a local database' },
+      {
+        entity: 'post',
+        field: '*',
+        reason:
+          'changed since v1 — freeze it (fougere freeze <version>), or migrate --latest on a local database',
+      },
     ]);
     expect((await migrate(true)).ran).toEqual(['posts — no table']);
   });
@@ -155,7 +179,9 @@ export default class Post extends entity({ id: primary(), content: text() }, { p
     const plan = await shared(true);
 
     expect(plan.chain).toEqual(['v2']);
-    expect(plan.changes).toEqual([{ kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' }]);
+    expect(plan.changes).toEqual([
+      { kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' },
+    ]);
     expect(await rows()).toEqual([{ id: 'p1', content: 'hello' }]);
   });
 
@@ -167,12 +193,16 @@ export default class Post extends entity({ id: primary() }) {}
 `);
     await freeze('v2');
 
-    expect((await shared()).losses).toEqual([{ table: 'posts', column: 'body', rows: 1 }]);
+    expect((await shared()).losses).toEqual([
+      { table: 'posts', column: 'body', rows: 1 },
+    ]);
     expect(await rows()).toEqual([{ id: 'p1', body: 'hello' }]);
   });
 
   it('lets a whole number become any number', async () => {
-    const post = (views: string) => `import { entity, number, primary } from '@fougere/schema';
+    const post = (
+      views: string,
+    ) => `import { entity, number, primary } from '@fougere/schema';
 export default class Post extends entity({ id: primary(), views: ${views} }) {}
 `;
     await entityNow(post('number({ integer: true })'));

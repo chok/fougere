@@ -21,8 +21,12 @@ export class Duration {
 
   /** Against the longest it is shown with, among calls that take no time a bar saying nothing. */
   bar(longest = 0): Markup | undefined {
-    const width = Math.round(((this.ms ?? 0) / Math.max(longest, Duration.SLOW_MS)) * Duration.BAR_PX);
+    const width = Math.round(
+      ((this.ms ?? 0) / Math.max(longest, Duration.SLOW_MS)) * Duration.BAR_PX,
+    );
 
-    return width < 2 ? undefined : html`<span class="meter ${this.isSlow() && 'slow'}" style="width:${width}px"></span>`;
+    return width < 2
+      ? undefined
+      : html`<span class="meter ${this.isSlow() && 'slow'}" style="width:${width}px"></span>`;
   }
 }

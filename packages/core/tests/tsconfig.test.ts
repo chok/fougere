@@ -8,10 +8,16 @@ import { NAMES } from '../src/node.js';
 const base = join(import.meta.dirname, '..', 'tsconfig', 'tsconfig.json');
 
 const filesOf = (root: string): string[] => {
-  const parsed = ts.getParsedCommandLineOfConfigFile(join(root, 'tsconfig.json'), {}, {
-    ...ts.sys,
-    onUnRecoverableConfigFileDiagnostic: (diagnostic) => { throw new Error(String(diagnostic.messageText)); },
-  });
+  const parsed = ts.getParsedCommandLineOfConfigFile(
+    join(root, 'tsconfig.json'),
+    {},
+    {
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+        throw new Error(String(diagnostic.messageText));
+      },
+    },
+  );
 
   return (parsed?.fileNames ?? []).map((file) => file.slice(root.length + 1));
 };

@@ -1,5 +1,9 @@
 import type { OperationContract } from '@fougere/core/descriptor';
-import type { DeclaredOperation, DeclaredOutput, DeclaredParam } from '@fougere/core/node';
+import type {
+  DeclaredOperation,
+  DeclaredOutput,
+  DeclaredParam,
+} from '@fougere/core/node';
 import { isSchema } from '../type/isSchema.js';
 
 /** A type as `fronds.ts` writes it, past the `optional` and `nullable` around it. */
@@ -34,6 +38,8 @@ export class OperationSource {
 
   /** What the source wrote, where no value stands for the type. */
   static rawText(param: unknown): string | undefined {
-    return typeof param === 'object' && param !== null && 'raw' in param ? (param as { raw: string }).raw : undefined;
+    return typeof param === 'object' && param !== null && 'raw' in param
+      ? (param as { raw: string }).raw
+      : undefined;
   }
 }

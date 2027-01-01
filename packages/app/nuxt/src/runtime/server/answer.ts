@@ -3,4 +3,6 @@ import { defineEventHandler, toWebRequest } from 'h3';
 import { fougere } from '@fougere/app/web';
 import { stateOf } from './stateOf.js';
 
-export default defineEventHandler((event) => fougere(toWebRequest(event), { state: stateOf(event) }));
+export default defineEventHandler((event) =>
+  fougere(toWebRequest(event), { state: stateOf(event) }),
+);

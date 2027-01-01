@@ -22,7 +22,10 @@ import { WrittenOperation } from './WrittenOperation.js';
 export class WrittenFrond {
   private readonly files: ReadonlyMap<unknown, string>;
 
-  constructor(private readonly name: string, private readonly declared: FrondDeclaration) {
+  constructor(
+    private readonly name: string,
+    private readonly declared: FrondDeclaration,
+  ) {
     this.files = new Map(declared.files ?? []);
   }
 
@@ -35,7 +38,10 @@ export class WrittenFrond {
 
     return {
       name: this.name,
-      source: { path: '', package: `${declared.scope ?? Conventions.default.scope}/${this.name}` },
+      source: {
+        path: '',
+        package: `${declared.scope ?? Conventions.default.scope}/${this.name}`,
+      },
       ...config.members(),
       ...this.statedMembers(),
       entities,
@@ -44,7 +50,9 @@ export class WrittenFrond {
       collectors: this.collectors(),
       providers: this.providers(),
       seeds: this.seeds(),
-      ...(declared.extensions ? { extensions: this.extensions(declared.extensions) } : {}),
+      ...(declared.extensions
+        ? { extensions: this.extensions(declared.extensions) }
+        : {}),
     };
   }
 
@@ -53,14 +61,22 @@ export class WrittenFrond {
       const isNamed = typeof declared === 'object' && 'entity' in declared;
       const entityClass: SchemaView = isNamed ? declared.entity : declared;
 
-      return { name: isNamed ? declared.name : lowerFirst(entityClass.name), entityClass, filePath: this.fileOf(entityClass), exposed: true };
+      return {
+        name: isNamed ? declared.name : lowerFirst(entityClass.name),
+        entityClass,
+        filePath: this.fileOf(entityClass),
+        exposed: true,
+      };
     });
   }
 
   private handlers(): HandlerEntry[] {
     return (this.declared.handlers ?? []).map((declared) => {
       const handler = new WrittenClass<DeclaredHandler>(declared);
-      const { ctor, declared: { surface } } = handler;
+      const {
+        ctor,
+        declared: { surface },
+      } = handler;
       const address = Key.address(ctor.name);
       const view = handler.view();
 
@@ -79,12 +95,28 @@ export class WrittenFrond {
     });
   }
 
-  private operations({ declared: { operations = {} } }: WrittenClass<DeclaredHandler>): Map<string, OperationContract> {
-    const collected = new Set((this.declared.collectors ?? []).map((declared) => this.collectedBy(new WrittenClass(declared))));
-    const entries: [string, OperationContract | DeclaredOperation][] = operations instanceof Map ? [...operations] : Object.entries(operations);
+  private operations({
+    declared: { operations = {} },
+  }: WrittenClass<DeclaredHandler>): Map<string, OperationContract> {
+    const collected = new Set(
+      (this.declared.collectors ?? []).map((declared) =>
+        this.collectedBy(new WrittenClass(declared)),
+      ),
+    );
+    const entries: [string, OperationContract | DeclaredOperation][] =
+      operations instanceof Map ? [...operations] : Object.entries(operations);
 
-    return new Map(entries.map(([name, operation]) =>
-      [name, 'params' in operation ? new WrittenOperation(name, operation, collected).contract() : operation] as const));
+    return new Map(
+      entries.map(
+        ([name, operation]) =>
+          [
+            name,
+            'params' in operation
+              ? new WrittenOperation(name, operation, collected).contract()
+              : operation,
+          ] as const,
+      ),
+    );
   }
 
   private presenters(): PresenterEntry[] {
@@ -98,7 +130,12 @@ export class WrittenFrond {
         entityName: lowerFirst(presenter.subject('Present').name),
         ctor,
         fields: presenterClass.fields,
-        fieldMeta: [...fieldMeta, ...presenterClass.fields.filter((name) => !fieldMeta.some((meta) => meta.name === name)).map((name) => ({ name }))],
+        fieldMeta: [
+          ...fieldMeta,
+          ...presenterClass.fields
+            .filter((name) => !fieldMeta.some((meta) => meta.name === name))
+            .map((name) => ({ name })),
+        ],
         ...presenter.asked(),
         filePath: this.fileOf(ctor),
       };
@@ -127,7 +164,15 @@ export class WrittenFrond {
   private providers(): ProviderEntry[] {
     return (this.declared.providers ?? []).map((declared) => {
       const provider = new WrittenClass(declared);
-      const { name, abstract, generics, implements: ports, answers, errors, fieldMeta } = provider.declared;
+      const {
+        name,
+        abstract,
+        generics,
+        implements: ports,
+        answers,
+        errors,
+        fieldMeta,
+      } = provider.declared;
 
       return {
         ...(name ? { name } : {}),
@@ -145,15 +190,28 @@ export class WrittenFrond {
   }
 
   private seeds(): SeedEntry[] {
-    return (this.declared.seeds ?? []).map(({ entityName, data }) => ({ entityName, data, filePath: this.fileOf(data) }));
+    return (this.declared.seeds ?? []).map(({ entityName, data }) => ({
+      entityName,
+      data,
+      filePath: this.fileOf(data),
+    }));
   }
 
-  private extensions(declared: NonNullable<FrondDeclaration['extensions']>): ExtensionEntry[] {
-    return declared.map((extension) => ({ name: extension.name, extension, filePath: this.fileOf(extension) }));
+  private extensions(
+    declared: NonNullable<FrondDeclaration['extensions']>,
+  ): ExtensionEntry[] {
+    return declared.map((extension) => ({
+      name: extension.name,
+      extension,
+      filePath: this.fileOf(extension),
+    }));
   }
 
   /** The members a descriptor takes as they are written, absent when they are not. */
-  private statedMembers(): Pick<FrondDescriptor, 'operationsOverrides' | 'protocols' | 'ports' | 'surfaces'> {
+  private statedMembers(): Pick<
+    FrondDescriptor,
+    'operationsOverrides' | 'protocols' | 'ports' | 'surfaces'
+  > {
     const { operationsOverrides, protocols, ports, surfaces } = this.declared;
 
     return {

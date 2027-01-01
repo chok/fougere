@@ -7,9 +7,14 @@ import { entity, primary, text } from '@fougere/schema';
 import { SourceTables } from '@fougere/core';
 import { createSqliteSource } from '../src/sqlite/SqliteSource.js';
 
-const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T => Object.defineProperty(ctor, 'name', { value: 'Author' });
-const BlogAuthor = named(class extends entity({ id: primary(), name: text(), pen: text() }) {});
-const ShopAuthor = named(class extends entity({ id: primary(), name: text(), vat: text() }) {});
+const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T =>
+  Object.defineProperty(ctor, 'name', { value: 'Author' });
+const BlogAuthor = named(
+  class extends entity({ id: primary(), name: text(), pen: text() }) {},
+);
+const ShopAuthor = named(
+  class extends entity({ id: primary(), name: text(), vat: text() }) {},
+);
 
 describe('one table, two views', () => {
   it('holds the union, and each view answers only what it declares', async () => {

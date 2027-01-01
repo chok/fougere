@@ -28,7 +28,9 @@ export class JsonSchemaValidator {
     if (refusals.length === 0) return undefined;
     const reasons = refusals.filter((refusal) => refusal.isReason);
 
-    return (reasons.length > 0 ? EngineRefusal.deepest(reasons) : refusals[0]!).under(path);
+    return (reasons.length > 0 ? EngineRefusal.deepest(reasons) : refusals[0]!).under(
+      path,
+    );
   }
 
   refusalsOf(value: unknown, path: readonly string[]): ValidationError[] {
@@ -36,7 +38,10 @@ export class JsonSchemaValidator {
     const refusals = this.judge(this.fullEngine, value, path);
     if (!Array.isArray(refusals)) return [refusals];
     if (refusals.length === 0) return [];
-    const byKey = Map.groupBy(refusals.filter((refusal) => refusal.isReason), (refusal) => refusal.key);
+    const byKey = Map.groupBy(
+      refusals.filter((refusal) => refusal.isReason),
+      (refusal) => refusal.key,
+    );
     if (byKey.size > 1) byKey.delete('');
 
     return byKey.size > 0
@@ -44,7 +49,11 @@ export class JsonSchemaValidator {
       : [refusals[0]!.under(path)];
   }
 
-  private judge(engine: Validator, value: unknown, path: readonly string[]): EngineRefusal[] | ValidationError {
+  private judge(
+    engine: Validator,
+    value: unknown,
+    path: readonly string[],
+  ): EngineRefusal[] | ValidationError {
     const json = new JsonValue(value);
     try {
       const { valid, errors } = engine.validate(json.value);
@@ -53,7 +62,10 @@ export class JsonSchemaValidator {
     } catch {
       const behaviour = json.behaviour();
 
-      return { path: [...path, ...behaviour.path], message: `Expected a JSON value — got ${typeof behaviour.value}` };
+      return {
+        path: [...path, ...behaviour.path],
+        message: `Expected a JSON value — got ${typeof behaviour.value}`,
+      };
     }
   }
 }

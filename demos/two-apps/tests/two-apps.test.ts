@@ -28,12 +28,20 @@ describe('two apps over the same fronds', () => {
 
   it('carries in the clock process the very list apps/api carries', () => {
     expect(clock.extensions()).toEqual(expect.arrayContaining(['log', 'calls']));
-    expect(clock.fronds.filter((frond) => !frond.fromExtension).map((frond) => frond.name)).toEqual(['clock']);
+    expect(
+      clock.fronds.filter((frond) => !frond.fromExtension).map((frond) => frond.name),
+    ).toEqual(['clock']);
   });
 
   it('shares the rows: what api writes, ops reads', async () => {
-    await createAppRunner(api)({ address: 'note', op: 'create' }, { ...Invocation.empty, input: { title: 'one table' } });
-    const listed = await createAppRunner(ops)({ address: 'note', op: 'list' }, Invocation.empty) as { items: { title: string }[] };
+    await createAppRunner(api)(
+      { address: 'note', op: 'create' },
+      { ...Invocation.empty, input: { title: 'one table' } },
+    );
+    const listed = (await createAppRunner(ops)(
+      { address: 'note', op: 'list' },
+      Invocation.empty,
+    )) as { items: { title: string }[] };
 
     expect(listed.items.map((note) => note.title)).toContain('one table');
   });

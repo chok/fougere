@@ -5,6 +5,10 @@ import type { Repository } from '@fougere/core';
 export default class Shelf<X> {
   constructor(protected repository: Repository<X>) {}
 
-  open(id: Primary<X>): Promise<X | undefined> { return this.repository.findById(id); }
-  put(input: Create<X>): Promise<X> { return this.repository.create(input); }
+  open(id: Primary<X>): Promise<X | undefined> {
+    return this.repository.findById(id);
+  }
+  put(input: Create<X>): Promise<X> {
+    return this.repository.create(input);
+  }
 }

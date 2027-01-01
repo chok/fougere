@@ -1,7 +1,15 @@
-import type { EntityEntry, HandlerEntry, PresenterFieldMeta, ProviderEntry } from '@fougere/core';
+import type {
+  EntityEntry,
+  HandlerEntry,
+  PresenterFieldMeta,
+  ProviderEntry,
+} from '@fougere/core';
 import type { OperationMeta } from '../operation/OperationMeta.js';
 
-export interface FrondHandler extends Pick<HandlerEntry, 'address' | 'surface' | 'exposed'> {
+export interface FrondHandler extends Pick<
+  HandlerEntry,
+  'address' | 'surface' | 'exposed'
+> {
   ctor?: HandlerEntry['ctor'];
 }
 
@@ -29,7 +37,10 @@ export interface AppLike {
   /** The façade an address serves to one audience — `undefined` when none. */
   facadeFor(address: string, surface?: string): Record<string, Function> | undefined;
   /** Canonical operation table produced by core. */
-  operationsFor(address: string, surface?: string): Map<string, OperationMeta> | undefined;
+  operationsFor(
+    address: string,
+    surface?: string,
+  ): Map<string, OperationMeta> | undefined;
   /** The presenter of an entity — `undefined` when none. */
   presenterFor(entity: string): unknown | undefined;
 }

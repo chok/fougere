@@ -9,7 +9,10 @@ type Import = (id: string) => Promise<Imported>;
 export class ProjectModules {
   private importing?: Promise<Import>;
 
-  constructor(private readonly root: string, private readonly built?: string) {}
+  constructor(
+    private readonly root: string,
+    private readonly built?: string,
+  ) {}
 
   readonly load: ModuleLoader = async (id, options) => {
     const isFile = id.startsWith('.') || id.startsWith('/');
@@ -21,7 +24,9 @@ export class ProjectModules {
   };
 
   private async importBuilt(built: string): Promise<Import> {
-    const { default: table } = await import(pathToFileURL(join(built, BUILD.modules)).href) as { default: Record<string, () => Promise<Imported>> };
+    const { default: table } = (await import(
+      pathToFileURL(join(built, BUILD.modules)).href
+    )) as { default: Record<string, () => Promise<Imported>> };
 
     return (id) => table[id]?.() ?? ProjectFile.loader(id);
   }
@@ -33,7 +38,9 @@ export class ProjectModules {
     return (id) => {
       const url = jiti.esmResolve(id);
 
-      return (/\.[cm]?tsx?$/.test(url) ? jiti.import(id) : import(url)) as Promise<Imported>;
+      return (
+        /\.[cm]?tsx?$/.test(url) ? jiti.import(id) : import(url)
+      ) as Promise<Imported>;
     };
   }
 }

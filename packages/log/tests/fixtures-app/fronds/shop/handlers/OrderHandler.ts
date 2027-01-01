@@ -6,7 +6,12 @@ export default class OrderHandler {
 
   /** Create an order, and say so. */
   async create(id: string): Promise<{ id: string }> {
-    await this.log({ level: 'info', name: 'shop', message: `order ${id} created`, args: [] });
+    await this.log({
+      level: 'info',
+      name: 'shop',
+      message: `order ${id} created`,
+      args: [],
+    });
 
     return { id };
   }

@@ -15,15 +15,30 @@ function projectWith(files: string[]): HostedProject {
 
   return new HostedProject(root);
 }
-const namesOf = (files: string[]) => projectWith(files).entityNames(Conventions.default).sort();
+const namesOf = (files: string[]) =>
+  projectWith(files).entityNames(Conventions.default).sort();
 
 describe('the entities of a project', () => {
   it('are named after their files, those of another project included', () => {
-    expect(namesOf(['fronds/blog/entities/Post.ts', 'fronds/user/entities/User.tsx', 'remotes/mail/entities/Letter.ts'])).toEqual(['Letter', 'Post', 'User']);
+    expect(
+      namesOf([
+        'fronds/blog/entities/Post.ts',
+        'fronds/user/entities/User.tsx',
+        'remotes/mail/entities/Letter.ts',
+      ]),
+    ).toEqual(['Letter', 'Post', 'User']);
   });
 
   it('are nothing else that sits there, and none where nothing does', () => {
-    expect(namesOf(['fronds/blog/entities/Post.ts', 'fronds/blog/entities/notes.md', 'fronds/blog/entities/Post.js.map', 'fronds/README.md', 'fronds/mail/handlers/MailHandler.ts'])).toEqual(['Post']);
+    expect(
+      namesOf([
+        'fronds/blog/entities/Post.ts',
+        'fronds/blog/entities/notes.md',
+        'fronds/blog/entities/Post.js.map',
+        'fronds/README.md',
+        'fronds/mail/handlers/MailHandler.ts',
+      ]),
+    ).toEqual(['Post']);
     expect(namesOf([])).toEqual([]);
   });
 });

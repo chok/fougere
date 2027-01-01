@@ -10,7 +10,11 @@ import Post from '../entities/Post.js';
 export default class PostRepository extends Repository<Post> {
   /** The public index: published only, newest first. */
   published(): Promise<Post[]> {
-    return this.list({ where: { status: 'published' }, orderBy: 'publishedAt', order: 'desc' });
+    return this.list({
+      where: { status: 'published' },
+      orderBy: 'publishedAt',
+      order: 'desc',
+    });
   }
 
   /** The public read: the published post carrying this slug, if there is one. */

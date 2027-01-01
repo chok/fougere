@@ -5,5 +5,7 @@ export default class AccountHandler {
   constructor(private accounts: AccountRepository) {}
 
   /** Take money out, and journal it. */
-  async withdraw(id: string) { return this.accounts.withdraw(id, 100); }
+  async withdraw(id: string) {
+    return this.accounts.withdraw(id, 100);
+  }
 }

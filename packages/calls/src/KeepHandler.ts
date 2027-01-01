@@ -7,6 +7,9 @@ export default class KeepHandler {
 
   /** Keep one line. */
   async record(line: Event<LogLine>): Promise<void> {
-    this.recording.line({ ...line, args: line.args ?? [], at: line.at.getTime() }, runningCall.current());
+    this.recording.line(
+      { ...line, args: line.args ?? [], at: line.at.getTime() },
+      runningCall.current(),
+    );
   }
 }

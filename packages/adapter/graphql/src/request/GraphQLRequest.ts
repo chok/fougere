@@ -22,7 +22,9 @@ export class GraphQLRequest {
   static surfaceIn(path: string, mountPath: string = GRAPHQL_PATH): string | undefined {
     const [bare = ''] = path.split('?');
 
-    return bare.startsWith(mountPath) ? /^\/([^/]+)\/?$/.exec(bare.slice(mountPath.length))?.[1] : undefined;
+    return bare.startsWith(mountPath)
+      ? /^\/([^/]+)\/?$/.exec(bare.slice(mountPath.length))?.[1]
+      : undefined;
   }
 
   get surface(): string | undefined {
@@ -37,9 +39,22 @@ export class GraphQLRequest {
 
   received(state: Record<string, unknown>): GraphQLReceived {
     const { headers } = this.request;
-    if (this.method === 'GET') return { document: async () => this.queriedDocument(), readOnly: true, state, headers };
+    if (this.method === 'GET')
+      return {
+        document: async () => this.queriedDocument(),
+        readOnly: true,
+        state,
+        headers,
+      };
 
-    return { document: async () => (await new BodyReader(BodyLimit.bytes).jsonOf(this.request)) as GraphQLDocument | undefined, state, headers };
+    return {
+      document: async () =>
+        (await new BodyReader(BodyLimit.bytes).jsonOf(this.request)) as
+          | GraphQLDocument
+          | undefined,
+      state,
+      headers,
+    };
   }
 
   private queriedDocument(): GraphQLDocument {
@@ -52,7 +67,9 @@ export class GraphQLRequest {
     };
   }
 
-  private queriedVariables(variables: string | null): Record<string, unknown> | undefined {
+  private queriedVariables(
+    variables: string | null,
+  ): Record<string, unknown> | undefined {
     try {
       return variables ? JSON.parse(variables) : undefined;
     } catch (cause) {

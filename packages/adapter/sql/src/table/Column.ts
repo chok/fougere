@@ -50,7 +50,10 @@ export class Column {
     this.unique = role.unique && !this.primary;
     this.index = role.index && !this.primary && !this.unique;
     const value = new Lifecycle(definition).create?.value;
-    this.default = typeof value === 'object' && value !== null && !(value instanceof Date) ? JSON.stringify(value) : value;
+    this.default =
+      typeof value === 'object' && value !== null && !(value instanceof Date)
+        ? JSON.stringify(value)
+        : value;
     this.bounds = Check.boundsOf(Shapes.withoutNull(definition.shape));
     this.uuid = targets.holdsUuids(definition);
     this.references = targets.referenceOf(definition);
@@ -58,6 +61,9 @@ export class Column {
 
   /** What the engine judges of its values, `undefined` when the shape bounds nothing. */
   check(dialect: Dialect): Expression<SqlBool> | undefined {
-    return this.bounds && new Check(this.name, this.nullable, this.bounds, dialect).expression();
+    return (
+      this.bounds &&
+      new Check(this.name, this.nullable, this.bounds, dialect).expression()
+    );
   }
 }

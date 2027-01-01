@@ -20,17 +20,37 @@ export class Separation {
   /** The app itself listens on 4100 when nothing says otherwise. */
   private static readonly FIRST_PORT = 4101;
 
-  constructor(private readonly app: App, private readonly crossings: FrondCrossings, private readonly frond: string) {}
+  constructor(
+    private readonly app: App,
+    private readonly crossings: FrondCrossings,
+    private readonly frond: string,
+  ) {}
 
   report(): SeparationReport {
-    const operations = this.crossings.operations().filter(({ runs }) => runs > 0)
-      .map(({ operation, runs, crossings }) => ({ operation, runs, calls: crossings.filter((one) => this.isAtBorder(one)).reduce((sum, { calls }) => sum + calls, 0) }));
+    const operations = this.crossings
+      .operations()
+      .filter(({ runs }) => runs > 0)
+      .map(({ operation, runs, crossings }) => ({
+        operation,
+        runs,
+        calls: crossings
+          .filter((one) => this.isAtBorder(one))
+          .reduce((sum, { calls }) => sum + calls, 0),
+      }));
     const costly = operations.filter(({ calls }) => calls > 0);
 
     return {
-      costs: costly.map(({ operation, runs, calls }) => ({ operation, runs, perRun: Math.round((calls / runs) * 10) / 10 })).sort((one, other) => other.perRun - one.perRun),
+      costs: costly
+        .map(({ operation, runs, calls }) => ({
+          operation,
+          runs,
+          perRun: Math.round((calls / runs) * 10) / 10,
+        }))
+        .sort((one, other) => other.perRun - one.perRun),
       free: operations.length - costly.length,
-      obstacles: this.isElsewhere(this.frond) ? [] : [...this.outOfReach(), ...this.unheardEvents()],
+      obstacles: this.isElsewhere(this.frond)
+        ? []
+        : [...this.outOfReach(), ...this.unheardEvents()],
       config: this.config(),
       command: this.isElsewhere(this.frond) ? 'fougere dev' : `fougere dev ${this.frond}`,
     };
@@ -49,16 +69,25 @@ export class Separation {
 
   /** What one side asks for that only the other holds, which no process hands to another. */
   private outOfReach(): string[] {
-    return Splittability.fromApp(this.app).violations()
-      .filter(({ frond, dependsOn }) => (frond === this.frond) !== (dependsOn.frond === this.frond))
+    return Splittability.fromApp(this.app)
+      .violations()
+      .filter(
+        ({ frond, dependsOn }) =>
+          (frond === this.frond) !== (dependsOn.frond === this.frond),
+      )
       .map(({ message }) => message);
   }
 
   /** An event goes from a process to an address, and an app has none. */
   private unheardEvents(): string[] {
-    return TopologyDeclaration.read(this.app).edges
-      .filter(({ from, to, events }) => from === this.frond && events && !this.isElsewhere(to))
-      .map(({ to, events }) => `'${to}' listens to ${events!.join(', ')}, and a process that has no url cannot be reached: '${to}' would hear nothing. Give it a process too.`);
+    return TopologyDeclaration.read(this.app)
+      .edges.filter(
+        ({ from, to, events }) => from === this.frond && events && !this.isElsewhere(to),
+      )
+      .map(
+        ({ to, events }) =>
+          `'${to}' listens to ${events!.join(', ')}, and a process that has no url cannot be reached: '${to}' would hear nothing. Give it a process too.`,
+      );
   }
 
   private config(): string {

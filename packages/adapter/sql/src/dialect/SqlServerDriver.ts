@@ -14,7 +14,11 @@ export class SqlServerDriver extends MssqlDialect {
         try {
           await rollback(connection);
         } catch (error) {
-          if ((error as { number?: number } | null)?.number !== SqlServerDriver.NO_TRANSACTION) throw error;
+          if (
+            (error as { number?: number } | null)?.number !==
+            SqlServerDriver.NO_TRANSACTION
+          )
+            throw error;
         }
       },
     });

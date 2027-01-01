@@ -21,11 +21,15 @@ import { scanProject } from '../src/index.js';
 const blind = join(import.meta.dirname, 'fixtures-scan-blind');
 const blindHeritage = join(import.meta.dirname, 'fixtures-heritage-blind');
 
-describe('le scan dit ce qu\'il n\'a pas pu faire', () => {
-  it('un mot de vocabulary/ enregistré au lieu d\'être décrit est refusé, car il manquerait une fois construit', async () => {
-    const { diagnostics } = await scanProject(join(import.meta.dirname, 'fixtures-term-empty'));
+describe("le scan dit ce qu'il n'a pas pu faire", () => {
+  it("un mot de vocabulary/ enregistré au lieu d'être décrit est refusé, car il manquerait une fois construit", async () => {
+    const { diagnostics } = await scanProject(
+      join(import.meta.dirname, 'fixtures-term-empty'),
+    );
 
-    expect(diagnostics).toMatchObject([{ severity: 'blocking', code: 'term-empty', subject: 'shelfmark' }]);
+    expect(diagnostics).toMatchObject([
+      { severity: 'blocking', code: 'term-empty', subject: 'shelfmark' },
+    ]);
   });
 
   it('un dossier de convention illisible est rapporté, pas confondu avec un dossier vide', async () => {
@@ -44,7 +48,7 @@ describe('le scan dit ce qu\'il n\'a pas pu faire', () => {
     expect((found!.cause as NodeJS.ErrnoException).code).toBe('ENOTDIR');
   });
 
-  it("un dossier absent reste le cas ordinaire, et ne dit rien", async () => {
+  it('un dossier absent reste le cas ordinaire, et ne dit rien', async () => {
     // `fixtures-heritage-blind` n'a ni services/, ni seeds/ —
     // la convention, pas un défaut. Un diagnostic ici serait du bruit, et le bruit
     // est ce qui fait qu'on cesse de lire le boot.
@@ -77,9 +81,16 @@ describe('le scan dit ce qu\'il n\'a pas pu faire', () => {
 
   /** What a scan finds is its own: a word of one project was said of the one scanned beside it. */
   it('keeps two scans running at once apart', async () => {
-    const [worded, plain] = await Promise.all(['fixtures-conventions', 'fixtures-refusals'].map((name) => scanProject(join(import.meta.dirname, name))));
+    const [worded, plain] = await Promise.all(
+      ['fixtures-conventions', 'fixtures-refusals'].map((name) =>
+        scanProject(join(import.meta.dirname, name)),
+      ),
+    );
 
-    expect(worded!.vocabulary?.length).toBe((await scanProject(join(import.meta.dirname, 'fixtures-conventions'))).vocabulary?.length);
+    expect(worded!.vocabulary?.length).toBe(
+      (await scanProject(join(import.meta.dirname, 'fixtures-conventions'))).vocabulary
+        ?.length,
+    );
     expect(plain!.vocabulary).toBeUndefined();
   }, 30_000);
 });

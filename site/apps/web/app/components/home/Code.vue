@@ -14,7 +14,12 @@ async function copy() {
   <div class="block">
     <div v-if="html" v-html="html" />
     <pre v-else>{{ code }}</pre>
-    <button type="button" class="copy" :aria-label="copied ? 'Copied' : 'Copy'" @click="copy">
+    <button
+      type="button"
+      class="copy"
+      :aria-label="copied ? 'Copied' : 'Copy'"
+      @click="copy"
+    >
       <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" class="size-4" />
     </button>
   </div>
@@ -52,7 +57,9 @@ async function copy() {
   background: transparent;
   color: var(--code-dim);
   cursor: pointer;
-  transition: color 0.2s, background 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 
 .copy:hover {

@@ -1,7 +1,20 @@
 /** The form contract — state, validation, submission, error mapping. */
 import { FougereError } from '@fougere/core/contract';
 import { writable, derived, get, type Readable, type Writable } from 'svelte/store';
-import { Choices, EntityForm, facadeOf, Submission, fetcher, type Choice, type SchemaView, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
+import {
+  Choices,
+  EntityForm,
+  facadeOf,
+  Submission,
+  fetcher,
+  type Choice,
+  type SchemaView,
+  type FormErrors,
+  type FormFieldName,
+  type FormRow,
+  type FormValues,
+  type FormOptions,
+} from '@fougere/app/client';
 import { useCommand } from './useFougereData/CommandStore.js';
 
 export type { FormOptions };
@@ -24,7 +37,10 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
       choices.update((current) => ({ ...current, [name]: offer.choices }));
       if (!text) searchable.update((current) => ({ ...current, [name]: offer.more }));
     } catch (refusal) {
-      errors.update((current) => ({ ...current, [name]: FougereError.from(refusal).message }));
+      errors.update((current) => ({
+        ...current,
+        [name]: FougereError.from(refusal).message,
+      }));
     }
   }
 
@@ -43,7 +59,10 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
 
   async function send(): Promise<FormRow<E> | null> {
     if (!validator()) return null;
-    const answer = await command.execute({ params: options.params, input: form.payload(get(values)) });
+    const answer = await command.execute({
+      params: options.params,
+      input: form.payload(get(values)),
+    });
     const refused = form.errorsIn(get(command).error);
     if (refused) errors.set(refused);
     if (answer !== null && !options.initial) values.set(form.opening());
@@ -51,7 +70,10 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     return answer as FormRow<E> | null;
   }
 
-  const valid: Readable<boolean> = derived(errors, ($errors) => Object.keys($errors).length === 0);
+  const valid: Readable<boolean> = derived(
+    errors,
+    ($errors) => Object.keys($errors).length === 0,
+  );
 
   return {
     fields: form.fields,
@@ -70,6 +92,9 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
     validator,
     valid,
     /** `{ loading, error }` of the last submit; `error` is what no field says, a conflict or an app out of reach. */
-    command: derived(command, ($command) => ({ ...$command, error: form.errorBeside($command.error) })),
+    command: derived(command, ($command) => ({
+      ...$command,
+      error: form.errorBeside($command.error),
+    })),
   };
 }

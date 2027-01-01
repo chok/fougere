@@ -65,7 +65,9 @@ function bootstrap(): Container {
   // Domain — deps declare constructor type names for type-based resolution
   container.register('UserRepository', UserRepository, { deps: ['Logger'] });
   container.register('NotificationService', NotificationService, { deps: ['Logger'] });
-  container.register('UserService', UserService, { deps: ['UserRepository', 'NotificationService', 'Logger'] });
+  container.register('UserService', UserService, {
+    deps: ['UserRepository', 'NotificationService', 'Logger'],
+  });
 
   return container;
 }

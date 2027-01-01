@@ -16,27 +16,43 @@ import { configureFougere, useFougereApp } from '../src/server/boot.js';
 class Member extends entity({ id: primary(), name: text() }) {}
 class Visit extends entity({ userId: text() }) {}
 class MemberCollector extends Collect<Member> {
-  async collect(context: InvocationContext) { return context.state.user as Member | undefined; }
+  async collect(context: InvocationContext) {
+    return context.state.user as Member | undefined;
+  }
 }
 class CallerHandler {
-  async who(member?: unknown) { return member ?? null; }
+  async who(member?: unknown) {
+    return member ?? null;
+  }
 }
 /** What an auth package declares a signed-in call carries — `betterAuth()` does the same. */
 const desk = frond('desk', {
-  extensions: [{
-    name: 'members',
-    state: { user: json(Member), session: json(Visit) },
-    up: (app: App) => app.container.registerValue(AUTH, {
-      api: {
-        getSession: async ({ headers }: { headers: Headers }) => ({
-          headers: new Headers({ 'set-cookie': `${headers.get('cookie')}; Max-Age=60` }),
-          response: { user: { id: 'u1', name: 'Ada' }, session: { userId: 'u1' } },
+  extensions: [
+    {
+      name: 'members',
+      state: { user: json(Member), session: json(Visit) },
+      up: (app: App) =>
+        app.container.registerValue(AUTH, {
+          api: {
+            getSession: async ({ headers }: { headers: Headers }) => ({
+              headers: new Headers({
+                'set-cookie': `${headers.get('cookie')}; Max-Age=60`,
+              }),
+              response: { user: { id: 'u1', name: 'Ada' }, session: { userId: 'u1' } },
+            }),
+          },
         }),
-      },
-    }),
-  }],
+    },
+  ],
   collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
-  handlers: [{ ctor: CallerHandler, operations: { who: { params: { member: { type: Member, optional: true } }, output: Member } } }],
+  handlers: [
+    {
+      ctor: CallerHandler,
+      operations: {
+        who: { params: { member: { type: Member, optional: true } }, output: Member },
+      },
+    },
+  ],
 });
 
 let server: Server;
@@ -75,10 +91,20 @@ describe('what the middleware declines', () => {
 });
 
 describe('who the caller is', () => {
-  const who = async () => (await (await fetch(`${base}/_fougere/call`, {
-    method: 'POST',
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'caller.who', params: {} }),
-  })).json() as { result: unknown }).result;
+  const who = async () =>
+    (
+      (await (
+        await fetch(`${base}/_fougere/call`, {
+          method: 'POST',
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'caller.who',
+            params: {},
+          }),
+        })
+      ).json()) as { result: unknown }
+    ).result;
 
   it('is read off the cookie when no middleware of the host said it', async () => {
     before = () => {};
@@ -94,12 +120,16 @@ describe('who the caller is', () => {
   });
 
   it('is what an auth middleware put on the request', async () => {
-    before = (req) => { req.user = { id: 'u1', name: 'Ada' }; };
+    before = (req) => {
+      req.user = { id: 'u1', name: 'Ada' };
+    };
     expect(await who()).toEqual({ id: 'u1', name: 'Ada' });
   });
 
   it('reads `req.fougereState` when the app fills it', async () => {
-    before = (req) => { req.fougereState = { user: { id: 'u2', name: 'Grace' } }; };
+    before = (req) => {
+      req.fougereState = { user: { id: 'u2', name: 'Grace' } };
+    };
     expect(await who()).toEqual({ id: 'u2', name: 'Grace' });
   });
 
@@ -111,8 +141,14 @@ describe('who the caller is', () => {
 
 describe('a body a parser already read', () => {
   it('reaches the envelope as what the parser made of it', async () => {
-    before = (req) => { req.body = { jsonrpc: '2.0', id: 3, method: 'nothing.here', params: {} }; req.resume(); };
-    const response = await fetch(`${base}/_fougere/call`, { method: 'POST', body: 'already read' });
+    before = (req) => {
+      req.body = { jsonrpc: '2.0', id: 3, method: 'nothing.here', params: {} };
+      req.resume();
+    };
+    const response = await fetch(`${base}/_fougere/call`, {
+      method: 'POST',
+      body: 'already read',
+    });
 
     expect(await response.json()).toMatchObject({ jsonrpc: '2.0', id: 3, error: {} });
   });

@@ -7,18 +7,32 @@ import { ShapeTypes } from './ShapeTypes.js';
 export class InputType {
   private readonly types: ShapeTypes;
 
-  constructor(private readonly draft: SchemaDraft, private readonly config: InputConfig) {
+  constructor(
+    private readonly draft: SchemaDraft,
+    private readonly config: InputConfig,
+  ) {
     this.types = new ShapeTypes(draft, 'input');
   }
 
   register(): any | undefined {
     const { name, owner, schema } = this.config;
-    const fields = Object.entries(schema.getFields()).filter(([, field]) => new Boundary(field).in !== 'closed');
+    const fields = Object.entries(schema.getFields()).filter(
+      ([, field]) => new Boundary(field).in !== 'closed',
+    );
     if (fields.length === 0) return undefined;
 
     const patch = schema.getOpts().patch ?? false;
 
-    return this.draft.inputType(name, (t) => Object.fromEntries(fields.map(([key, field]) =>
-      [key, t.field({ type: this.types.ofField(field.shape, key, owner, name), required: !patch && !field.canBeEmpty() })])));
+    return this.draft.inputType(name, (t) =>
+      Object.fromEntries(
+        fields.map(([key, field]) => [
+          key,
+          t.field({
+            type: this.types.ofField(field.shape, key, owner, name),
+            required: !patch && !field.canBeEmpty(),
+          }),
+        ]),
+      ),
+    );
   }
 }

@@ -13,11 +13,15 @@
 import validated from './fixtures-validator/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { dotted, Cases } from '@fougere/schema';
-import { createApp, createLocalRunner, createAppRunner, validationErrorsOf } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  createAppRunner,
+  validationErrorsOf,
+} from '../src/index.js';
 import type { Transport, Storage, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import Product from './fixtures-validator/fronds/shop/entities/Product.js';
-
 
 /**
  * A storage that accepts anything, so a refusal in this file can only come from
@@ -34,7 +38,11 @@ const storageFactory: StorageFactory = () => {
     findAllByKeys: async () => new Map(),
     upsert: async (i: any) => i,
     upsertAll: async (rows: any[]) => rows.length,
-    create: async (input: unknown) => ({ id: 'p-1', slug: 'lampe', ...(input as object) }),
+    create: async (input: unknown) => ({
+      id: 'p-1',
+      slug: 'lampe',
+      ...(input as object),
+    }),
     update: async (_id: unknown, input: unknown) => ({ id: 'p-1', ...(input as object) }),
     updateByKeys: async () => new Map(),
     createAll: async () => [],
@@ -87,7 +95,11 @@ function browserVerdict(input: unknown): Verdict {
   };
 }
 
-async function validator(run: ReturnType<typeof createLocalRunner>, op: string, input: unknown): Promise<Verdict> {
+async function validator(
+  run: ReturnType<typeof createLocalRunner>,
+  op: string,
+  input: unknown,
+): Promise<Verdict> {
   try {
     const out = await run({ address: 'product', op }, { ...Invocation.empty, input });
 
@@ -110,13 +122,25 @@ async function validator(run: ReturnType<typeof createLocalRunner>, op: string, 
  */
 const baseline = { name: 'lampe', price: 10, status: 'draft' };
 const DERIVED = Cases.fromSchema(Product, baseline).all.map((one) => ({
-  name: one.why, op: 'create', input: one.input,
+  name: one.why,
+  op: 'create',
+  input: one.input,
 }));
 
 const CASES: { name: string; op: string; input: unknown }[] = [
   ...DERIVED,
   // Every refusal at once — not a branch, a combination, so nothing derives it.
-  { name: 'every refusal at once', op: 'create', input: { name: 'x', price: 5000, status: 'archived', slug: 'forgé', couleur: 'rouge' } },
+  {
+    name: 'every refusal at once',
+    op: 'create',
+    input: {
+      name: 'x',
+      price: 5000,
+      status: 'archived',
+      slug: 'forgé',
+      couleur: 'rouge',
+    },
+  },
 ];
 
 describe('juge local = juge distant', () => {
@@ -133,7 +157,8 @@ describe('juge local = juge distant', () => {
     const runLocal = createLocalRunner(local);
     const runRemote = createAppRunner(consumer);
 
-    const table: { case: string; local: Verdict; remote: Verdict; browser: Verdict }[] = [];
+    const table: { case: string; local: Verdict; remote: Verdict; browser: Verdict }[] =
+      [];
     for (const c of CASES) {
       table.push({
         case: c.name,
@@ -170,6 +195,8 @@ describe('what a refusal names', () => {
 
     await expect(
       createLocalRunner(app)({ address: 'nowhere', op: 'list' }, Invocation.empty),
-    ).rejects.toThrow(/Nothing here answers at 'nowhere'\. Served here: (?!.*\bnowhere\b)/);
+    ).rejects.toThrow(
+      /Nothing here answers at 'nowhere'\. Served here: (?!.*\bnowhere\b)/,
+    );
   });
 });

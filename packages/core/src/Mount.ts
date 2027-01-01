@@ -7,5 +7,9 @@
 export interface Mount<Application = any> {
   path(app: Application): string;
   /** `state` is what the caller's session says of them; `undefined` leaves the request to the others. */
-  answer(app: Application, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined>;
+  answer(
+    app: Application,
+    request: Request,
+    state: () => Promise<Record<string, unknown>>,
+  ): Promise<Response | undefined>;
 }

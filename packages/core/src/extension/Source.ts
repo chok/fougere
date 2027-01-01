@@ -10,7 +10,8 @@ import type { SourceView } from './SourceView.js';
 /** Whether an entity asks for one, anywhere but on its key. */
 export function declares(schema: SchemaView, constraint: Constraint): boolean {
   const fields = Object.values(schema.getFields());
-  if (constraint === 'relation') return fields.some((field) => new Role(field).relation?.kind === 'one');
+  if (constraint === 'relation')
+    return fields.some((field) => new Role(field).relation?.kind === 'one');
   if (schema.getUnique().length > 0) return true;
 
   return fields.some((field) => new Role(field).unique);
@@ -54,7 +55,11 @@ export interface SourceType<Entry = any> {
 
 class SourceRegistry extends Registry<SourceType> {
   /** `open` is handed what `format` admitted, so the entry is typed by the format alone. */
-  override register<Entry>(name: string, type: SourceType<Entry>, options?: RegisterOptions): void {
+  override register<Entry>(
+    name: string,
+    type: SourceType<Entry>,
+    options?: RegisterOptions,
+  ): void {
     super.register(name, type, options);
   }
 
@@ -68,7 +73,11 @@ class SourceRegistry extends Registry<SourceType> {
     } catch (cause) {
       if (cause instanceof BootError) throw cause;
 
-      return new ConfigEntry(path).refuse('source-unopened', `It could not be opened: ${FougereError.from(cause).message}`, cause);
+      return new ConfigEntry(path).refuse(
+        'source-unopened',
+        `It could not be opened: ${FougereError.from(cause).message}`,
+        cause,
+      );
     }
   }
 
@@ -79,9 +88,13 @@ class SourceRegistry extends Registry<SourceType> {
 
   /** The type an entry names, or the boot stops there. */
   typeOf(entry: { type?: string }, path: string): SourceType {
-    if (entry.type !== undefined) return new ConfigEntry(`${path}.type`).named(this, entry.type);
+    if (entry.type !== undefined)
+      return new ConfigEntry(`${path}.type`).named(this, entry.type);
 
-    return new ConfigEntry(path).refuse('source-type-missing', `It has no \`type\`. This process answers ${this.names.join(', ') || 'none — import an adapter'}.`);
+    return new ConfigEntry(path).refuse(
+      'source-type-missing',
+      `It has no \`type\`. This process answers ${this.names.join(', ') || 'none — import an adapter'}.`,
+    );
   }
 }
 

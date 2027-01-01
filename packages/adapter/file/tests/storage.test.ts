@@ -34,7 +34,7 @@ describe('rows as files', () => {
     await visits.createAll([{ page: '/a' }, { page: '/a' }]);
 
     expect(await readdir(join(path, 'visit'))).toHaveLength(2);
-    expect([...await visits.list()]).toEqual([{ page: '/a' }, { page: '/a' }]);
+    expect([...(await visits.list())]).toEqual([{ page: '/a' }, { page: '/a' }]);
   });
 
   it('writes one file per row, and answers it back', async () => {
@@ -52,11 +52,15 @@ describe('rows as files', () => {
 
   it('survives a second source over the same directory — what memory cannot do', async () => {
     const { path } = open();
-    await createFileSource({ path }).storageFactory(Snapshot as never, 'snapshot')
+    await createFileSource({ path })
+      .storageFactory(Snapshot as never, 'snapshot')
       .create({ id: 's1', label: 'durable', size: 1 });
 
     // A different source, a different factory, a different Storage. The rows are still there.
-    const reopened = createFileSource({ path }).storageFactory(Snapshot as never, 'snapshot');
+    const reopened = createFileSource({ path }).storageFactory(
+      Snapshot as never,
+      'snapshot',
+    );
     expect(await reopened.findById('s1')).toMatchObject({ label: 'durable' });
   });
 
@@ -66,7 +70,12 @@ describe('rows as files', () => {
 
     await rows.create({ id: 'a', label: 'one', size: 1 });
     await rows.create({ id: 'b', label: 'two', size: 2 });
-    expect(await rows.upsertAll([{ id: 'c', label: 'three', size: 3 }, { id: 'a', label: 'ONE', size: 9 }])).toBe(2);
+    expect(
+      await rows.upsertAll([
+        { id: 'c', label: 'three', size: 3 },
+        { id: 'a', label: 'ONE', size: 9 },
+      ]),
+    ).toBe(2);
 
     expect((await rows.list()).length).toBe(3);
     expect(await rows.findBy({ label: 'two' })).toMatchObject({ id: 'b' });
@@ -91,7 +100,9 @@ describe('rows as files', () => {
     expect((again.takenAt as Date).getTime()).toBe((first.takenAt as Date).getTime());
     expect((await rows.findById('s1'))?.takenAt).toBeInstanceOf(Date);
 
-    await expect(rows.create({ id: 's1', label: 'third', size: 3 })).rejects.toThrow(/already exists/);
+    await expect(rows.create({ id: 's1', label: 'third', size: 3 })).rejects.toThrow(
+      /already exists/,
+    );
   });
 
   it('deletes, and says whether there was anything to delete', async () => {
@@ -108,8 +119,9 @@ describe('rows as files', () => {
     const { source } = open();
     const rows = source.storageFactory(Snapshot as never, 'snapshot');
 
-    await expect(rows.create({ id: '../escaped', label: 'x', size: 1 }))
-      .rejects.toThrow(/cannot be used as a file name/);
+    await expect(rows.create({ id: '../escaped', label: 'x', size: 1 })).rejects.toThrow(
+      /cannot be used as a file name/,
+    );
   });
 
   it('reads an entity nothing has written yet as empty, not as a failure', async () => {
@@ -128,7 +140,10 @@ describe('rows as files', () => {
     const { path, source } = open();
     expect(source.transacted).toBeUndefined();
 
-    await source.migrate!({ entities: new Map([['Snapshot', Snapshot]]), inOtherSources: [] });
+    await source.migrate!({
+      entities: new Map([['Snapshot', Snapshot]]),
+      inOtherSources: [],
+    });
     expect(await readdir(path)).toContain('snapshot');
   });
 });

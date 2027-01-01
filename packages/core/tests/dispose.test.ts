@@ -11,16 +11,25 @@ import { describe, it, expect } from 'vitest';
 import type { Container } from '@fougere/container';
 import { createApp } from '../src/index.js';
 
-
 describe('app.dispose', () => {
   it('releases what was handed in, after the container it was handed to', async () => {
     const order: string[] = [];
 
     const app = await createApp({
       fronds,
-      onDispose: async () => { order.push('handed in'); },
+      onDispose: async () => {
+        order.push('handed in');
+      },
     });
-    app.container.register('Pool', class { [Symbol.dispose]() { order.push('container'); } }, { lifetime: 'singleton' });
+    app.container.register(
+      'Pool',
+      class {
+        [Symbol.dispose]() {
+          order.push('container');
+        }
+      },
+      { lifetime: 'singleton' },
+    );
     app.container.resolve('Pool');
     await app.dispose();
 
@@ -31,7 +40,15 @@ describe('app.dispose', () => {
     let closed = false;
     const app = await createApp({ fronds });
     const scope = app.resolve<Container>('frond:billing');
-    scope.register('Pool', class { [Symbol.asyncDispose]() { closed = true; } }, { lifetime: 'singleton' });
+    scope.register(
+      'Pool',
+      class {
+        [Symbol.asyncDispose]() {
+          closed = true;
+        }
+      },
+      { lifetime: 'singleton' },
+    );
     scope.resolve('Pool');
 
     await app.dispose();
@@ -42,7 +59,12 @@ describe('app.dispose', () => {
   it('still resolves through `await using`, which routes to the same release', async () => {
     let released = false;
     {
-      await using app = await createApp({ fronds, onDispose: () => { released = true; } });
+      await using app = await createApp({
+        fronds,
+        onDispose: () => {
+          released = true;
+        },
+      });
       expect(app.fronds).toHaveLength(1);
     }
     expect(released).toBe(true);

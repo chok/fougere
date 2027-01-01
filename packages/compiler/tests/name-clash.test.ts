@@ -24,7 +24,9 @@ const oneFrond = join(import.meta.dirname, 'fixtures-name-clash-provider');
 
 describe('two fronds claiming one name', () => {
   it('refuses to boot instead of letting one shadow the other', async () => {
-    await expect(createApp(await scannedAppOptions(root))).rejects.toThrow(/Facade<ProductHandler>/);
+    await expect(createApp(await scannedAppOptions(root))).rejects.toThrow(
+      /Facade<ProductHandler>/,
+    );
   });
 
   it('names both fronds and what to do about it', async () => {

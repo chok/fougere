@@ -38,8 +38,19 @@ export class SpanDocument {
       }),
       startTimeUnixNano: Otlp.nanoseconds(span.startedAt),
       endTimeUnixNano: ended,
-      ...(span.thrown !== undefined && { events: [{ name: 'exception', timeUnixNano: ended, attributes: Otlp.exception(span.thrown) }] }),
-      status: span.outcome === 'error' ? { code: SpanDocument.STATUS.error, message: SpanDocument.messageOf(span) } : { code: SpanDocument.STATUS.ok },
+      ...(span.thrown !== undefined && {
+        events: [
+          {
+            name: 'exception',
+            timeUnixNano: ended,
+            attributes: Otlp.exception(span.thrown),
+          },
+        ],
+      }),
+      status:
+        span.outcome === 'error'
+          ? { code: SpanDocument.STATUS.error, message: SpanDocument.messageOf(span) }
+          : { code: SpanDocument.STATUS.ok },
     };
   }
 
@@ -50,6 +61,8 @@ export class SpanDocument {
   private static kindOf({ kind, crossing }: FinishedSpan): number {
     if (kind === 'statement' || crossing === 'sent') return SpanDocument.KIND.client;
 
-    return crossing === 'received' ? SpanDocument.KIND.server : SpanDocument.KIND.internal;
+    return crossing === 'received'
+      ? SpanDocument.KIND.server
+      : SpanDocument.KIND.internal;
   }
 }

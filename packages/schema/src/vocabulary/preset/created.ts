@@ -7,5 +7,9 @@ export interface Created {
 
 /** The date a row is created, set by the server. */
 export function created(opts?: Described): Field<Date> & Created {
-  return Field.create(opts, (options) => ({ shape: date().shape, lifecycle: { create: 'now', update: 'forbidden' }, options }));
+  return Field.create(opts, (options) => ({
+    shape: date().shape,
+    lifecycle: { create: 'now', update: 'forbidden' },
+    options,
+  }));
 }

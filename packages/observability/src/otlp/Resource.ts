@@ -6,6 +6,6 @@ export class Resource {
 
   /** Drawn when it is first sent: a Worker refuses to draw one while its module loads. */
   get instance(): string {
-    return this.id ??= crypto.randomUUID();
+    return (this.id ??= crypto.randomUUID());
   }
 }

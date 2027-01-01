@@ -8,7 +8,12 @@
  * caller holds.
  */
 import { describe, it, expect } from 'vitest';
-import { createApp, createLocalRunner, createAppRunner, type Transport } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  createAppRunner,
+  type Transport,
+} from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import fronds, { journal, reader } from './fixtures-received/fronds.js';
 
@@ -22,7 +27,10 @@ describe('a caller receives what its type promises', () => {
   it('hands over a Date when both fronds live in one process', async () => {
     await using app = await createApp({ fronds });
 
-    const out = await createLocalRunner(app)({ address: 'reader', op: 'findStamp' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'reader', op: 'findStamp' },
+      Invocation.empty,
+    );
 
     expect(out).toEqual({ date: true, text: '[object Date]' });
   });
@@ -35,7 +43,10 @@ describe('a caller receives what its type promises', () => {
       remoteTransport: () => remote,
     });
 
-    const out = await createAppRunner(app)({ address: 'reader', op: 'findStamp' }, Invocation.empty);
+    const out = await createAppRunner(app)(
+      { address: 'reader', op: 'findStamp' },
+      Invocation.empty,
+    );
 
     expect(out).toEqual({ date: true, text: '[object Date]' });
   });
@@ -43,7 +54,10 @@ describe('a caller receives what its type promises', () => {
   it('still puts data on the wire — the row leaves encoded, and this side puts it back', async () => {
     await using app = await createApp({ fronds: [journal] });
 
-    const onTheWire = await createLocalRunner(app)({ address: 'entry', op: 'findLast' }, Invocation.empty);
+    const onTheWire = await createLocalRunner(app)(
+      { address: 'entry', op: 'findLast' },
+      Invocation.empty,
+    );
 
     expect((onTheWire as { at: unknown }).at).toBe('1970-01-01T00:00:00.000Z');
   });

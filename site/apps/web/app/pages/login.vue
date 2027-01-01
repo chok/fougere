@@ -22,9 +22,10 @@ async function login() {
     await refresh();
     navigateTo(localePath('/blog/drafts'));
   } catch (e: any) {
-    error.value = e.data?.code === 'INVALID_EMAIL_OR_PASSWORD'
-      ? t('auth.wrongCredentials')
-      : (e.data?.message || t('auth.signInFailed'));
+    error.value =
+      e.data?.code === 'INVALID_EMAIL_OR_PASSWORD'
+        ? t('auth.wrongCredentials')
+        : e.data?.message || t('auth.signInFailed');
   }
 }
 </script>
@@ -32,18 +33,30 @@ async function login() {
 <template>
   <div class="flex items-center justify-center min-h-screen px-4">
     <UCard class="w-full max-w-md">
-      <NuxtLink :to="localePath('/')" class="flex items-center gap-2 text-sm text-muted hover:text-highlighted mb-6">
+      <NuxtLink
+        :to="localePath('/')"
+        class="flex items-center gap-2 text-sm text-muted hover:text-highlighted mb-6"
+      >
         <UIcon name="i-lucide-arrow-left" class="size-4" />
         {{ $t('auth.back') }}
       </NuxtLink>
 
-      <h1 class="text-2xl font-bold text-highlighted mb-6">{{ $t('auth.signInTitle') }}</h1>
+      <h1 class="text-2xl font-bold text-highlighted mb-6">
+        {{ $t('auth.signInTitle') }}
+      </h1>
 
       <UAlert v-if="error" color="error" :title="error" class="mb-4" />
 
       <form class="space-y-4" @submit.prevent="login">
         <UFormField :label="$t('auth.email')">
-          <UInput v-model="email" type="email" placeholder="you@example.com" required class="w-full" autofocus />
+          <UInput
+            v-model="email"
+            type="email"
+            placeholder="you@example.com"
+            required
+            class="w-full"
+            autofocus
+          />
         </UFormField>
 
         <UFormField :label="$t('auth.password')">
@@ -55,7 +68,9 @@ async function login() {
 
       <p class="mt-4 text-sm text-muted text-center">
         {{ $t('auth.noAccount') }}
-        <NuxtLink :to="localePath('/register')" class="text-primary">{{ $t('auth.register') }}</NuxtLink>
+        <NuxtLink :to="localePath('/register')" class="text-primary">{{
+          $t('auth.register')
+        }}</NuxtLink>
       </p>
     </UCard>
   </div>

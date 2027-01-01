@@ -2,7 +2,8 @@
 import Post from '@fronds/blog/entities/Post.js';
 // `fieldsByName` carries what the browser enforces — type, required, bounds — read off
 // the entity. The page lays the form out; it states no rule.
-const { fieldsByName, values, errors, choices, search, submit, loading, error } = useFormFor(Post);
+const { fieldsByName, values, errors, choices, search, submit, loading, error } =
+  useFormFor(Post);
 
 async function onSubmit() {
   if (await submit()) navigateTo('/blog/posts/mine');
@@ -20,8 +21,11 @@ async function onSubmit() {
     <div>
       <h1 class="text-2xl font-bold text-highlighted">New Post</h1>
       <p class="text-sm text-muted mt-1">
-        Posts are created as <UBadge label="draft" variant="subtle" size="sm" /> — publish from
-        <NuxtLink to="/blog/posts/mine" class="underline hover:text-highlighted">My Posts</NuxtLink>.
+        Posts are created as <UBadge label="draft" variant="subtle" size="sm" /> — publish
+        from
+        <NuxtLink to="/blog/posts/mine" class="underline hover:text-highlighted"
+          >My Posts</NuxtLink
+        >.
       </p>
     </div>
 
@@ -29,18 +33,33 @@ async function onSubmit() {
       <form class="space-y-4" novalidate @submit.prevent="onSubmit">
         <UFormField label="Author" :error="errors.authorId">
           <USelectMenu
-            v-model="values.authorId" :items="choices.authorId ?? []" value-key="value" label-key="label"
-            ignore-filter placeholder="Choose an author" class="w-full"
+            v-model="values.authorId"
+            :items="choices.authorId ?? []"
+            value-key="value"
+            label-key="label"
+            ignore-filter
+            placeholder="Choose an author"
+            class="w-full"
             @update:search-term="(text: string) => search('authorId', text)"
           />
         </UFormField>
 
         <UFormField label="Title" :error="errors.title">
-          <UInput v-model="values.title" v-bind="fieldsByName.title?.attrs" placeholder="Post title" autofocus />
+          <UInput
+            v-model="values.title"
+            v-bind="fieldsByName.title?.attrs"
+            placeholder="Post title"
+            autofocus
+          />
         </UFormField>
 
         <UFormField label="Body" :error="errors.body">
-          <UTextarea v-model="values.body" v-bind="fieldsByName.body?.attrs" :rows="8" placeholder="Write your post..." />
+          <UTextarea
+            v-model="values.body"
+            v-bind="fieldsByName.body?.attrs"
+            :rows="8"
+            placeholder="Write your post..."
+          />
         </UFormField>
 
         <p v-if="error" class="text-sm text-error">{{ error.message }}</p>

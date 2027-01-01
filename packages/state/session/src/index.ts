@@ -8,9 +8,7 @@ import StateSession from './StateSession.js';
 export { default as StateSession } from './StateSession.js';
 
 /** `maxAge`, in seconds, is how long a caller may stay away — 30 days when nothing says. */
-const SESSION = Format.object('state/session')
-  .key('maxAge', Format.count)
-  .closed();
+const SESSION = Format.object('state/session').key('maxAge', Format.count).closed();
 
 export type SessionOptions = Accepted<typeof SESSION>;
 
@@ -33,6 +31,8 @@ States.register('session', {
     return session.tokens(names as Names);
   },
   write: async (carrier, written) => {
-    await sessions.get(carrier as object)!.write(written as readonly WrittenName<SessionOptions>[]);
+    await sessions
+      .get(carrier as object)!
+      .write(written as readonly WrittenName<SessionOptions>[]);
   },
 });

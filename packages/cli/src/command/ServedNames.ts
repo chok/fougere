@@ -11,40 +11,57 @@ export class ServedNames {
   private readonly isPartial: boolean;
 
   constructor(app: App) {
-    this.handlers = app.fronds.filter((frond) => !frond.fromExtension).flatMap((frond) => frond.handlers);
+    this.handlers = app.fronds
+      .filter((frond) => !frond.fromExtension)
+      .flatMap((frond) => frond.handlers);
     this.isPartial = Object.keys(app.remotes).length > 0;
   }
 
   /** The address and the operation of `post.create`; refuses a name nothing here could serve. */
   callOf(name: string): FrondCall {
     const [, address, operation] = /^(.+)\.([^.]+)$/.exec(name) ?? [];
-    if (address === undefined || operation === undefined) return this.refuseIncomplete(name);
+    if (address === undefined || operation === undefined)
+      return this.refuseIncomplete(name);
 
     const call = { address: lowerFirst(address), op: operation };
-    if (!this.operationsOf(call.address).includes(call.op)) this.refuseUnknown(name, call);
+    if (!this.operationsOf(call.address).includes(call.op))
+      this.refuseUnknown(name, call);
 
     return call;
   }
 
   private operationsOf(address: string): string[] {
-    return [...new Set(this.handlers.filter((handler) => handler.address === address).flatMap(({ operations }) => [...operations.keys()]))];
+    return [
+      ...new Set(
+        this.handlers
+          .filter((handler) => handler.address === address)
+          .flatMap(({ operations }) => [...operations.keys()]),
+      ),
+    ];
   }
 
   private refuseIncomplete(name: string): never {
     const operations = this.operationsOf(lowerFirst(name));
-    if (operations.length > 0) throw new Error(`Which operation of ${name}? It serves ${operations.join(', ')}.`);
+    if (operations.length > 0)
+      throw new Error(`Which operation of ${name}? It serves ${operations.join(', ')}.`);
 
-    throw new Error(`'${name}' names no operation.${new ClosestName(this.addresses()).question(name) || ' Write post.list.'}`);
+    throw new Error(
+      `'${name}' names no operation.${new ClosestName(this.addresses()).question(name) || ' Write post.list.'}`,
+    );
   }
 
   private refuseUnknown(name: string, { address, op }: FrondCall): void {
     const operations = this.operationsOf(address);
     if (operations.length > 0) {
-      throw new Error(`${address} has no ${op}.${new ClosestName(this.namesAt(address)).question(name) || ` It serves ${operations.join(', ')}.`}`);
+      throw new Error(
+        `${address} has no ${op}.${new ClosestName(this.namesAt(address)).question(name) || ` It serves ${operations.join(', ')}.`}`,
+      );
     }
     if (this.isPartial) return;
 
-    throw new Error(`Nothing serves ${name}.${new ClosestName(this.addresses().flatMap((one) => this.namesAt(one))).question(name) || ' `fougere explain` lists what does.'}`);
+    throw new Error(
+      `Nothing serves ${name}.${new ClosestName(this.addresses().flatMap((one) => this.namesAt(one))).question(name) || ' `fougere explain` lists what does.'}`,
+    );
   }
 
   private addresses(): string[] {

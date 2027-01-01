@@ -13,7 +13,10 @@ import { defineNuxtModule } from 'nuxt/kit';
  */
 
 interface Step {
-  name: string; title: string; concept: string; lede: string;
+  name: string;
+  title: string;
+  concept: string;
+  lede: string;
   todo?: { files: string[]; do: string; doWith?: Record<string, string>; why: string }[];
   try?: { command: string; output: string; notice?: string; log?: string };
   install?: string;
@@ -24,10 +27,13 @@ interface Step {
 
 /** What a reader opens: the project's own files, not the tooling around them. */
 const shown = (path: string) =>
-  path !== 'STEP.json' && !path.endsWith('tsconfig.json') && !path.split('/').some((part) => part.startsWith('.'));
+  path !== 'STEP.json' &&
+  !path.endsWith('tsconfig.json') &&
+  !path.split('/').some((part) => part.startsWith('.'));
 
 /** A manifest as `fougere new` writes it, each `latest` of a Fougere package pinned to the version released with this site. */
-const pinned = (manifest: string, version: string) => manifest.replace(/("@fougere\/[^"]+": )"latest"/g, `$1"${version}"`);
+const pinned = (manifest: string, version: string) =>
+  manifest.replace(/("@fougere\/[^"]+": )"latest"/g, `$1"${version}"`);
 
 async function filesOf(root: string, version: string): Promise<Map<string, string>> {
   const files = new Map<string, string>();
@@ -37,7 +43,10 @@ async function filesOf(root: string, version: string): Promise<Map<string, strin
       if ((await stat(path)).isDirectory()) await walk(path);
       else if (shown(relative(root, path))) {
         const text = await readFile(path, 'utf8');
-        files.set(relative(root, path), name === 'package.json' ? pinned(text, version) : text);
+        files.set(
+          relative(root, path),
+          name === 'package.json' ? pinned(text, version) : text,
+        );
       }
     }
   };
@@ -47,7 +56,10 @@ async function filesOf(root: string, version: string): Promise<Map<string, strin
 }
 
 /** The folders a reader would see empty — every file in them is tooling — written as `fronds/`. */
-async function emptyFoldersOf(root: string, files: Map<string, string>): Promise<string[]> {
+async function emptyFoldersOf(
+  root: string,
+  files: Map<string, string>,
+): Promise<string[]> {
   const folders: string[] = [];
   const walk = async (here: string) => {
     for (const name of await readdir(here)) {
@@ -59,17 +71,23 @@ async function emptyFoldersOf(root: string, files: Map<string, string>): Promise
   };
   await walk(root);
 
-  return folders.filter((folder) => ![...files.keys()].some((file) => file.startsWith(`${folder}/`))).map((folder) => `${folder}/`);
+  return folders
+    .filter((folder) => ![...files.keys()].some((file) => file.startsWith(`${folder}/`)))
+    .map((folder) => `${folder}/`);
 }
 
 /** The lines of `after` absent from `before`, a line that only gained its trailing comma aside. */
 function addedLines(before: string[], after: string[]): Set<number> {
-  const same = (i: number, j: number) => before[i]!.replace(/,$/, '') === after[j]!.replace(/,$/, '');
+  const same = (i: number, j: number) =>
+    before[i]!.replace(/,$/, '') === after[j]!.replace(/,$/, '');
   const table = before.map(() => after.map(() => 0));
-  const at = (i: number, j: number) => (i < before.length && j < after.length ? table[i]![j]! : 0);
+  const at = (i: number, j: number) =>
+    i < before.length && j < after.length ? table[i]![j]! : 0;
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
-      table[i]![j] = same(i, j) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));
+      table[i]![j] = same(i, j)
+        ? at(i + 1, j + 1) + 1
+        : Math.max(at(i + 1, j), at(i, j + 1));
     }
   }
   const added = new Set<number>();
@@ -90,14 +108,26 @@ function addedLines(before: string[], after: string[]): Set<number> {
 }
 
 /** What the project's manifest gained since the step before, as the command that adds it. */
-function installOf(files: Map<string, string>, previous: Map<string, string>): string | undefined {
+function installOf(
+  files: Map<string, string>,
+  previous: Map<string, string>,
+): string | undefined {
   const manifest = (from: Map<string, string>) =>
-    JSON.parse(from.get('package.json') ?? '{}') as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    JSON.parse(from.get('package.json') ?? '{}') as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
   const gained = (kind: 'dependencies' | 'devDependencies') =>
-    Object.keys(manifest(files)[kind] ?? {}).filter((name) => !(name in (manifest(previous)[kind] ?? {})));
+    Object.keys(manifest(files)[kind] ?? {}).filter(
+      (name) => !(name in (manifest(previous)[kind] ?? {})),
+    );
   const commands = [
-    gained('dependencies').length ? `npm install ${gained('dependencies').join(' ')}` : '',
-    gained('devDependencies').length ? `npm install -D ${gained('devDependencies').join(' ')}` : '',
+    gained('dependencies').length
+      ? `npm install ${gained('dependencies').join(' ')}`
+      : '',
+    gained('devDependencies').length
+      ? `npm install -D ${gained('devDependencies').join(' ')}`
+      : '',
   ].filter(Boolean);
 
   return commands.length ? commands.join(' && ') : undefined;
@@ -112,9 +142,18 @@ const rank = (path: string) => {
 
   return at === -1 ? RANK.length : at;
 };
-const byReading = (one: string, other: string) => rank(one) - rank(other) || one.localeCompare(other);
+const byReading = (one: string, other: string) =>
+  rank(one) - rank(other) || one.localeCompare(other);
 
-function pageOf(index: number, slug: string, step: Step, files: Map<string, string>, previous: Map<string, string>, empty: string[], server: string | undefined) {
+function pageOf(
+  index: number,
+  slug: string,
+  step: Step,
+  files: Map<string, string>,
+  previous: Map<string, string>,
+  empty: string[],
+  server: string | undefined,
+) {
   const gone = [...previous.keys()].filter((path) => !files.has(path));
   const stateOf = (path: string) => {
     if (index === 0) return 'new';
@@ -132,9 +171,16 @@ function pageOf(index: number, slug: string, step: Step, files: Map<string, stri
   const install = step.install ?? (index === 0 ? undefined : installOf(files, previous));
   const code = readable.sort(byReading).map((path) => {
     const lines = linesOf(files.get(path)!);
-    const added = index === 0 || !previous.has(path) ? new Set<number>() : addedLines(linesOf(previous.get(path)!), lines);
+    const added =
+      index === 0 || !previous.has(path)
+        ? new Set<number>()
+        : addedLines(linesOf(previous.get(path)!), lines);
 
-    return { path, state: stateOf(path), lines: lines.map((text, at) => ({ text, added: added.has(at) })) };
+    return {
+      path,
+      state: stateOf(path),
+      lines: lines.map((text, at) => ({ text, added: added.has(at) })),
+    };
   });
 
   const data = {
@@ -146,16 +192,35 @@ function pageOf(index: number, slug: string, step: Step, files: Map<string, stri
     lede: step.lede,
     todo: step.todo ?? [],
     heading: step.title,
-    files: [...[...files.keys()].sort(byReading).map((path) => ({ path, state: stateOf(path) })), ...empty.map((path) => ({ path, state: '' }))],
+    files: [
+      ...[...files.keys()]
+        .sort(byReading)
+        .map((path) => ({ path, state: stateOf(path) })),
+      ...empty.map((path) => ({ path, state: '' })),
+    ],
     code,
-    ...(step.try ? { tryIt: { command: step.try.command, said: saidIn(step.try.command), output: step.try.output, ...(step.try.notice ? { notice: step.try.notice } : {}), ...(step.try.log && server ? { log: step.try.log, printedBy: saidIn(server) } : {}) } } : {}),
+    ...(step.try
+      ? {
+          tryIt: {
+            command: step.try.command,
+            said: saidIn(step.try.command),
+            output: step.try.output,
+            ...(step.try.notice ? { notice: step.try.notice } : {}),
+            ...(step.try.log && server
+              ? { log: step.try.log, printedBy: saidIn(server) }
+              : {}),
+          },
+        }
+      : {}),
     ...(install ? { install: saidIn(install) } : {}),
     ...(step.start ? { start: saidIn(step.start) } : {}),
     links: step.links,
     next: step.next,
     slug,
   };
-  const head = Object.entries(data).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+  const head = Object.entries(data).map(
+    ([key, value]) => `${key}: ${JSON.stringify(value)}`,
+  );
 
   return ['---', ...head, '---', ''].join('\n');
 }
@@ -165,15 +230,29 @@ function saidIn(command: string): Record<string, string> {
   const sayLine = (manager: PackageManager, text: string) => {
     const [, line = '', comment = ''] = text.match(/^(.*?)(\s+#.*)?$/) ?? [];
 
-    return line.split(' && ').map((part) => manager.commandFor(part.trim())).join(' && ') + comment;
+    return (
+      line
+        .split(' && ')
+        .map((part) => manager.commandFor(part.trim()))
+        .join(' && ') + comment
+    );
   };
-  const say = (manager: PackageManager) => command.split('\n').map((text) => sayLine(manager, text)).join('\n');
+  const say = (manager: PackageManager) =>
+    command
+      .split('\n')
+      .map((text) => sayLine(manager, text))
+      .join('\n');
 
-  return Object.fromEntries(PackageManager.names.map((name) => [name, say(new PackageManager(name))]));
+  return Object.fromEntries(
+    PackageManager.names.map((name) => [name, say(new PackageManager(name))]),
+  );
 }
 
 /** Every page of the tutorial, by file name, as a reader sees it. */
-export async function tutorialPages(steps: string, version: string): Promise<Map<string, string>> {
+export async function tutorialPages(
+  steps: string,
+  version: string,
+): Promise<Map<string, string>> {
   const names = (await readdir(steps)).filter((name) => !name.startsWith('.')).sort();
   const written = new Map<string, string>();
   let previous = new Map<string, string>();
@@ -181,11 +260,27 @@ export async function tutorialPages(steps: string, version: string): Promise<Map
   for (const [index, name] of names.entries()) {
     const root = join(steps, name);
     const step = JSON.parse(await readFile(join(root, 'STEP.json'), 'utf8')) as Step;
-    const unknown = (step.todo ?? []).flatMap((task) => Object.keys(task.doWith ?? {})).filter((key) => !(PackageManager.names as readonly string[]).includes(key));
-    if (unknown.length) throw new Error(`${name}/STEP.json: doWith names ${unknown.join(', ')}, not a package manager (${PackageManager.names.join(', ')})`);
+    const unknown = (step.todo ?? [])
+      .flatMap((task) => Object.keys(task.doWith ?? {}))
+      .filter((key) => !(PackageManager.names as readonly string[]).includes(key));
+    if (unknown.length)
+      throw new Error(
+        `${name}/STEP.json: doWith names ${unknown.join(', ')}, not a package manager (${PackageManager.names.join(', ')})`,
+      );
     const files = await filesOf(root, version);
     server = step.start ?? server;
-    written.set(`${name}.md`, pageOf(index, name, step, files, previous, await emptyFoldersOf(root, files), server));
+    written.set(
+      `${name}.md`,
+      pageOf(
+        index,
+        name,
+        step,
+        files,
+        previous,
+        await emptyFoldersOf(root, files),
+        server,
+      ),
+    );
     previous = files;
   }
 
@@ -197,7 +292,9 @@ export default defineNuxtModule({
   async setup(_options, nuxt) {
     const repository = join(nuxt.options.rootDir, '..', '..', '..');
     const steps = join(repository, 'demos', 'tutorial', 'steps');
-    const { version } = JSON.parse(await readFile(join(repository, 'packages', 'cli', 'package.json'), 'utf8')) as { version: string };
+    const { version } = JSON.parse(
+      await readFile(join(repository, 'packages', 'cli', 'package.json'), 'utf8'),
+    ) as { version: string };
     const pages = join(nuxt.options.rootDir, 'content', 'tutorial');
 
     const project = async () => {

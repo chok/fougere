@@ -19,7 +19,13 @@ export class EventModule extends Module {
     const { fronds, container, entityByName, findings, options, remotes } = assembly;
 
     this.emissions = new Emissions({
-      fronds, container, shapes: entityByName, log: new Logger('boot:app'), findings, carrier: options.onEmit, remote: remotes?.router,
+      fronds,
+      container,
+      shapes: entityByName,
+      log: new Logger('boot:app'),
+      findings,
+      carrier: options.onEmit,
+      remote: remotes?.router,
     });
   }
 
@@ -27,7 +33,10 @@ export class EventModule extends Module {
     const { fronds, operationModel, membership } = this.assembly;
 
     for (const handler of fronds.flatMap((frond) => frond.handlers)) {
-      this.emissions.note(operationModel.forHandler(handler), Key.facade(handler.address, handler.surface));
+      this.emissions.note(
+        operationModel.forHandler(handler),
+        Key.facade(handler.address, handler.surface),
+      );
     }
     this.emissions.register((facade) => membership.facadeFor(Key.address(facade)));
     this.markLineCarriers();
@@ -42,7 +51,9 @@ export class EventModule extends Module {
     if (!this.emissions.listensTo().includes(LOG_LINE)) return;
     const emit = this.assembly.container.resolve<Emit<LogLine>>(Key.emit(LogLine.name));
 
-    this.stopAnnouncingLines = this.assembly.lineBuffer.to(({ at, ...line }) => void emit({ ...line, at: new Date(at) }));
+    this.stopAnnouncingLines = this.assembly.lineBuffer.to(
+      ({ at, ...line }) => void emit({ ...line, at: new Date(at) }),
+    );
   }
 
   override release(): void {

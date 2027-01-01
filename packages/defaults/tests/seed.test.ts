@@ -21,28 +21,39 @@ class Post extends entity({
 class PostHandler extends Crud<Post> {}
 
 const dirs: string[] = [];
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 describe('a seed', () => {
   it('writes its rows by the storage — a readOnly field and a reference by a stated id', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'seed-'));
     dirs.push(dir);
-    const storage = storageFrom({ main: { source: createSqliteSource({ path: join(dir, 'app.db') }) } });
+    const storage = storageFrom({
+      main: { source: createSqliteSource({ path: join(dir, 'app.db') }) },
+    });
 
     await using app = await createApp({
       ...layerOf(storage),
       extensions: [migrating(storage.migrate)],
-      fronds: [frond('blog', {
-        entities: [Author, Post],
-        handlers: [crud(PostHandler, Post)],
-        seeds: [
-          { entityName: 'post', data: [{ title: 'Hello', authorId: 'alice', status: 'published' }] },
-          { entityName: 'author', data: [{ id: 'alice', name: 'Alice' }] },
-        ],
-      })],
+      fronds: [
+        frond('blog', {
+          entities: [Author, Post],
+          handlers: [crud(PostHandler, Post)],
+          seeds: [
+            {
+              entityName: 'post',
+              data: [{ title: 'Hello', authorId: 'alice', status: 'published' }],
+            },
+            { entityName: 'author', data: [{ id: 'alice', name: 'Alice' }] },
+          ],
+        }),
+      ],
     } as never);
 
     const posts = Page.from(await app.storageFor('post')!.list()).items;
-    expect(posts).toMatchObject([{ title: 'Hello', authorId: 'alice', status: 'published' }]);
+    expect(posts).toMatchObject([
+      { title: 'Hello', authorId: 'alice', status: 'published' },
+    ]);
   });
 });

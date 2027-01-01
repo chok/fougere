@@ -13,7 +13,9 @@ export class ResultPage<Row> {
   readonly endCursor?: string;
 
   constructor(answer: unknown) {
-    const { items, total, hasMore, endCursor } = (Array.isArray(answer) ? { items: answer } : answer ?? {}) as Envelope<Row>;
+    const { items, total, hasMore, endCursor } = (
+      Array.isArray(answer) ? { items: answer } : (answer ?? {})
+    ) as Envelope<Row>;
     this.items = Array.isArray(items) ? items : [];
     this.total = total;
     this.hasMore = hasMore;

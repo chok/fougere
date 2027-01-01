@@ -25,7 +25,10 @@ export class Role {
     )
     .closed();
 
-  static refusals(value: unknown, declaration: Record<string, unknown> = {}): ValidationError[] {
+  static refusals(
+    value: unknown,
+    declaration: Record<string, unknown> = {},
+  ): ValidationError[] {
     const { lifecycle } = declaration;
     const role = new Role({ role: isObject(value) ? value : undefined });
     const errors: ValidationError[] = [];
@@ -49,8 +52,16 @@ export class Role {
         message: 'many() has no column of its own, so it cannot be unique or indexed',
       });
 
-    if (role.relation?.kind === 'many' && isObject(lifecycle) && isObject(lifecycle.create) && 'value' in lifecycle.create)
-      errors.push({ path: ['lifecycle', 'create'], message: 'many() has no column of its own, so it takes no default' });
+    if (
+      role.relation?.kind === 'many' &&
+      isObject(lifecycle) &&
+      isObject(lifecycle.create) &&
+      'value' in lifecycle.create
+    )
+      errors.push({
+        path: ['lifecycle', 'create'],
+        message: 'many() has no column of its own, so it takes no default',
+      });
 
     return errors;
   }
@@ -60,7 +71,11 @@ export class Role {
   readonly index: boolean;
   readonly relation: RoleRules['relation'];
 
-  constructor({ role: { primary = false, unique = false, index = false, relation } = {} }: { role?: RoleRules }) {
+  constructor({
+    role: { primary = false, unique = false, index = false, relation } = {},
+  }: {
+    role?: RoleRules;
+  }) {
     this.primary = primary;
     this.unique = unique;
     this.index = index;

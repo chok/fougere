@@ -15,7 +15,9 @@ export default class BookHandler extends Crud<Book> {
     private loans: LoanRepository,
     private lent: Emit<BookLent>,
     private mayLend: Emit<CanLend, Verdict>,
-  ) { super(books); }
+  ) {
+    super(books);
+  }
 
   /** Hands a book to the reader who calls. */
   async lend(id: Primary<Book>, reader: Reader): Promise<Book> {

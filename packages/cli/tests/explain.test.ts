@@ -30,7 +30,10 @@ describe('explain', () => {
   });
 
   it('names what an operation answers when that is no row', async () => {
-    const result = await explain().execute({ operation: 'Post.readingTime', root: fixture });
+    const result = await explain().execute({
+      operation: 'Post.readingTime',
+      root: fixture,
+    });
 
     expect(result.output).toEqual({ type: 'string', cardinality: null });
   });
@@ -50,8 +53,19 @@ describe('explain', () => {
       reach: { fronds: [], hops: 0 },
     });
     expect(Object.keys(parsed)).toEqual([
-      'operation', 'handler', 'kind', 'description', 'input', 'output',
-      'parameters', 'collectors', 'semantics', 'exposure', 'frond', 'placement', 'remote',
+      'operation',
+      'handler',
+      'kind',
+      'description',
+      'input',
+      'output',
+      'parameters',
+      'collectors',
+      'semantics',
+      'exposure',
+      'frond',
+      'placement',
+      'remote',
       'reach',
     ]);
     expect(parsed.semantics).toEqual({
@@ -73,18 +87,21 @@ describe('explain', () => {
       kind: 'command',
       answers: { rest: 'POST /api/blog/posts/publish' },
     });
-    expect(ExplainCommand.describeListing(listing)).toMatch(/post\.publish\s+command\s+POST \/api\/blog\/posts\/publish/);
+    expect(ExplainCommand.describeListing(listing)).toMatch(
+      /post\.publish\s+command\s+POST \/api\/blog\/posts\/publish/,
+    );
   });
 
   it('refuses an unknown operation with deterministic available names', async () => {
-    await expect(explain().execute({ operation: 'Post.missing', root: fixture }))
-      .rejects.toThrow(
-        "Unknown operation 'Post.missing'. `fougere explain` lists them.",
-      );
+    await expect(
+      explain().execute({ operation: 'Post.missing', root: fixture }),
+    ).rejects.toThrow("Unknown operation 'Post.missing'. `fougere explain` lists them.");
   });
 
   it('names the one a typing mistake was meant to be', async () => {
-    await expect(explain().execute({ operation: 'post.publsh', root: fixture })).rejects.toThrow("Did you mean 'post.publish'?");
+    await expect(
+      explain().execute({ operation: 'post.publsh', root: fixture }),
+    ).rejects.toThrow("Did you mean 'post.publish'?");
   });
 
   it('shows the input and collector bindings from the resolved plan', async () => {
@@ -92,11 +109,19 @@ describe('explain', () => {
 
     expect(result.parameters).toEqual([
       {
-        name: 'input', type: 'Post', optional: false, nullable: false, undefinable: false,
+        name: 'input',
+        type: 'Post',
+        optional: false,
+        nullable: false,
+        undefinable: false,
         binding: { kind: 'input' },
       },
       {
-        name: 'user', type: 'User', optional: true, nullable: false, undefinable: true,
+        name: 'user',
+        type: 'User',
+        optional: true,
+        nullable: false,
+        undefinable: true,
         binding: { kind: 'collector', typeName: 'user' },
       },
     ]);
@@ -108,13 +133,20 @@ describe('explain', () => {
   it('reads an operation whose neighbour of a longer name does not resolve', async () => {
     const root = await mkdtemp(join(tmpdir(), 'fougere-explain-'));
     await mkdir(join(root, 'fronds/shop/handlers'), { recursive: true });
-    await writeFile(join(root, 'fronds/shop/handlers/CartHandler.ts'), `export default class CartHandler {
+    await writeFile(
+      join(root, 'fronds/shop/handlers/CartHandler.ts'),
+      `export default class CartHandler {
   async cut(): Promise<string> { return 'one'; }
   async cutAll(basket: Nowhere): Promise<string> { return 'all'; }
 }
-`);
+`,
+    );
 
-    await expect(explain().execute({ operation: 'Cart.cut', root })).resolves.toMatchObject({ handler: { method: 'cut' } });
-    await expect(explain().execute({ operation: 'Cart.cutAll', root })).rejects.toThrow('parameter-binding-unknown');
+    await expect(
+      explain().execute({ operation: 'Cart.cut', root }),
+    ).resolves.toMatchObject({ handler: { method: 'cut' } });
+    await expect(explain().execute({ operation: 'Cart.cutAll', root })).rejects.toThrow(
+      'parameter-binding-unknown',
+    );
   });
 });

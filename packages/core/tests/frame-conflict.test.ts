@@ -18,32 +18,44 @@ class Doc extends entity({
   payload: json(),
 }) {}
 
-
 function storageReturning(current: Record<string, unknown>) {
   const updates: { id: string; patch: Record<string, unknown> }[] = [];
 
   return {
     updates,
-    async create(input: Record<string, unknown>) { return input; },
+    async create(input: Record<string, unknown>) {
+      return input;
+    },
     async update(id: string, patch: Record<string, unknown>) {
       updates.push({ id, patch });
 
       return { ...current, ...patch };
     },
-    async delete() { return true; },
-    async findById() { return current; },
-    async findByKeys() { return new Map(); },
+    async delete() {
+      return true;
+    },
+    async findById() {
+      return current;
+    },
+    async findByKeys() {
+      return new Map();
+    },
   };
 }
 
-async function updateThenUnwind(stored: Record<string, unknown>, wrote: Record<string, unknown>) {
+async function updateThenUnwind(
+  stored: Record<string, unknown>,
+  wrote: Record<string, unknown>,
+) {
   const journal = new UndoJournal();
   const storage = storageReturning(stored);
   const recorded = new StorageRecorder('Doc', Doc, journal).record(storage);
 
-  await (recorded as unknown as {
-    update(id: string, patch: Record<string, unknown>): Promise<unknown>;
-  }).update('1', wrote);
+  await (
+    recorded as unknown as {
+      update(id: string, patch: Record<string, unknown>): Promise<unknown>;
+    }
+  ).update('1', wrote);
 
   expect(journal.entries).toHaveLength(1);
 
@@ -62,7 +74,11 @@ describe('a compensated update, replayed', () => {
 
   it('treats a Date and its clone as the same instant', async () => {
     const wrote = { payload: { at: new Date('2026-08-24T10:00:00Z') } };
-    const stored = { id: '1', title: 'x', payload: { at: new Date('2026-08-24T10:00:00Z') } };
+    const stored = {
+      id: '1',
+      title: 'x',
+      payload: { at: new Date('2026-08-24T10:00:00Z') },
+    };
 
     const { journal } = await updateThenUnwind(stored, wrote);
 
@@ -75,8 +91,9 @@ describe('a compensated update, replayed', () => {
 
     const { journal } = await updateThenUnwind(stored, wrote);
 
-    await expect(journal.entries[0]!.run())
-      .rejects.toThrow(/was changed by someone else since the Transaction wrote it \(payload\)/);
+    await expect(journal.entries[0]!.run()).rejects.toThrow(
+      /was changed by someone else since the Transaction wrote it \(payload\)/,
+    );
   });
 
   /**
@@ -90,14 +107,18 @@ describe('a compensated update, replayed', () => {
     let row: Record<string, unknown> = { id: '1', title: 'x', payload: { a: 0 } };
     let reads = 0;
     const storage = {
-      async create(input: Record<string, unknown>) { return input; },
+      async create(input: Record<string, unknown>) {
+        return input;
+      },
       async update(_id: string, patch: Record<string, unknown>) {
         updates.push(patch);
         row = { ...row, ...patch };
 
         return row;
       },
-      async delete() { return true; },
+      async delete() {
+        return true;
+      },
       async findById() {
         reads += 1;
         const answer = { ...row };
@@ -106,9 +127,13 @@ describe('a compensated update, replayed', () => {
 
         return answer;
       },
-      async findByKeys() { return new Map(); },
+      async findByKeys() {
+        return new Map();
+      },
     };
-    const recorded = new StorageRecorder('Doc', Doc, journal).record(storage) as unknown as {
+    const recorded = new StorageRecorder('Doc', Doc, journal).record(
+      storage,
+    ) as unknown as {
       update(id: string, patch: Record<string, unknown>): Promise<unknown>;
     };
 

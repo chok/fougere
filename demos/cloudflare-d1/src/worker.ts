@@ -40,11 +40,16 @@ async function open() {
     vocabulary: statement.vocabulary,
     protocols: config.protocols,
     storageFactory: storage.storageFactory,
-    extensions: [observability({
-      // A Worker with no compatibility flag has no `process.env`, so the variable is handed over.
-      // What is measured waits for a timer an isolate never reaches: `ctx.waitUntil` below sends it.
-      environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'https://fougere-telemetry.maxime-picaud-240.workers.dev' },
-    })],
+    extensions: [
+      observability({
+        // A Worker with no compatibility flag has no `process.env`, so the variable is handed over.
+        // What is measured waits for a timer an isolate never reaches: `ctx.waitUntil` below sends it.
+        environment: {
+          OTEL_EXPORTER_OTLP_ENDPOINT:
+            'https://fougere-telemetry.maxime-picaud-240.workers.dev',
+        },
+      }),
+    ],
   });
 
   // Said out loud: this demo has no root key, so the envelope facade takes the `state` a
@@ -59,7 +64,9 @@ async function open() {
   // contract a peer calls, not a surface a browser walks, and the two must not drift.
   // `hono.fetch` may answer synchronously; the awaited form is what makes one signature.
   return async (request: Request): Promise<Response> =>
-    new URL(request.url).pathname === '/_fougere/call' ? envelope(request) : hono.fetch(request);
+    new URL(request.url).pathname === '/_fougere/call'
+      ? envelope(request)
+      : hono.fetch(request);
 }
 
 /**
@@ -72,7 +79,11 @@ async function open() {
 const facade = await open();
 
 export default {
-  async fetch(request: Request, _env: Env, ctx: { waitUntil(work: Promise<unknown>): void }): Promise<Response> {
+  async fetch(
+    request: Request,
+    _env: Env,
+    ctx: { waitUntil(work: Promise<unknown>): void },
+  ): Promise<Response> {
     const answer = await facade(request);
     // The isolate is frozen the moment this returns, so an exporter's timer never fires
     // and the window it held is lost. `waitUntil` is the platform saying "this work
@@ -87,7 +98,10 @@ export default {
 function landing(app: App): string {
   const rows = generateRoutes(app as never)
     .filter((route) => route.operationName === 'list')
-    .map((route) => `<li><code>${route.address}</code> · <a href="${route.path}">${route.path}</a></li>`);
+    .map(
+      (route) =>
+        `<li><code>${route.address}</code> · <a href="${route.path}">${route.path}</a></li>`,
+    );
 
   return `<!doctype html><meta charset=utf-8><title>Fougere on Workers</title>
 <style>body{font:16px/1.6 ui-sans-serif,system-ui;max-width:44rem;margin:4rem auto;padding:0 1.5rem}

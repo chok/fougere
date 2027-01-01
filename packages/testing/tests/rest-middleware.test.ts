@@ -4,7 +4,14 @@
  * same op through JSON-RPC never meets it.
  */
 import { describe, expect, it } from 'vitest';
-import { openApiOf, Rest, type ResponseResult, type RestRequest, type RestResponse, tableOf } from '@fougere/adapter-rest';
+import {
+  openApiOf,
+  Rest,
+  type ResponseResult,
+  type RestRequest,
+  type RestResponse,
+  tableOf,
+} from '@fougere/adapter-rest';
 import { configureFougere, useFougereApp } from '@fougere/app';
 import { answered, called } from './web.js';
 import { createApp, frond, PayloadTooLargeError } from '@fougere/core';
@@ -12,8 +19,12 @@ import { entity, primary, text } from '@fougere/schema';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 class NoteHandler {
-  find(id: string): Note { return { id, title: 'kept' } as Note; }
-  write(title: string): Note { return { id: 'n1', title } as Note; }
+  find(id: string): Note {
+    return { id, title: 'kept' } as Note;
+  }
+  write(title: string): Note {
+    return { id: 'n1', title } as Note;
+  }
 }
 
 class Powered implements Partial<Rest> {
@@ -38,9 +49,18 @@ class UploadLimit implements Partial<Rest> {
 
 /** One handler's ops, by name: an old id is moved, every other op goes straight through. */
 class NoteRest extends Rest<NoteHandler> {
-  constructor(inner: Rest<NoteHandler>) { super(inner); }
-  async find(request: RestRequest): Promise<ResponseResult | RestResponse<301, { location: string }>> {
-    if (request.params.id === 'old') return { status: 301, headers: { location: '/api/desk/notes/n1/find' }, data: null };
+  constructor(inner: Rest<NoteHandler>) {
+    super(inner);
+  }
+  async find(
+    request: RestRequest,
+  ): Promise<ResponseResult | RestResponse<301, { location: string }>> {
+    if (request.params.id === 'old')
+      return {
+        status: 301,
+        headers: { location: '/api/desk/notes/n1/find' },
+        data: null,
+      };
 
     return this.inner!.answer(request);
   }
@@ -49,27 +69,42 @@ class NoteRest extends Rest<NoteHandler> {
 configureFougere({
   migrates: true,
   config: { protocols: { rest: {} } },
-  fronds: [frond('desk', {
-    entities: [Note],
-    handlers: [{ ctor: NoteHandler, operations: {
-      find: { params: { id: [Note, 'id'] }, output: Note },
-      write: { params: { title: [Note, 'title'] }, output: Note },
-    } }],
-    // Stated by hand, as a `fronds.ts` with no scan writes it: what the scan would read off `find`.
-    providers: [
-      { ctor: Powered, deps: ['Rest'], implements: ['Rest'] },
-      { ctor: UploadLimit, deps: ['Rest'], implements: ['Rest'] },
-      { ctor: NoteRest, deps: ['Rest<NoteHandler>'], implements: ['Rest<NoteHandler>'], answers: { find: [{ status: 301, headers: ['location'] }] } },
-    ],
-    ports: { Rest: ['Powered', 'UploadLimit'] },
-  })],
+  fronds: [
+    frond('desk', {
+      entities: [Note],
+      handlers: [
+        {
+          ctor: NoteHandler,
+          operations: {
+            find: { params: { id: [Note, 'id'] }, output: Note },
+            write: { params: { title: [Note, 'title'] }, output: Note },
+          },
+        },
+      ],
+      // Stated by hand, as a `fronds.ts` with no scan writes it: what the scan would read off `find`.
+      providers: [
+        { ctor: Powered, deps: ['Rest'], implements: ['Rest'] },
+        { ctor: UploadLimit, deps: ['Rest'], implements: ['Rest'] },
+        {
+          ctor: NoteRest,
+          deps: ['Rest<NoteHandler>'],
+          implements: ['Rest<NoteHandler>'],
+          answers: { find: [{ status: 301, headers: ['location'] }] },
+        },
+      ],
+      ports: { Rest: ['Powered', 'UploadLimit'] },
+    }),
+  ],
 });
 const app = await useFougereApp();
 
 describe('a REST middleware', () => {
   it('decorates the answer, a refusal included', async () => {
     const found = await answered(app, 'GET', '/api/desk/notes/n1/find');
-    const refused = await answered(app, 'POST', '/api/desk/notes/write/x', { headers: { 'content-length': '5000' }, body: { title: 'x' } });
+    const refused = await answered(app, 'POST', '/api/desk/notes/write/x', {
+      headers: { 'content-length': '5000' },
+      body: { title: 'x' },
+    });
 
     expect(found).toMatchObject({ status: 200, headers: { 'x-frond': 'desk' } });
     expect(refused).toMatchObject({ status: 413, headers: { 'x-frond': 'desk' } });
@@ -77,10 +112,24 @@ describe('a REST middleware', () => {
 
   it('refuses on the headers before the body is read', async () => {
     let read = false;
-    const stream = new ReadableStream<Uint8Array>({ pull(controller) { read = true; controller.close(); } }, { highWaterMark: 0 });
-    const answer = await answered(app, 'POST', '/api/desk/notes/write/x', { headers: { 'content-length': '5000' }, stream });
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          read = true;
+          controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const answer = await answered(app, 'POST', '/api/desk/notes/write/x', {
+      headers: { 'content-length': '5000' },
+      stream,
+    });
 
-    expect(answer).toMatchObject({ status: 413, body: { code: 'PAYLOAD_TOO_LARGE', message: 'Notes stop at 1000 bytes.' } });
+    expect(answer).toMatchObject({
+      status: 413,
+      body: { code: 'PAYLOAD_TOO_LARGE', message: 'Notes stop at 1000 bytes.' },
+    });
     expect(read).toBe(false);
   });
 
@@ -90,30 +139,49 @@ describe('a REST middleware', () => {
     expect(answer).toMatchObject({ result: { title: 'x' } });
   });
 
-  it('stands around one handler\'s op by name, and may answer in its place', async () => {
+  it("stands around one handler's op by name, and may answer in its place", async () => {
     const moved = await answered(app, 'GET', '/api/desk/notes/old/find');
     const written = await answered(app, 'POST', '/api/desk/notes/write/x');
 
-    expect(moved).toMatchObject({ status: 301, headers: { location: '/api/desk/notes/n1/find', 'x-frond': 'desk' } });
+    expect(moved).toMatchObject({
+      status: 301,
+      headers: { location: '/api/desk/notes/n1/find', 'x-frond': 'desk' },
+    });
     expect(written).toMatchObject({ status: 201, body: { title: 'x' } });
   });
 
   it('refuses the boot for a method naming no operation of its handler', async () => {
     class Misspelt extends Rest<NoteHandler> {
-      constructor(inner: Rest<NoteHandler>) { super(inner); }
-      async fnid(request: RestRequest): Promise<ResponseResult> { return this.inner!.answer(request); }
+      constructor(inner: Rest<NoteHandler>) {
+        super(inner);
+      }
+      async fnid(request: RestRequest): Promise<ResponseResult> {
+        return this.inner!.answer(request);
+      }
     }
     const desk = frond('desk', {
       entities: [Note],
-      handlers: [{ ctor: NoteHandler, operations: { find: { params: { id: [Note, 'id'] }, output: Note } } }],
-      providers: [{ ctor: Misspelt, deps: ['Rest<NoteHandler>'], implements: ['Rest<NoteHandler>'] }],
+      handlers: [
+        {
+          ctor: NoteHandler,
+          operations: { find: { params: { id: [Note, 'id'] }, output: Note } },
+        },
+      ],
+      providers: [
+        {
+          ctor: Misspelt,
+          deps: ['Rest<NoteHandler>'],
+          implements: ['Rest<NoteHandler>'],
+        },
+      ],
     });
 
-    await expect(createApp({ fronds: [desk], migrates: true } as never))
-      .rejects.toThrow(/Misspelt\.fnid names no operation of NoteHandler, which serves find/);
+    await expect(createApp({ fronds: [desk], migrates: true } as never)).rejects.toThrow(
+      /Misspelt\.fnid names no operation of NoteHandler, which serves find/,
+    );
   });
 
-  it('publishes what it may answer in an op\'s place on that op\'s route, stated by hand', () => {
+  it("publishes what it may answer in an op's place on that op's route, stated by hand", () => {
     const find = tableOf(app).find((row) => row.route.operationName === 'find')!.route;
     const write = tableOf(app).find((row) => row.route.operationName === 'write')!.route;
 
@@ -122,8 +190,12 @@ describe('a REST middleware', () => {
   });
 
   it('is what the OpenAPI document says the op may answer besides its own', () => {
-    const find = openApiOf(app).paths['/api/desk/notes/{id}/find']!.get as { responses: Record<string, unknown> };
+    const find = openApiOf(app).paths['/api/desk/notes/{id}/find']!.get as {
+      responses: Record<string, unknown>;
+    };
 
-    expect(find.responses['301']).toMatchObject({ headers: { location: { schema: { type: 'string' } } } });
+    expect(find.responses['301']).toMatchObject({
+      headers: { location: { schema: { type: 'string' } } },
+    });
   });
 });

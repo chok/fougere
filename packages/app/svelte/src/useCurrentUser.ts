@@ -1,6 +1,12 @@
 /** The session. */
 import { writable, derived, get, type Readable } from 'svelte/store';
-import { AppClient, CurrentSession, fetcher, mountedReads, type SessionView } from '@fougere/app/client';
+import {
+  AppClient,
+  CurrentSession,
+  fetcher,
+  mountedReads,
+  type SessionView,
+} from '@fougere/app/client';
 
 const session = writable<SessionView>({ user: null });
 let fetched = false;

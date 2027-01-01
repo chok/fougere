@@ -7,7 +7,11 @@ export interface Peer {
   /** Release a row over there: its rows go first, then the row, on its side of the wire. */
   release(entity: string, key: unknown, visited: readonly string[]): Promise<void>;
   /** Refuse, as a release would over there, answered with the targets leaving from then on. */
-  refuses(entity: string, key: unknown, visited: readonly string[]): Promise<readonly string[]>;
+  refuses(
+    entity: string,
+    key: unknown,
+    visited: readonly string[],
+  ): Promise<readonly string[]>;
   /** The release of these targets is over: tell it over there. */
   forget(targets: readonly string[]): Promise<void>;
 }

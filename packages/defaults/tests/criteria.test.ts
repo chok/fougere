@@ -6,7 +6,12 @@ import { createMemorySource } from '@fougere/adapter-memory';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
-class Item extends entity({ id: primary(text()), name: optional(text()), size: optional(number()), at: optional(date()) }) {}
+class Item extends entity({
+  id: primary(text()),
+  name: optional(text()),
+  size: optional(number()),
+  at: optional(date()),
+}) {}
 
 const first = new Date('2026-01-01T00:00:00Z');
 const rows = [
@@ -32,13 +37,20 @@ const where: [string, Record<string, unknown>, string[]][] = [
 
 const ids = (found: { id: string }[]) => found.map((row) => row.id).sort();
 
-describe.each([['memory', createMemorySource], ['sqlite', () => createSqliteSource({ path: ':memory:' })]] as const)('%s', (_kind, source) => {
+describe.each([
+  ['memory', createMemorySource],
+  ['sqlite', () => createSqliteSource({ path: ':memory:' })],
+] as const)('%s', (_kind, source) => {
   let app: App;
   const items = () => app.storageFor<Item & { id: string }>('item')!;
 
   beforeAll(async () => {
     const storage = storageFrom({ main: { source: source() } });
-    app = await createApp({ ...layerOf(storage), extensions: [migrating(storage.migrate)], fronds: [frond('shop', { entities: [Item] })] });
+    app = await createApp({
+      ...layerOf(storage),
+      extensions: [migrating(storage.migrate)],
+      fronds: [frond('shop', { entities: [Item] })],
+    });
     for (const row of rows) await items().create(row as never);
   });
   afterAll(() => app.dispose());
@@ -74,7 +86,11 @@ describe.each([['memory', createMemorySource], ['sqlite', () => createSqliteSour
   });
 
   it('refuses what it could not answer alike', async () => {
-    await expect(items().list({ after: '2', orderBy: 'size' })).rejects.toThrow(/`after` pages by the key/);
-    await expect(items().list({ order: 'zut' as never })).rejects.toThrow(/`order` is "zut"/);
+    await expect(items().list({ after: '2', orderBy: 'size' })).rejects.toThrow(
+      /`after` pages by the key/,
+    );
+    await expect(items().list({ order: 'zut' as never })).rejects.toThrow(
+      /`order` is "zut"/,
+    );
   });
 });

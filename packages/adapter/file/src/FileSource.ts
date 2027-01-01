@@ -17,7 +17,9 @@ export interface FileSourceOptions {
 export class FileSource implements Source {
   readonly name: string;
 
-  readonly storageFactory = storageOver((entity, name) => this.storeIn(join(this.name, name), entity));
+  readonly storageFactory = storageOver((entity, name) =>
+    this.storeIn(join(this.name, name), entity),
+  );
 
   private readonly format: FileFormat;
 
@@ -31,16 +33,21 @@ export class FileSource implements Source {
   }
 
   valueAt(entity: SchemaView, name: string): string {
-    return this.storeIn(this.name, entity).fileOf(lowerFirst(name))
-      ?? `${join(this.name, lowerFirst(name))}.${FileFormat.NAMES.join('|')}, which does not exist`;
+    return (
+      this.storeIn(this.name, entity).fileOf(lowerFirst(name)) ??
+      `${join(this.name, lowerFirst(name))}.${FileFormat.NAMES.join('|')}, which does not exist`
+    );
   }
 
   async migrate(view: SourceView): Promise<void> {
-    for (const directory of this.directoriesOf(view)) await mkdir(directory, { recursive: true });
+    for (const directory of this.directoriesOf(view))
+      await mkdir(directory, { recursive: true });
   }
 
   async pending(view: SourceView): Promise<string[]> {
-    return this.directoriesOf(view).filter((directory) => !existsSync(directory)).map((directory) => `${directory} — no directory`);
+    return this.directoriesOf(view)
+      .filter((directory) => !existsSync(directory))
+      .map((directory) => `${directory} — no directory`);
   }
 
   private directoriesOf({ entities }: SourceView): string[] {

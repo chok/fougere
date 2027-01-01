@@ -14,11 +14,13 @@ const refusedOps = async () => {
 
 describe('an output naming an entity beside another type', () => {
   it('is refused, between two entities, in a list, or beside a scalar', async () => {
-    expect(await refusedOps()).toEqual(expect.arrayContaining([
-      'AccountHandler.settle',
-      'AccountHandler.settleAll',
-      'AccountHandler.describe',
-    ]));
+    expect(await refusedOps()).toEqual(
+      expect.arrayContaining([
+        'AccountHandler.settle',
+        'AccountHandler.settleAll',
+        'AccountHandler.describe',
+      ]),
+    );
   });
 
   it('leaves an absence and a union of scalars alone', async () => {

@@ -16,7 +16,9 @@ describe('the names of the fronds, read off the tsconfig', () => {
   it('reads a project whose tsconfig extends a file Nuxt has not written yet, as after a clone', async () => {
     const root = projectWith({ extends: './.nuxt/tsconfig.json' });
 
-    expect(await new Project(root).aliases()).toEqual({ '@fronds/blog-v2': join(root, 'fronds', 'blog-v2') });
+    expect(await new Project(root).aliases()).toEqual({
+      '@fronds/blog-v2': join(root, 'fronds', 'blog-v2'),
+    });
   });
 
   it('refuses it when the same tsconfig names a frond, rather than forgetting the name', async () => {

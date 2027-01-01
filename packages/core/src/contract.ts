@@ -24,7 +24,11 @@ export type { CallRecord, CallRefusal } from './wire/CallRecord.js';
 export { CardDrift } from './wire/card/CardDrift.js';
 
 /** What `rpc.discover` answers. */
-export { OperationRefusals, type DeclaredError, type Refusable } from './wire/OperationRefusals.js';
+export {
+  OperationRefusals,
+  type DeclaredError,
+  type Refusable,
+} from './wire/OperationRefusals.js';
 export type { Addresses } from './wire/Addresses.js';
 export type { Answer } from './wire/Answer.js';
 export type { AnyHandler } from './wire/AnyHandler.js';
@@ -57,5 +61,11 @@ export { lowerFirst } from '@fougere/schema';
 export { kebabOf } from './wire/kebabOf.js';
 
 export { CallValue } from './wire/CallValue.js';
-export { answerAt, type Answering, type Door, type DoorCycle, type DoorOutcome } from './entry/door.js';
+export {
+  answerAt,
+  type Answering,
+  type Door,
+  type DoorCycle,
+  type DoorOutcome,
+} from './entry/door.js';
 export { ListPage } from './storage/ListPage.js';

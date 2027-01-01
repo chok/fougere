@@ -14,7 +14,9 @@ export class FieldDeclarationValidator {
   assert(key?: string): void {
     const { verdict } = this;
     if (verdict.success) return;
-    const reasons = verdict.errors.map(({ path, message }) => (path.length > 0 ? `${dotted(path)}: ${message}` : message));
+    const reasons = verdict.errors.map(({ path, message }) =>
+      path.length > 0 ? `${dotted(path)}: ${message}` : message,
+    );
 
     throw new SchemaError(`${key ? `Field '${key}': ` : ''}${reasons.join('; ')}`);
   }
@@ -48,7 +50,8 @@ export class FieldDeclarationValidator {
       errors.push(...(axis.refusals?.(declaration[name], declaration) ?? []));
     }
 
-    if (errors.length === 0) errors.push(...this.valueRefusals(declaration as unknown as Field));
+    if (errors.length === 0)
+      errors.push(...this.valueRefusals(declaration as unknown as Field));
 
     return errors.length
       ? { success: false, errors }
@@ -70,6 +73,13 @@ export class FieldDeclarationValidator {
     if (!isObject(create) || !('value' in create)) return [];
     const verdict = new FieldValueValidator(field).validate(create.value);
 
-    return 'message' in verdict ? [{ path: [], message: `the default ${JSON.stringify(create.value)} is not valid: ${verdict.message}.` }] : [];
+    return 'message' in verdict
+      ? [
+          {
+            path: [],
+            message: `the default ${JSON.stringify(create.value)} is not valid: ${verdict.message}.`,
+          },
+        ]
+      : [];
   }
 }

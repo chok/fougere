@@ -18,9 +18,14 @@ class ProductPresenter extends Present<FakeEntity> {
 
 describe('Presenter', () => {
   it('is registered under the entity it says it is built on', () => {
-    const { presenters } = frond('shop', { presenters: [{ ctor: ProductPresenter, extends: [Present, FakeEntity] }] });
+    const { presenters } = frond('shop', {
+      presenters: [{ ctor: ProductPresenter, extends: [Present, FakeEntity] }],
+    });
 
-    expect(presenters[0]).toMatchObject({ entityName: 'fakeEntity', ctor: ProductPresenter });
+    expect(presenters[0]).toMatchObject({
+      entityName: 'fakeEntity',
+      ctor: ProductPresenter,
+    });
   });
 
   it('lists computed field names (methods only, no constructor)', () => {

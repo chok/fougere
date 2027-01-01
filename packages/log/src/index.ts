@@ -1,4 +1,10 @@
-import { frond, LogLine, type Extension, type FrondDescriptor, type Logger } from '@fougere/core';
+import {
+  frond,
+  LogLine,
+  type Extension,
+  type FrondDescriptor,
+  type Logger,
+} from '@fougere/core';
 import { callLines } from './CallLines.js';
 import FileHandler from './FileHandler.js';
 import { LogFile } from './LogFile.js';
@@ -20,13 +26,24 @@ export function logFrond(path: string): FrondDescriptor {
 
   return frond(name, {
     entities: [LogLine],
-    handlers: [{
-      ctor: handler,
-      deps: [],
-      operations: {
-        record: { input: LogLine, binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }] },
+    handlers: [
+      {
+        ctor: handler,
+        deps: [],
+        operations: {
+          record: {
+            input: LogLine,
+            binding: [
+              {
+                name: 'line',
+                optional: false,
+                source: { kind: 'event', eventName: 'logLine' },
+              },
+            ],
+          },
+        },
       },
-    }],
+    ],
   });
 }
 

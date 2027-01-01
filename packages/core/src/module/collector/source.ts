@@ -1,5 +1,11 @@
 import { ValidationFailedError } from '@fougere/error';
-import { dotted, FieldValueValidator, json, type Entity, type Field } from '@fougere/schema';
+import {
+  dotted,
+  FieldValueValidator,
+  json,
+  type Entity,
+  type Field,
+} from '@fougere/schema';
 import { Key } from '../../wire/Key.js';
 import type { Container } from '@fougere/container';
 import type { BindingSource } from '../../wire/binding.js';
@@ -28,14 +34,21 @@ class CollectorSource implements BindingSourceType<'collector'> {
     return found ? this.judged(typeName, value, found, scope) : value;
   }
 
-  private judged(typeName: string, value: unknown, found: CollectorResolver, scope: Container | undefined): unknown {
+  private judged(
+    typeName: string,
+    value: unknown,
+    found: CollectorResolver,
+    scope: Container | undefined,
+  ): unknown {
     if (value === null || value === undefined) return value;
     const reader = this.readerOf(typeName, scope);
     if (!reader) return value;
     const parsed = new FieldValueValidator(reader).parse(value);
     if ('value' in parsed) return parsed.value;
 
-    throw new ValidationFailedError(`${found.constructor.name}: ${parsed.path?.length ? `${dotted(parsed.path)}: ` : ''}${parsed.message}`);
+    throw new ValidationFailedError(
+      `${found.constructor.name}: ${parsed.path?.length ? `${dotted(parsed.path)}: ` : ''}${parsed.message}`,
+    );
   }
 
   /** What rebuilds the entity a collector answers, one field per entity; none for a class that is no entity. */
@@ -49,7 +62,10 @@ class CollectorSource implements BindingSourceType<'collector'> {
     return reader;
   }
 
-  private static collectorOf(typeName: string, scope: Container | undefined): CollectorResolver | undefined {
+  private static collectorOf(
+    typeName: string,
+    scope: Container | undefined,
+  ): CollectorResolver | undefined {
     try {
       return scope?.resolve<CollectorResolver>(Key.collect(typeName));
     } catch {

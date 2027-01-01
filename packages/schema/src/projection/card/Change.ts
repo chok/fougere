@@ -10,10 +10,12 @@ export type Change =
   | { kind: 'retyped'; field: string; from: string[]; to: string[] }
   | { kind: 'reshaped'; field: string; from: FieldDescriptor; to: FieldDescriptor }
   | { kind: 'required'; field: string; from: boolean; to: boolean }
-  | { [Axis in keyof FougereFieldAxes]-?: {
-    kind: 'restated';
-    field: string;
-    axis: Axis;
-    from?: FieldExtension[Axis];
-    to?: FieldExtension[Axis];
-  } }[keyof FougereFieldAxes];
+  | {
+      [Axis in keyof FougereFieldAxes]-?: {
+        kind: 'restated';
+        field: string;
+        axis: Axis;
+        from?: FieldExtension[Axis];
+        to?: FieldExtension[Axis];
+      };
+    }[keyof FougereFieldAxes];

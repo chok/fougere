@@ -41,20 +41,40 @@ export class Logger {
     });
   }
 
-  debug(msg: string, ...args: unknown[]) { this.log('debug', msg, args); }
-  info(msg: string, ...args: unknown[])  { this.log('info', msg, args); }
-  warn(msg: string, ...args: unknown[])  { this.log('warn', msg, args); }
-  error(msg: string, ...args: unknown[]) { this.log('error', msg, args); }
+  debug(msg: string, ...args: unknown[]) {
+    this.log('debug', msg, args);
+  }
+  info(msg: string, ...args: unknown[]) {
+    this.log('info', msg, args);
+  }
+  warn(msg: string, ...args: unknown[]) {
+    this.log('warn', msg, args);
+  }
+  error(msg: string, ...args: unknown[]) {
+    this.log('error', msg, args);
+  }
 
   protected log(level: LogRecord['level'], message: string, given: unknown[]): void {
     const isPrinted = LogThreshold.admits(level);
     if (!isPrinted && !this.lineBuffer?.isOpen()) return;
 
-    const args = given.flatMap((arg) => (arg instanceof FougereError ? new ErrorFormat(arg).parts() : [arg]));
+    const args = given.flatMap((arg) =>
+      arg instanceof FougereError ? new ErrorFormat(arg).parts() : [arg],
+    );
 
     const during = this.during?.();
-    const record: LogRecord = { level, name: this.name, message, args, at: Date.now(), ...(during ? { during } : {}) };
-    this.lineBuffer?.push({ ...record, args: args.map((arg) => LineData.fromValue(arg)) });
+    const record: LogRecord = {
+      level,
+      name: this.name,
+      message,
+      args,
+      at: Date.now(),
+      ...(during ? { during } : {}),
+    };
+    this.lineBuffer?.push({
+      ...record,
+      args: args.map((arg) => LineData.fromValue(arg)),
+    });
     if (!isPrinted) return;
 
     const { method, text } = new LineFormat(this.color).format(record);

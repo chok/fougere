@@ -1,4 +1,10 @@
-import { ambient, type App, type Call, type DispatchTransition, type DoorRequest } from '@fougere/core';
+import {
+  ambient,
+  type App,
+  type Call,
+  type DispatchTransition,
+  type DoorRequest,
+} from '@fougere/core';
 
 /** The calls and the events that went from one frond to another. */
 export interface Crossing {
@@ -44,18 +50,29 @@ export class FrondCrossings {
   private readonly askedBy = new WeakMap<DoorRequest, string>();
 
   constructor(app: App) {
-    const served = app.fronds.filter((frond) => !frond.fromExtension).flatMap((frond) => frond.handlers.flatMap(({ address }) =>
-      [...app.operationsFor(address)?.values() ?? []].map((operation) => ({
-        frond: frond.name,
-        address,
-        operation: `${address}.${operation.name}`,
-        label: `${frond.name}:${operation.implementation.className}.${operation.implementation.method}`,
-        isListener: operation.parameters.some(({ binding }) => binding.source.kind === 'event'),
-      }))));
+    const served = app.fronds
+      .filter((frond) => !frond.fromExtension)
+      .flatMap((frond) =>
+        frond.handlers.flatMap(({ address }) =>
+          [...(app.operationsFor(address)?.values() ?? [])].map((operation) => ({
+            frond: frond.name,
+            address,
+            operation: `${address}.${operation.name}`,
+            label: `${frond.name}:${operation.implementation.className}.${operation.implementation.method}`,
+            isListener: operation.parameters.some(
+              ({ binding }) => binding.source.kind === 'event',
+            ),
+          })),
+        ),
+      );
 
-    this.byLabel = new Map(served.map(({ label, frond, operation }) => [label, { frond, operation }]));
+    this.byLabel = new Map(
+      served.map(({ label, frond, operation }) => [label, { frond, operation }]),
+    );
     this.frondAt = new Map(served.map(({ address, frond }) => [address, frond]));
-    this.listeners = new Set(served.filter(({ isListener }) => isListener).map(({ operation }) => operation));
+    this.listeners = new Set(
+      served.filter(({ isListener }) => isListener).map(({ operation }) => operation),
+    );
   }
 
   record({ stage, call, request }: DispatchTransition): void {
@@ -70,8 +87,10 @@ export class FrondCrossings {
     const label = FrondCrossings.running.current();
     const running = label === undefined ? undefined : this.byLabel.get(label);
     const isListener = this.listeners.has(operation);
-    if (!isListener && (!request || !this.askedBy.has(request))) this.start(operation, request);
-    if (running && running.frond !== to) this.cross(running, to, call, isListener, request);
+    if (!isListener && (!request || !this.askedBy.has(request)))
+      this.start(operation, request);
+    if (running && running.frond !== to)
+      this.cross(running, to, call, isListener, request);
   }
 
   between(): Crossing[] {
@@ -92,9 +111,21 @@ export class FrondCrossings {
     if (request) this.askedBy.set(request, operation);
   }
 
-  private cross({ frond: from, operation }: Running, to: string, call: Call, isListener: boolean, request: DoorRequest | undefined): void {
+  private cross(
+    { frond: from, operation }: Running,
+    to: string,
+    call: Call,
+    isListener: boolean,
+    request: DoorRequest | undefined,
+  ): void {
     const key = `${from} ${to}`;
-    const crossing = this.crossings.get(key) ?? { from, to, calls: 0, events: 0, refused: 0 };
+    const crossing = this.crossings.get(key) ?? {
+      from,
+      to,
+      calls: 0,
+      events: 0,
+      refused: 0,
+    };
     this.crossings.set(key, crossing);
     this.crossingOf.set(call, crossing);
     if (isListener) {
@@ -104,7 +135,9 @@ export class FrondCrossings {
     }
 
     crossing.calls++;
-    const { crossings } = this.runsOf((request && this.askedBy.get(request)) ?? operation);
+    const { crossings } = this.runsOf(
+      (request && this.askedBy.get(request)) ?? operation,
+    );
     const waited = crossings.find((one) => one.from === from && one.to === to);
     if (waited) waited.calls++;
     else crossings.push({ from, to, calls: 1 });

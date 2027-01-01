@@ -2,7 +2,6 @@ import type { Nuxt } from '@nuxt/schema';
 import type { Nitro, NitroConfig } from 'nitropack';
 import { RegisteringFiles } from './RegisteringFiles.js';
 
-
 /** What Nitro has to be told so the server it builds still holds an app: names, contexts, and files imported for what they register. */
 export class NitroBuild {
   constructor(private readonly registering = new RegisteringFiles()) {}
@@ -18,7 +17,10 @@ export class NitroBuild {
     if (Array.isArray(rollup.external)) rollup.external.push('@fougere/compiler');
 
     config.experimental = { ...config.experimental, asyncContext: true };
-    config.esbuild = { ...config.esbuild, options: { ...config.esbuild?.options, keepNames: true } };
+    config.esbuild = {
+      ...config.esbuild,
+      options: { ...config.esbuild?.options, keepNames: true },
+    };
   }
 
   private keepRegisteringFiles(nitro: Nitro): void {
@@ -27,7 +29,8 @@ export class NitroBuild {
       const listed = treeshake?.moduleSideEffects;
       if (!treeshake || typeof listed !== 'function') return;
 
-      treeshake.moduleSideEffects = (id: string, external: boolean) => external || listed(id, external) || this.registering.has(id);
+      treeshake.moduleSideEffects = (id: string, external: boolean) =>
+        external || listed(id, external) || this.registering.has(id);
     });
   }
 }

@@ -1,4 +1,10 @@
-import { AUTH, frond, type App, type AuthRuntime, type FrondDescriptor } from '@fougere/core';
+import {
+  AUTH,
+  frond,
+  type App,
+  type AuthRuntime,
+  type FrondDescriptor,
+} from '@fougere/core';
 import { json, type Schema } from '@fougere/schema';
 import { AuthEngine } from './AuthEngine.js';
 import { AuthMailer } from './AuthMailer.js';
@@ -24,15 +30,21 @@ export function betterAuth(options: BetterAuthOptions): FrondDescriptor {
       ...(options.mailer ? [options.mailer] : []),
     ],
     ...new SessionOperation(models.user).declaration,
-    extensions: [{
-      name: AuthEngine.FROND,
-      state: { user: json(models.user), session: json((models.session as typeof Schema).omit('token')) },
-      mount: {
-        path: () => engine.basePath,
-        answer: (app: App, request) => app.container.resolve<AuthRuntime>(AUTH).handler(request),
+    extensions: [
+      {
+        name: AuthEngine.FROND,
+        state: {
+          user: json(models.user),
+          session: json((models.session as typeof Schema).omit('token')),
+        },
+        mount: {
+          path: () => engine.basePath,
+          answer: (app: App, request) =>
+            app.container.resolve<AuthRuntime>(AUTH).handler(request),
+        },
+        up: (app: App) => app.container.registerValue(AUTH, engine.startIn(app)),
       },
-      up: (app: App) => app.container.registerValue(AUTH, engine.startIn(app)),
-    }],
+    ],
   });
 }
 

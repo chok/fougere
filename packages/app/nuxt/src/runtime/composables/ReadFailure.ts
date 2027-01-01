@@ -14,9 +14,14 @@ export class ReadFailure {
   }
 
   /** The refusal as the app wrote it. Thrown by a page, it shows the error page with its own status. */
-  static refusalIn(error: { data?: unknown; statusCode?: number } | undefined): FougereError | null {
+  static refusalIn(
+    error: { data?: unknown; statusCode?: number } | undefined,
+  ): FougereError | null {
     if (!error) return null;
 
-    return Object.assign(ErrorParser.parse(error.data), { statusCode: error.statusCode, fatal: true });
+    return Object.assign(ErrorParser.parse(error.data), {
+      statusCode: error.statusCode,
+      fatal: true,
+    });
   }
 }

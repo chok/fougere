@@ -17,14 +17,21 @@ export class WrittenParam {
 
   private readonly written: Written;
 
-  constructor(readonly name: string, declared: DeclaredParam) {
+  constructor(
+    readonly name: string,
+    declared: DeclaredParam,
+  ) {
     this.written = WrittenParam.unwrap(declared);
     this.type = WrittenType.read(this.written.type);
   }
 
   /** A type written bare says neither `optional` nor `nullable`. */
   static unwrap(declared: DeclaredParam): Written {
-    const isWrapped = typeof declared === 'object' && declared !== null && !Array.isArray(declared) && 'type' in declared;
+    const isWrapped =
+      typeof declared === 'object' &&
+      declared !== null &&
+      !Array.isArray(declared) &&
+      'type' in declared;
 
     return isWrapped ? declared : { type: declared as DeclaredType };
   }

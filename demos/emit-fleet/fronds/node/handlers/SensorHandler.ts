@@ -12,7 +12,10 @@ import type Node from '../entities/Node.js';
 export default class SensorHandler {
   private offset = 0;
 
-  constructor(private reading: Emit<Reading>, private node: Node) {}
+  constructor(
+    private reading: Emit<Reading>,
+    private node: Node,
+  ) {}
 
   /** Take a measurement and announce it. */
   async recordReading(node: string): Promise<void> {
@@ -29,6 +32,8 @@ export default class SensorHandler {
       return;
     }
     this.offset = event.offset;
-    console.log(`\x1b[36m  [${me}]\x1b[0m recalibrated, offset ${event.offset > 0 ? '+' : ''}${event.offset}`);
+    console.log(
+      `\x1b[36m  [${me}]\x1b[0m recalibrated, offset ${event.offset > 0 ? '+' : ''}${event.offset}`,
+    );
   }
 }

@@ -1,4 +1,23 @@
-import { Card, created, entity, Generators, immutable, indexed, InputValidator, list, nullable, number, oneOf, optional, primary, Role, Shapes, text, unique, updated } from '../src/index.js';
+import {
+  Card,
+  created,
+  entity,
+  Generators,
+  immutable,
+  indexed,
+  InputValidator,
+  list,
+  nullable,
+  number,
+  oneOf,
+  optional,
+  primary,
+  Role,
+  Shapes,
+  text,
+  unique,
+  updated,
+} from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 // The read half is the framework's own business, so the barrel no longer carries it.
 
@@ -30,7 +49,10 @@ describe('Shapes.nullable — null enters the grammar', () => {
   });
 
   it('keeps constraints on the base type', () => {
-    expect(Shapes.nullable({ type: 'string', minLength: 3 })).toEqual({ type: ['string', 'null'], minLength: 3 });
+    expect(Shapes.nullable({ type: 'string', minLength: 3 })).toEqual({
+      type: ['string', 'null'],
+      minLength: 3,
+    });
   });
 });
 
@@ -48,12 +70,17 @@ describe('Shapes.withoutNull — the single customs post for readers', () => {
   });
 
   it('strips null from enum in the base', () => {
-    const base = Shapes.withoutNull(Shapes.nullable({ type: 'string', enum: ['a', 'b'] }));
+    const base = Shapes.withoutNull(
+      Shapes.nullable({ type: 'string', enum: ['a', 'b'] }),
+    );
     expect((base as { enum?: readonly (string | null)[] }).enum).toEqual(['a', 'b']);
   });
 
   it('no shape → no base, not nullable (a many relation)', () => {
-    expect([Shapes.withoutNull(undefined), Shapes.isNullable(undefined)]).toEqual([undefined, false]);
+    expect([Shapes.withoutNull(undefined), Shapes.isNullable(undefined)]).toEqual([
+      undefined,
+      false,
+    ]);
   });
 
   it('isNullable is the sugar for the flag', () => {
@@ -77,9 +104,13 @@ describe('Shapes.withoutNull — the single customs post for readers', () => {
     expect(Shapes.typeOf({ type: 'string' })).toBe('text');
     expect(Shapes.typeOf({ type: 'string', format: 'email' })).toBe('text');
     expect(Shapes.typeOf({ type: 'string', format: 'date-time' })).toBe('date');
-    expect(Shapes.typeOf(Shapes.nullable({ type: 'string', format: 'date-time' }))).toBe('date');
+    expect(Shapes.typeOf(Shapes.nullable({ type: 'string', format: 'date-time' }))).toBe(
+      'date',
+    );
     expect(Shapes.typeOf({ type: 'string', enum: ['draft', 'live'] })).toBe('choice');
-    expect(Shapes.typeOf(Shapes.nullable({ type: 'string', enum: ['draft'] }))).toBe('choice');
+    expect(Shapes.typeOf(Shapes.nullable({ type: 'string', enum: ['draft'] }))).toBe(
+      'choice',
+    );
     // An empty set closes nothing, so it is a string like any other.
     expect(Shapes.typeOf({ type: 'string', enum: [] })).toBe('text');
   });
@@ -144,7 +175,9 @@ describe('Generators — custom generators travel by name', () => {
   });
 
   it('an unknown name is refused, and the message lists what this process answers', () => {
-    expect(() => Generators.resolve('jamais-vu')).toThrow(/Unknown generator 'jamais-vu'.*cuid2/s);
+    expect(() => Generators.resolve('jamais-vu')).toThrow(
+      /Unknown generator 'jamais-vu'.*cuid2/s,
+    );
   });
 
   it('primary({ generate: [name, fn] }) registers and names in one gesture', () => {
@@ -204,8 +237,12 @@ describe('unique / indexed — declared here, enforced by the storage', () => {
     const card = Card.fromSchema(Account, 'account').descriptor;
     // Members are NAMED on the wire: a consumer reads the constraint without having to
     // know which property the group hangs on.
-    expect(card.properties.email!['x-fougere']).toMatchObject({ role: { unique: [['email']] } });
-    expect(card.properties.city!['x-fougere']).toMatchObject({ role: { index: [['city']] } });
+    expect(card.properties.email!['x-fougere']).toMatchObject({
+      role: { unique: [['email']] },
+    });
+    expect(card.properties.city!['x-fougere']).toMatchObject({
+      role: { index: [['city']] },
+    });
 
     const rebuilt = Card.fromDescriptor(card).toSchema();
     expect(new Role(rebuilt.getFields().email!).unique).toBe(true);
@@ -223,7 +260,10 @@ describe('vocabulary — a word states axis members, and a contradiction is refu
   });
 
   it('composes when both state the SAME value — saying it twice is not a contradiction', () => {
-    expect(immutable(created()).lifecycle).toEqual({ create: 'now', update: 'forbidden' });
+    expect(immutable(created()).lifecycle).toEqual({
+      create: 'now',
+      update: 'forbidden',
+    });
   });
 
   it('refuses two words that state the same member differently, naming it', () => {
@@ -232,8 +272,10 @@ describe('vocabulary — a word states axis members, and a contradiction is refu
     expect(() => immutable(updated())).toThrow(/lifecycle\.update/);
   });
 
-  it("`optional` is the weakest create rule, so it refines instead of colliding", () => {
-    expect(optional(text({ default: 'draft' })).lifecycle?.create).toEqual({ value: 'draft' });
+  it('`optional` is the weakest create rule, so it refines instead of colliding', () => {
+    expect(optional(text({ default: 'draft' })).lifecycle?.create).toEqual({
+      value: 'draft',
+    });
     expect(optional(created()).lifecycle?.create).toBe('now');
   });
 });
@@ -242,7 +284,9 @@ describe('Shapes.fromText — what a form or a flag hands back is text', () => {
   it('reads a number where the shape declares one, the nullable form included', () => {
     expect(Shapes.fromText({ type: 'integer' }, '12')).toBe(12);
     expect(Shapes.fromText({ type: 'number' }, '9.5')).toBe(9.5);
-    expect(Shapes.fromText({ type: ['integer', 'null'], enum: [0, 90, null] }, '90')).toBe(90);
+    expect(
+      Shapes.fromText({ type: ['integer', 'null'], enum: [0, 90, null] }, '90'),
+    ).toBe(90);
   });
 
   it('leaves what does not read as one for the judge to refuse by name', () => {

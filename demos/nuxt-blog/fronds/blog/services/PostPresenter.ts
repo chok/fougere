@@ -18,7 +18,9 @@ export default class PostPresenter extends Present<Post> {
   }
 
   excerpt(posts: Post[]): string[] {
-    return posts.map((post) => (typeof post.body === 'string' ? post.body.slice(0, 200) : ''));
+    return posts.map((post) =>
+      typeof post.body === 'string' ? post.body.slice(0, 200) : '',
+    );
   }
 
   /**
@@ -30,6 +32,8 @@ export default class PostPresenter extends Present<Post> {
     const ids = [...new Set(posts.map((p) => p.authorId).filter(Boolean))] as string[];
     const byId = await this.authors.findByKeys(ids);
 
-    return posts.map((post) => (post.authorId && byId.get(post.authorId)?.name) || 'Anonymous');
+    return posts.map(
+      (post) => (post.authorId && byId.get(post.authorId)?.name) || 'Anonymous',
+    );
   }
 }

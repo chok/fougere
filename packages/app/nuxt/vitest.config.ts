@@ -7,6 +7,9 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig({
   test: { testTimeout: 20_000 },
   resolve: {
-    alias: { '#imports': here('./tests/runtime/imports.ts'), 'nitropack/runtime': here('./tests/runtime/nitro.ts') },
+    alias: {
+      '#imports': here('./tests/runtime/imports.ts'),
+      'nitropack/runtime': here('./tests/runtime/nitro.ts'),
+    },
   },
 });

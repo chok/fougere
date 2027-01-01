@@ -13,7 +13,10 @@ import PartnerApi from './PartnerApi.js';
 export default class PartnerCatalog extends Mirror<BookCard> {
   private mark?: Date;
 
-  constructor(storage: Storage<BookCard>, private partner: PartnerApi) {
+  constructor(
+    storage: Storage<BookCard>,
+    private partner: PartnerApi,
+  ) {
     super(storage);
   }
 

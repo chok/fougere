@@ -1,4 +1,13 @@
-import { type Field, type Fields, Lifecycle, Role, type SchemaView, type Shape, Shapes, Visibility } from '@fougere/schema';
+import {
+  type Field,
+  type Fields,
+  Lifecycle,
+  Role,
+  type SchemaView,
+  type Shape,
+  Shapes,
+  Visibility,
+} from '@fougere/schema';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/ListOptions.js';
 import type { BindingSource } from '../wire/binding.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
@@ -29,7 +38,9 @@ export class CallFields {
   constructor(private readonly contract: OperationContract) {
     this.sources = (contract.binding ?? []).map(({ source }) => source);
     const fields = [...this.parameters, ...this.body, ...this.list];
-    this.all = fields.filter(({ name }, at) => fields.findIndex((one) => one.name === name) === at);
+    this.all = fields.filter(
+      ({ name }, at) => fields.findIndex((one) => one.name === name) === at,
+    );
   }
 
   get takesList(): boolean {
@@ -42,15 +53,21 @@ export class CallFields {
 
   /** The call these values make, each text read as what its field is; a name it does not know is left to the judge. */
   invocation(values: Readonly<Record<string, unknown>>): InvocationContext {
-    const parameters = new Set(this.all.flatMap(({ name, part }) => (part === 'parameter' ? [name] : [])));
+    const parameters = new Set(
+      this.all.flatMap(({ name, part }) => (part === 'parameter' ? [name] : [])),
+    );
     const given = Object.entries(values);
     const others = given.filter(([name]) => !parameters.has(name));
     const isQuery = this.takesList;
-    const input = Object.fromEntries(others.map(([name, value]) => [name, Shapes.fromQuery(this.shapeOf(name), value)]));
+    const input = Object.fromEntries(
+      others.map(([name, value]) => [name, Shapes.fromQuery(this.shapeOf(name), value)]),
+    );
 
     return {
       params: {},
-      query: Object.fromEntries(isQuery ? given : given.filter(([name]) => parameters.has(name))),
+      query: Object.fromEntries(
+        isQuery ? given : given.filter(([name]) => parameters.has(name)),
+      ),
       input: isQuery ? undefined : this.withBlanks(input),
       state: {},
     };
@@ -60,7 +77,9 @@ export class CallFields {
   private withBlanks(values: Record<string, unknown>): Record<string, unknown> {
     const { input } = this.contract;
 
-    return !input || !this.takesBody || input.getOpts().patch ? values : new Visibility(input.getFields()).withBlanks(values);
+    return !input || !this.takesBody || input.getOpts().patch
+      ? values
+      : new Visibility(input.getFields()).withBlanks(values);
   }
 
   private shapeOf(name: string): Shape | undefined {
@@ -69,7 +88,17 @@ export class CallFields {
 
   private get parameters(): CallField[] {
     return (this.contract.binding ?? []).flatMap(({ source, optional }) =>
-      (source.kind === 'param' ? [{ name: source.name, part: 'parameter' as const, shape: source.shape, isRequired: !optional }] : []));
+      source.kind === 'param'
+        ? [
+            {
+              name: source.name,
+              part: 'parameter' as const,
+              shape: source.shape,
+              isRequired: !optional,
+            },
+          ]
+        : [],
+    );
   }
 
   private get body(): CallField[] {
@@ -81,27 +110,46 @@ export class CallFields {
       part: 'body' as const,
       shape: field.shape,
       description: field.shape?.description,
-      ...(input.getOpts().patch ? { isRequired: false } : { isRequired: CallFields.isRequired(field), default: new Lifecycle(field).create?.value }),
+      ...(input.getOpts().patch
+        ? { isRequired: false }
+        : {
+            isRequired: CallFields.isRequired(field),
+            default: new Lifecycle(field).create?.value,
+          }),
     }));
   }
 
   private get list(): CallField[] {
     if (!this.takesList) return [];
-    const options = LIST_OPTION_KEYS.map((name): [string, Shape | undefined] => [name, LIST_OPTION_SHAPES[name]]).filter(([, shape]) => shape);
+    const options = LIST_OPTION_KEYS.map((name): [string, Shape | undefined] => [
+      name,
+      LIST_OPTION_SHAPES[name],
+    ]).filter(([, shape]) => shape);
     const criteria = Object.entries(new ListQuery(this.contract.output).criteria);
 
-    return [...options, ...criteria].map(([name, shape]) => ({ name, part: 'list' as const, shape, isRequired: false, description: shape?.description }));
+    return [...options, ...criteria].map(([name, shape]) => ({
+      name,
+      part: 'list' as const,
+      shape,
+      isRequired: false,
+      description: shape?.description,
+    }));
   }
 
   /** The fields a caller writes, or the primary alone when it writes none: naming a row is then the whole request. */
   static writtenIn(schema: SchemaView): Fields {
     const fields = schema.getFields();
     const { patch } = schema.getOpts();
-    const written = Object.entries(new Visibility(fields).input)
-      .filter(([, field]) => new Role(field).relation?.kind !== 'many' && !(patch && new Lifecycle(field).update === 'forbidden'));
+    const written = Object.entries(new Visibility(fields).input).filter(
+      ([, field]) =>
+        new Role(field).relation?.kind !== 'many' &&
+        !(patch && new Lifecycle(field).update === 'forbidden'),
+    );
     if (written.length > 0) return Object.fromEntries(written);
 
-    return Object.fromEntries(Object.entries(fields).filter(([, field]) => new Role(field).primary));
+    return Object.fromEntries(
+      Object.entries(fields).filter(([, field]) => new Role(field).primary),
+    );
   }
 
   static isRequired(field: Field): boolean {

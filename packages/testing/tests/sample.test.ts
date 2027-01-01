@@ -6,7 +6,20 @@
  * that decides, and it is the same one the façade uses.
  */
 import { describe, it, expect } from 'vitest';
-import { entity, primary, text, number, oneOf, bool, email, created, ref, readOnly, list, nullable } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  bool,
+  email,
+  created,
+  ref,
+  readOnly,
+  list,
+  nullable,
+} from '@fougere/schema';
 import { sampleInput } from '../src/index.js';
 
 class Author extends entity({
@@ -37,16 +50,24 @@ describe('a body built from the declaration', () => {
   it('is accepted by the validator that will receive it', () => {
     const result = Article.validate(sampleInput(Article));
 
-    expect(result.success, JSON.stringify((result as { errors?: unknown }).errors)).toBe(true);
+    expect(result.success, JSON.stringify((result as { errors?: unknown }).errors)).toBe(
+      true,
+    );
   });
 
   it('carries only what a client may write', () => {
     const body = sampleInput(Article);
 
     // Not the primary key, not what the server stamps, not what the boundary closes.
-    expect(Object.keys(body).sort()).toEqual(
-      ['body', 'contact', 'featured', 'status', 'tags', 'title', 'views'],
-    );
+    expect(Object.keys(body).sort()).toEqual([
+      'body',
+      'contact',
+      'featured',
+      'status',
+      'tags',
+      'title',
+      'views',
+    ]);
   });
 
   it('honours the shape rather than a type name', () => {
@@ -72,11 +93,15 @@ describe('a body built from the declaration', () => {
   });
 
   it('varies when the seed does', () => {
-    expect(sampleInput(Article, {}, { seed: 1 })).not.toEqual(sampleInput(Article, {}, { seed: 2 }));
+    expect(sampleInput(Article, {}, { seed: 1 })).not.toEqual(
+      sampleInput(Article, {}, { seed: 2 }),
+    );
   });
 
   it('takes what the caller imposes, verbatim', () => {
-    expect(sampleInput(Article, { title: 'A stated title' }).title).toBe('A stated title');
+    expect(sampleInput(Article, { title: 'A stated title' }).title).toBe(
+      'A stated title',
+    );
   });
 });
 
@@ -101,7 +126,9 @@ describe('a nullable field', () => {
   }) {}
 
   it('draws null sometimes, and the validator takes it either way', () => {
-    const drawn = [0, 1, 2, 3, 4, 5, 6, 7].map((seed) => sampleInput(Draft, {}, { seed }));
+    const drawn = [0, 1, 2, 3, 4, 5, 6, 7].map((seed) =>
+      sampleInput(Draft, {}, { seed }),
+    );
 
     // Both branches of the declared type appear across seeds, and every draw is valid.
     expect(drawn.some((body) => body.subtitle === null)).toBe(true);

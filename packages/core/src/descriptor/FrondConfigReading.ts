@@ -13,7 +13,10 @@ export class FrondConfigReading {
     if (!operations) return undefined;
 
     return Object.fromEntries(
-      Object.entries(operations).map(([key, { handler, ...rest }]) => [key, { ...rest, handlerName: handler?.name }]),
+      Object.entries(operations).map(([key, { handler, ...rest }]) => [
+        key,
+        { ...rest, handlerName: handler?.name },
+      ]),
     );
   }
 
@@ -28,13 +31,18 @@ export class FrondConfigReading {
       return;
     }
 
-    for (const entity of entities) entity.exposed = (entity.entityClass as { __exposed?: boolean }).__exposed !== false;
-    for (const handler of handlers) handler.exposed = (handler.ctor as { __exposed?: boolean }).__exposed !== false;
+    for (const entity of entities)
+      entity.exposed =
+        (entity.entityClass as { __exposed?: boolean }).__exposed !== false;
+    for (const handler of handlers)
+      handler.exposed = (handler.ctor as { __exposed?: boolean }).__exposed !== false;
   }
 
-
   /** What the file says of the frond as a whole, spread onto its descriptor. */
-  members(): Pick<FrondDescriptor, 'surfaces' | 'reads' | 'ports' | 'protocols' | 'operationsOverrides'> {
+  members(): Pick<
+    FrondDescriptor,
+    'surfaces' | 'reads' | 'ports' | 'protocols' | 'operationsOverrides'
+  > {
     const config = this.config;
     const operationsOverrides = this.operationsOverrides();
 

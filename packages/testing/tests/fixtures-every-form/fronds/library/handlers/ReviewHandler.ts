@@ -4,7 +4,9 @@ import ReviewMirror from '../services/ReviewMirror.js';
 class ReviewHandler {
   constructor(private reviews: ReviewMirror) {}
 
-  async count(): Promise<number> { return (await this.reviews.list()).length; }
+  async count(): Promise<number> {
+    return (await this.reviews.list()).length;
+  }
 }
 
 export default ReviewHandler;

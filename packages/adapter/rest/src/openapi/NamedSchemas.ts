@@ -23,12 +23,17 @@ export class NamedSchemas {
   private add(view: SchemaView, usedAs: string): string {
     const { 'x-fougere-derived': derived, ...card } = Card.fromSchema(view).descriptor;
     const isPatch = view.getOpts().patch === true;
-    const descriptor = { ...card, properties: NamedSchemas.propertiesOf(card.properties, isPatch) };
+    const descriptor = {
+      ...card,
+      properties: NamedSchemas.propertiesOf(card.properties, isPatch),
+    };
     const text = JSON.stringify(descriptor);
-    const same = Object.keys(this.all).find((name) => JSON.stringify(this.all[name]) === text);
+    const same = Object.keys(this.all).find(
+      (name) => JSON.stringify(this.all[name]) === text,
+    );
     if (same) return same;
 
-    const title = card.title === ANONYMOUS_SCHEMA_NAME ? '' : card.title ?? 'Row';
+    const title = card.title === ANONYMOUS_SCHEMA_NAME ? '' : (card.title ?? 'Row');
     const name = this.freeName(derived || !title ? title + usedAs : title);
     this.all[name] = { ...descriptor, title: name };
 
@@ -43,14 +48,35 @@ export class NamedSchemas {
   }
 
   /** What the server fills is read only, and what never changes is left out of a change. */
-  private static propertiesOf(properties: Record<string, JsonObject>, isPatch: boolean): Record<string, JsonObject> {
-    return Object.fromEntries(Object.entries(properties)
-      .map(([name, property]) => [name, property, (property['x-fougere'] as { lifecycle?: LifecycleRules } | undefined)?.lifecycle ?? {}] as const)
-      .filter(([, , lifecycle]) => !(isPatch && lifecycle.update === 'forbidden'))
-      .map(([name, property, lifecycle]) => [name, NamedSchemas.isFilledByServer(lifecycle) ? { ...property, readOnly: true } : property]));
+  private static propertiesOf(
+    properties: Record<string, JsonObject>,
+    isPatch: boolean,
+  ): Record<string, JsonObject> {
+    return Object.fromEntries(
+      Object.entries(properties)
+        .map(
+          ([name, property]) =>
+            [
+              name,
+              property,
+              (property['x-fougere'] as { lifecycle?: LifecycleRules } | undefined)
+                ?.lifecycle ?? {},
+            ] as const,
+        )
+        .filter(([, , lifecycle]) => !(isPatch && lifecycle.update === 'forbidden'))
+        .map(([name, property, lifecycle]) => [
+          name,
+          NamedSchemas.isFilledByServer(lifecycle)
+            ? { ...property, readOnly: true }
+            : property,
+        ]),
+    );
   }
 
   private static isFilledByServer({ create }: LifecycleRules): boolean {
-    return create === 'now' || (typeof create === 'object' && create !== null && 'generate' in create);
+    return (
+      create === 'now' ||
+      (typeof create === 'object' && create !== null && 'generate' in create)
+    );
   }
 }

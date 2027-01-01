@@ -25,7 +25,9 @@ export class AppSchemas {
   /** The surfaces the fronds this process serves declare, the default one first as `undefined`. */
   get surfaces(): Surface[] {
     const localFronds = Fronds.list(this.app.fronds as never, this.app.remotes).local();
-    const declared = localFronds.flatMap((frond) => frond.handlers.flatMap((handler) => frond.surfacesOf(handler)));
+    const declared = localFronds.flatMap((frond) =>
+      frond.handlers.flatMap((handler) => frond.surfacesOf(handler)),
+    );
 
     return [...new Set([undefined, ...declared])];
   }
@@ -34,7 +36,8 @@ export class AppSchemas {
   at(surface: Surface): GraphQLSchema {
     const known = this.bySurface.get(surface);
     if (known) return known;
-    if (!this.surfaces.includes(surface)) throw new Error(`No frond declares the surface '${surface}'.`);
+    if (!this.surfaces.includes(surface))
+      throw new Error(`No frond declares the surface '${surface}'.`);
 
     const schema = this.build(surface);
     this.bySurface.set(surface, schema);
@@ -48,9 +51,14 @@ export class AppSchemas {
     builder.queryType({});
     new AppSchema(draft, this.app, { surface }).register();
     if (draft.serves('command')) builder.mutationType({});
-    if (!draft.serves('query')) builder.queryFields((fields) => ({
-      _empty: fields.boolean({ nullable: true, description: 'Nothing is read here: every operation is a mutation.', resolve: () => null }),
-    }));
+    if (!draft.serves('query'))
+      builder.queryFields((fields) => ({
+        _empty: fields.boolean({
+          nullable: true,
+          description: 'Nothing is read here: every operation is a mutation.',
+          resolve: () => null,
+        }),
+      }));
 
     return builder.toSchema();
   }

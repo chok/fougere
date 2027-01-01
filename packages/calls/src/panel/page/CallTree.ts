@@ -15,12 +15,29 @@ export class CallTree {
 
   readonly nodes: readonly TreeNode[];
 
-  constructor(state: PanelState, readonly call: CallRecord) {
+  constructor(
+    state: PanelState,
+    readonly call: CallRecord,
+  ) {
     const statements = state.statements.filter((statement) => statement.call === call.id);
     this.nodes = [
-      ...state.childrenOf(call.id).map((child): TreeNode => ({ kind: 'call', at: child.startedAt, tree: new CallTree(state, child) })),
+      ...state.childrenOf(call.id).map(
+        (child): TreeNode => ({
+          kind: 'call',
+          at: child.startedAt,
+          tree: new CallTree(state, child),
+        }),
+      ),
       ...this.grouped(statements),
-      ...state.lines.filter((line) => line.call === call.id).map((line): TreeNode => ({ kind: 'line', at: line.at + CallTree.WITHIN_ITS_MS, line })),
+      ...state.lines
+        .filter((line) => line.call === call.id)
+        .map(
+          (line): TreeNode => ({
+            kind: 'line',
+            at: line.at + CallTree.WITHIN_ITS_MS,
+            line,
+          }),
+        ),
     ].sort((one, other) => one.at - other.at);
   }
 
@@ -30,7 +47,9 @@ export class CallTree {
     if (ms === undefined) return undefined;
 
     const end = startedAt + ms;
-    const waits = this.nodes.flatMap((node) => this.waitOf(node)).sort(([one], [other]) => one - other);
+    const waits = this.nodes
+      .flatMap((node) => this.waitOf(node))
+      .sort(([one], [other]) => one - other);
     let [waited, reached] = [0, startedAt];
     for (const [from, to] of waits) {
       const [start, stop] = [Math.max(from, reached), Math.min(to, end)];
@@ -43,19 +62,27 @@ export class CallTree {
 
   /** How many calls and how many statements, itself left out. */
   counts(): { calls: number; statements: number } {
-    return this.nodes.reduce((sum, node) => {
-      if (node.kind === 'statement') return { ...sum, statements: sum.statements + node.statements.length };
-      if (node.kind === 'line') return sum;
-      const inner = node.tree.counts();
+    return this.nodes.reduce(
+      (sum, node) => {
+        if (node.kind === 'statement')
+          return { ...sum, statements: sum.statements + node.statements.length };
+        if (node.kind === 'line') return sum;
+        const inner = node.tree.counts();
 
-      return { calls: sum.calls + 1 + inner.calls, statements: sum.statements + inner.statements };
-    }, { calls: 0, statements: 0 });
+        return {
+          calls: sum.calls + 1 + inner.calls,
+          statements: sum.statements + inner.statements,
+        };
+      },
+      { calls: 0, statements: 0 },
+    );
   }
 
   /** Nobody waits for what listens to an event. */
   private waitOf(node: TreeNode): [from: number, to: number][] {
     if (node.kind === 'line') return [];
-    if (node.kind === 'statement') return node.statements.map(({ at, ms }) => [at - ms, at]);
+    if (node.kind === 'statement')
+      return node.statements.map(({ at, ms }) => [at - ms, at]);
     const { startedAt, ms, isAnnounced } = node.tree.call;
 
     return isAnnounced || ms === undefined ? [] : [[startedAt, startedAt + ms]];
@@ -70,6 +97,10 @@ export class CallTree {
       else groups.push([statement]);
     }
 
-    return groups.map((group) => ({ kind: 'statement', at: group[0]!.at - group[0]!.ms, statements: group }));
+    return groups.map((group) => ({
+      kind: 'statement',
+      at: group[0]!.at - group[0]!.ms,
+      statements: group,
+    }));
   }
 }

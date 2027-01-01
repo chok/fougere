@@ -13,10 +13,42 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { created, date, entity, json, oneOf, optional, primary, readOnly, ref, text, unique, updated, writeOnly } from '@fougere/schema';
+import {
+  created,
+  date,
+  entity,
+  json,
+  oneOf,
+  optional,
+  primary,
+  readOnly,
+  ref,
+  text,
+  unique,
+  updated,
+  writeOnly,
+} from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { createMemorySource } from '@fougere/adapter-memory';
-import { crud, Crud, Collect, createApp, createAppRunner, createLocalRunner, createPeerRunner, frond, Invocation, migrating, Present, type App, type Call, type Dispatcher, type Storage, type Transport, Key } from '@fougere/core';
+import {
+  crud,
+  Crud,
+  Collect,
+  createApp,
+  createAppRunner,
+  createLocalRunner,
+  createPeerRunner,
+  frond,
+  Invocation,
+  migrating,
+  Present,
+  type App,
+  type Call,
+  type Dispatcher,
+  type Storage,
+  type Transport,
+  Key,
+} from '@fougere/core';
 import { layerOf, storageFrom } from '../src/storage/resolveStorage.js';
 
 class Author extends entity({
@@ -141,7 +173,12 @@ class AuditWrapper implements Partial<Dispatcher> {
   }
 }
 
-const audit = { ctor: AuditWrapper, name: 'AuditWrapper', deps: ['Dispatcher'], implements: ['Dispatcher'] };
+const audit = {
+  ctor: AuditWrapper,
+  name: 'AuditWrapper',
+  deps: ['Dispatcher'],
+  implements: ['Dispatcher'],
+};
 
 interface Placement {
   /** One frond holding everything — the rung every project starts on. */
@@ -160,13 +197,26 @@ interface Placement {
   memory?: boolean;
 }
 
-const fronds = ({ together = false, moved = false, strandCollector = false, frame = false }: Placement) => {
+const fronds = ({
+  together = false,
+  moved = false,
+  strandCollector = false,
+  frame = false,
+}: Placement) => {
   const census = {
     ctor: CensusHandler,
     deps: ['Directory'],
     operations: {
       count: { binding: [] },
-      who: { binding: [{ name: 'caller', optional: false, source: { kind: 'collector' as const, typeName: 'caller' } }] },
+      who: {
+        binding: [
+          {
+            name: 'caller',
+            optional: false,
+            source: { kind: 'collector' as const, typeName: 'caller' },
+          },
+        ],
+      },
     },
   };
   // Through the repository, never the port: the boot refuses `AuthorStorage` here, and it
@@ -175,28 +225,62 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
   // A frame over two entities, named the way a handler would: the boot refuses it the day one
   // of them answers in another process.
   const framed = frame
-    ? [{ ctor: LedgerHandler, deps: [Key.transaction(['author', 'article'])], operations: { write: { binding: [] } } }]
+    ? [
+        {
+          ctor: LedgerHandler,
+          deps: [Key.transaction(['author', 'article'])],
+          operations: { write: { binding: [] } },
+        },
+      ]
     : [];
-  const announcer = { ctor: JoinHandler, deps: ['Emit<AuthorJoined>'], operations: { join: { binding: [] } } };
+  const announcer = {
+    ctor: JoinHandler,
+    deps: ['Emit<AuthorJoined>'],
+    operations: { join: { binding: [] } },
+  };
   const listener = {
     ctor: WelcomeHandler,
-    operations: { welcome: { binding: [{ name: 'event', optional: false, source: { kind: 'event' as const, eventName: 'authorJoined' } }] } },
+    operations: {
+      welcome: {
+        binding: [
+          {
+            name: 'event',
+            optional: false,
+            source: { kind: 'event' as const, eventName: 'authorJoined' },
+          },
+        ],
+      },
+    },
   };
 
   if (together) {
-    return [frond('app', {
-      entities: [Author, Article, AuthorJoined],
-      handlers: [crud(AuthorHandler, Author), crud(ArticleHandler, Article), census, ...framed, announcer, listener],
-      presenters: [{ ctor: AuthorPresenter, extends: [Present, Author] }],
-      collectors: [{ ctor: CallerCollector, extends: [Collect, Caller] }],
-      providers: [service, audit],
-    })];
+    return [
+      frond('app', {
+        entities: [Author, Article, AuthorJoined],
+        handlers: [
+          crud(AuthorHandler, Author),
+          crud(ArticleHandler, Article),
+          census,
+          ...framed,
+          announcer,
+          listener,
+        ],
+        presenters: [{ ctor: AuthorPresenter, extends: [Present, Author] }],
+        collectors: [{ ctor: CallerCollector, extends: [Collect, Caller] }],
+        providers: [service, audit],
+      }),
+    ];
   }
 
   return [
     frond('people', {
       entities: [Author, AuthorJoined],
-      handlers: [crud(AuthorHandler, Author), ...(moved ? [] : [census]), ...framed, announcer],
+      handlers: [
+        crud(AuthorHandler, Author),
+        ...(moved ? [] : [census]),
+        ...framed,
+        announcer,
+      ],
       presenters: [{ ctor: AuthorPresenter, extends: [Present, Author] }],
       // A collector lives in the frond that CONSUMES it — one in the wrong frond refuses the
       // boot, which is its own invariant and not something a placement may soften.
@@ -207,14 +291,19 @@ const fronds = ({ together = false, moved = false, strandCollector = false, fram
       entities: [Article],
       handlers: [crud(ArticleHandler, Article), ...(moved ? [census] : []), listener],
       // Stranded: `census` moved here and its collector did not follow.
-      collectors: moved && !strandCollector ? [{ ctor: CallerCollector, extends: [Collect, Caller] }] : [],
+      collectors:
+        moved && !strandCollector
+          ? [{ ctor: CallerCollector, extends: [Collect, Caller] }]
+          : [],
       providers: moved ? [service] : [],
     }),
   ];
 };
 
 const dirs: string[] = [];
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 interface World {
   authors: Storage;
@@ -230,33 +319,49 @@ async function world(placement: Placement): Promise<World> {
   dirs.push(dir);
 
   const said: string[] = [];
-  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const)
-    .map((method) => vi.spyOn(console, method).mockImplementation((...parts) => { said.push(parts.join(' ')); }));
+  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation((...parts) => {
+      said.push(parts.join(' '));
+    }),
+  );
 
-  const sourceAt = (file: string) => (placement.memory ? createMemorySource() : createSqliteSource({ path: join(dir, file) }));
-  const storage = storageFrom(placement.split
-    ? {
-      main: { source: sourceAt('app.db') },
-      archive: { source: sourceAt('archive.db'), rows: ['Article'] },
-    }
-    : { main: { source: sourceAt('app.db') } });
+  const sourceAt = (file: string) =>
+    placement.memory
+      ? createMemorySource()
+      : createSqliteSource({ path: join(dir, file) });
+  const storage = storageFrom(
+    placement.split
+      ? {
+          main: { source: sourceAt('app.db') },
+          archive: { source: sourceAt('archive.db'), rows: ['Article'] },
+        }
+      : { main: { source: sourceAt('app.db') } },
+  );
   const layer = layerOf(storage);
 
   let people: App;
   let writing: App;
   if (placement.apart) {
     people = await createApp({
-      ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
+      ...layer,
+      fronds: fronds(placement),
+      extensions: [migrating(storage.migrate), door],
       remotes: { writing: 'http://writing.test' },
       remoteTransport: (): Transport => (c, i) => createPeerRunner(writing)(c, i),
     } as never);
     writing = await createApp({
-      ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door],
+      ...layer,
+      fronds: fronds(placement),
+      extensions: [migrating(storage.migrate), door],
       remotes: { people: 'http://people.test' },
       remoteTransport: (): Transport => (c, i) => createPeerRunner(people)(c, i),
     } as never);
   } else {
-    people = writing = await createApp({ ...layer, fronds: fronds(placement), extensions: [migrating(storage.migrate), door] } as never);
+    people = writing = await createApp({
+      ...layer,
+      fronds: fronds(placement),
+      extensions: [migrating(storage.migrate), door],
+    } as never);
   }
   for (const spy of spies) spy.mockRestore();
 
@@ -264,7 +369,11 @@ async function world(placement: Placement): Promise<World> {
     authors: people.storageFor('author') as Storage,
     articles: writing.storageFor('article') as Storage,
     // Whichever process serves it; what the test asks is that the ANSWER does not move.
-    call: (c, i) => (c.address === 'article' ? createLocalRunner(writing) : createLocalRunner(people))(c, i),
+    call: (c, i) =>
+      (c.address === 'article' ? createLocalRunner(writing) : createLocalRunner(people))(
+        c,
+        i,
+      ),
     said,
     dispose: async () => {
       await people.dispose();
@@ -292,24 +401,36 @@ const ask = (
   op: string,
   input: Record<string, unknown>,
   params: Record<string, unknown> = {},
-) => world.call({ address, op }, { ...Invocation.empty, input: input as never, params: params as never });
+) =>
+  world.call(
+    { address, op },
+    { ...Invocation.empty, input: input as never, params: params as never },
+  );
 
 describe('validation — the same input, the same refusal', () => {
-  it.each(cases)('refuses an empty name with VALIDATION_FAILED — %s', async (_name, where) => {
-    const one = await world(where);
+  it.each(cases)(
+    'refuses an empty name with VALIDATION_FAILED — %s',
+    async (_name, where) => {
+      const one = await world(where);
 
-    await expect(ask(one, 'author', 'create', { name: '', email: 'a@b.co' }))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    await one.dispose();
-  });
+      await expect(
+        ask(one, 'author', 'create', { name: '', email: 'a@b.co' }),
+      ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+      await one.dispose();
+    },
+  );
 
-  it.each(cases)('refuses a key the entity does not declare — %s', async (_name, where) => {
-    const one = await world(where);
+  it.each(cases)(
+    'refuses a key the entity does not declare — %s',
+    async (_name, where) => {
+      const one = await world(where);
 
-    await expect(ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co', nickname: 'ada' }))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    await one.dispose();
-  });
+      await expect(
+        ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co', nickname: 'ada' }),
+      ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+      await one.dispose();
+    },
+  );
 });
 
 describe('Emit<T> — the listener hears it, wherever it answers', () => {
@@ -324,92 +445,146 @@ describe('Emit<T> — the listener hears it, wherever it answers', () => {
 });
 
 describe('a wrapper in front of Dispatcher — around the calls its frond serves, and no others', () => {
-  it.each(cases)('wraps people’s calls, and writing’s only when they are one frond — %s', async (_name, where) => {
-    const one = await world(where);
-    const ada = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as { id: string };
-    audited.length = 0;
+  it.each(cases)(
+    'wraps people’s calls, and writing’s only when they are one frond — %s',
+    async (_name, where) => {
+      const one = await world(where);
+      const ada = (await ask(one, 'author', 'create', {
+        name: 'Ada',
+        email: 'a@b.co',
+      })) as { id: string };
+      audited.length = 0;
 
-    await ask(one, 'author', 'findById', {}, { id: ada.id });
-    await ask(one, 'article', 'create', { title: 'One', authorId: ada.id });
+      await ask(one, 'author', 'findById', {}, { id: ada.id });
+      await ask(one, 'article', 'create', { title: 'One', authorId: ada.id });
 
-    expect(audited).toEqual('together' in where ? ['author.findById', 'article.create'] : ['author.findById']);
-    await one.dispose();
-  });
+      expect(audited).toEqual(
+        'together' in where ? ['author.findById', 'article.create'] : ['author.findById'],
+      );
+      await one.dispose();
+    },
+  );
 });
 
 describe('boundary — a readOnly field never crosses inward', () => {
-  it.each(cases)('refuses a client writing rank, and fills its default — %s', async (_name, where) => {
-    const one = await world(where);
+  it.each(cases)(
+    'refuses a client writing rank, and fills its default — %s',
+    async (_name, where) => {
+      const one = await world(where);
 
-    await expect(ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co', rank: 'admin' }))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+      await expect(
+        ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co', rank: 'admin' }),
+      ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
-    const made = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as { rank: string };
-    expect(made.rank).toBe('member');
-    await one.dispose();
-  });
+      const made = (await ask(one, 'author', 'create', {
+        name: 'Ada',
+        email: 'a@b.co',
+      })) as { rank: string };
+      expect(made.rank).toBe('member');
+      await one.dispose();
+    },
+  );
 });
 
 describe('lifecycle — the stamp belongs to whoever writes, not to whoever asks', () => {
-  it.each(cases)('stamps createdAt without being given one — %s', async (_name, where) => {
-    const one = await world(where);
+  it.each(cases)(
+    'stamps createdAt without being given one — %s',
+    async (_name, where) => {
+      const one = await world(where);
 
-    // A string on the way out — the client door projects it, and that is the same everywhere.
-    const made = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as { createdAt: string };
-    expect(Number.isNaN(Date.parse(made.createdAt))).toBe(false);
-    await one.dispose();
-  });
+      // A string on the way out — the client door projects it, and that is the same everywhere.
+      const made = (await ask(one, 'author', 'create', {
+        name: 'Ada',
+        email: 'a@b.co',
+      })) as { createdAt: string };
+      expect(Number.isNaN(Date.parse(made.createdAt))).toBe(false);
+      await one.dispose();
+    },
+  );
 
-  it.each(cases)('re-stamps updatedAt on an update, and leaves createdAt — %s', async (_name, where) => {
-    const one = await world(where);
-    const made = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as
-      { id: string; createdAt: string };
+  it.each(cases)(
+    're-stamps updatedAt on an update, and leaves createdAt — %s',
+    async (_name, where) => {
+      const one = await world(where);
+      const made = (await ask(one, 'author', 'create', {
+        name: 'Ada',
+        email: 'a@b.co',
+      })) as { id: string; createdAt: string };
 
-    const after = await ask(one, 'author', 'update', { name: 'Ada L.' }, { id: made.id }) as
-      { createdAt: string; updatedAt: string };
-    expect(Date.parse(after.createdAt)).toBe(Date.parse(made.createdAt));
-    expect(Date.parse(after.updatedAt)).toBeGreaterThanOrEqual(Date.parse(made.createdAt));
-    await one.dispose();
-  });
+      const after = (await ask(
+        one,
+        'author',
+        'update',
+        { name: 'Ada L.' },
+        { id: made.id },
+      )) as { createdAt: string; updatedAt: string };
+      expect(Date.parse(after.createdAt)).toBe(Date.parse(made.createdAt));
+      expect(Date.parse(after.updatedAt)).toBeGreaterThanOrEqual(
+        Date.parse(made.createdAt),
+      );
+      await one.dispose();
+    },
+  );
 });
 
 describe('unique — kept at the rows, wherever they are', () => {
-  it.each(cases)('refuses a second row with the same email — %s', async (_name, where) => {
-    const one = await world(where);
-    await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' });
+  it.each(cases)(
+    'refuses a second row with the same email — %s',
+    async (_name, where) => {
+      const one = await world(where);
+      await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' });
 
-    await expect(ask(one, 'author', 'create', { name: 'Bob', email: 'a@b.co' })).rejects.toThrow();
-    await one.dispose();
-  });
+      await expect(
+        ask(one, 'author', 'create', { name: 'Bob', email: 'a@b.co' }),
+      ).rejects.toThrow();
+      await one.dispose();
+    },
+  );
 });
 
 describe('the cut holds when the code moves', () => {
-  it.each(cases)('a service resolved by TYPE answers the same at every placement — %s', async (_name, where) => {
-    const one = await world(where);
-    await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' });
-    await ask(one, 'author', 'create', { name: 'Bob', email: 'b@b.co' });
+  it.each(cases)(
+    'a service resolved by TYPE answers the same at every placement — %s',
+    async (_name, where) => {
+      const one = await world(where);
+      await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' });
+      await ask(one, 'author', 'create', { name: 'Bob', email: 'b@b.co' });
 
-    expect(await ask(one, 'census', 'count', {})).toEqual({ authors: 2 });
-    await one.dispose();
-  });
+      expect(await ask(one, 'census', 'count', {})).toEqual({ authors: 2 });
+      await one.dispose();
+    },
+  );
 
   it('but it may not move to a frond that does not own what it reads', async () => {
     // A scope sees its parent and never its siblings, so `Repository<Author>` — registered by the
     // frond that owns the entity — is not reachable from another one. That is the ownership
     // boundary doing its job: a neighbour goes through the facade, not through the rows.
-    await expect(world({ moved: true })).rejects.toThrow(/Directory asks for Repository<Author>/);
+    await expect(world({ moved: true })).rejects.toThrow(
+      /Directory asks for Repository<Author>/,
+    );
   });
 
-  it.each(cases)('a reference across the cut is written and read the same — %s', async (_name, where) => {
-    const one = await world(where);
-    const ada = await ask(one, 'author', 'create', { name: 'Ada', email: 'a@b.co' }) as { id: string };
+  it.each(cases)(
+    'a reference across the cut is written and read the same — %s',
+    async (_name, where) => {
+      const one = await world(where);
+      const ada = (await ask(one, 'author', 'create', {
+        name: 'Ada',
+        email: 'a@b.co',
+      })) as { id: string };
 
-    const made = await ask(one, 'article', 'create', { title: 'One', authorId: ada.id }) as { authorId: string };
-    expect(made.authorId).toBe(ada.id);
-    // And a reference to nobody is refused, whoever holds the rows.
-    await expect(ask(one, 'article', 'create', { title: 'Two', authorId: 'nobody' })).rejects.toThrow();
-    await one.dispose();
-  });
+      const made = (await ask(one, 'article', 'create', {
+        title: 'One',
+        authorId: ada.id,
+      })) as { authorId: string };
+      expect(made.authorId).toBe(ada.id);
+      // And a reference to nobody is refused, whoever holds the rows.
+      await expect(
+        ask(one, 'article', 'create', { title: 'Two', authorId: 'nobody' }),
+      ).rejects.toThrow();
+      await one.dispose();
+    },
+  );
 });
 
 describe('presenter — the page is handed over whole', () => {
@@ -421,7 +596,9 @@ describe('presenter — the page is handed over whole', () => {
 
     // `pageSize` writes how many rows it was handed. Three means one call for the page; one
     // would mean a query per row, which is the failure a presenter exists to make impossible.
-    const { items } = await ask(one, 'author', 'list', {}) as { items: { pageSize: number; shout: string }[] };
+    const { items } = (await ask(one, 'author', 'list', {})) as {
+      items: { pageSize: number; shout: string }[];
+    };
     expect(items.map((row) => row.pageSize)).toEqual([3, 3, 3]);
     expect(items.map((row) => row.shout).sort()).toEqual(['ADA', 'BOB', 'CAROL']);
     await one.dispose();
@@ -440,27 +617,32 @@ describe('collector — resolved by type, from what the door filled', () => {
     await one.dispose();
   });
 
-  it.each(cases)('answers its own default when the door filled nothing — %s', async (_name, where) => {
-    const one = await world(where);
+  it.each(cases)(
+    'answers its own default when the door filled nothing — %s',
+    async (_name, where) => {
+      const one = await world(where);
 
-    expect(await ask(one, 'census', 'who', {})).toEqual({ who: 'nobody' });
-    await one.dispose();
-  });
+      expect(await ask(one, 'census', 'who', {})).toEqual({ who: 'nobody' });
+      await one.dispose();
+    },
+  );
 });
 
 describe('what a placement may not soften — the refusals', () => {
   it('refuses at boot a collector declared where nothing consumes it', async () => {
     // The rule is its own invariant: a collector lives in the frond that CONSUMES it, and no
     // placement makes that negotiable. Here `census` moves away from the collector's frond.
-    await expect(world({ moved: true, strandCollector: true }))
-      .rejects.toThrow(/collector/i);
+    await expect(world({ moved: true, strandCollector: true })).rejects.toThrow(
+      /collector/i,
+    );
   });
 
   it('refuses at boot a frame whose member answers in another process', async () => {
     // `Transaction<[…]>` states that these two may not be separated by a change of topology —
     // the one place where moving a boundary is refused out loud instead of quietly weakening.
-    await expect(world({ apart: true, frame: true }))
-      .rejects.toThrow(/runs in another process, so a Transaction cannot include it/);
+    await expect(world({ apart: true, frame: true })).rejects.toThrow(
+      /runs in another process, so a Transaction cannot include it/,
+    );
   });
 });
 
@@ -480,30 +662,52 @@ class VisitHandler {
   }
 }
 
-const visits = () => frond('visits', {
-  handlers: [{
-    ctor: VisitHandler,
-    deps: [],
-    operations: { read: { binding: [{ name: 'member', optional: false, source: { kind: 'collector' as const, typeName: 'member' } }] } },
-  }],
-  collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
-});
+const visits = () =>
+  frond('visits', {
+    handlers: [
+      {
+        ctor: VisitHandler,
+        deps: [],
+        operations: {
+          read: {
+            binding: [
+              {
+                name: 'member',
+                optional: false,
+                source: { kind: 'collector' as const, typeName: 'member' },
+              },
+            ],
+          },
+        },
+      },
+    ],
+    collectors: [{ ctor: MemberCollector, extends: [Collect, Member] }],
+  });
 
 /** Who fills `user`, and so the one process that declares it. */
 const session = { name: 'session', state: { user: json(Member) } };
 
 /** What crosses between two processes: the invocation as JSON, marked by the receiver as crossed. */
-const acrossTheWire = (run: Transport): Transport => (call, invocation) =>
-  run(call, { ...JSON.parse(JSON.stringify(invocation)), fromAnotherProcess: true });
+const acrossTheWire =
+  (run: Transport): Transport =>
+  (call, invocation) =>
+    run(call, { ...JSON.parse(JSON.stringify(invocation)), fromAnotherProcess: true });
 
 describe('state — judged where it entered, read the same at every placement', () => {
-  const signedIn = { ...Invocation.empty, state: { user: { id: 'u-1', name: 'Ada', since: new Date(0) } } };
+  const signedIn = {
+    ...Invocation.empty,
+    state: { user: { id: 'u-1', name: 'Ada', since: new Date(0) } },
+  };
 
   it('in-process', async () => {
-    await using app = await createApp({ fronds: [visits()], extensions: [session] } as never);
+    await using app = await createApp({
+      fronds: [visits()],
+      extensions: [session],
+    } as never);
 
-    expect(await createLocalRunner(app)({ address: 'visit', op: 'read' }, signedIn as never))
-      .toEqual({ sinceType: '[object Date]' });
+    expect(
+      await createLocalRunner(app)({ address: 'visit', op: 'read' }, signedIn as never),
+    ).toEqual({ sinceType: '[object Date]' });
   });
 
   it('across the wire, to a process that declares nothing', async () => {
@@ -515,8 +719,9 @@ describe('state — judged where it entered, read the same at every placement', 
       remoteTransport: (): Transport => acrossTheWire(createLocalRunner(receiver)),
     } as never);
 
-    expect(await createAppRunner(entry)({ address: 'visit', op: 'read' }, signedIn as never))
-      .toEqual({ sinceType: '[object Date]' });
+    expect(
+      await createAppRunner(entry)({ address: 'visit', op: 'read' }, signedIn as never),
+    ).toEqual({ sinceType: '[object Date]' });
   });
 
   it('refuses at the entry a member nobody there declares', async () => {
@@ -527,7 +732,11 @@ describe('state — judged where it entered, read the same at every placement', 
       remoteTransport: (): Transport => acrossTheWire(createLocalRunner(receiver)),
     } as never);
 
-    await expect(createAppRunner(entry)({ address: 'visit', op: 'read' }, signedIn as never))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: expect.stringContaining('state.user: Unknown field') });
+    await expect(
+      createAppRunner(entry)({ address: 'visit', op: 'read' }, signedIn as never),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      message: expect.stringContaining('state.user: Unknown field'),
+    });
   });
 });

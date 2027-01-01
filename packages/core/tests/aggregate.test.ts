@@ -19,7 +19,15 @@ import holder from './fixtures-holder/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import type { Container } from '@fougere/container';
 import { entity, primary } from '@fougere/schema';
-import { createApp, createLocalRunner, Findings, frond, Logger, Repository, type FrondDescriptor } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  Findings,
+  frond,
+  Logger,
+  Repository,
+  type FrondDescriptor,
+} from '../src/index.js';
 import { op } from './contract.js';
 import Account from './fixtures-aggregate-trap/fronds/bank/entities/Account.js';
 import Ledger from './fixtures-aggregate-trap/fronds/bank/entities/Ledger.js';
@@ -73,7 +81,14 @@ describe('the arity is the declaration', () => {
     class One extends Repository<Account> {}
     class Two extends Repository<Account, Ledger> {}
     const owners = (ctor: typeof One | typeof Two, deps: string[]) => {
-      const aggregates = new AggregateOwners({ name: 'bank', providers: [{ ctor, deps, filePath: 'Bank.ts' }], classes: [] } as never, new Findings(new Logger('test')));
+      const aggregates = new AggregateOwners(
+        {
+          name: 'bank',
+          providers: [{ ctor, deps, filePath: 'Bank.ts' }],
+          classes: [],
+        } as never,
+        new Findings(new Logger('test')),
+      );
 
       return [aggregates.ownerOf('account'), aggregates.ownerOf('ledger')];
     };
@@ -96,7 +111,10 @@ describe('an owned entity has no other facade', () => {
 
   it('answers through the aggregate — the members are reached inside its method', async () => {
     await using app = await boot('fixtures-aggregate');
-    const out = await createLocalRunner(app)({ address: 'account', op: 'withdraw' }, Invocation.from({ params: { id: 'a1' } }));
+    const out = await createLocalRunner(app)(
+      { address: 'account', op: 'withdraw' },
+      Invocation.from({ params: { id: 'a1' } }),
+    );
 
     expect(out).toMatchObject({ holder: 'ada' });
   });
@@ -106,47 +124,90 @@ describe('an owned entity has no other facade', () => {
 
     await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\]/);
     await expect(rejected).rejects.toThrow(/ledger belongs to AccountRepository/);
-    await expect(rejected).rejects.toThrow(/constructor\(private ledger: AccountRepository\)/);
+    await expect(rejected).rejects.toThrow(
+      /constructor\(private ledger: AccountRepository\)/,
+    );
   });
 
   it('refuses a handler that reaches around it through a frame', async () => {
-    const rejected = createApp({ fronds: bankWith([], ['Transaction<[Ledger]>']), storageFactory });
+    const rejected = createApp({
+      fronds: bankWith([], ['Transaction<[Ledger]>']),
+      storageFactory,
+    });
 
-    await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\] LedgerHandler\(Transaction<\[Ledger\]>\)/);
+    await expect(rejected).rejects.toThrow(
+      /\[aggregate-storage-reached\] LedgerHandler\(Transaction<\[Ledger\]>\)/,
+    );
     await expect(rejected).rejects.toThrow(/ledger belongs to AccountRepository/);
   });
 
   it('lets the owner frame its own members', async () => {
-    await using app = await createApp({ fronds: bankWith(['Transaction<[Account, Ledger]>'], ['AccountRepository']), storageFactory });
+    await using app = await createApp({
+      fronds: bankWith(['Transaction<[Account, Ledger]>'], ['AccountRepository']),
+      storageFactory,
+    });
 
-    expect(app.resolve<Container>('frond:bank').resolve('AccountRepository')).toBeDefined();
+    expect(
+      app.resolve<Container>('frond:bank').resolve('AccountRepository'),
+    ).toBeDefined();
   });
 });
 
 /** The bank, its repository asking for `repository`, and a second handler asking for `handler`. */
 function bankWith(repository: string[], handler: string[]): FrondDescriptor[] {
-  return [frond('bank', {
-    entities: [Account, Ledger],
-    providers: [{ ctor: AccountRepository, extends: [Repository, Account, Ledger], deps: ['Storage<Account>', 'Storage<Ledger>', ...repository] }],
-    handlers: [{ ctor: LedgerHandler, deps: handler, operations: { all: op({ output: Ledger, cardinality: 'page' }) } }],
-  })];
+  return [
+    frond('bank', {
+      entities: [Account, Ledger],
+      providers: [
+        {
+          ctor: AccountRepository,
+          extends: [Repository, Account, Ledger],
+          deps: ['Storage<Account>', 'Storage<Ledger>', ...repository],
+        },
+      ],
+      handlers: [
+        {
+          ctor: LedgerHandler,
+          deps: handler,
+          operations: { all: op({ output: Ledger, cardinality: 'page' }) },
+        },
+      ],
+    }),
+  ];
 }
 
 describe('storage is reached through a repository, never through the port', () => {
   const reaching = (stated: { extends?: Extended }) => {
     class AccountQueries extends Repository<Account> {
-      constructor(accounts: Storage<Account>, readonly ledgers: Storage<Ledger>) { super(accounts); }
+      constructor(
+        accounts: Storage<Account>,
+        readonly ledgers: Storage<Ledger>,
+      ) {
+        super(accounts);
+      }
     }
 
     return frond('bank', {
       entities: [Account, Ledger],
-      providers: [{ ctor: AccountQueries, deps: ['Storage<Account>', 'Storage<Ledger>'], ...stated }],
+      providers: [
+        {
+          ctor: AccountQueries,
+          deps: ['Storage<Account>', 'Storage<Ledger>'],
+          ...stated,
+        },
+      ],
     });
   };
 
   it('refuses a repository that asks for the storage of an entity it does not keep', async () => {
-    await expect(createApp({ fronds: [reaching({ extends: [Repository, Account] })], storageFactory }))
-      .rejects.toThrow(/storage-outside-repository[\s\S]*AccountQueries asks for Storage<Ledger>/);
+    await expect(
+      createApp({
+        fronds: [reaching({ extends: [Repository, Account] })],
+        storageFactory,
+      }),
+    ).rejects.toThrow(
+      /storage-outside-repository[\s\S]*AccountQueries asks for Storage<Ledger>/,
+    );
   });
 
   it('refuses a hand-written repository asking for two storages and not saying which it keeps', () => {
@@ -178,7 +239,10 @@ describe('storage is reached through a repository, never through the port', () =
 
   it('resolves a facade that asks for Repository<E> with no file written', async () => {
     await using app = await boot('fixtures-holder');
-    const out = await createLocalRunner(app)({ address: 'bookCard', op: 'list' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'bookCard', op: 'list' },
+      Invocation.empty,
+    );
 
     // A page crosses as the envelope, whatever the handler answered it with.
     expect(out).toEqual({ items: [] });
@@ -192,7 +256,9 @@ describe('what the shape refuses, and what a sentence has to refuse instead', ()
     const rejected = boot('fixtures-aggregate-twice');
 
     await expect(rejected).rejects.toThrow(/\[entity-owned-twice\]/);
-    await expect(rejected).rejects.toThrow(/AccountRepository and LedgerRepository|LedgerRepository and AccountRepository/);
+    await expect(rejected).rejects.toThrow(
+      /AccountRepository and LedgerRepository|LedgerRepository and AccountRepository/,
+    );
     // A contested entity has no owner, so nothing else is judged against one: the second
     // claimant is built on what it claims and would otherwise read as reaching around the
     // first, twice over. Two entities, two refusals — not four.
@@ -204,7 +270,11 @@ describe('what the shape refuses, and what a sentence has to refuse instead', ()
     const rejected = boot('fixtures-aggregate-crud');
 
     await expect(rejected).rejects.toThrow(/\[aggregate-storage-reached\]/);
-    await expect(rejected).rejects.toThrow(/asks for Repository<Ledger>, but ledger belongs to AccountRepository/);
-    await expect(rejected).rejects.toThrow(/constructor\(private ledger: AccountRepository\)/);
+    await expect(rejected).rejects.toThrow(
+      /asks for Repository<Ledger>, but ledger belongs to AccountRepository/,
+    );
+    await expect(rejected).rejects.toThrow(
+      /constructor\(private ledger: AccountRepository\)/,
+    );
   });
 });

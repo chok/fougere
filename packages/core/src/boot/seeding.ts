@@ -10,8 +10,8 @@ export function seeding(report?: (message: string) => void): Extension {
       const seeds = Seeds.in(app.fronds);
       if (seeds.cycles.length > 0) {
         report?.(
-          `  ${seeds.cycles.map((cycle) => cycle.join(' → ')).join(', ')}: each names the next by ref(), and no order `
-          + 'plants them all — the source may refuse a row that names one not planted yet',
+          `  ${seeds.cycles.map((cycle) => cycle.join(' → ')).join(', ')}: each names the next by ref(), and no order ` +
+            'plants them all — the source may refuse a row that names one not planted yet',
         );
       }
       await seeds.plant(app, report);

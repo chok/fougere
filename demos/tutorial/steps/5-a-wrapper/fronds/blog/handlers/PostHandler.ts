@@ -4,7 +4,10 @@ import Mailer from '../services/Mailer.js';
 import type { Primary } from '@fougere/schema';
 
 export default class PostHandler extends Crud<Post> {
-  constructor(repository: Repository<Post>, private mailer: Mailer) {
+  constructor(
+    repository: Repository<Post>,
+    private mailer: Mailer,
+  ) {
     super(repository);
   }
 

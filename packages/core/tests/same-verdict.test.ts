@@ -18,14 +18,18 @@
  */
 import fronds from './fixtures-same-verdict/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createApp, createLocalRunner, FougereError, validationErrorsOf } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  FougereError,
+  validationErrorsOf,
+} from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { Cases, type SchemaView, type ValidationError } from '@fougere/schema';
 import type { Storage } from '../src/storage/Storage.js';
 import type { StorageFactory } from '../src/storage/StorageFactory.js';
 import Article from './fixtures-same-verdict/fronds/press/entities/Article.js';
 import { NewArticle } from './fixtures-same-verdict/fronds/press/handlers/ArticleHandler.js';
-
 
 /** A verdict, in the one shape both validators already speak. */
 type Verdict = { ok: true } | { ok: false; errors: ValidationError[] };
@@ -34,21 +38,34 @@ const sorted = (errors: ValidationError[]) =>
   [...errors].sort((a, b) => (a.path + a.message).localeCompare(b.path + b.message));
 
 /** What the browser does before sending — `useFormFor.ts:46`, verbatim. */
-function verdictOfForm(schema: SchemaView & { validate(i: unknown): unknown }, input: unknown): Verdict {
-  const result = schema.validate(input) as { success: boolean; errors?: ValidationError[] };
+function verdictOfForm(
+  schema: SchemaView & { validate(i: unknown): unknown },
+  input: unknown,
+): Verdict {
+  const result = schema.validate(input) as {
+    success: boolean;
+    errors?: ValidationError[];
+  };
 
-  return result.success ? { ok: true } : { ok: false, errors: sorted(result.errors ?? []) };
+  return result.success
+    ? { ok: true }
+    : { ok: false, errors: sorted(result.errors ?? []) };
 }
 
 /** What the facade does on arrival. A refusal is a typed error, not a return value. */
-async function verdictOfFacade(run: ReturnType<typeof createLocalRunner>, op: string, input: unknown): Promise<Verdict> {
+async function verdictOfFacade(
+  run: ReturnType<typeof createLocalRunner>,
+  op: string,
+  input: unknown,
+): Promise<Verdict> {
   const [address, name] = op.split('.');
   try {
     await run({ address: address!, op: name! }, { ...Invocation.empty, input });
 
     return { ok: true };
   } catch (error) {
-    if (!(error instanceof FougereError) || error.code !== 'VALIDATION_FAILED') throw error;
+    if (!(error instanceof FougereError) || error.code !== 'VALIDATION_FAILED')
+      throw error;
 
     return { ok: false, errors: sorted(validationErrorsOf(error)!) };
   }
@@ -65,7 +82,10 @@ async function verdictOfFacade(run: ReturnType<typeof createLocalRunner>, op: st
 const baseline = { title: 'Un titre', body: 'Un corps' };
 // `Cases` (`schema/src/projection/Cases.ts`) IS this table now. It was written here first,
 // against this very theorem, and lived in a test file where no other reader could have it.
-const table = Cases.fromSchema(Article, baseline).all.map((one) => ({ why: one.why, input: one.input }));
+const table = Cases.fromSchema(Article, baseline).all.map((one) => ({
+  why: one.why,
+  input: one.input,
+}));
 
 describe('un corps, deux juges', () => {
   it('énumère la table de décision plutôt que des exemples choisis', () => {
@@ -92,7 +112,11 @@ describe('un corps, deux juges', () => {
 
     for (const { why, input } of table) {
       const inMemory = await verdictOfFacade(run, 'article.create', input);
-      const onTheWire = await verdictOfFacade(run, 'article.create', JSON.parse(JSON.stringify(input)));
+      const onTheWire = await verdictOfFacade(
+        run,
+        'article.create',
+        JSON.parse(JSON.stringify(input)),
+      );
       expect(onTheWire, why).toEqual(inMemory);
     }
   });
@@ -100,11 +124,23 @@ describe('un corps, deux juges', () => {
 
 /** Storage is not what is under test — the validator runs before it. */
 const fakeStorage: StorageFactory = () => {
-  const row = { id: 'a1', ...baseline, status: 'draft', createdAt: new Date().toISOString() };
+  const row = {
+    id: 'a1',
+    ...baseline,
+    status: 'draft',
+    createdAt: new Date().toISOString(),
+  };
 
   return {
-    list: async () => [], findById: async () => row, findBy: async () => row, findAllBy: async () => [],
-    create: async () => row, update: async () => row, delete: async () => true,
-    output(this: unknown) { return this; },
+    list: async () => [],
+    findById: async () => row,
+    findBy: async () => row,
+    findAllBy: async () => [],
+    create: async () => row,
+    update: async () => row,
+    delete: async () => true,
+    output(this: unknown) {
+      return this;
+    },
   } as unknown as Storage;
 };

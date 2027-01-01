@@ -9,7 +9,11 @@ import { FileFormat } from './FileFormat.js';
 
 /** The rows of one entity, a file each, named after its key. */
 export class FileStore implements Store {
-  constructor(private readonly directory: string, private readonly entity: SchemaView, private readonly format: FileFormat) {}
+  constructor(
+    private readonly directory: string,
+    private readonly entity: SchemaView,
+    private readonly format: FileFormat,
+  ) {}
 
   get client(): string {
     return this.directory;
@@ -28,7 +32,9 @@ export class FileStore implements Store {
   /** Written beside, then put in its place at once: who reads meanwhile gets the row before or the row after. */
   async set(key: string, values: Values): Promise<void> {
     await mkdir(this.directory, { recursive: true });
-    const file = this.fileOf(key) ?? join(this.directory, FileStore.nameOf(key) + this.format.extensions[0]);
+    const file =
+      this.fileOf(key) ??
+      join(this.directory, FileStore.nameOf(key) + this.format.extensions[0]);
     const draft = join(this.directory, `.${randomUUID()}.tmp`);
     try {
       await writeFile(draft, FileFormat.for(file)!.write(values), 'utf8');
@@ -48,7 +54,9 @@ export class FileStore implements Store {
   }
 
   async all(): Promise<Values[]> {
-    const files = (await this.names()).filter((name) => FileFormat.for(name) !== undefined);
+    const files = (await this.names()).filter(
+      (name) => FileFormat.for(name) !== undefined,
+    );
     const keys = new Set(files.map(FileStore.keyOf));
     const rows = await Promise.all([...keys].map((key) => this.get(key)));
 
@@ -58,10 +66,14 @@ export class FileStore implements Store {
   /** The file of a key, whether this source wrote its name or a person did: `mon%20article.json`, `mon article.json`. */
   fileOf(key: string): string | undefined {
     const found = [...new Set([FileStore.nameOf(key), key])]
-      .flatMap((name) => FileFormat.extensions.map((extension) => join(this.directory, name + extension)))
+      .flatMap((name) =>
+        FileFormat.extensions.map((extension) => join(this.directory, name + extension)),
+      )
       .filter((file) => existsSync(file));
     if (found.length > 1) {
-      throw new Error(`source 'file': the row '${key}' is written twice — ${found.join(' and ')}. Keep one.`);
+      throw new Error(
+        `source 'file': the row '${key}' is written twice — ${found.join(' and ')}. Keep one.`,
+      );
     }
 
     return found[0];
@@ -79,19 +91,29 @@ export class FileStore implements Store {
   /** What a file holds, nothing when it was deleted meanwhile. */
   private async read(file: string, key: string): Promise<Values | undefined> {
     try {
-      return this.valuesOf(FileFormat.for(file)!.parse(await readFile(file, 'utf8')), key);
+      return this.valuesOf(
+        FileFormat.for(file)!.parse(await readFile(file, 'utf8')),
+        key,
+      );
     } catch (failure) {
       if (FileStore.isAbsence(failure)) return undefined;
-      throw new Error(`source 'file': ${file} cannot be read. ${FougereError.from(failure).message}`, { cause: failure });
+      throw new Error(
+        `source 'file': ${file} cannot be read. ${FougereError.from(failure).message}`,
+        { cause: failure },
+      );
     }
   }
 
   /** A row that does not say its key has the one its file is named after. */
   private valuesOf(written: unknown, key: string): Values {
-    if (typeof written !== 'object' || written === null || Array.isArray(written)) throw new Error('It holds no fields.');
+    if (typeof written !== 'object' || written === null || Array.isArray(written))
+      throw new Error('It holds no fields.');
     const fields = this.entity.getFields();
     const { primary } = new FieldSet(fields);
-    const named = primary === undefined ? {} : { [primary]: Shapes.fromText(fields[primary]!.shape, key) };
+    const named =
+      primary === undefined
+        ? {}
+        : { [primary]: Shapes.fromText(fields[primary]!.shape, key) };
 
     return new Visibility(fields).decode({ ...named, ...written });
   }

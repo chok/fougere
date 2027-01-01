@@ -24,12 +24,20 @@ describe('RouteRegistry', () => {
 
   it('keeps surfaces distinct', () => {
     const registry = new RouteRegistry();
-    const publicRoute = route(new RouteAddress({
-      surface: 'public', address: 'product', operation: 'list',
-    }));
-    const adminRoute = route(new RouteAddress({
-      surface: 'admin', address: 'product', operation: 'list',
-    }));
+    const publicRoute = route(
+      new RouteAddress({
+        surface: 'public',
+        address: 'product',
+        operation: 'list',
+      }),
+    );
+    const adminRoute = route(
+      new RouteAddress({
+        surface: 'admin',
+        address: 'product',
+        operation: 'list',
+      }),
+    );
 
     registry.register(publicRoute);
     registry.register(adminRoute);
@@ -43,17 +51,32 @@ describe('RouteRegistry', () => {
 
   it('shares system routes across surfaces without widening local routes', () => {
     const registry = new RouteRegistry();
-    const system = route(new RouteAddress({ address: 'rpc', operation: 'discover' }), 'system');
+    const system = route(
+      new RouteAddress({ address: 'rpc', operation: 'discover' }),
+      'system',
+    );
     const local = route(new RouteAddress({ address: 'product', operation: 'list' }));
     registry.register(system);
     registry.register(local);
 
-    expect(registry.find(new RouteAddress({
-      surface: 'admin', address: 'rpc', operation: 'discover',
-    }))).toBe(system);
-    expect(registry.find(new RouteAddress({
-      surface: 'admin', address: 'product', operation: 'list',
-    }))).toBeUndefined();
+    expect(
+      registry.find(
+        new RouteAddress({
+          surface: 'admin',
+          address: 'rpc',
+          operation: 'discover',
+        }),
+      ),
+    ).toBe(system);
+    expect(
+      registry.find(
+        new RouteAddress({
+          surface: 'admin',
+          address: 'product',
+          operation: 'list',
+        }),
+      ),
+    ).toBeUndefined();
   });
 
   it('refuses two owners for the same address', () => {
@@ -62,8 +85,9 @@ describe('RouteRegistry', () => {
 
     registry.register(route(address, 'local'));
 
-    expect(() => registry.register(route(address, 'remote')))
-      .toThrow(/product\.list.*local and remote/);
+    expect(() => registry.register(route(address, 'remote'))).toThrow(
+      /product\.list.*local and remote/,
+    );
   });
 
   it('asks a resolver at each call and keeps nothing it answered, since a caller may invent any name', async () => {

@@ -6,12 +6,15 @@ export class LineData {
   static fromValue(value: unknown): object {
     const data = new LineData().read(value);
 
-    return typeof data === 'object' && data !== null && !Array.isArray(data) ? data : { value: data };
+    return typeof data === 'object' && data !== null && !Array.isArray(data)
+      ? data
+      : { value: data };
   }
 
   /** The value `of` had to put in an object, or what it is given. */
   static valueIn(data: unknown): unknown {
-    const isBoxed = typeof data === 'object' && data !== null && Object.keys(data).join() === 'value';
+    const isBoxed =
+      typeof data === 'object' && data !== null && Object.keys(data).join() === 'value';
 
     return isBoxed ? (data as { value: unknown }).value : data;
   }
@@ -37,8 +40,14 @@ export class LineData {
   }
 
   private read(value: unknown): unknown {
-    if (typeof value === 'bigint' || typeof value === 'symbol' || typeof value === 'function') return String(value);
-    if (typeof value !== 'object' || value === null || value instanceof Date) return value;
+    if (
+      typeof value === 'bigint' ||
+      typeof value === 'symbol' ||
+      typeof value === 'function'
+    )
+      return String(value);
+    if (typeof value !== 'object' || value === null || value instanceof Date)
+      return value;
     if (this.above.includes(value)) return '[circular]';
 
     this.above.push(value);
@@ -62,10 +71,18 @@ export class LineData {
   private readError(error: Error): object {
     const { name, message, stack, cause } = error;
 
-    return { ...this.fieldsOf(error), name, message, ...(stack && { stack }), ...(cause !== undefined && { cause: this.read(cause) }) };
+    return {
+      ...this.fieldsOf(error),
+      name,
+      message,
+      ...(stack && { stack }),
+      ...(cause !== undefined && { cause: this.read(cause) }),
+    };
   }
 
   private fieldsOf(value: object): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(value).map(([name, field]) => [name, this.read(field)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, field]) => [name, this.read(field)]),
+    );
   }
 }

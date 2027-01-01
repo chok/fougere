@@ -28,7 +28,10 @@ function spyStorage() {
 
       return row;
     }),
-    update: vi.fn(async (id: string, input: Record<string, unknown>) => ({ id, ...input })),
+    update: vi.fn(async (id: string, input: Record<string, unknown>) => ({
+      id,
+      ...input,
+    })),
     delete: vi.fn(async () => true),
     output: () => storage,
   };
@@ -38,13 +41,20 @@ function spyStorage() {
 
 async function boot(root: string) {
   const storage = spyStorage();
-  const storageFactory: StorageFactory = vi.fn(() => storage) as unknown as StorageFactory;
+  const storageFactory: StorageFactory = vi.fn(
+    () => storage,
+  ) as unknown as StorageFactory;
   const app = await createApp({ ...(await scannedAppOptions(root)), storageFactory });
 
   return { app, storage, run: createLocalRunner(app) };
 }
 
-const call = (input: unknown): InvocationContext => ({ params: {}, query: {}, input, state: {} });
+const call = (input: unknown): InvocationContext => ({
+  params: {},
+  query: {},
+  input,
+  state: {},
+});
 
 /**
  * A project as an installed app really looks: outside any pnpm workspace, with
@@ -57,7 +67,9 @@ function writeInstalledApp(): string {
   mkdirSync(join(frond, 'entities'), { recursive: true });
   mkdirSync(join(frond, 'handlers'), { recursive: true });
 
-  writeFileSync(join(frond, 'entities', 'Note.js'), `
+  writeFileSync(
+    join(frond, 'entities', 'Note.js'),
+    `
 import { entity, primary, text, readOnly, created } from ${JSON.stringify(schemaDist)};
 export default class Note extends entity({
   id: primary(),
@@ -65,16 +77,21 @@ export default class Note extends entity({
   ownerId: readOnly(text({ default: 'nobody' })),
   createdAt: created(),
 }) {}
-`);
-  writeFileSync(join(frond, 'handlers', 'NoteHandler.js'), `
+`,
+  );
+  writeFileSync(
+    join(frond, 'handlers', 'NoteHandler.js'),
+    `
 import { Crud } from ${JSON.stringify(coreDist)};
 import Note from '../entities/Note.js';
 /** @extends {Crud<Note>} */
 export default class NoteHandler extends Crud {}
-`);
+`,
+  );
   // What an install puts there: the file the scan writes imports both packages.
   mkdirSync(join(root, 'node_modules', '@fougere'), { recursive: true });
-  for (const name of ['core', 'schema']) symlinkSync(join(packagesDir, name), join(root, 'node_modules', '@fougere', name));
+  for (const name of ['core', 'schema'])
+    symlinkSync(join(packagesDir, name), join(root, 'node_modules', '@fougere', name));
 
   return root;
 }
@@ -87,22 +104,45 @@ describe('inside the workspace, the scan discovers the inherited ops', () => {
   });
 });
 
-describe('as an installed app written in JavaScript — the scan reads the package\'s types', () => {
+describe("as an installed app written in JavaScript — the scan reads the package's types", () => {
   let root: string;
-  beforeAll(() => { root = writeInstalledApp(); });
-  afterAll(() => { rmSync(root, { recursive: true, force: true }); });
+  beforeAll(() => {
+    root = writeInstalledApp();
+  });
+  afterAll(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
 
   it('finds the five a Crud handler inherits, each designating its row by the primary', async () => {
     const { app } = await boot(root);
     const ops = app.fronds[0].handlers[0].operations;
-    expect([...ops.keys()].sort()).toEqual(['create', 'delete', 'findById', 'list', 'update']);
-    expect(ops.get('findById')!.binding).toEqual([{
-      name: 'id',
-      source: { kind: 'param', name: 'id', shape: { type: 'string' }, field: { entity: 'Note', name: 'id' }, identifies: 'Note' },
-      optional: false,
-    }]);
-    expect(Object.keys(app.resolve('Facade<NoteHandler>') as object).sort())
-      .toEqual(['create', 'delete', 'findById', 'list', 'update']);
+    expect([...ops.keys()].sort()).toEqual([
+      'create',
+      'delete',
+      'findById',
+      'list',
+      'update',
+    ]);
+    expect(ops.get('findById')!.binding).toEqual([
+      {
+        name: 'id',
+        source: {
+          kind: 'param',
+          name: 'id',
+          shape: { type: 'string' },
+          field: { entity: 'Note', name: 'id' },
+          identifies: 'Note',
+        },
+        optional: false,
+      },
+    ]);
+    expect(Object.keys(app.resolve('Facade<NoteHandler>') as object).sort()).toEqual([
+      'create',
+      'delete',
+      'findById',
+      'list',
+      'update',
+    ]);
     await app.dispose();
   });
 
@@ -110,8 +150,14 @@ describe('as an installed app written in JavaScript — the scan reads the packa
     const { app, storage, run } = await boot(root);
 
     await expect(
-      run({ address: 'note', op: 'create' }, call({ title: 'hello', ownerId: 'someone-else' })),
-    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: expect.stringContaining('Read-only') });
+      run(
+        { address: 'note', op: 'create' },
+        call({ title: 'hello', ownerId: 'someone-else' }),
+      ),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      message: expect.stringContaining('Read-only'),
+    });
 
     expect(storage.create).not.toHaveBeenCalled();
     await app.dispose();
@@ -122,7 +168,10 @@ describe('as an installed app written in JavaScript — the scan reads the packa
 
     await expect(
       run({ address: 'note', op: 'create' }, call({ title: 'hello', isAdmin: true })),
-    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: expect.stringContaining('Unknown field') });
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      message: expect.stringContaining('Unknown field'),
+    });
 
     expect(storage.create).not.toHaveBeenCalled();
     await app.dispose();
@@ -132,8 +181,14 @@ describe('as an installed app written in JavaScript — the scan reads the packa
     const { app, storage, run } = await boot(root);
 
     await expect(
-      run({ address: 'note', op: 'update' }, { ...call({ id: 'forged', title: 'x' }), params: { id: 'note-1' } }),
-    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: expect.stringContaining('Immutable') });
+      run(
+        { address: 'note', op: 'update' },
+        { ...call({ id: 'forged', title: 'x' }), params: { id: 'note-1' } },
+      ),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      message: expect.stringContaining('Immutable'),
+    });
 
     expect(storage.update).not.toHaveBeenCalled();
     await app.dispose();
@@ -142,7 +197,10 @@ describe('as an installed app written in JavaScript — the scan reads the packa
   it('lets a legal create through, untouched', async () => {
     const { app, storage, run } = await boot(root);
 
-    const created = await run({ address: 'note', op: 'create' }, call({ title: 'hello' }));
+    const created = await run(
+      { address: 'note', op: 'create' },
+      call({ title: 'hello' }),
+    );
 
     expect(storage.create).toHaveBeenCalledWith({ title: 'hello' });
     expect(created).toMatchObject({ title: 'hello' });
@@ -152,7 +210,10 @@ describe('as an installed app written in JavaScript — the scan reads the packa
   it('leaves a partial patch legal — an unsent field is untouched', async () => {
     const { app, storage, run } = await boot(root);
 
-    await run({ address: 'note', op: 'update' }, { ...call({ title: 'renamed' }), params: { id: 'note-1' } });
+    await run(
+      { address: 'note', op: 'update' },
+      { ...call({ title: 'renamed' }), params: { id: 'note-1' } },
+    );
 
     expect(storage.update).toHaveBeenCalledWith('note-1', { title: 'renamed' });
     await app.dispose();
@@ -161,22 +222,27 @@ describe('as an installed app written in JavaScript — the scan reads the packa
 
 describe('the façade answers what it declares, and nothing JS lends it', () => {
   let root: string;
-  beforeAll(() => { root = writeInstalledApp(); });
-  afterAll(() => { rmSync(root, { recursive: true, force: true }); });
+  beforeAll(() => {
+    root = writeInstalledApp();
+  });
+  afterAll(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
 
   it.each(['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty'])(
     'refuses %s — inherited from Object, never declared',
     async (op) => {
       const { app, run } = await boot(root);
-      await expect(run({ address: 'note', op }, call(undefined)))
-        .rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(run({ address: 'note', op }, call(undefined))).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+      });
       await app.dispose();
     },
   );
 
   it('leaves an entity with no façade out of the identity card', async () => {
     const { app, run } = await boot(root);
-    const card = await run({ address: 'rpc', op: 'discover' }, call(undefined)) as {
+    const card = (await run({ address: 'rpc', op: 'discover' }, call(undefined))) as {
       fronds: { facades: { name: string; ops: string[] }[] }[];
     };
     // Note has a handler, so it is hosted; every listed entity must be callable.

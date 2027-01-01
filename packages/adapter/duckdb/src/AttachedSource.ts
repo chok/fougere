@@ -9,7 +9,9 @@ export interface SourceEntry {
 
 /** One source of the app, as DuckDB opens it to read. */
 export class AttachedSource {
-  private static readonly READABLE: Readonly<Record<string, { extension: string; at: 'path' | 'url' }>> = {
+  private static readonly READABLE: Readonly<
+    Record<string, { extension: string; at: 'path' | 'url' }>
+  > = {
     sqlite: { extension: 'sqlite', at: 'path' },
     pg: { extension: 'postgres', at: 'url' },
     mysql: { extension: 'mysql', at: 'url' },
@@ -19,16 +21,20 @@ export class AttachedSource {
 
   private readonly extension: string;
 
-  constructor(readonly name: string, entry: SourceEntry) {
+  constructor(
+    readonly name: string,
+    entry: SourceEntry,
+  ) {
     const readable = AttachedSource.READABLE[entry.type];
     if (!readable) {
       throw new Error(
-        `source '${name}' is ${entry.type}, which DuckDB cannot read. It reads `
-        + `${Object.keys(AttachedSource.READABLE).join(', ')}: copy the rows into one of those, or read them through their own repository.`,
+        `source '${name}' is ${entry.type}, which DuckDB cannot read. It reads ` +
+          `${Object.keys(AttachedSource.READABLE).join(', ')}: copy the rows into one of those, or read them through their own repository.`,
       );
     }
     const target = entry[readable.at];
-    if (!target) throw new Error(`source '${name}' has no path or url, so DuckDB cannot open it.`);
+    if (!target)
+      throw new Error(`source '${name}' has no path or url, so DuckDB cannot open it.`);
 
     this.target = target;
     this.extension = readable.extension;

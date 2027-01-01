@@ -16,7 +16,9 @@ export interface Contradiction {
 /** The little of a frond its tables are read off. */
 export interface Declaring {
   readonly name?: string;
-  readonly entities: readonly (Pick<EntityEntry, 'name' | 'entityClass'> & { filePath?: string })[];
+  readonly entities: readonly (Pick<EntityEntry, 'name' | 'entityClass'> & {
+    filePath?: string;
+  })[];
 }
 
 /** What one frond says of a table. */
@@ -43,7 +45,12 @@ export class SharedTables {
     const primary = SharedTables.primaryOf(first);
     const other = others.find((view) => SharedTables.primaryOf(view) !== primary);
     if (other) {
-      this.contradictions.push({ entity: name, primaries: [primary, SharedTables.primaryOf(other)], fronds: [first.frond, other.frond], filePath: other.filePath });
+      this.contradictions.push({
+        entity: name,
+        primaries: [primary, SharedTables.primaryOf(other)],
+        fronds: [first.frond, other.frond],
+        filePath: other.filePath,
+      });
 
       return first.schema;
     }
@@ -53,11 +60,25 @@ export class SharedTables {
       for (const [key, field] of Object.entries(schema.getFields())) {
         const known = columns.get(key);
         if (!known) columns.set(key, { frond, field });
-        else if (!SharedTables.isSame(known.field, field)) this.contradictions.push({ entity: name, field: key, fronds: [known.frond, frond], filePath });
+        else if (!SharedTables.isSame(known.field, field))
+          this.contradictions.push({
+            entity: name,
+            field: key,
+            fronds: [known.frond, frond],
+            filePath,
+          });
       }
     }
-    const isEverywhere = (key: string) => views.every(({ schema }) => key in schema.getFields());
-    const table = entity(Object.fromEntries([...columns].map(([key, { field }]) => [key, isEverywhere(key) ? field : optional(field)])));
+    const isEverywhere = (key: string) =>
+      views.every(({ schema }) => key in schema.getFields());
+    const table = entity(
+      Object.fromEntries(
+        [...columns].map(([key, { field }]) => [
+          key,
+          isEverywhere(key) ? field : optional(field),
+        ]),
+      ),
+    );
     Object.defineProperty(table, 'name', { value: views[0]!.schema.name ?? name });
 
     return table as unknown as SchemaView;
@@ -68,7 +89,8 @@ export class SharedTables {
     for (const { name: frond = 'a frond', entities } of fronds) {
       for (const { name, entityClass: schema, filePath = '' } of entities) {
         const known = views.get(name) ?? [];
-        if (!known.some((view) => view.schema === schema)) known.push({ frond, schema, filePath });
+        if (!known.some((view) => view.schema === schema))
+          known.push({ frond, schema, filePath });
         views.set(name, known);
       }
     }
@@ -82,8 +104,10 @@ export class SharedTables {
 
   /** What a field points at is a function, compared by the entity it names. */
   private static isSame(one: Field, other: Field): boolean {
-    const written = (field: Field) => JSON.stringify(field, (_key, value: unknown) =>
-      (typeof value === 'function' ? value().name ?? 'anonymous' : value));
+    const written = (field: Field) =>
+      JSON.stringify(field, (_key, value: unknown) =>
+        typeof value === 'function' ? (value().name ?? 'anonymous') : value,
+      );
 
     return written(one) === written(other);
   }

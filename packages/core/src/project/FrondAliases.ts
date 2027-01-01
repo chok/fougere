@@ -7,7 +7,10 @@ interface BunRuntime {
 }
 
 interface BunBuild {
-  onResolve(options: { filter: RegExp }, resolve: (args: { path: string }) => { path: string } | undefined): void;
+  onResolve(
+    options: { filter: RegExp },
+    resolve: (args: { path: string }) => { path: string } | undefined,
+  ): void;
 }
 
 /** What `@fronds/<name>` stands for in a built server, taught to the runtime that loads it. */
@@ -15,7 +18,9 @@ export class FrondAliases {
   private readonly entries: readonly (readonly [alias: string, directory: string])[];
 
   constructor(aliases: Readonly<Record<string, string>>) {
-    this.entries = Object.entries(aliases).sort(([left], [right]) => right.length - left.length);
+    this.entries = Object.entries(aliases).sort(
+      ([left], [right]) => right.length - left.length,
+    );
   }
 
   register(): void {
@@ -25,7 +30,8 @@ export class FrondAliases {
     else {
       throw new BootError({
         code: 'runtime-without-resolve-hook',
-        message: 'This runtime offers no resolve hook, so `@fronds/<name>` cannot be resolved in what `fougere build` wrote. Node 22.15 or Bun.',
+        message:
+          'This runtime offers no resolve hook, so `@fronds/<name>` cannot be resolved in what `fougere build` wrote. Node 22.15 or Bun.',
       });
     }
   }
@@ -55,7 +61,9 @@ export class FrondAliases {
   }
 
   private fileOf(specifier: string): string | undefined {
-    const entry = this.entries.find(([alias]) => specifier === alias || specifier.startsWith(`${alias}/`));
+    const entry = this.entries.find(
+      ([alias]) => specifier === alias || specifier.startsWith(`${alias}/`),
+    );
 
     return entry && entry[1] + specifier.slice(entry[0].length);
   }

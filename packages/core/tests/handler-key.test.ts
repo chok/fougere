@@ -9,23 +9,30 @@ import { createApp, frond } from '../src/index.js';
 import { op } from './contract.js';
 
 class NoteHandler {
-  async count() { return 3; }
+  async count() {
+    return 3;
+  }
 }
 
 class Digest {
   constructor(readonly notes: NoteHandler) {}
 }
 
-const boot = (digestIn: 'notes' | 'mail') => createApp({
-  storageFactory: () => ({}) as never,
-  fronds: [
-    frond('notes', {
-      handlers: [{ ctor: NoteHandler, operations: { count: op({ cardinality: 'one' }) } }],
-      providers: digestIn === 'notes' ? [{ ctor: Digest, deps: ['NoteHandler'] }] : [],
-    }),
-    frond('mail', { providers: digestIn === 'mail' ? [{ ctor: Digest, deps: ['NoteHandler'] }] : [] }),
-  ],
-});
+const boot = (digestIn: 'notes' | 'mail') =>
+  createApp({
+    storageFactory: () => ({}) as never,
+    fronds: [
+      frond('notes', {
+        handlers: [
+          { ctor: NoteHandler, operations: { count: op({ cardinality: 'one' }) } },
+        ],
+        providers: digestIn === 'notes' ? [{ ctor: Digest, deps: ['NoteHandler'] }] : [],
+      }),
+      frond('mail', {
+        providers: digestIn === 'mail' ? [{ ctor: Digest, deps: ['NoteHandler'] }] : [],
+      }),
+    ],
+  });
 
 describe('a handler, asked for by its class', () => {
   it('is handed inside its own frond — the instance its facade calls', async () => {
@@ -36,6 +43,8 @@ describe('a handler, asked for by its class', () => {
   });
 
   it('is refused from another frond, naming its facade', async () => {
-    await expect(boot('mail')).rejects.toThrow(/NoteHandler, a handler of the frond 'notes'.*Facade<NoteHandler>/s);
+    await expect(boot('mail')).rejects.toThrow(
+      /NoteHandler, a handler of the frond 'notes'.*Facade<NoteHandler>/s,
+    );
   });
 });

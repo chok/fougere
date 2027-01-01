@@ -14,8 +14,14 @@ class Post extends entity({
 
 describe('entity() factory carrier', () => {
   it('new Post(data) yields a REAL data instance (not a bag of Fields)', () => {
-    const p = new Post({ id: 'x', title: 'Hi', views: 3, status: 'draft', pinned: false });
-    expect(p.id).toBe('x');           // string, not a Field
+    const p = new Post({
+      id: 'x',
+      title: 'Hi',
+      views: 3,
+      status: 'draft',
+      pinned: false,
+    });
+    expect(p.id).toBe('x'); // string, not a Field
     expect(p.title).toBe('Hi');
     expect(p instanceof Post).toBe(true);
   });
@@ -27,14 +33,25 @@ describe('entity() factory carrier', () => {
   });
 
   it('validate() runs on a plain object', () => {
-    expect(Post.validate({ id: 'x', title: 'Hi', views: 1, status: 'draft' }).success).toBe(true);
-    expect(Post.validate({ id: 'x', title: '', views: 1, status: 'draft' }).success).toBe(false);   // min:1
-    expect(Post.validate({ id: 'x', title: 'Hi', views: 1, status: 'nope' }).success).toBe(false);  // enum
+    expect(
+      Post.validate({ id: 'x', title: 'Hi', views: 1, status: 'draft' }).success,
+    ).toBe(true);
+    expect(Post.validate({ id: 'x', title: '', views: 1, status: 'draft' }).success).toBe(
+      false,
+    ); // min:1
+    expect(
+      Post.validate({ id: 'x', title: 'Hi', views: 1, status: 'nope' }).success,
+    ).toBe(false); // enum
   });
 
   it('derivations return the same carrier (pick/omit/partial/extend)', () => {
     expect(Object.keys(Post.pick('id', 'title').getFields())).toEqual(['id', 'title']);
-    expect(Object.keys(Post.omit('pinned').getFields())).toEqual(['id', 'title', 'views', 'status']);
+    expect(Object.keys(Post.omit('pinned').getFields())).toEqual([
+      'id',
+      'title',
+      'views',
+      'status',
+    ]);
     expect(Post.partial().getOpts().patch).toBe(true);
     expect(Object.keys(Post.extend({ slug: text() }).getFields())).toContain('slug');
   });
@@ -55,8 +72,9 @@ describe('entity() factory carrier', () => {
   it('refuses to rename what a class declaration already named', () => {
     // Every projection reads this name — the table, the GraphQL type, the registration
     // key. Renaming a declared class in place would move all three at once.
-    expect(() => (Post as unknown as { named(n: string): unknown }).named('Other'))
-      .toThrow(/already named by its class declaration/);
+    expect(() =>
+      (Post as unknown as { named(n: string): unknown }).named('Other'),
+    ).toThrow(/already named by its class declaration/);
     expect(Post.name).toBe('Post');
   });
 
@@ -65,7 +83,9 @@ describe('entity() factory carrier', () => {
     expect(std.version).toBe(1);
     expect(std.vendor).toBe('fougere');
     const ok = std.validate({ id: 'x', title: 'Hi', views: 1, status: 'draft' });
-    expect((ok as StandardSchemaV1.SuccessResult<unknown>).value).toMatchObject({ id: 'x' });
+    expect((ok as StandardSchemaV1.SuccessResult<unknown>).value).toMatchObject({
+      id: 'x',
+    });
   });
 
   it('type-level: Post IS the data type, enum is a literal union', () => {

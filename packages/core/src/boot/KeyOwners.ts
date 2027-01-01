@@ -26,21 +26,37 @@ export class KeyOwners {
   }
 
   private ownedKeys(): OwnedKey[] {
-    return this.fronds.filter((frond) => !frond.isRemote()).flatMap(({ name: frond, handlers, presenters }) => [
-      ...handlers.map(({ address, filePath }) => ({ key: Key.facade(address), frond, kind: 'handler', filePath })),
-      ...presenters.map(({ entityName, filePath }) => ({ key: Key.present(entityName), frond, kind: 'presenter', filePath })),
-    ]);
+    return this.fronds
+      .filter((frond) => !frond.isRemote())
+      .flatMap(({ name: frond, handlers, presenters }) => [
+        ...handlers.map(({ address, filePath }) => ({
+          key: Key.facade(address),
+          frond,
+          kind: 'handler',
+          filePath,
+        })),
+        ...presenters.map(({ entityName, filePath }) => ({
+          key: Key.present(entityName),
+          frond,
+          kind: 'presenter',
+          filePath,
+        })),
+      ]);
   }
 
-  private refusalOf({ key, frond, kind, filePath }: OwnedKey, first: OwnedKey): Diagnostic {
+  private refusalOf(
+    { key, frond, kind, filePath }: OwnedKey,
+    first: OwnedKey,
+  ): Diagnostic {
     return {
       severity: 'blocking',
       code: 'frond-key-taken',
       filePath,
       frond,
       subject: key,
-      message: `The fronds '${first.frond}' and '${frond}' both have a ${kind} answering ${key}, the other in ${first.filePath}. `
-        + 'Rename one, or run one of them in another process (processes:).',
+      message:
+        `The fronds '${first.frond}' and '${frond}' both have a ${kind} answering ${key}, the other in ${first.filePath}. ` +
+        'Rename one, or run one of them in another process (processes:).',
     };
   }
 }

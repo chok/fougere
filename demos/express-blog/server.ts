@@ -28,15 +28,25 @@ app.get('/', async (_req, res) => {
   // A server-side read, named the way every other host names it: class + verb.
   // `invokeOn` takes the app explicitly because Express has no ambient request —
   // which is exactly why this host needs no `invoke` of its own.
-  const posts = await invokeOn<Post[]>(await useFougereApp(), Post, 'list', undefined, {});
+  const posts = await invokeOn<Post[]>(
+    await useFougereApp(),
+    Post,
+    'list',
+    undefined,
+    {},
+  );
   res.type('html').send(`<!doctype html>
 <meta charset="utf-8"><title>fougere · express</title>
 <body style="font-family:system-ui;max-width:720px;margin:2rem auto;line-height:1.55">
 <h1>Published</h1>
-${posts.map((post) => `<article style="border-bottom:1px solid #eee;padding:.75rem 0">
+${posts
+  .map(
+    (post) => `<article style="border-bottom:1px solid #eee;padding:.75rem 0">
   <h2 style="font-size:1.05rem;margin:0">${post.title}</h2>
   <p style="margin:.25rem 0;color:#555">${post.body}</p>
-  <small style="color:#999">${post.status}</small></article>`).join('')}
+  <small style="color:#999">${post.status}</small></article>`,
+  )
+  .join('')}
 <p style="color:#999;margin-top:2rem">Rendered by Express. The data came from a Frond
 that has never heard of Express.</p>
 </body>`);
@@ -62,5 +72,7 @@ process.on('SIGHUP', async () => {
 });
 
 app.listen(3300, () => {
-  console.log(`express-blog on http://localhost:3300  ·  kill -HUP ${process.pid} to turn the ring`);
+  console.log(
+    `express-blog on http://localhost:3300  ·  kill -HUP ${process.pid} to turn the ring`,
+  );
 });

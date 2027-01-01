@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ConflictError, FougereError, PaymentRequiredError, PublicError, ServiceUnavailableError } from '@fougere/core';
+import {
+  ConflictError,
+  FougereError,
+  PaymentRequiredError,
+  PublicError,
+  ServiceUnavailableError,
+} from '@fougere/core';
 import { statusOf } from '@fougere/http';
 
 class SoldOutError extends ConflictError {

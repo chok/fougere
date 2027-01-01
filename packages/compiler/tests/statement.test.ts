@@ -11,15 +11,20 @@ import { EffectiveOperationModel, type FrondDescriptor } from '@fougere/core';
 import { scanProject, emitAppOptions } from '../src/index.js';
 import { JITI_OPTIONS, Project } from '@fougere/core/node';
 
-async function stated(fixture: string): Promise<{ scanned: FrondDescriptor; written: FrondDescriptor; statement: string }> {
+async function stated(
+  fixture: string,
+): Promise<{ scanned: FrondDescriptor; written: FrondDescriptor; statement: string }> {
   const root = join(import.meta.dirname, fixture);
   const scan = await scanProject(root);
   const statement = emitAppOptions(scan);
   mkdirSync(join(root, '.fougere'), { recursive: true });
   const file = join(root, '.fougere', 'fronds.generated.ts');
   writeFileSync(file, statement);
-  const jiti = createJiti(pathToFileURL(root + '/').href, { ...JITI_OPTIONS, alias: await new Project(root).aliases() });
-  const [written] = await jiti.import(file, { default: true }) as FrondDescriptor[];
+  const jiti = createJiti(pathToFileURL(root + '/').href, {
+    ...JITI_OPTIONS,
+    alias: await new Project(root).aliases(),
+  });
+  const [written] = (await jiti.import(file, { default: true })) as FrondDescriptor[];
 
   return { scanned: scan.fronds[0]!, written: written!, statement };
 }
@@ -35,29 +40,47 @@ describe('a statement written from the scan', () => {
   });
 
   it('imports `frond` alone, whatever an operation refuses, since a project may refuse an unused import', async () => {
-    const written = async (fixture: string) => emitAppOptions(await scanProject(join(import.meta.dirname, fixture)));
+    const written = async (fixture: string) =>
+      emitAppOptions(await scanProject(join(import.meta.dirname, fixture)));
 
-    expect(await written('fixtures-config-contract')).toContain("import { frond } from '@fougere/core';");
-    expect(await written('fixtures-refusals')).toContain("import { frond } from '@fougere/core';");
+    expect(await written('fixtures-config-contract')).toContain(
+      "import { frond } from '@fougere/core';",
+    );
+    expect(await written('fixtures-refusals')).toContain(
+      "import { frond } from '@fougere/core';",
+    );
   });
 
   it('brings back what the frond is made of beyond its classes', async () => {
     const { scanned, written } = await stated('fixtures-statement');
 
     expect(written.ports).toEqual({ Dispatcher: ['Timing', 'Audit'] });
-    expect(written.providers.filter((one) => one.implements).map((one) => one.name).sort()).toEqual(['Audit', 'Timing']);
+    expect(
+      written.providers
+        .filter((one) => one.implements)
+        .map((one) => one.name)
+        .sort(),
+    ).toEqual(['Audit', 'Timing']);
     expect(written.presenters[0]!.fieldMeta).toEqual(scanned.presenters[0]!.fieldMeta);
     expect(written.extensions?.map((one) => one.name)).toEqual(['stamp']);
-    expect(written.seeds[0]!.data).toEqual([{ id: 'b1', title: 'Pnin', shelvedAt: new Date('1957-03-07T00:00:00Z') }]);
-    expect(written.handlers.map((one) => one.exposed)).toEqual(scanned.handlers.map((one) => one.exposed));
+    expect(written.seeds[0]!.data).toEqual([
+      { id: 'b1', title: 'Pnin', shelvedAt: new Date('1957-03-07T00:00:00Z') },
+    ]);
+    expect(written.handlers.map((one) => one.exposed)).toEqual(
+      scanned.handlers.map((one) => one.exposed),
+    );
   }, 30_000);
 
   it('keeps the contracts frond.config.ts states, a view included', async () => {
     const { scanned, written } = await stated('fixtures-config-contract');
     const opsOf = (frond: FrondDescriptor) =>
-      EffectiveOperationModel.fromDescriptors([frond]).forHandler(frond.handlers.find((one) => one.address === 'note')!);
+      EffectiveOperationModel.fromDescriptors([frond]).forHandler(
+        frond.handlers.find((one) => one.address === 'note')!,
+      );
 
-    expect(Object.keys(opsOf(written).get('retitle')!.input!.getFields())).toEqual(Object.keys(opsOf(scanned).get('retitle')!.input!.getFields()));
+    expect(Object.keys(opsOf(written).get('retitle')!.input!.getFields())).toEqual(
+      Object.keys(opsOf(scanned).get('retitle')!.input!.getFields()),
+    );
     expect(opsOf(written).get('archive')?.kind).toBe('command');
   }, 30_000);
 
@@ -73,7 +96,9 @@ describe('a statement written from the scan', () => {
     const statement = emitAppOptions(scan);
 
     expect(scan.vocabulary?.map((entry) => entry.name)).toEqual(['ulid']);
-    expect(statement).toContain("import { ulid as _0_ulid } from '@fronds/shop/vocabulary/ulid.js';");
+    expect(statement).toContain(
+      "import { ulid as _0_ulid } from '@fronds/shop/vocabulary/ulid.js';",
+    );
     expect(statement).toContain('export const vocabulary = [_0_ulid];');
   }, 30_000);
 });

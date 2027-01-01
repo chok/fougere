@@ -1,4 +1,10 @@
-import { BootError, Fronds, WITHOUT_GLOBAL_INSTALL, type Conventions, type ScanResult } from '@fougere/core';
+import {
+  BootError,
+  Fronds,
+  WITHOUT_GLOBAL_INSTALL,
+  type Conventions,
+  type ScanResult,
+} from '@fougere/core';
 import { Project, ProjectFile } from '@fougere/core/node';
 
 /** The fronds of a project: those its `fronds.ts` states, or those the scan finds and writes into one. */
@@ -14,23 +20,34 @@ export class ProjectFronds {
   static async in(root: string, conventions: Conventions): Promise<ProjectFronds> {
     const file = new Project(root).frondsFile;
 
-    return file === undefined ? ProjectFronds.fromScan(root, conventions) : ProjectFronds.fromFile(root, file);
+    return file === undefined
+      ? ProjectFronds.fromScan(root, conventions)
+      : ProjectFronds.fromFile(root, file);
   }
 
   private static async fromFile(root: string, file: string): Promise<ProjectFronds> {
     const { fronds } = await new ProjectFile(file).appOptions();
 
-    return new ProjectFronds({ root, fronds: Fronds.list(fronds), diagnostics: [] }, file, '');
+    return new ProjectFronds(
+      { root, fronds: Fronds.list(fronds), diagnostics: [] },
+      file,
+      '',
+    );
   }
 
-  private static async fromScan(root: string, conventions: Conventions): Promise<ProjectFronds> {
+  private static async fromScan(
+    root: string,
+    conventions: Conventions,
+  ): Promise<ProjectFronds> {
     const compiler = await ProjectFronds.compilerFor(root);
     const scan = await compiler.scanProject(root, undefined, conventions);
 
     return new ProjectFronds(scan, undefined, compiler.emitAppOptions(scan));
   }
 
-  private static async compilerFor(root: string): Promise<typeof import('@fougere/compiler')> {
+  private static async compilerFor(
+    root: string,
+  ): Promise<typeof import('@fougere/compiler')> {
     try {
       return await import('@fougere/compiler');
     } catch (error) {

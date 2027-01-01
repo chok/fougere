@@ -87,7 +87,9 @@ describe('metadata propagation across every schema operation', () => {
     });
 
     it('keeps patch opts from the current schema', () => {
-      expect(Post.partial().rename({ title: 'headline' }).getOpts()).toEqual({ patch: true });
+      expect(Post.partial().rename({ title: 'headline' }).getOpts()).toEqual({
+        patch: true,
+      });
     });
 
     it('does not propagate previous', () => {
@@ -95,7 +97,9 @@ describe('metadata propagation across every schema operation', () => {
     });
 
     it('carries the group under the names the fields take now', () => {
-      expect(Post.rename({ title: 'headline' }).getUnique()).toEqual([['headline', 'body']]);
+      expect(Post.rename({ title: 'headline' }).getUnique()).toEqual([
+        ['headline', 'body'],
+      ]);
     });
   });
 
@@ -133,7 +137,9 @@ describe('metadata propagation across every schema operation', () => {
     });
 
     it('keeps patch opts from the current schema', () => {
-      expect(Post.partial().extend({ summary: text() }).getOpts()).toEqual({ patch: true });
+      expect(Post.partial().extend({ summary: text() }).getOpts()).toEqual({
+        patch: true,
+      });
     });
 
     it('does not propagate previous', () => {
@@ -156,7 +162,9 @@ describe('metadata propagation across every schema operation', () => {
     });
 
     it('merges patch opts from its sources', () => {
-      expect(Schema.compose(Post.partial(), Supplement).getOpts()).toEqual({ patch: true });
+      expect(Schema.compose(Post.partial(), Supplement).getOpts()).toEqual({
+        patch: true,
+      });
     });
 
     it('does not propagate previous', () => {

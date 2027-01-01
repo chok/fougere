@@ -21,7 +21,10 @@ export abstract class Command {
   /** What a person has no use for, left out of its help. */
   static readonly hidden: readonly string[] = [];
 
-  constructor(protected readonly app: App, protected readonly ui: Ui) {}
+  constructor(
+    protected readonly app: App,
+    protected readonly ui: Ui,
+  ) {}
 
   /** Throwing is how a command refuses: the message is printed and the process exits 1. */
   abstract run(typed: Typed): Promise<void>;
@@ -40,8 +43,13 @@ export abstract class Command {
   protected async ask<T>(address: string, typed: Typed, op = 'execute'): Promise<T> {
     const taken = this.app.operationsFor(address)?.get(op)?.input?.getFields() ?? {};
     const flags = (await this.app.schemaFor(address)).getFields();
-    const input = Object.fromEntries(Object.entries(typed).filter(([name]) => name in taken || !(name in flags)));
+    const input = Object.fromEntries(
+      Object.entries(typed).filter(([name]) => name in taken || !(name in flags)),
+    );
 
-    return await createAppRunner(this.app)({ address, op }, { params: {}, query: {}, input, state: {} }) as T;
+    return (await createAppRunner(this.app)(
+      { address, op },
+      { params: {}, query: {}, input, state: {} },
+    )) as T;
   }
 }

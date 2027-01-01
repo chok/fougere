@@ -1,4 +1,10 @@
-import { CallFields, kebabOf, type App, type FrondCall, type InvocationContext } from '@fougere/core';
+import {
+  CallFields,
+  kebabOf,
+  type App,
+  type FrondCall,
+  type InvocationContext,
+} from '@fougere/core';
 import type { OperationContract } from '@fougere/core/descriptor';
 import { Shapes, type Shape } from '@fougere/schema';
 import { FlagTable, type Flag } from './FlagTable.js';
@@ -16,11 +22,16 @@ export class TypedCall {
 
   private readonly fields: CallFields;
 
-  constructor(private readonly app: App, private readonly target: string) {
+  constructor(
+    private readonly app: App,
+    private readonly target: string,
+  ) {
     this.address = new ServedNames(app).callOf(target);
     const { address, op } = this.address;
-    this.contract = app.fronds.flatMap((frond) => frond.handlers)
-      .find((handler) => handler.address === address && handler.operations.has(op))?.operations.get(op);
+    this.contract = app.fronds
+      .flatMap((frond) => frond.handlers)
+      .find((handler) => handler.address === address && handler.operations.has(op))
+      ?.operations.get(op);
     this.fields = new CallFields(this.contract ?? {});
   }
 
@@ -34,7 +45,9 @@ export class TypedCall {
 
   invocation(flags: TypedFlags): InvocationContext {
     const names = this.fields.all.map(({ name }) => name);
-    const typed = flags.entries(names).filter(([name]) => name !== 'json' || names.includes(name));
+    const typed = flags
+      .entries(names)
+      .filter(([name]) => name !== 'json' || names.includes(name));
     const unknown = typed.find(([name]) => !names.includes(name));
     if (unknown) this.refuseUnknown(unknown[0]);
 
@@ -50,16 +63,23 @@ export class TypedCall {
 
   /** Ex: `Usage: fougere call post.create --title … [--view-count …]`. */
   usage(): string {
-    const flags = this.flags().map(({ name, isRequired }) => (isRequired ? `--${name} …` : `[--${name} …]`));
+    const flags = this.flags().map(({ name, isRequired }) =>
+      isRequired ? `--${name} …` : `[--${name} …]`,
+    );
 
     return ['Usage: fougere call', this.target, ...flags].join(' ');
   }
 
   /** What the operation does, then its flags, one a line. */
   help(): string {
-    if (!this.contract) throw new Error(`The code of ${this.target} is in another project, so its flags are not known here.`);
+    if (!this.contract)
+      throw new Error(
+        `The code of ${this.target} is in another project, so its flags are not known here.`,
+      );
 
-    const lines = new FlagTable(this.flags().map((flag) => ({ ...flag, name: `--${flag.name}` }))).lines();
+    const lines = new FlagTable(
+      this.flags().map((flag) => ({ ...flag, name: `--${flag.name}` })),
+    ).lines();
 
     return [
       ...(this.contract.description ? [this.contract.description, ''] : []),
@@ -71,14 +91,22 @@ export class TypedCall {
   /** The word for what a flag holds, a list being the flag given several times. */
   private typeOf(shape: Shape | undefined): string {
     const type = Shapes.typeOf(shape) ?? 'text';
-    if (type === 'choice') return Shapes.withoutNull(shape)!.enum!.filter((value) => value !== null).join('|');
+    if (type === 'choice')
+      return Shapes.withoutNull(shape)!
+        .enum!.filter((value) => value !== null)
+        .join('|');
 
     return type === 'array' ? 'list' : type;
   }
 
   private flags(): Flag[] {
     return this.fields.all
-      .map(({ name, shape, isRequired, description }) => ({ name: kebabOf(name), type: this.typeOf(shape), isRequired, description }))
+      .map(({ name, shape, isRequired, description }) => ({
+        name: kebabOf(name),
+        type: this.typeOf(shape),
+        isRequired,
+        description,
+      }))
       .sort((one, other) => Number(other.isRequired) - Number(one.isRequired));
   }
 }

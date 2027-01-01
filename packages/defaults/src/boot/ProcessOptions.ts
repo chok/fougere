@@ -1,9 +1,17 @@
-import { FrondSettings, type CreateAppOptions, type FougereConfig, type ProcessPlacement } from '@fougere/core';
+import {
+  FrondSettings,
+  type CreateAppOptions,
+  type FougereConfig,
+  type ProcessPlacement,
+} from '@fougere/core';
 import { layerOf } from '../storage/resolveStorage.js';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 
 /** What starts a process of a project, beside what its config says. */
-export interface ProcessStart extends Pick<CreateAppOptions, 'name' | 'vocabulary' | 'remoteTransport' | 'onEmit' | 'extensions'> {
+export interface ProcessStart extends Pick<
+  CreateAppOptions,
+  'name' | 'vocabulary' | 'remoteTransport' | 'onEmit' | 'extensions'
+> {
   config: FougereConfig;
   /** What it runs, where the rest answers, and what it carries. */
   placement: Pick<ProcessPlacement, 'only' | 'remotes' | 'platform'>;
@@ -19,7 +27,14 @@ export class ProcessOptions {
   constructor(private readonly start: ProcessStart) {}
 
   get all(): CreateAppOptions {
-    const { config, placement, storage, closesStorage = true, extensions = [], ...beside } = this.start;
+    const {
+      config,
+      placement,
+      storage,
+      closesStorage = true,
+      extensions = [],
+      ...beside
+    } = this.start;
     const { only, remotes, platform } = placement;
 
     return {

@@ -17,7 +17,7 @@ export class MarkRows {
       try {
         await rows.create({ id: target, state: 'live' });
       } catch (refusal) {
-        if (!await rows.findById(target)) throw refusal;
+        if (!(await rows.findById(target))) throw refusal;
       }
     }
   }
@@ -25,7 +25,9 @@ export class MarkRows {
   async states(targets: readonly string[]): Promise<Map<string, MarkState>> {
     const rows = await this.rows().findByKeys([...targets]);
 
-    return new Map(targets.map((target) => [target, this.stateOf(rows.get(target))] as const));
+    return new Map(
+      targets.map((target) => [target, this.stateOf(rows.get(target))] as const),
+    );
   }
 
   async set(target: string, state: MarkState): Promise<void> {
@@ -33,7 +35,10 @@ export class MarkRows {
   }
 
   /** Changes a mark from what it is, holding its row until the transaction around ends; answers what it was. */
-  async change(target: string, next: (state: MarkState) => MarkState): Promise<MarkState> {
+  async change(
+    target: string,
+    next: (state: MarkState) => MarkState,
+  ): Promise<MarkState> {
     let was: MarkState = 'live';
     await this.rows().update(target, (mark: Mark) => {
       was = this.stateOf(mark);

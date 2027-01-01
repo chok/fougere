@@ -4,7 +4,10 @@ import type { Values } from './Values.js';
 
 /** The part of a list a caller asked for, and what it says of the rows that follow. */
 export class ListPage {
-  constructor(private readonly options: ListOptions, private readonly primary: string | undefined) {}
+  constructor(
+    private readonly options: ListOptions,
+    private readonly primary: string | undefined,
+  ) {}
 
   /** Whether the rows come out by key, which is what makes the key of the last one a cursor. */
   isByKey(): boolean {
@@ -18,7 +21,10 @@ export class ListPage {
   get skippedRows(): number {
     const { limit, offset = 0, page } = this.options;
 
-    return Math.max(page !== undefined && limit !== undefined ? (page - 1) * limit : offset, 0);
+    return Math.max(
+      page !== undefined && limit !== undefined ? (page - 1) * limit : offset,
+      0,
+    );
   }
 
   /** The list answered, from the rows past those skipped: one more than `limit` says that others follow. */

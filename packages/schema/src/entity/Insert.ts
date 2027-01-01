@@ -8,6 +8,8 @@ type Stored<E> = Exclude<keyof FieldsOf<E>, CollectionsOf<E>>;
  *
  * Documented: [repositories](https://fougere.dev/docs/concepts/repository).
  */
-export type Insert<E> = [FieldsOf<E>] extends [never] ? NotAnEntity :
-  & { [K in Exclude<Stored<E>, OptionalOf<E>> & keyof E]: StoredInside<E[K]> }
-  & { [K in Extract<Stored<E>, OptionalOf<E>> & keyof E]?: StoredInside<E[K]> };
+export type Insert<E> = [FieldsOf<E>] extends [never]
+  ? NotAnEntity
+  : { [K in Exclude<Stored<E>, OptionalOf<E>> & keyof E]: StoredInside<E[K]> } & {
+      [K in Extract<Stored<E>, OptionalOf<E>> & keyof E]?: StoredInside<E[K]>;
+    };

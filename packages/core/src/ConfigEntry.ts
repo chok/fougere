@@ -16,7 +16,8 @@ export class ConfigEntry {
     try {
       return registry.resolve(name);
     } catch (cause) {
-      if (cause instanceof RegistryError) this.refuse('config-name-unknown', cause.message);
+      if (cause instanceof RegistryError)
+        this.refuse('config-name-unknown', cause.message);
       throw cause;
     }
   }
@@ -24,10 +25,17 @@ export class ConfigEntry {
   /** Refuses a value its format does not admit, naming the key. */
   judge(value: unknown, format: Format<any>): void {
     const refusal = JsonSchemaValidator.for(format.schema).refusalOf(value, [this.path]);
-    if (refusal) new ConfigEntry(dotted(refusal.path)).refuse('config-invalid', refusal.message);
+    if (refusal)
+      new ConfigEntry(dotted(refusal.path)).refuse('config-invalid', refusal.message);
   }
 
   refuse(code: string, message: string, cause?: unknown): never {
-    throw new BootError({ code, subject: this.path, message, filePath: ConfigEntry.FILE, ...(cause !== undefined && { cause }) });
+    throw new BootError({
+      code,
+      subject: this.path,
+      message,
+      filePath: ConfigEntry.FILE,
+      ...(cause !== undefined && { cause }),
+    });
   }
 }

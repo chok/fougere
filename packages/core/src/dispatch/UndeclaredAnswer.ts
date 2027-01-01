@@ -19,13 +19,16 @@ export class UndeclaredAnswer {
     const items = (answer as { items?: unknown } | null | undefined)?.items;
     const rows = [Array.isArray(items) ? items : answer].flat();
 
-    for (const row of rows) if (this.isObject(row)) this.judgeRow(row as Record<string, unknown>);
+    for (const row of rows)
+      if (this.isObject(row)) this.judgeRow(row as Record<string, unknown>);
   }
 
   private judgeRow(row: Record<string, unknown>): void {
     if (Object.keys(this.fields).length === 0) this.refuse('an object');
 
-    const undescribed = Object.keys(row).find((key) => !(key in this.fields) && this.isObject(row[key]));
+    const undescribed = Object.keys(row).find(
+      (key) => !(key in this.fields) && this.isObject(row[key]),
+    );
     if (undescribed !== undefined) this.refuse(`an object in \`${undescribed}\``);
   }
 
@@ -35,8 +38,8 @@ export class UndeclaredAnswer {
 
   private refuse(what: string): never {
     throw new FougereError(
-      `${this.subject} answered ${what}, and states no output. ${this.hiding} keeps a field from its callers, `
-      + 'and nothing here tells whether it is in there. State it in fronds.ts: `output:` an entity, a view of one, or `json()` of either.',
+      `${this.subject} answered ${what}, and states no output. ${this.hiding} keeps a field from its callers, ` +
+        'and nothing here tells whether it is in there. State it in fronds.ts: `output:` an entity, a view of one, or `json()` of either.',
     );
   }
 }

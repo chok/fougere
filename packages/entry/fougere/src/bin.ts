@@ -7,7 +7,9 @@ import { pathToFileURL } from 'node:url';
 function projectCliBin(directory: string): string | undefined {
   const manifest = join(directory, 'node_modules', '@fougere', 'cli', 'package.json');
   if (existsSync(manifest)) {
-    const exported = (JSON.parse(readFileSync(manifest, 'utf8')) as { exports: Record<string, string> }).exports['./bin'];
+    const exported = (
+      JSON.parse(readFileSync(manifest, 'utf8')) as { exports: Record<string, string> }
+    ).exports['./bin'];
 
     return exported ? join(dirname(manifest), exported) : undefined;
   }

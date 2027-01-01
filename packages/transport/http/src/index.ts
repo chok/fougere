@@ -1,5 +1,10 @@
 import './transports.js';
-export { createHttpTransport, frameCall, unframeResponse, type HttpTransportOptions } from './client.js';
+export {
+  createHttpTransport,
+  frameCall,
+  unframeResponse,
+  type HttpTransportOptions,
+} from './client.js';
 export { handleRpc, type ReceiveOptions } from './handleRpc.js';
 export { PageDoor } from './door/PageDoor.js';
 export { PeerDoor } from './door/PeerDoor.js';

@@ -11,8 +11,12 @@ import type { App, InvocationContext } from '@fougere/core';
 
 const BROKER = `http://127.0.0.1:${process.env.BROKER_PORT ?? 4300}`;
 
-const inv = (params: Record<string, string>): InvocationContext =>
-  ({ params, query: {}, input: undefined, state: {} });
+const inv = (params: Record<string, string>): InvocationContext => ({
+  params,
+  query: {},
+  input: undefined,
+  state: {},
+});
 
 const settle = () => new Promise((r) => setTimeout(r, 400));
 
@@ -28,7 +32,9 @@ async function main() {
   });
   ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
-  console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m repository A — knows only itself\n`);
+  console.log(
+    `\x1b[33m[blog · pid ${process.pid}]\x1b[0m repository A — knows only itself\n`,
+  );
 
   console.log('\x1b[1m1.\x1b[0m No carrier. The listener lives in another repository.');
   const alone = await createApp(await appOptionsOf(import.meta.dirname));
@@ -48,12 +54,20 @@ async function main() {
       });
     },
   });
-  console.log('  ', await publish(carried, 'p2', 'A frond is a leaf that repeats itself'));
+  console.log(
+    '  ',
+    await publish(carried, 'p2', 'A frond is a leaf that repeats itself'),
+  );
   await settle();
-  console.log('\n\x1b[2m   Watch the search terminal. This process still knows nothing about it.\x1b[0m\n');
+  console.log(
+    '\n\x1b[2m   Watch the search terminal. This process still knows nothing about it.\x1b[0m\n',
+  );
 
   await alone[Symbol.asyncDispose]?.();
   await carried[Symbol.asyncDispose]?.();
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

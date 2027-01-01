@@ -1,7 +1,15 @@
 /** A process that does not answer delays neither the one that announces nor those who listen here. */
 import { entity, primary, text } from '@fougere/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp, createLocalRunner, type Emit, Event, frond, Invocation, type Transport } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  type Emit,
+  Event,
+  frond,
+  Invocation,
+  type Transport,
+} from '../src/index.js';
 
 class PostPublished extends entity({ id: primary(), title: text() }) {}
 
@@ -15,23 +23,47 @@ class PostHandler {
   }
 }
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 async function boot(asked: Transport) {
   const heard: string[] = [];
   class IndexHandler {
-    async reindex(post: PostPublished): Promise<void> { heard.push(post.title); }
+    async reindex(post: PostPublished): Promise<void> {
+      heard.push(post.title);
+    }
   }
   const app = await createApp({
     fronds: [
-      frond('blog', { entities: [PostPublished], handlers: [{ ctor: PostHandler, deps: ['Emit<PostPublished>'], operations: { publish: { params: {}, output: 'string' } } }] } as never),
-      frond('index', { handlers: [{ ctor: IndexHandler, operations: { reindex: { params: { post: Event(PostPublished) } } } }] } as never),
+      frond('blog', {
+        entities: [PostPublished],
+        handlers: [
+          {
+            ctor: PostHandler,
+            deps: ['Emit<PostPublished>'],
+            operations: { publish: { params: {}, output: 'string' } },
+          },
+        ],
+      } as never),
+      frond('index', {
+        handlers: [
+          {
+            ctor: IndexHandler,
+            operations: { reindex: { params: { post: Event(PostPublished) } } },
+          },
+        ],
+      } as never),
     ],
     remotes: { mail: 'mem://mail' },
     remoteTransport: () => asked,
   });
 
-  return { heard, publish: () => createLocalRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty) };
+  return {
+    heard,
+    publish: () =>
+      createLocalRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty),
+  };
 }
 
 describe('announcing while a process does not answer', () => {
@@ -47,9 +79,15 @@ describe('announcing while a process does not answer', () => {
 
   it('says what did not reach it', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { publish } = await boot(async () => { throw new Error('refused'); });
+    const { publish } = await boot(async () => {
+      throw new Error('refused');
+    });
     await publish();
 
-    await vi.waitFor(() => { expect(warn.mock.calls.flat().join(' ')).toContain('mail did not answer, so its subscribers did not receive the event'); });
+    await vi.waitFor(() => {
+      expect(warn.mock.calls.flat().join(' ')).toContain(
+        'mail did not answer, so its subscribers did not receive the event',
+      );
+    });
   });
 });

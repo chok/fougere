@@ -1,7 +1,11 @@
 /** One rule, two readers: the routes the boot registers and the model's `exposure`. */
 import { describe, expect, it } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { EffectiveOperationModel, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
+import {
+  EffectiveOperationModel,
+  type FrondDescriptor,
+  type HandlerEntry,
+} from '../src/index.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
@@ -17,11 +21,16 @@ function handlerFor(address: string, surface?: string): HandlerEntry {
     name: `${address}Handler`,
     address,
     ctor: PostHandler,
-    operations: new Map([['list', {
-      name: 'list',
-      params: [],
-      returns: { raw: 'Post[]', typeName: 'Post', isArray: true },
-    }]]) as HandlerEntry['operations'],
+    operations: new Map([
+      [
+        'list',
+        {
+          name: 'list',
+          params: [],
+          returns: { raw: 'Post[]', typeName: 'Post', isArray: true },
+        },
+      ],
+    ]) as HandlerEntry['operations'],
     asks: [],
     deps: [],
     filePath: `/app/fronds/blog/handlers/${surface ? `${surface}/` : ''}PostHandler.ts`,
@@ -38,17 +47,25 @@ function frondWith(
     name: 'blog',
     source: { path: '/app/fronds/blog', package: '@fronds/blog' },
     providers: [],
-    entities: [{ name: 'post', entityClass: Post, filePath: '/app/fronds/blog/entities/Post.ts', exposed: true }],
+    entities: [
+      {
+        name: 'post',
+        entityClass: Post,
+        filePath: '/app/fronds/blog/entities/Post.ts',
+        exposed: true,
+      },
+    ],
     handlers,
     presenters: [],
     collectors: [],
     seeds: [],
-   
+
     ...(surfaces ? { surfaces } : {}),
   };
 }
 
-const surfacesOf = (frond: FrondDescriptor, handler: HandlerEntry) => Fronds.list([frond])[0]!.surfacesOf(handler);
+const surfacesOf = (frond: FrondDescriptor, handler: HandlerEntry) =>
+  Fronds.list([frond])[0]!.surfacesOf(handler);
 
 describe('the surfaces a handler answers on', () => {
   it('gives a handler with a facade of its own that facade alone', () => {
@@ -66,7 +83,11 @@ describe('the surfaces a handler answers on', () => {
 
   it('adds every declared surface that names the address, sorted', () => {
     const handler = handlerFor('post');
-    const frond = frondWith([handler], { public: ['post'], admin: ['post'], mobile: ['author'] });
+    const frond = frondWith([handler], {
+      public: ['post'],
+      admin: ['post'],
+      mobile: ['author'],
+    });
 
     expect(surfacesOf(frond, handler)).toEqual([undefined, 'admin', 'public']);
   });
@@ -74,12 +95,18 @@ describe('the surfaces a handler answers on', () => {
   it('reads a declared address whatever its case — a config states `Post`, a handler answers to `post`', () => {
     const handler = handlerFor('post');
 
-    expect(surfacesOf(frondWith([handler], { public: ['Post'] }), handler)).toEqual([undefined, 'public']);
+    expect(surfacesOf(frondWith([handler], { public: ['Post'] }), handler)).toEqual([
+      undefined,
+      'public',
+    ]);
   });
 
   it('steps aside where the surface opened a facade of its own', () => {
     const handler = handlerFor('post');
-    const frond = frondWith([handler, handlerFor('post', 'public')], { public: ['post'], admin: ['post'] });
+    const frond = frondWith([handler, handlerFor('post', 'public')], {
+      public: ['post'],
+      admin: ['post'],
+    });
 
     expect(surfacesOf(frond, handler)).toEqual([undefined, 'admin']);
   });
@@ -96,7 +123,10 @@ describe('the surfaces a handler answers on', () => {
     expect(surfacesOf(frond, handler)).toEqual([undefined, 'default']);
 
     const model = EffectiveOperationModel.fromDescriptors([frond]);
-    expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'default']);
+    expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual([
+      'default',
+      'default',
+    ]);
   });
 
   it('is what the effective model exposes, with the absence spelled `default`', () => {
@@ -104,6 +134,9 @@ describe('the surfaces a handler answers on', () => {
     const frond = frondWith([handler], { public: ['post'] });
     const model = EffectiveOperationModel.fromDescriptors([frond]);
 
-    expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual(['default', 'public']);
+    expect(model.forHandler(handler).get('list')!.exposure.surfaces).toEqual([
+      'default',
+      'public',
+    ]);
   });
 });

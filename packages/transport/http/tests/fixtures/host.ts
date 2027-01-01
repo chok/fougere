@@ -15,8 +15,12 @@ import { createStorageFactory } from './data.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const jiti = createJiti(import.meta.url, { interopDefault: false });
-ProjectFile.loader = (filePath: string) => jiti.import(filePath) as Promise<Record<string, unknown>>;
+ProjectFile.loader = (filePath: string) =>
+  jiti.import(filePath) as Promise<Record<string, unknown>>;
 
-const app = await createApp({ ...(await scannedAppOptions(here)), storageFactory: createStorageFactory() });
+const app = await createApp({
+  ...(await scannedAppOptions(here)),
+  storageFactory: createStorageFactory(),
+});
 const receiver = await serve(createLocalRunner(app), { port: 0 });
 console.log(`FOUGERE_PORT=${receiver.port}`);

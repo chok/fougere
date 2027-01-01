@@ -4,5 +4,7 @@ import type { Call, Dispatcher } from '@fougere/core';
 export default class Audited implements Partial<Dispatcher> {
   constructor(private inner: Dispatcher) {}
 
-  dispatch(call: Call): Promise<unknown> { return this.inner.dispatch(call); }
+  dispatch(call: Call): Promise<unknown> {
+    return this.inner.dispatch(call);
+  }
 }

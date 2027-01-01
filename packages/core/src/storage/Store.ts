@@ -16,6 +16,8 @@ export interface Store {
 }
 
 /** The storages of a source that only keeps rows by key, one per entity over the store it opens. */
-export function storageOver(open: (entity: SchemaView, name: string) => Store): StorageFactory {
+export function storageOver(
+  open: (entity: SchemaView, name: string) => Store,
+): StorageFactory {
   return (entity, name) => new StoreStorage(entity, name, open(entity, name));
 }

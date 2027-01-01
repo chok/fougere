@@ -10,13 +10,20 @@ type Mangle = { reserved?: string[] };
 
 /** What a Vite config has to say for a Fougere app, written over what the framework's plugins left. */
 export class BuildConfig {
-  constructor(private readonly config: UserConfig, private readonly options: FougereViteOptions) {}
+  constructor(
+    private readonly config: UserConfig,
+    private readonly options: FougereViteOptions,
+  ) {}
 
   async writeFor(project: HostedProject): Promise<void> {
     const conventions = await project.conventions();
     this.keepOutside();
-    this.resolveFronds({ '@fronds/facade': join(project.root, FACADE), ...await new Project(project.root).aliases(conventions) });
-    if (this.options.keepClassNames !== false) this.keepNames(this.namesOf(project, conventions));
+    this.resolveFronds({
+      '@fronds/facade': join(project.root, FACADE),
+      ...(await new Project(project.root).aliases(conventions)),
+    });
+    if (this.options.keepClassNames !== false)
+      this.keepNames(this.namesOf(project, conventions));
   }
 
   /** The app boots from its sources, which a bundle would hold a second time. */
@@ -24,14 +31,23 @@ export class BuildConfig {
     const ssr = (this.config.ssr ??= {});
     if (ssr.external === true) return;
 
-    ssr.external = [...new Set([...(ssr.external ?? []), ...RUNTIME_PACKAGES, ...(this.options.external ?? [])])];
+    ssr.external = [
+      ...new Set([
+        ...(ssr.external ?? []),
+        ...RUNTIME_PACKAGES,
+        ...(this.options.external ?? []),
+      ]),
+    ];
   }
 
   private resolveFronds(fronds: Aliases): void {
     const resolve = (this.config.resolve ??= {});
     resolve.tsconfigPaths ??= true;
     resolve.alias = Array.isArray(resolve.alias)
-      ? [...resolve.alias, ...Object.entries(fronds).map(([find, replacement]) => ({ find, replacement }))]
+      ? [
+          ...resolve.alias,
+          ...Object.entries(fronds).map(([find, replacement]) => ({ find, replacement })),
+        ]
       : { ...resolve.alias, ...fronds };
   }
 
@@ -49,7 +65,10 @@ export class BuildConfig {
     build.terserOptions = {
       ...terser,
       keep_classnames: true,
-      mangle: { ...terser.mangle, reserved: [...new Set([...(terser.mangle?.reserved ?? []), ...names])] },
+      mangle: {
+        ...terser.mangle,
+        reserved: [...new Set([...(terser.mangle?.reserved ?? []), ...names])],
+      },
     };
   }
 }

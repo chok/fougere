@@ -15,13 +15,32 @@ export default function adminFrond(): FrondDescriptor {
 
   return frond(name, {
     providers: [{ ctor: Admin, deps: [], abstract: true }],
-    handlers: [{
-      ctor: AdminHandler,
-      deps: ['Admin'],
-      operations: {
-        open: { cardinality: 'none', binding: [{ name: 'call', optional: false, source: { kind: 'value', type: 'InvocationContext' } }] },
+    handlers: [
+      {
+        ctor: AdminHandler,
+        deps: ['Admin'],
+        operations: {
+          open: {
+            cardinality: 'none',
+            binding: [
+              {
+                name: 'call',
+                optional: false,
+                source: { kind: 'value', type: 'InvocationContext' },
+              },
+            ],
+          },
+        },
       },
-    }],
-    extensions: [{ name: 'admin', mount: new AdminPages(name), up: (app: App) => { SettingsCheck.in(app, name)?.refuse(); } }],
+    ],
+    extensions: [
+      {
+        name: 'admin',
+        mount: new AdminPages(name),
+        up: (app: App) => {
+          SettingsCheck.in(app, name)?.refuse();
+        },
+      },
+    ],
   });
 }

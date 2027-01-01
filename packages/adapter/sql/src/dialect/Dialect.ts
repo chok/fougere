@@ -1,4 +1,13 @@
-import { DummyDriver, Kysely, sql, type DatabaseIntrospector, type DialectAdapter, type Expression, type QueryCompiler, type RawBuilder } from 'kysely';
+import {
+  DummyDriver,
+  Kysely,
+  sql,
+  type DatabaseIntrospector,
+  type DialectAdapter,
+  type Expression,
+  type QueryCompiler,
+  type RawBuilder,
+} from 'kysely';
 import type { OnDelete } from '@fougere/schema';
 import { Index } from './Index.js';
 import type { DialectName } from './DialectName.js';
@@ -36,10 +45,19 @@ export abstract class Dialect {
   protected abstract readonly referenceViolation: RegExp;
 
   /** Reads its foreign keys, off what it says of itself. */
-  protected abstract readonly foreignKeys: RawBuilder<{ table: string; column: string; rule: string }>;
+  protected abstract readonly foreignKeys: RawBuilder<{
+    table: string;
+    column: string;
+    rule: string;
+  }>;
 
   /** Reads its indexes, a row for each column of each one, in their order. */
-  protected abstract readonly indexColumns: RawBuilder<{ table: string; name: string; column: string | null; uniqueness: unknown }>;
+  protected abstract readonly indexColumns: RawBuilder<{
+    table: string;
+    name: string;
+    column: string | null;
+    uniqueness: unknown;
+  }>;
 
   /** Whether `INSERT … RETURNING` works; otherwise an insert is followed by a select. */
   readonly returnsRows: boolean = true;
@@ -89,7 +107,12 @@ export abstract class Dialect {
   async foreignKeysOf(db: Kysely<any>): Promise<ReadonlyMap<string, OnDelete>> {
     const { rows } = await this.foreignKeys.execute(db);
 
-    return new Map(rows.map(({ table, column, rule }) => [`${table}.${column}`, Dialect.onDeleteOf(rule)]));
+    return new Map(
+      rows.map(({ table, column, rule }) => [
+        `${table}.${column}`,
+        Dialect.onDeleteOf(rule),
+      ]),
+    );
   }
 
   isUniqueViolation(error: unknown): boolean {
@@ -107,16 +130,20 @@ export abstract class Dialect {
 
   /** A Kysely that writes this engine's SQL and is connected to nothing. */
   get compiler(): Kysely<any> {
-    const { adapter: Adapter, compiler: Compiler, introspector: Introspector } = this.parts;
+    const {
+      adapter: Adapter,
+      compiler: Compiler,
+      introspector: Introspector,
+    } = this.parts;
 
-    return this.compilerInstance ??= new Kysely<any>({
+    return (this.compilerInstance ??= new Kysely<any>({
       dialect: {
         createAdapter: () => new Adapter(),
         createDriver: () => new DummyDriver(),
         createIntrospector: (db) => new Introspector(db),
         createQueryCompiler: () => new Compiler(),
       },
-    });
+    }));
   }
 
   /** Every index it holds now, whoever created it; one that reads part of the rows, or of a value, says nothing of the columns and is left out. */
@@ -127,7 +154,9 @@ export abstract class Dialect {
     return [...byName.values()].flatMap((parts) => {
       const columns = parts.flatMap(({ column }) => (column === null ? [] : [column]));
 
-      return columns.length === parts.length ? [new Index(parts[0]!.table, columns, Number(parts[0]!.uniqueness) === 1)] : [];
+      return columns.length === parts.length
+        ? [new Index(parts[0]!.table, columns, Number(parts[0]!.uniqueness) === 1)]
+        : [];
     });
   }
 
@@ -146,9 +175,16 @@ export abstract class Dialect {
   }
 
   /** Gives a column its declared type, `undefined` where it already takes the wider values. */
-  retypeColumn(table: string, column: ColumnDefinition, isKey = false): string | undefined {
-    return this.compiler.schema.alterTable(table)
-      .alterColumn(column.name, (altered) => altered.setDataType(sql.raw(this.columnType(column, isKey))))
+  retypeColumn(
+    table: string,
+    column: ColumnDefinition,
+    isKey = false,
+  ): string | undefined {
+    return this.compiler.schema
+      .alterTable(table)
+      .alterColumn(column.name, (altered) =>
+        altered.setDataType(sql.raw(this.columnType(column, isKey))),
+      )
       .compile().sql;
   }
 
@@ -160,7 +196,9 @@ export abstract class Dialect {
   protected keyLength(column: ColumnValues): number {
     const maxLength = column.bounds?.maxLength;
 
-    return maxLength !== undefined && maxLength > 0 && maxLength <= Dialect.KEY_LENGTH ? maxLength : Dialect.KEY_LENGTH;
+    return maxLength !== undefined && maxLength > 0 && maxLength <= Dialect.KEY_LENGTH
+      ? maxLength
+      : Dialect.KEY_LENGTH;
   }
 
   /** The messages and codes of an error and of what caused it, on one line. */
@@ -172,7 +210,11 @@ export abstract class Dialect {
   }
 
   private static messageOf(error: unknown): string {
-    const { message, code, cause } = (error ?? {}) as { message?: unknown; code?: unknown; cause?: unknown };
+    const { message, code, cause } = (error ?? {}) as {
+      message?: unknown;
+      code?: unknown;
+      cause?: unknown;
+    };
     const own = [message, code].filter((part) => typeof part === 'string').join(' ');
 
     return cause ? `${own} ${Dialect.messageOf(cause)}` : own;

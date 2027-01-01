@@ -20,14 +20,26 @@ export class SourceTables {
     if (!holds) return { entities: all };
 
     const entities = new Map([...all].filter(([name]) => holds(name)));
-    if (locks && this.isNamingRowsElsewhere([...entities.values()], holds)) entities.set(locks.table.name, locks.table.entityClass);
+    if (locks && this.isNamingRowsElsewhere([...entities.values()], holds))
+      entities.set(locks.table.name, locks.table.entityClass);
 
-    return { entities, inOtherSources: [...all.keys()].filter((name) => !holds(name)).sort() };
+    return {
+      entities,
+      inOtherSources: [...all.keys()].filter((name) => !holds(name)).sort(),
+    };
   }
 
-  private isNamingRowsElsewhere(schemas: readonly SchemaView[], holds: (name: string) => boolean): boolean {
+  private isNamingRowsElsewhere(
+    schemas: readonly SchemaView[],
+    holds: (name: string) => boolean,
+  ): boolean {
     return schemas
-      .flatMap((schema) => Object.values(schema.getFields()).map((field) => new Role(field).relation))
-      .some((relation) => relation?.kind === 'one' && !holds(lowerFirst(relation.to()?.name ?? '')));
+      .flatMap((schema) =>
+        Object.values(schema.getFields()).map((field) => new Role(field).relation),
+      )
+      .some(
+        (relation) =>
+          relation?.kind === 'one' && !holds(lowerFirst(relation.to()?.name ?? '')),
+      );
   }
 }

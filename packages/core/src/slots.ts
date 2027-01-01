@@ -62,12 +62,22 @@ export const binding = {
   isHanded(entity: string): boolean {
     const open = bound.current();
 
-    return open?.transaction !== undefined && handing.current() === open && open.transaction.lists.has(entity);
+    return (
+      open?.transaction !== undefined &&
+      handing.current() === open &&
+      open.transaction.lists.has(entity)
+    );
   },
 };
 
 /** Refuses, inside a `Transaction`, what it could not take back. */
-export function refuseInTransaction(what: string, instead = 'Do it after run() returns.'): void {
+export function refuseInTransaction(
+  what: string,
+  instead = 'Do it after run() returns.',
+): void {
   const transaction = binding.current()?.transaction;
-  if (transaction) throw new Error(`${what} inside ${transaction.key}, which could not take it back. ${instead}`);
+  if (transaction)
+    throw new Error(
+      `${what} inside ${transaction.key}, which could not take it back. ${instead}`,
+    );
 }

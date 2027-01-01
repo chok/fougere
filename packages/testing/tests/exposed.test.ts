@@ -40,8 +40,14 @@ describe('an entity withdrawn from the public contract', () => {
   it('answers over RPC all the same — the two readers are not three', async () => {
     await using app = await testApp({ root });
 
-    const local = await createLocalRunner(app)({ address: 'secret', op: 'list' }, Invocation.empty);
-    const overRpc = (await called(app, 'secret.list', Invocation.empty)).body as { result?: unknown; error?: unknown };
+    const local = await createLocalRunner(app)(
+      { address: 'secret', op: 'list' },
+      Invocation.empty,
+    );
+    const overRpc = (await called(app, 'secret.list', Invocation.empty)).body as {
+      result?: unknown;
+      error?: unknown;
+    };
 
     // Both answer. Whether that is right is a decision; that the three facades disagree
     // is a fact, and this is where it is written down.

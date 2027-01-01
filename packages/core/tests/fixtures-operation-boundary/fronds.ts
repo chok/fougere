@@ -8,9 +8,18 @@ export default [
   frond('catalog', {
     entities: [Product],
     presenters: [{ ctor: ProductPresenter, extends: [Present, Product] }],
-    handlers: [{
-      ctor: ProductHandler,
-      operations: { create: op({ args: [input()], input: Product, output: Product, cardinality: 'one' }) },
-    }],
+    handlers: [
+      {
+        ctor: ProductHandler,
+        operations: {
+          create: op({
+            args: [input()],
+            input: Product,
+            output: Product,
+            cardinality: 'one',
+          }),
+        },
+      },
+    ],
   }),
 ];

@@ -14,7 +14,13 @@ export interface SourceRouting {
   /** Whether that source refuses a constraint at the rows. */
   enforces?: (source: string, constraint: Constraint) => boolean;
   /** The references the tables of that source keep, `undefined` when it cannot say. */
-  references?: (source: string, view: SourceView) => Promise<ReadonlyMap<string, OnDelete> | undefined>;
+  references?: (
+    source: string,
+    view: SourceView,
+  ) => Promise<ReadonlyMap<string, OnDelete> | undefined>;
   /** Runs `fn` inside one transaction of that source, with a storage factory bound to it. */
-  transacted?: <R>(source: string, fn: (storageFactory: StorageFactory) => Promise<R>) => Promise<R>;
+  transacted?: <R>(
+    source: string,
+    fn: (storageFactory: StorageFactory) => Promise<R>,
+  ) => Promise<R>;
 }

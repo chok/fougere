@@ -1,4 +1,11 @@
-import { FougereError, kebabOf, type App, type Door, type DoorOutcome, type FrondDescriptor } from '@fougere/core';
+import {
+  FougereError,
+  kebabOf,
+  type App,
+  type Door,
+  type DoorOutcome,
+  type FrondDescriptor,
+} from '@fougere/core';
 import type { HandlerEntry, OperationContract } from '@fougere/core/descriptor';
 import { Command } from '@oclif/core';
 import { CommandShape } from './CommandShape.js';
@@ -23,7 +30,10 @@ export class OperationCommand {
     private readonly contract: OperationContract,
   ) {
     this.id = `${handler.address}:${kebabOf(operation)}`;
-    this.shape = new CommandShape(contract, positionalOf(frond, handler.address, operation));
+    this.shape = new CommandShape(
+      contract,
+      positionalOf(frond, handler.address, operation),
+    );
   }
 
   /** As oclif lists the commands of a plugin. */
@@ -80,7 +90,10 @@ export class OperationCommand {
   }
 
   private answer(parsed: Parsed): Promise<DoorOutcome> {
-    const facade = this.app.facadeFor(this.handler.address) as Record<string, (invocation: unknown) => Promise<unknown>>;
+    const facade = this.app.facadeFor(this.handler.address) as Record<
+      string,
+      (invocation: unknown) => Promise<unknown>
+    >;
     const door: Door<Parsed, unknown, DoorOutcome> = {
       name: 'terminal',
       trusted: true,
@@ -93,6 +106,8 @@ export class OperationCommand {
   }
 
   private static named<T extends Record<string, object>>(entries: T): T {
-    return Object.fromEntries(Object.entries(entries).map(([name, entry]) => [name, { ...entry, name }])) as T;
+    return Object.fromEntries(
+      Object.entries(entries).map(([name, entry]) => [name, { ...entry, name }]),
+    ) as T;
   }
 }

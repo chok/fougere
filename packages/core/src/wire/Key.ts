@@ -36,7 +36,12 @@ export class Key {
     const [type, ...args] = dependency;
     const readsRows = Key.READS_ROWS.has(type);
 
-    return Key.join(type, ...args.map((one) => Key.fromDependency(readsRows && Key.isSchema(one) ? anchorOf(one) : one)));
+    return Key.join(
+      type,
+      ...args.map((one) =>
+        Key.fromDependency(readsRows && Key.isSchema(one) ? anchorOf(one) : one),
+      ),
+    );
   }
 
   /** The same dependency, one written as a text with its arguments apart. */
@@ -44,7 +49,9 @@ export class Key {
     if (typeof dependency !== 'string') return dependency;
     const { port, subjects } = new Key(dependency);
 
-    return port === undefined ? dependency : [port, ...subjects.map((subject) => Key.toDependency(subject))];
+    return port === undefined
+      ? dependency
+      : [port, ...subjects.map((subject) => Key.toDependency(subject))];
   }
 
   /** What a generic class asks for, once its parameters stand for something. */
@@ -52,7 +59,12 @@ export class Key {
   static bind(dependency: Argument, args: Arguments): Argument;
   static bind(dependency: Argument, args: Arguments): Argument {
     if (typeof dependency === 'string') {
-      return args.get(dependency) ?? dependency.replace(/[\w$]+/g, (name) => Key.fromDependency(args.get(name) ?? name));
+      return (
+        args.get(dependency) ??
+        dependency.replace(/[\w$]+/g, (name) =>
+          Key.fromDependency(args.get(name) ?? name),
+        )
+      );
     }
     if (Key.isSchema(dependency)) return dependency;
     const [type, ...own] = dependency;
@@ -87,7 +99,10 @@ export class Key {
 
   /** Ex: `Emit<PostPublished>`, and `Emit<CanBook, Verdict>` when the announcer waits for answers. */
   static emit(event: string, answer?: string): string {
-    return Key.join('Emit', ...[event, answer].filter((one) => one !== undefined).map(upperFirst));
+    return Key.join(
+      'Emit',
+      ...[event, answer].filter((one) => one !== undefined).map(upperFirst),
+    );
   }
 
   /** Ex: `Transaction<[Account, Ledger]>`. */
@@ -109,7 +124,9 @@ export class Key {
   static address(name: string): string {
     const handler = new Key(name).handler() ?? name;
 
-    return lowerFirst(handler.endsWith(Key.HANDLER) ? handler.slice(0, -Key.HANDLER.length) : handler);
+    return lowerFirst(
+      handler.endsWith(Key.HANDLER) ? handler.slice(0, -Key.HANDLER.length) : handler,
+    );
   }
 
   static contracts(address: string, surface?: string): string {
@@ -127,11 +144,15 @@ export class Key {
   }
 
   emittedEvent(): string | undefined {
-    return this.port === 'Emit' && this.subjects.length === 1 ? lowerFirst(this.subjects[0]!) : undefined;
+    return this.port === 'Emit' && this.subjects.length === 1
+      ? lowerFirst(this.subjects[0]!)
+      : undefined;
   }
 
   awaitedEvent(): string | undefined {
-    return this.port === 'Emit' && this.subjects.length === 2 ? lowerFirst(this.subjects[0]!) : undefined;
+    return this.port === 'Emit' && this.subjects.length === 2
+      ? lowerFirst(this.subjects[0]!)
+      : undefined;
   }
 
   /** The handler a default facade stands in front of. */
@@ -140,12 +161,18 @@ export class Key {
   }
 
   transacted(): string[] | undefined {
-    return this.subjectsOf('Transaction')?.[0]?.replace(/^\[|\]$/g, '').split(',').map((one) => one.trim()).filter(Boolean);
+    return this.subjectsOf('Transaction')?.[0]
+      ?.replace(/^\[|\]$/g, '')
+      .split(',')
+      .map((one) => one.trim())
+      .filter(Boolean);
   }
 
   /** The one entity whose rows it names, `undefined` for an aggregate. */
   entityOf(port: 'Storage' | 'Repository'): string | undefined {
-    return this.port === port && this.subjects.length === 1 ? this.subjects[0] : undefined;
+    return this.port === port && this.subjects.length === 1
+      ? this.subjects[0]
+      : undefined;
   }
 
   private static topLevel(inside: string): string[] {

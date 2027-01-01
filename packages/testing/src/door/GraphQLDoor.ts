@@ -14,10 +14,19 @@ export class GraphQLDoor implements CallDoor {
     const { app, name, entity, surface } = this.address;
     const { executeOn, rootFieldOf, schemaOf } = await import('@fougere/adapter-graphql');
     const rootField = rootFieldOf(app, { address: name, op }, surface);
-    const document = rootField && GraphQLDocument.forField(schemaOf(app, surface) as unknown as GraphQLSchema, rootField, entity);
+    const document =
+      rootField &&
+      GraphQLDocument.forField(
+        schemaOf(app, surface) as unknown as GraphQLSchema,
+        rootField,
+        entity,
+      );
     if (!document) throw new Error(`[checkDoors] GraphQL serves no ${name}.${op}`);
 
-    const query = document.text({ ...(id === undefined ? {} : { [this.address.rowParameter(op)]: id }), ...(input === undefined ? {} : { input }) });
+    const query = document.text({
+      ...(id === undefined ? {} : { [this.address.rowParameter(op)]: id }),
+      ...(input === undefined ? {} : { input }),
+    });
     const { data, errors } = await executeOn(app, { query, state: {}, surface });
     if (errors?.length) throw new Error(`[checkDoors] GraphQL: ${errors[0]!.message}`);
 

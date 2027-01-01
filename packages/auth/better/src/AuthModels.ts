@@ -44,7 +44,12 @@ export class AuthModels {
   }
 
   storagesIn(app: App): Storages {
-    return new Map([...this.schemas].map(([model, schema]) => [model, this.storageOf(app, model, schema)]));
+    return new Map(
+      [...this.schemas].map(([model, schema]) => [
+        model,
+        this.storageOf(app, model, schema),
+      ]),
+    );
   }
 
   private storageOf(app: App, model: string, schema: SchemaView): Storage {
@@ -52,6 +57,10 @@ export class AuthModels {
     const storage = app.storageFor(entity);
     if (storage) return storage;
 
-    throw new BootError({ code: 'auth-entity-missing', subject: entity, message: `better-auth writes ${model} into ${entity}, and no frond in this process has that entity.` });
+    throw new BootError({
+      code: 'auth-entity-missing',
+      subject: entity,
+      message: `better-auth writes ${model} into ${entity}, and no frond in this process has that entity.`,
+    });
   }
 }

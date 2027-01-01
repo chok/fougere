@@ -4,7 +4,10 @@ import { b64url, bytesOf, textOf, unb64url } from '../../crypto/encoding.js';
 export class Seal {
   private constructor(private readonly mac: (data: Uint8Array) => Promise<Uint8Array>) {}
 
-  static async under(secret: string, macOf: (secret: string) => Promise<(data: Uint8Array) => Promise<Uint8Array>>): Promise<Seal> {
+  static async under(
+    secret: string,
+    macOf: (secret: string) => Promise<(data: Uint8Array) => Promise<Uint8Array>>,
+  ): Promise<Seal> {
     return new Seal(await macOf(secret));
   }
 
@@ -21,7 +24,8 @@ export class Seal {
     const payload = token.slice(0, dot);
 
     try {
-      if (!Seal.isSame(unb64url(token.slice(dot + 1)), await this.mac(bytesOf(payload)))) return undefined;
+      if (!Seal.isSame(unb64url(token.slice(dot + 1)), await this.mac(bytesOf(payload))))
+        return undefined;
 
       return JSON.parse(textOf(unb64url(payload)));
     } catch {

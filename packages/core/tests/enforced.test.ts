@@ -9,16 +9,23 @@ import { entity, primary, text } from '@fougere/schema';
 import { createApp, frond, type Constraint } from '../src/index.js';
 
 class Bike extends entity({ id: primary(), plate: text() }, { unique: [['plate']] }) {}
-class Ride extends entity({ id: primary(), bikeId: text(), day: text() }, { unique: [['bikeId', 'day']] }) {}
+class Ride extends entity(
+  { id: primary(), bikeId: text(), day: text() },
+  { unique: [['bikeId', 'day']] },
+) {}
 class Rider extends entity({ id: primary(), name: text() }) {}
 
 const storageFactory = () => ({}) as never;
 
-const booting = async (enforces?: (source: string, constraint: Constraint) => boolean): Promise<string[]> => {
+const booting = async (
+  enforces?: (source: string, constraint: Constraint) => boolean,
+): Promise<string[]> => {
   const lines: string[] = [];
-  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const)
-    .map((method) => vi.spyOn(console, method)
-      .mockImplementation((...said: unknown[]) => { lines.push(said.join(' ')); }));
+  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation((...said: unknown[]) => {
+      lines.push(said.join(' '));
+    }),
+  );
 
   const app = await createApp({
     storageFactory,
@@ -31,7 +38,8 @@ const booting = async (enforces?: (source: string, constraint: Constraint) => bo
   return lines;
 };
 
-const warned = (lines: string[]) => lines.filter((line) => line.includes('does not enforce it'));
+const warned = (lines: string[]) =>
+  lines.filter((line) => line.includes('does not enforce it'));
 
 describe('a constraint the source does not keep', () => {
   it('names the entities that declared one, on the field and on the group alike', async () => {

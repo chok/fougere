@@ -13,7 +13,12 @@ export class UndoJournal {
   readonly entries: Undo[] = [];
 
   record(what: string, run: () => Promise<unknown>): void {
-    this.entries.push({ what, run: async () => { await run(); } });
+    this.entries.push({
+      what,
+      run: async () => {
+        await run();
+      },
+    });
   }
 
   /** Takes every write back, most recent first, then throws what made it necessary. */
@@ -30,8 +35,8 @@ export class UndoJournal {
     if (stuck.length === 0) throw cause;
 
     throw new Error(
-      `The Transaction failed, and ${stuck.length} of ${this.entries.length} write(s) could not be undone and stay in the database: `
-      + `${stuck.join('; ')}. The failure was: ${FougereError.from(cause).message}`,
+      `The Transaction failed, and ${stuck.length} of ${this.entries.length} write(s) could not be undone and stay in the database: ` +
+        `${stuck.join('; ')}. The failure was: ${FougereError.from(cause).message}`,
       { cause },
     );
   }

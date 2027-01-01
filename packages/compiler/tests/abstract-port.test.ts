@@ -14,7 +14,10 @@ describe('an abstract class between a port and its realization', () => {
   it('is carried as abstract, and the concrete class is not', async () => {
     const { fronds } = await scanProject(project);
 
-    const abstract = fronds[0].providers.filter((p) => p.abstract).map((p) => p.name).sort();
+    const abstract = fronds[0].providers
+      .filter((p) => p.abstract)
+      .map((p) => p.name)
+      .sort();
 
     expect(abstract).toEqual(['CardPayment', 'Payment']);
   });

@@ -31,11 +31,19 @@ export class Spans {
   }
 
   private static async install(app: App): Promise<Spans> {
-    const { statementsUnder, Tracer } = await import('@fougere/observability/tracing').catch(() => {
-      throw new Error('[spansOf] needs @fougere/observability. Install it.');
-    });
+    const { statementsUnder, Tracer } =
+      await import('@fougere/observability/tracing').catch(() => {
+        throw new Error('[spansOf] needs @fougere/observability. Install it.');
+      });
     const spans = new Spans();
-    const tracer = new Tracer([(span) => { for (const ended of spans.measured) ended.push(span); }], { spanPerStatement: true });
+    const tracer = new Tracer(
+      [
+        (span) => {
+          for (const ended of spans.measured) ended.push(span);
+        },
+      ],
+      { spanPerStatement: true },
+    );
     app.within(tracer.middleware);
     await statementsUnder(tracer);
 

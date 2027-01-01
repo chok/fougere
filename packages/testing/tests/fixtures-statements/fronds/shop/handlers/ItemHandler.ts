@@ -11,7 +11,7 @@ export default class ItemHandler {
 
   /** The page, and nothing more. */
   async list(): Promise<Item[]> {
-    return [...await this.items.list()];
+    return [...(await this.items.list())];
   }
 
   /** The same rows, read one at a time — and nothing in the code says so out loud. */

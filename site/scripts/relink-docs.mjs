@@ -9,10 +9,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const repository = join(import.meta.dirname, '..', '..');
-const { pages, sections } = JSON.parse(readFileSync(join(repository, 'site', 'apps', 'web', 'redirects.json'), 'utf8'));
+const { pages, sections } = JSON.parse(
+  readFileSync(join(repository, 'site', 'apps', 'web', 'redirects.json'), 'utf8'),
+);
 const check = process.argv.includes('--check');
 
-const LINK = /(?<=[(\s'"`]|fougere\.dev)(\/docs(?:\/[a-z0-9-]+)*)(#[a-z0-9-]*)?(?![a-z0-9/-])/g;
+const LINK =
+  /(?<=[(\s'"`]|fougere\.dev)(\/docs(?:\/[a-z0-9-]+)*)(#[a-z0-9-]*)?(?![a-z0-9/-])/g;
 
 const moved = (path, anchor = '') => {
   const section = Object.entries(sections).find(([from]) => {
@@ -26,9 +29,15 @@ const moved = (path, anchor = '') => {
   return undefined;
 };
 
-const tracked = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: repository, encoding: 'utf8' })
+const tracked = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], {
+  cwd: repository,
+  encoding: 'utf8',
+})
   .split('\n')
-  .filter((file) => /\.(md|ts|tsx|vue|mjs|js|svelte)$/.test(file) && !file.includes('node_modules'));
+  .filter(
+    (file) =>
+      /\.(md|ts|tsx|vue|mjs|js|svelte)$/.test(file) && !file.includes('node_modules'),
+  );
 
 let changed = 0;
 for (const file of tracked) {
@@ -39,7 +48,10 @@ for (const file of tracked) {
   } catch {
     continue;
   }
-  const next = text.replace(LINK, (whole, page, anchor) => moved(page, anchor ?? '') ?? whole);
+  const next = text.replace(
+    LINK,
+    (whole, page, anchor) => moved(page, anchor ?? '') ?? whole,
+  );
   if (next === text) continue;
   changed++;
   if (check) console.log(file);

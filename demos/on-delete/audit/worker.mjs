@@ -1,10 +1,22 @@
 import { entity, optional, primary, ref, text } from '@fougere/schema';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { layerOf, storageFrom } from '@fougere/defaults';
-import { crud, Crud, createApp, createLocalRunner, frond, Invocation, migrating, RPC_ADDRESS } from '@fougere/core';
+import {
+  crud,
+  Crud,
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+  migrating,
+  RPC_ADDRESS,
+} from '@fougere/core';
 import { lock } from '@fougere/lock';
 import { workflow } from '@fougere/workflow';
-import { createHttpTransport, serve } from '../../../packages/transport/http/dist/index.js';
+import {
+  createHttpTransport,
+  serve,
+} from '../../../packages/transport/http/dist/index.js';
 import { fileURLToPath } from 'node:url';
 
 const settings = JSON.parse(process.argv[2]);
@@ -68,7 +80,10 @@ function descriptors() {
 }
 
 function observing(factory, after) {
-  const reached = async (name) => { if (after) after.push(name); else await checkpoint(name); };
+  const reached = async (name) => {
+    if (after) after.push(name);
+    else await checkpoint(name);
+  };
 
   return (schema, name) => {
     const base = factory(schema, name);
@@ -123,7 +138,10 @@ function placed() {
   const runRows = journal ? ['Run', 'Later'] : [];
   if (side !== 'orders') {
     const badges = model === 'local-veto' ? ['UserBadge'] : [];
-    sources.users = { source: database(paths.users), rows: ['User', 'CycleUser', ...badges, ...runRows] };
+    sources.users = {
+      source: database(paths.users),
+      rows: ['User', 'CycleUser', ...badges, ...runRows],
+    };
   }
   if (side !== 'users') {
     sources.orders = {
@@ -148,42 +166,54 @@ const transport = (url) => {
   };
 };
 
-const receiver = ['C', 'D'].includes(config) && side !== 'both'
-  ? await serve(async (call, invocation) => {
-    log({ received: call, params: invocation.params });
-    await checkpoint(`receive:${call.address}.${call.op}`);
-    const result = await runner(call, invocation);
-    await checkpoint(`respond:${call.address}.${call.op}`);
+const receiver =
+  ['C', 'D'].includes(config) && side !== 'both'
+    ? await serve(
+        async (call, invocation) => {
+          log({ received: call, params: invocation.params });
+          await checkpoint(`receive:${call.address}.${call.op}`);
+          const result = await runner(call, invocation);
+          await checkpoint(`respond:${call.address}.${call.op}`);
 
-    return result;
-  }, { port: settings.port ?? 0 })
-  : undefined;
+          return result;
+        },
+        { port: settings.port ?? 0 },
+      )
+    : undefined;
 process.send({ event: 'ready', port: receiver?.port });
 
 async function boot(remotes) {
   storage = storageFrom(placed());
   const layer = layerOf(storage);
-  const fronds = descriptors().filter((frond) => !settings.onlyOwn || frond.name === side);
+  const fronds = descriptors().filter(
+    (frond) => !settings.onlyOwn || frond.name === side,
+  );
   app = await createApp({
     ...layer,
     fronds,
     remotes,
     remoteTransport: transport,
     storageFactory: observing(layer.storageFactory),
-    extensions: [lock(), 
+    extensions: [
+      lock(),
       ...(journal ? [workflow({ sweepMs: 0 })] : []),
       ...(settings.migrate ? [migrating(storage.migrate)] : []),
     ],
   });
   runner = createLocalRunner(app);
 
-  return Object.fromEntries(['user', 'order', 'line', 'cycleUser', 'cycleOrder', 'run']
-    .map((entity) => [entity, Boolean(app.storageFor(entity))]));
+  return Object.fromEntries(
+    ['user', 'order', 'line', 'cycleUser', 'cycleOrder', 'run'].map((entity) => [
+      entity,
+      Boolean(app.storageFor(entity)),
+    ]),
+  );
 }
 
 async function dispatch(method, args) {
   switch (method) {
-    case 'boot': return boot(...args);
+    case 'boot':
+      return boot(...args);
     case 'gate': {
       const { promise, resolve } = Promise.withResolvers();
       gates.set(args[0], { promise, resolve });
@@ -197,30 +227,50 @@ async function dispatch(method, args) {
 
       return true;
     }
-    case 'rpc': return runner({ address: RPC_ADDRESS, op: args[0] }, Invocation.from({ params: args[1] }));
-    case 'facade': return app.facadeFor(args[0])[args[1]](Invocation.from({ params: { id: args[2] } }));
-    case 'rows': return app.storageFor(args[0])[args[1]](...args.slice(2));
+    case 'rpc':
+      return runner(
+        { address: RPC_ADDRESS, op: args[0] },
+        Invocation.from({ params: args[1] }),
+      );
+    case 'facade':
+      return app
+        .facadeFor(args[0])
+        [args[1]](Invocation.from({ params: { id: args[2] } }));
+    case 'rows':
+      return app.storageFor(args[0])[args[1]](...args.slice(2));
     case 'raw-delete': {
-      const result = await app.storageFor('user').client.deleteFrom('users').where('id', '=', args[0]).executeTakeFirst();
+      const result = await app
+        .storageFor('user')
+        .client.deleteFrom('users')
+        .where('id', '=', args[0])
+        .executeTakeFirst();
 
       return Number(result.numDeletedRows);
     }
-    case 'sweep': return runner({ address: 'run', op: 'sweep' }, Invocation.empty);
+    case 'sweep':
+      return runner({ address: 'run', op: 'sweep' }, Invocation.empty);
     case 'close':
       await receiver?.close();
       await app?.dispose();
       await storage?.close?.();
 
       return true;
-    default: throw new Error(`Unknown worker command ${method}`);
+    default:
+      throw new Error(`Unknown worker command ${method}`);
   }
 }
 
 process.on('message', async ({ id, method, args }) => {
   try {
     const value = await dispatch(method, args);
-    process.send({ id, ok: true, value }, () => { if (method === 'close') process.disconnect(); });
+    process.send({ id, ok: true, value }, () => {
+      if (method === 'close') process.disconnect();
+    });
   } catch (error) {
-    process.send({ id, ok: false, error: { code: error.code, message: error.message, cause: error.cause?.message } });
+    process.send({
+      id,
+      ok: false,
+      error: { code: error.code, message: error.message, cause: error.cause?.message },
+    });
   }
 });

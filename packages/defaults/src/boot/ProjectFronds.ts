@@ -1,16 +1,30 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BootError, Findings, Logger, WITHOUT_GLOBAL_INSTALL, type CreateAppOptions, type FougereConfig } from '@fougere/core';
+import {
+  BootError,
+  Findings,
+  Logger,
+  WITHOUT_GLOBAL_INSTALL,
+  type CreateAppOptions,
+  type FougereConfig,
+} from '@fougere/core';
 import { Project, ProjectFile } from '@fougere/core/node';
 
 type Compiler = typeof import('@fougere/compiler');
 
 /** The fronds and the vocabulary a project boots from, whoever wrote its `fronds.ts`. */
 export class ProjectFronds {
-  constructor(private readonly root: string, private readonly conventions?: FougereConfig['conventions']) {}
+  constructor(
+    private readonly root: string,
+    private readonly conventions?: FougereConfig['conventions'],
+  ) {}
 
-  async read(only?: readonly string[]): Promise<Required<Pick<CreateAppOptions, 'fronds' | 'vocabulary'>>> {
-    return new ProjectFile(new Project(this.root).frondsFile ?? await this.generated()).appOptions(only);
+  async read(
+    only?: readonly string[],
+  ): Promise<Required<Pick<CreateAppOptions, 'fronds' | 'vocabulary'>>> {
+    return new ProjectFile(
+      new Project(this.root).frondsFile ?? (await this.generated()),
+    ).appOptions(only);
   }
 
   /** The `fronds.ts` a scan writes; in production, the one the build left. */
@@ -30,7 +44,10 @@ export class ProjectFronds {
   }
 
   private async scanned(compiler: Compiler): Promise<string> {
-    const { file, diagnostics } = await compiler.writeAppOptions(this.root, this.conventions);
+    const { file, diagnostics } = await compiler.writeAppOptions(
+      this.root,
+      this.conventions,
+    );
     const findings = new Findings(new Logger('boot'));
     findings.push(...diagnostics);
     findings.settle();

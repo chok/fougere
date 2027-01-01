@@ -23,12 +23,19 @@ let measured: Metrics;
 const takers: SpanSink[] = [];
 
 beforeAll(async () => {
-  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
+  app = await createApp({
+    ...(await scannedAppOptions(fixturesDir)),
+    storageFactory: createStorageFactory(),
+  });
   app.use(new Tracer(takers).middleware);
 }, 30_000);
 
-afterEach(() => { takers.length = 0; });
-afterAll(async () => { await app?.dispose(); });
+afterEach(() => {
+  takers.length = 0;
+});
+afterAll(async () => {
+  await app?.dispose();
+});
 
 function collect(): void {
   measured = new Metrics(app);
@@ -44,11 +51,16 @@ describe('rate, errors and duration come from one histogram', () => {
     await facade.findById!('p1');
 
     const { series } = measured.snapshot();
-    const list = series.find(({ dimensions }) => dimensions.operation === 'list')!.duration;
+    const list = series.find(
+      ({ dimensions }) => dimensions.operation === 'list',
+    )!.duration;
     expect(list.count).toBe(2);
     expect(list.sum).toBeGreaterThan(0);
     expect(list.buckets.reduce((a, b) => a + b, 0)).toBe(2);
-    expect(series.find(({ dimensions }) => dimensions.operation === 'findById')!.duration.count).toBe(1);
+    expect(
+      series.find(({ dimensions }) => dimensions.operation === 'findById')!.duration
+        .count,
+    ).toBe(1);
   });
 
   it('separates a refusal into its own series, named by its code', async () => {
@@ -58,8 +70,13 @@ describe('rate, errors and duration come from one histogram', () => {
     await expect(facade.reserve!()).rejects.toThrow();
 
     const { series } = measured.snapshot();
-    expect(series.map(({ dimensions }) => [dimensions.operation, dimensions.error])).toEqual(
-      expect.arrayContaining([['list', undefined], ['reserve', 'CONFLICT']]),
+    expect(
+      series.map(({ dimensions }) => [dimensions.operation, dimensions.error]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['list', undefined],
+        ['reserve', 'CONFLICT'],
+      ]),
     );
   });
 
@@ -96,10 +113,11 @@ describe('saturation and topology', () => {
     collect();
     let underway = 0;
 
+    app.use('product', async (_ctx, next) => {
+      underway = activeCalls();
 
-
-
-    app.use('product', async (_ctx, next) => { underway = activeCalls(); return next(); });
+      return next();
+    });
 
     await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
@@ -118,13 +136,18 @@ describe('saturation and topology', () => {
     const run = createPeerRunner(app);
     await app.resolve<Facade>('Facade<ProductHandler>').list!();
 
-    const report = await run({ address: 'rpc', op: 'topology' }, { params: {}, query: {}, input: undefined, state: {} }) as {
+    const report = (await run(
+      { address: 'rpc', op: 'topology' },
+      { params: {}, query: {}, input: undefined, state: {} },
+    )) as {
       fronds: { frond: string; placement: string }[];
       edges: unknown[];
       active: number;
       since: number;
     };
-    expect(report.fronds).toEqual([{ frond: 'catalog', placement: 'local', entities: 1, facades: 1 }]);
+    expect(report.fronds).toEqual([
+      { frond: 'catalog', placement: 'local', entities: 1, facades: 1 },
+    ]);
     // One process, one frond: no edge exists to report, and saying zero is the answer.
     expect(report.edges).toEqual([]);
     expect(report.active).toBe(0);
@@ -141,7 +164,8 @@ describe('saturation and topology', () => {
 });
 
 const published = (service: string) =>
-  (MetricDocument.fromSnapshot(new Resource(service), measured.snapshot()) as any).resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
+  (MetricDocument.fromSnapshot(new Resource(service), measured.snapshot()) as any)
+    .resourceMetrics[0].scopeMetrics[0].metrics as Record<string, any>[];
 
 describe('what leaves as OTLP', () => {
   it('publishes both metrics, with cumulative temporality and matching bucket counts', async () => {
@@ -168,7 +192,12 @@ describe('what leaves as OTLP', () => {
     // OTLP requires exactly one more bucket than there are bounds.
     expect(point.bucketCounts).toHaveLength(point.explicitBounds.length + 1);
     expect(point.attributes.map((a: { key: string }) => a.key)).toEqual(
-      expect.arrayContaining(['fougere.frond', 'fougere.address', 'fougere.operation', 'fougere.outcome']),
+      expect.arrayContaining([
+        'fougere.frond',
+        'fougere.address',
+        'fougere.operation',
+        'fougere.outcome',
+      ]),
     );
   });
 
@@ -192,11 +221,21 @@ describe('the names a caller invents', () => {
   it('are counted together once the kept series are many', () => {
     const counted = new Metrics();
     for (let n = 0; n < 2500; n += 1) {
-      counted.sink({ kind: 'operation', address: 'post', operation: `x${n}`, ms: 1, selfMs: 1, statements: 0 } as never);
+      counted.sink({
+        kind: 'operation',
+        address: 'post',
+        operation: `x${n}`,
+        ms: 1,
+        selfMs: 1,
+        statements: 0,
+      } as never);
     }
     const { series } = counted.snapshot();
 
     expect(series).toHaveLength(2001);
-    expect(series.at(-1)).toMatchObject({ dimensions: { operation: 'otel.metric.overflow' }, duration: { count: 500 } });
+    expect(series.at(-1)).toMatchObject({
+      dimensions: { operation: 'otel.metric.overflow' },
+      duration: { count: 500 },
+    });
   });
 });

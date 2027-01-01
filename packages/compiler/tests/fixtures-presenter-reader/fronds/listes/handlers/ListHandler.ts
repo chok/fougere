@@ -5,5 +5,7 @@ import List from '../entities/List.js';
 export default class ListHandler {
   constructor(private listes: Repository<List>) {}
 
-  async list() { return this.listes.list(); }
+  async list() {
+    return this.listes.list();
+  }
 }

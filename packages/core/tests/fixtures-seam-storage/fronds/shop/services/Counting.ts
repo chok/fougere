@@ -9,8 +9,12 @@ export default class Counting extends Storage {
     super(inner);
   }
 
-  override async create(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-    ((globalThis as Record<string, unknown>).__wrote as string[]).push(`counting(${String(input.title)})`);
+  override async create(
+    input: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    ((globalThis as Record<string, unknown>).__wrote as string[]).push(
+      `counting(${String(input.title)})`,
+    );
 
     return this.inner.create(input);
   }

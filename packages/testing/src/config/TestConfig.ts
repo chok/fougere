@@ -17,22 +17,35 @@ interface ProjectFacts {
 
 /** The Vitest configuration of a project, what the project adds standing beside it and never in its place. */
 export class TestConfig {
-  constructor(private readonly project: ProjectFacts, private readonly added: Settings) {}
+  constructor(
+    private readonly project: ProjectFacts,
+    private readonly added: Settings,
+  ) {}
 
   settings(): Settings {
     return { ...this.added, resolve: this.resolve(), test: this.test() };
   }
 
   private resolve(): Settings {
-    const added = (this.added.resolve ?? {}) as Settings & { alias?: Aliases; dedupe?: string[] };
+    const added = (this.added.resolve ?? {}) as Settings & {
+      alias?: Aliases;
+      dedupe?: string[];
+    };
     const graphql = TestConfig.graphqlDirectory();
     const alias = { ...this.project.aliases, ...(graphql && { graphql }) };
 
-    return { ...added, alias: TestConfig.aliases(alias, added.alias), dedupe: [...(graphql ? ['graphql'] : []), ...added.dedupe ?? []] };
+    return {
+      ...added,
+      alias: TestConfig.aliases(alias, added.alias),
+      dedupe: [...(graphql ? ['graphql'] : []), ...(added.dedupe ?? [])],
+    };
   }
 
   private test(): Settings {
-    const added = (this.added.test ?? {}) as Settings & { provide?: Settings; reporters?: unknown };
+    const added = (this.added.test ?? {}) as Settings & {
+      provide?: Settings;
+      reporters?: unknown;
+    };
 
     return {
       include: ['tests/**/*.test.ts', `${this.project.fronds}/*/tests/**/*.test.ts`],
@@ -41,7 +54,12 @@ export class TestConfig {
       ...added,
       provide: { ...added.provide, fougerePlatform: this.project.hasPlatform },
       projects: this.projects(),
-      ...(this.project.isSplit && { reporters: [added.reporters ?? 'default', new CrossingsReporter(this.project.root)].flat() }),
+      ...(this.project.isSplit && {
+        reporters: [
+          added.reporters ?? 'default',
+          new CrossingsReporter(this.project.root),
+        ].flat(),
+      }),
     };
   }
 
@@ -49,14 +67,27 @@ export class TestConfig {
     const monolith = { extends: true, test: { name: 'monolith' } };
     if (!this.project.isSplit) return [monolith];
 
-    return [monolith, { extends: true, test: { name: 'split', include: ['tests/**/*.test.ts'], provide: { fougereSplit: true } } }];
+    return [
+      monolith,
+      {
+        extends: true,
+        test: {
+          name: 'split',
+          include: ['tests/**/*.test.ts'],
+          provide: { fougereSplit: true },
+        },
+      },
+    ];
   }
 
   /** Vite takes aliases as an object or as a list, which cannot be spread into one another. */
   private static aliases(own: Record<string, string>, added: Aliases = {}): Aliases {
     if (!Array.isArray(added)) return { ...own, ...added };
 
-    return [...added, ...Object.entries(own).map(([find, replacement]) => ({ find, replacement }))];
+    return [
+      ...added,
+      ...Object.entries(own).map(([find, replacement]) => ({ find, replacement })),
+    ];
   }
 
   /** `graphql` loaded twice refuses its own types, so every import of it is sent to one copy. */

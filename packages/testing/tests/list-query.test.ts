@@ -7,14 +7,21 @@ import { join } from 'node:path';
 import { answered } from './web.js';
 import { testApp } from '../src/index.js';
 
-const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
+const app = await testApp({
+  root: join(import.meta.dirname, 'fixtures'),
+  fronds: ['press'],
+});
 afterAll(() => app.dispose());
 
-const list = async (query: string) => (await answered(app, 'GET', `/api/press/articles${query}`, {}))!;
-const titles = (body: unknown) => (body as { items: { title: string }[] }).items.map((item) => item.title);
+const list = async (query: string) =>
+  (await answered(app, 'GET', `/api/press/articles${query}`, {}))!;
+const titles = (body: unknown) =>
+  (body as { items: { title: string }[] }).items.map((item) => item.title);
 
 for (const title of ['One', 'Two', 'Three']) {
-  await answered(app, 'POST', '/api/press/articles', { body: { title, body: 'b', status: 'draft', views: title.length } });
+  await answered(app, 'POST', '/api/press/articles', {
+    body: { title, body: 'b', status: 'draft', views: title.length },
+  });
 }
 
 describe('a list read off its URL', () => {
@@ -32,7 +39,13 @@ describe('a list read off its URL', () => {
   });
 
   it('refuses a count that is not one, and a key that is neither an option nor a field', async () => {
-    expect(await list('?limit=abc')).toMatchObject({ status: 400, body: { code: 'BAD_REQUEST' } });
-    expect(await list('?titel=Two')).toMatchObject({ status: 400, body: { code: 'BAD_REQUEST' } });
+    expect(await list('?limit=abc')).toMatchObject({
+      status: 400,
+      body: { code: 'BAD_REQUEST' },
+    });
+    expect(await list('?titel=Two')).toMatchObject({
+      status: 400,
+      body: { code: 'BAD_REQUEST' },
+    });
   });
 });

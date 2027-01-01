@@ -11,25 +11,43 @@ export class PresenterExecutor {
     private readonly outputs: ReadonlyMap<string, OutputView>,
   ) {}
 
-  async present(result: unknown, args: Record<string, unknown[]> = {}, contract?: OperationContract): Promise<unknown> {
-    if (!this.presenter || this.outputs.size === 0 || result === null || typeof result !== 'object') {
+  async present(
+    result: unknown,
+    args: Record<string, unknown[]> = {},
+    contract?: OperationContract,
+  ): Promise<unknown> {
+    if (
+      !this.presenter ||
+      this.outputs.size === 0 ||
+      result === null ||
+      typeof result !== 'object'
+    ) {
       return result;
     }
 
-    const answeredRows = ResultRows.fromAnswer(result, contract?.output?.getFields() ?? {}, contract?.cardinality);
+    const answeredRows = ResultRows.fromAnswer(
+      result,
+      contract?.output?.getFields() ?? {},
+      contract?.cardinality,
+    );
     const rows = [...answeredRows.rows];
     const values = new Map<string, unknown[]>();
     for (const [name, output] of this.outputs) {
       if (rows.every((row) => PresenterExecutor.holds(row, name))) continue;
       const answer = await this.computed(name, rows, args[name] ?? []);
-      if (answer) values.set(name, answer.map((value) => this.shown(value, output)));
+      if (answer)
+        values.set(
+          name,
+          answer.map((value) => this.shown(value, output)),
+        );
     }
 
     const enriched = rows.map((item, index) => {
       if (item === null || typeof item !== 'object') return item;
 
       const output = { ...(item as Record<string, unknown>) };
-      for (const [name, column] of values) if (!PresenterExecutor.holds(item, name)) output[name] = column[index];
+      for (const [name, column] of values)
+        if (!PresenterExecutor.holds(item, name)) output[name] = column[index];
 
       return output;
     });
@@ -37,7 +55,11 @@ export class PresenterExecutor {
     return answeredRows.with(enriched);
   }
 
-  private async computed(name: string, rows: unknown[], args: unknown[]): Promise<unknown[] | undefined> {
+  private async computed(
+    name: string,
+    rows: unknown[],
+    args: unknown[],
+  ): Promise<unknown[] | undefined> {
     const field = this.presenter?.[name];
     if (typeof field !== 'function') return undefined;
 
@@ -45,12 +67,17 @@ export class PresenterExecutor {
       const answer = await field.call(this.presenter, rows, ...args);
       if (!Array.isArray(answer) || answer.length !== rows.length) {
         const actual = Array.isArray(answer) ? answer.length : typeof answer;
-        throw new Error(`expected ${rows.length} value(s) for ${rows.length} row(s), got ${actual}`);
+        throw new Error(
+          `expected ${rows.length} value(s) for ${rows.length} row(s), got ${actual}`,
+        );
       }
 
       return answer;
     } catch (cause) {
-      throw new FougereError(`Computed field '${name}' failed: ${FougereError.from(cause).message}`, { cause });
+      throw new FougereError(
+        `Computed field '${name}' failed: ${FougereError.from(cause).message}`,
+        { cause },
+      );
     }
   }
 
@@ -61,6 +88,10 @@ export class PresenterExecutor {
   }
 
   private static holds(row: unknown, name: string): boolean {
-    return row !== null && typeof row === 'object' && (row as Record<string, unknown>)[name] !== undefined;
+    return (
+      row !== null &&
+      typeof row === 'object' &&
+      (row as Record<string, unknown>)[name] !== undefined
+    );
   }
 }

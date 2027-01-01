@@ -6,17 +6,34 @@ import { createApp, frond, ListResult, type Facade, type Page } from '../src/ind
 class Post extends entity({ id: primary(), title: text() }) {}
 
 class PostHandler {
-  async list(): Promise<ListResult<Post>> { return Object.assign([{ id: '1', title: 'Hi' }], { hasMore: true }) as unknown as ListResult<Post>; }
+  async list(): Promise<ListResult<Post>> {
+    return Object.assign([{ id: '1', title: 'Hi' }], {
+      hasMore: true,
+    }) as unknown as ListResult<Post>;
+  }
 
-  async titles(): Promise<string[]> { return ['Hi']; }
+  async titles(): Promise<string[]> {
+    return ['Hi'];
+  }
 }
 
 it('is a page where the handler answers a list, and what it says elsewhere', async () => {
   await using app = await createApp({
-    fronds: [frond('blog', {
-      entities: [Post],
-      handlers: [{ ctor: PostHandler, deps: [], operations: { list: { params: {}, output: ListResult(Post) }, titles: { params: {}, output: { raw: 'string[]' } } } }],
-    })],
+    fronds: [
+      frond('blog', {
+        entities: [Post],
+        handlers: [
+          {
+            ctor: PostHandler,
+            deps: [],
+            operations: {
+              list: { params: {}, output: ListResult(Post) },
+              titles: { params: {}, output: { raw: 'string[]' } },
+            },
+          },
+        ],
+      }),
+    ],
   });
   const posts = app.resolve<Facade<PostHandler>>('Facade<PostHandler>');
   const page = await posts.list();

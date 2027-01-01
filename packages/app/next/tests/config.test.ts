@@ -8,7 +8,12 @@ import { BuildConfig } from '../src/BuildConfig.js';
 import { withFougere as hosted } from '../src/config.js';
 import entityName from '../src/entity-name.js';
 
-const withFougere = (config = {}) => new BuildConfig(config, { root: process.cwd(), app: process.cwd(), conventions: Conventions.default }).all;
+const withFougere = (config = {}) =>
+  new BuildConfig(config, {
+    root: process.cwd(),
+    app: process.cwd(),
+    conventions: Conventions.default,
+  }).all;
 
 function runWebpack(config: ReturnType<typeof withFougere>, webpackConfig: any = {}) {
   const context = { isServer: true } as any;
@@ -20,7 +25,10 @@ describe('a project that renames its directories', () => {
   it('resolves its fronds where its config puts them, under its scope', async () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-next-'));
     mkdirSync(join(root, 'domains/catalog'), { recursive: true });
-    writeFileSync(join(root, 'fougere.config.ts'), "export default { conventions: { scope: '@shop', fronds: 'domains' } };\n");
+    writeFileSync(
+      join(root, 'fougere.config.ts'),
+      "export default { conventions: { scope: '@shop', fronds: 'domains' } };\n",
+    );
 
     const config = await hosted({}, { root })('phase-production-build');
     const { resolve } = runWebpack(config);
@@ -39,14 +47,18 @@ describe('serverExternalPackages', () => {
     expect(list).toContain('better-sqlite3');
   });
 
-  it('adds to the app\'s own list rather than replacing it', () => {
-    const list = withFougere({ serverExternalPackages: ['sharp'] }).serverExternalPackages!;
+  it("adds to the app's own list rather than replacing it", () => {
+    const list = withFougere({
+      serverExternalPackages: ['sharp'],
+    }).serverExternalPackages!;
     expect(list).toContain('sharp');
     expect(list).toContain('jiti');
   });
 
   it('lists each package once', () => {
-    const list = withFougere({ serverExternalPackages: ['jiti'] }).serverExternalPackages!;
+    const list = withFougere({
+      serverExternalPackages: ['jiti'],
+    }).serverExternalPackages!;
     expect(list.filter((p) => p === 'jiti')).toHaveLength(1);
   });
 
@@ -57,9 +69,11 @@ describe('serverExternalPackages', () => {
 
 describe('the name of an entity', () => {
   it('is written in its file, where no minifier shortens it', () => {
-    const source = "export default class Post extends entity({ id: primary() }) {}\n";
+    const source = 'export default class Post extends entity({ id: primary() }) {}\n';
 
-    expect(entityName(source)).toBe(`${source}\nObject.defineProperty(Post, 'name', { value: 'Post' });\n`);
+    expect(entityName(source)).toBe(
+      `${source}\nObject.defineProperty(Post, 'name', { value: 'Post' });\n`,
+    );
     expect(entityName('export const slug = 1;')).toBe('export const slug = 1;');
   });
 
@@ -73,16 +87,27 @@ describe('the name of an entity', () => {
   });
 });
 
-describe('the app\'s own webpack function', () => {
+describe("the app's own webpack function", () => {
   it('runs first, and on the untouched config', () => {
     const seen: unknown[] = [];
-    runWebpack(withFougere({ webpack: (c: any) => { seen.push(Object.keys(c)); return c; } }), { mode: 'production' });
+    runWebpack(
+      withFougere({
+        webpack: (c: any) => {
+          seen.push(Object.keys(c));
+
+          return c;
+        },
+      }),
+      { mode: 'production' },
+    );
 
     expect(seen).toEqual([['mode']]);
   });
 
   it('keeps what it returned', () => {
-    const result = runWebpack(withFougere({ webpack: (c: any) => ({ ...c, marker: 'kept' }) }));
+    const result = runWebpack(
+      withFougere({ webpack: (c: any) => ({ ...c, marker: 'kept' }) }),
+    );
     expect(result.marker).toBe('kept');
   });
 

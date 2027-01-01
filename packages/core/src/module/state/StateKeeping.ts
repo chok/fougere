@@ -18,7 +18,11 @@ export class StateKeeping {
   ) {}
 
   /** `undefined` when `state:` declares nothing. */
-  static async open(declared: readonly DeclaredState[], storageFor: StorageFor, findings: Findings): Promise<StateKeeping | undefined> {
+  static async open(
+    declared: readonly DeclaredState[],
+    storageFor: StorageFor,
+    findings: Findings,
+  ): Promise<StateKeeping | undefined> {
     if (declared.length === 0) return undefined;
 
     if (ambient.degraded) {
@@ -26,15 +30,24 @@ export class StateKeeping {
         severity: 'warning',
         code: 'async-context-missing',
         subject: 'state',
-        message: 'This runtime has no async context, so state.set is refused. On a Worker, add "nodejs_compat" to compatibility_flags.',
+        message:
+          'This runtime has no async context, so state.set is refused. On a Worker, add "nodejs_compat" to compatibility_flags.',
       });
     }
 
-    return new StateKeeping(declared, await Seal.under(StateKeeping.secret(findings), crypto.macOf), storageFor);
+    return new StateKeeping(
+      declared,
+      await Seal.under(StateKeeping.secret(findings), crypto.macOf),
+      storageFor,
+    );
   }
 
   /** What one request keeps, `carrier` being where its door reads and writes it. */
-  stateOf(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): RequestState {
+  stateOf(
+    request: DoorRequest,
+    carrier: unknown,
+    carriedOver: string | undefined,
+  ): RequestState {
     return new RequestState(this, request, carrier, carriedOver);
   }
 
@@ -46,8 +59,9 @@ export class StateKeeping {
       severity: 'warning',
       code: 'state-key-missing',
       subject: 'FOUGERE_STATE_KEY',
-      message: 'It is not set, so what callers keep is signed with a key that dies with this process: a restart, '
-        + 'or a second replica, reads every kept value as absent. Set it.',
+      message:
+        'It is not set, so what callers keep is signed with a key that dies with this process: a restart, ' +
+        'or a second replica, reads every kept value as absent. Set it.',
     });
 
     return b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));

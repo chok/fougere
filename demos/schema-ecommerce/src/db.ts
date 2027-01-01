@@ -9,7 +9,10 @@ import { Category, Product, Customer, OrderLine, Order } from './entities.js';
 const IRREGULAR_PLURALS: Record<string, string> = { category: 'categories' };
 const tableName = (name: string) => IRREGULAR_PLURALS[name] ?? SqlName.table(name);
 
-const { db, database, storageFactory } = createSqliteSource({ path: 'demo.db', tableName });
+const { db, database, storageFactory } = createSqliteSource({
+  path: 'demo.db',
+  tableName,
+});
 
 export { db };
 
@@ -23,7 +26,9 @@ const entities = [
 
 // Bring the schema up to date from the entities — additive, replaces the
 // hand-written CREATE TABLE block.
-await database.migrate({ entities: new Map(entities.map((entry) => [entry.name, entry.entityClass])) });
+await database.migrate({
+  entities: new Map(entities.map((entry) => [entry.name, entry.entityClass])),
+});
 
 export const categoryStorage = storageFactory(Category, 'category');
 export const productStorage = storageFactory(Product, 'product');

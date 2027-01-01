@@ -15,11 +15,14 @@ export class Worker {
   }
 
   /** What the Vitest config provides under a name. */
-  static provided<Name extends keyof ProvidedContext>(name: Name): ProvidedContext[Name] | undefined {
+  static provided<Name extends keyof ProvidedContext>(
+    name: Name,
+  ): ProvidedContext[Name] | undefined {
     return Worker.current && inject(name);
   }
 
   private static get current(): { filepath?: string } | undefined {
-    return (globalThis as { __vitest_worker__?: { filepath?: string } }).__vitest_worker__;
+    return (globalThis as { __vitest_worker__?: { filepath?: string } })
+      .__vitest_worker__;
   }
 }

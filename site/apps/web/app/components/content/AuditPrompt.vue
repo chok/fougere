@@ -4,7 +4,9 @@ const { prompt, copied, copy } = useAudit();
 
 <template>
   <div class="audit">
-    <button type="button" @click="copy">{{ copied ? $t('home.auditCopied') : $t('home.auditCopy') }}</button>
+    <button type="button" @click="copy">
+      {{ copied ? $t('home.auditCopied') : $t('home.auditCopy') }}
+    </button>
     <pre>{{ prompt }}</pre>
   </div>
 </template>

@@ -10,10 +10,18 @@ export default [
   frond('warehouse', {
     entities: [Crate],
     providers: [{ ctor: CrateRepository, deps: ['Storage<Crate>'] }],
-    handlers: [{
-      ctor: CrateHandler,
-      deps: ['CrateRepository'],
-      operations: { add: op({ args: [param('label')], cardinality: 'none', description: 'Store one crate.' }) },
-    }],
+    handlers: [
+      {
+        ctor: CrateHandler,
+        deps: ['CrateRepository'],
+        operations: {
+          add: op({
+            args: [param('label')],
+            cardinality: 'none',
+            description: 'Store one crate.',
+          }),
+        },
+      },
+    ],
   }),
 ];

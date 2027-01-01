@@ -9,10 +9,11 @@ import { ask, Placed, shop } from './app.js';
 let app: App;
 afterEach(() => app.dispose());
 
-const read = (since = 0, run?: string) => createPeerRunner(app)(
-  { address: 'rpc', op: 'calls' },
-  { params: {}, query: {}, input: { since, run }, state: {} },
-) as Promise<CallPage>;
+const read = (since = 0, run?: string) =>
+  createPeerRunner(app)(
+    { address: 'rpc', op: 'calls' },
+    { params: {}, query: {}, input: { since, run }, state: {} },
+  ) as Promise<CallPage>;
 const recording = () => app.container.resolve<Recording>('Recording');
 
 describe('a call', () => {
@@ -37,7 +38,12 @@ describe('a call', () => {
     const place = calls.find(({ operation }) => operation === 'place')!;
 
     expect(place).not.toHaveProperty('parent');
-    expect(calls.filter(({ parent }) => parent === place.id).map(({ operation }) => operation).sort()).toEqual(['reserve', 'send']);
+    expect(
+      calls
+        .filter(({ parent }) => parent === place.id)
+        .map(({ operation }) => operation)
+        .sort(),
+    ).toEqual(['reserve', 'send']);
   });
 
   it('is refused when its caller was answered, and failed when something broke', async () => {
@@ -46,8 +52,17 @@ describe('a call', () => {
     await ask(app, 'crash');
     await ask(app, 'nope');
 
-    expect((await read()).calls.map(({ operation, status, refusal }) => [operation, status, refusal?.code]))
-      .toEqual([['refuse', 'refused', 'CONFLICT'], ['crash', 'failed', 'TypeError'], ['nope', 'refused', 'NOT_FOUND']]);
+    expect(
+      (await read()).calls.map(({ operation, status, refusal }) => [
+        operation,
+        status,
+        refusal?.code,
+      ]),
+    ).toEqual([
+      ['refuse', 'refused', 'CONFLICT'],
+      ['crash', 'failed', 'TypeError'],
+      ['nope', 'refused', 'NOT_FOUND'],
+    ]);
   });
 
   it('says which field was refused, and the line a failure comes from', async () => {
@@ -56,9 +71,15 @@ describe('a call', () => {
     await ask(app, 'crash');
     const [refused, failed] = (await read()).calls;
 
-    expect(refused!.refusal).toMatchObject({ code: 'VALIDATION_FAILED', fields: [{ path: 'title', message: 'Required' }] });
+    expect(refused!.refusal).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      fields: [{ path: 'title', message: 'Required' }],
+    });
     expect(refused!.refusal).not.toHaveProperty('at');
-    expect(failed!.refusal).toMatchObject({ at: expect.stringMatching(/^tests\/app\.ts:\d+$/), trackingId: expect.any(String) });
+    expect(failed!.refusal).toMatchObject({
+      at: expect.stringMatching(/^tests\/app\.ts:\d+$/),
+      trackingId: expect.any(String),
+    });
   });
 
   it('says that an event called it, where nobody asked', async () => {
@@ -66,7 +87,11 @@ describe('a call', () => {
     await ask(app, 'place', { title: 'fern' });
     await vi.waitFor(async () => expect((await read()).calls).toHaveLength(3));
 
-    expect((await read()).calls.filter(({ isAnnounced }) => isAnnounced).map(({ operation }) => operation)).toEqual(['send']);
+    expect(
+      (await read()).calls
+        .filter(({ isAnnounced }) => isAnnounced)
+        .map(({ operation }) => operation),
+    ).toEqual(['send']);
   });
 
   it('is counted when it is dropped, so a busy moment never reads as a quiet one', async () => {
@@ -86,7 +111,9 @@ describe('a reader of an app that started again', () => {
 
     app = await shop();
     await ask(app, 'crash');
-    expect((await read(before.cursor, before.run)).calls.map(({ operation }) => operation)).toEqual(['crash']);
+    expect(
+      (await read(before.cursor, before.run)).calls.map(({ operation }) => operation),
+    ).toEqual(['crash']);
   });
 });
 
@@ -94,9 +121,19 @@ describe('what a call did', () => {
   it('is a line of its own, and not of the operation it called', async () => {
     app = await shop();
     await ask(app, 'place', { title: 'fern' });
-    await vi.waitFor(() => expect(recording().lines.since(0).entries.some(({ message }) => message === 'reserving fern')).toBe(true));
-    const line = recording().lines.since(0).entries.find(({ message }) => message === 'reserving fern')!;
-    const reserve = (await read()).calls.find(({ operation }) => operation === 'reserve')!;
+    await vi.waitFor(() =>
+      expect(
+        recording()
+          .lines.since(0)
+          .entries.some(({ message }) => message === 'reserving fern'),
+      ).toBe(true),
+    );
+    const line = recording()
+      .lines.since(0)
+      .entries.find(({ message }) => message === 'reserving fern')!;
+    const reserve = (await read()).calls.find(
+      ({ operation }) => operation === 'reserve',
+    )!;
 
     expect(line.call).toBe(reserve.id);
   });
@@ -104,9 +141,20 @@ describe('what a call did', () => {
   it('leaves to the call what `log()` says of it in the terminal', async () => {
     app = await shop({}, [log()]);
     await ask(app, 'place', { title: 'fern' });
-    await vi.waitFor(() => expect(recording().lines.since(0).entries.some(({ message }) => message === 'reserving fern')).toBe(true));
+    await vi.waitFor(() =>
+      expect(
+        recording()
+          .lines.since(0)
+          .entries.some(({ message }) => message === 'reserving fern'),
+      ).toBe(true),
+    );
 
-    expect(recording().lines.since(0).entries.filter(({ call }) => call !== undefined).map(({ message }) => message)).toEqual(['reserving fern']);
+    expect(
+      recording()
+        .lines.since(0)
+        .entries.filter(({ call }) => call !== undefined)
+        .map(({ message }) => message),
+    ).toEqual(['reserving fern']);
   });
 
   it('is a statement of the app that waits for it, and never the values it was given', async () => {
@@ -122,7 +170,11 @@ describe('what a call did', () => {
     await ask(app, 'refuse');
     const [refused] = (await read()).calls;
 
-    expect(recording().statements.since(0).entries.filter(({ call }) => call !== undefined)).toMatchObject([{ call: refused!.id, verb: 'select', parameters: 1 }]);
+    expect(
+      recording()
+        .statements.since(0)
+        .entries.filter(({ call }) => call !== undefined),
+    ).toMatchObject([{ call: refused!.id, verb: 'select', parameters: 1 }]);
     expect(refused!.statements).toBe(1);
     expect(JSON.stringify(recording().statements.since(0))).not.toContain('a secret');
     await source.close!();

@@ -5,13 +5,23 @@ import { createApp, frond, type App } from '@fougere/core';
 import { layerOf, resolveStorage } from '@fougere/defaults';
 import '../src/index.js';
 
-class Meili extends entity({ url: url(), key: text(), timeoutMs: number({ integer: true, default: 2000 }) }) {}
+class Meili extends entity({
+  url: url(),
+  key: text(),
+  timeoutMs: number({ integer: true, default: 2000 }),
+}) {}
 class Search {
   constructor(readonly meili: Meili) {}
 }
 
-const fronds = [frond('search', { entities: [Meili], providers: [{ ctor: Search, deps: ['Meili'] }] })];
-const booting = () => createApp({ fronds, ...layerOf(resolveStorage({ env: { type: 'env', values: ['Meili'] } })) });
+const fronds = [
+  frond('search', { entities: [Meili], providers: [{ ctor: Search, deps: ['Meili'] }] }),
+];
+const booting = () =>
+  createApp({
+    fronds,
+    ...layerOf(resolveStorage({ env: { type: 'env', values: ['Meili'] } })),
+  });
 
 afterEach(() => {
   delete process.env.MEILI_URL;
@@ -24,15 +34,24 @@ describe('a value from the environment', () => {
     process.env.MEILI_KEY = 'k';
     await using app = await booting();
 
-    expect(app.container.resolve<App['container']>('frond:search').resolve<Search>('Search').meili)
-      .toEqual({ url: 'https://meili.test', key: 'k', timeoutMs: 2000 });
+    expect(
+      app.container.resolve<App['container']>('frond:search').resolve<Search>('Search')
+        .meili,
+    ).toEqual({ url: 'https://meili.test', key: 'k', timeoutMs: 2000 });
   });
 
   it('refuses the boot naming the variable that is missing', async () => {
     process.env.MEILI_URL = 'https://meili.test';
 
     await expect(booting()).rejects.toMatchObject({
-      reasons: [{ code: 'value-invalid', subject: 'meili.key', message: 'Required', filePath: 'sources.env, MEILI_KEY' }],
+      reasons: [
+        {
+          code: 'value-invalid',
+          subject: 'meili.key',
+          message: 'Required',
+          filePath: 'sources.env, MEILI_KEY',
+        },
+      ],
     });
   });
 });

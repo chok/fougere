@@ -11,14 +11,19 @@ type Filter = (typeof FILTERS)[number];
 
 /** The calls made from outside, and beside them what the one picked set off. */
 export class CallsView {
-  constructor(private readonly state: PanelState, private readonly filter: string = 'all', private readonly picked?: number) {}
+  constructor(
+    private readonly state: PanelState,
+    private readonly filter: string = 'all',
+    private readonly picked?: number,
+  ) {}
 
   private static clock(at: number): string {
     return new Date(at).toTimeString().slice(0, 8);
   }
 
   render(): Markup {
-    const call = this.picked === undefined ? undefined : this.state.calls.get(this.picked);
+    const call =
+      this.picked === undefined ? undefined : this.state.calls.get(this.picked);
 
     return html`<div class="calls ${call && 'picked'}">
       <section class="list">${this.filters()}${this.filter === 'outside' ? this.outside() : this.list()}</section>
@@ -30,24 +35,34 @@ export class CallsView {
     const counts: Partial<Record<Filter, number>> = {
       refused: this.callsIn('refused').length,
       failed: this.callsIn('failed').length,
-      outside: this.state.lines.filter(({ call, level }) => call === undefined && level === 'error').length,
+      outside: this.state.lines.filter(
+        ({ call, level }) => call === undefined && level === 'error',
+      ).length,
     };
     const tone = (filter: Filter) => (filter === 'refused' ? 'refused' : 'failed');
 
-    return html`<div class="filters">${FILTERS.map((filter) => html`<a href="#calls/${filter}" ${filter === this.filter && html`aria-current="true"`}>${filter === 'outside' ? 'outside a call' : filter}${
-      counts[filter] ? html` <b class="${tone(filter)}">${counts[filter]}</b>` : ''}</a>`)}</div>`;
+    return html`<div class="filters">${FILTERS.map(
+      (filter) =>
+        html`<a href="#calls/${filter}" ${filter === this.filter && html`aria-current="true"`}>${filter === 'outside' ? 'outside a call' : filter}${
+          counts[filter] ? html` <b class="${tone(filter)}">${counts[filter]}</b>` : ''
+        }</a>`,
+    )}</div>`;
   }
 
   private callsIn(filter: string): CallRecord[] {
     const roots = this.state.roots();
-    if (filter === 'slow') return roots.filter(({ ms }) => new Duration(ms).isSlow()).sort((one, other) => other.ms! - one.ms!);
+    if (filter === 'slow')
+      return roots
+        .filter(({ ms }) => new Duration(ms).isSlow())
+        .sort((one, other) => other.ms! - one.ms!);
 
     return filter === 'all' ? roots : roots.filter(({ status }) => status === filter);
   }
 
   private list(): Markup {
     const calls = this.callsIn(this.filter);
-    if (this.state.calls.size === 0) return html`<p class="empty">No call yet. Use the app, and each one shows here.</p>`;
+    if (this.state.calls.size === 0)
+      return html`<p class="empty">No call yet. Use the app, and each one shows here.</p>`;
     if (calls.length === 0) return html`<p class="empty">No ${this.filter} call.</p>`;
     const longest = Math.max(...calls.map(({ ms }) => ms ?? 0));
 
@@ -68,19 +83,34 @@ export class CallsView {
   private outcome(call: CallRecord): string {
     const { status, refusal } = call;
     if (status === 'running') return 'running…';
-    if (refusal) return `${status} · ${refusal.fields?.map(({ path }) => path).join(', ') ?? (status === 'failed' ? `${refusal.code}: ${refusal.message}` : refusal.message)}`;
+    if (refusal)
+      return `${status} · ${refusal.fields?.map(({ path }) => path).join(', ') ?? (status === 'failed' ? `${refusal.code}: ${refusal.message}` : refusal.message)}`;
 
     const { calls, statements } = new CallTree(this.state, call).counts();
-    const counts = [calls > 0 && `${calls} call${calls > 1 ? 's' : ''}`, statements > 0 && `${statements} quer${statements > 1 ? 'ies' : 'y'}`].filter(Boolean);
+    const counts = [
+      calls > 0 && `${calls} call${calls > 1 ? 's' : ''}`,
+      statements > 0 && `${statements} quer${statements > 1 ? 'ies' : 'y'}`,
+    ].filter(Boolean);
 
-    return [...(call.route === 'remote' ? ['in another process'] : []), ...counts].join(' · ') || 'ok';
+    return (
+      [...(call.route === 'remote' ? ['in another process'] : []), ...counts].join(
+        ' · ',
+      ) || 'ok'
+    );
   }
 
   /** What was written and asked for by nobody's call: the start, a timer. */
   private outside(): Markup {
     const entries = [
-      ...this.state.lines.filter(({ call, level }) => call === undefined && level !== 'debug').map((line) => ({ at: line.at, view: CallDetail.line(line, 0) })),
-      ...this.state.statements.filter(({ call }) => call === undefined).map((statement) => ({ at: statement.at, view: CallDetail.statements([statement], 0) })),
+      ...this.state.lines
+        .filter(({ call, level }) => call === undefined && level !== 'debug')
+        .map((line) => ({ at: line.at, view: CallDetail.line(line, 0) })),
+      ...this.state.statements
+        .filter(({ call }) => call === undefined)
+        .map((statement) => ({
+          at: statement.at,
+          view: CallDetail.statements([statement], 0),
+        })),
     ].sort((one, other) => other.at - one.at);
 
     return entries.length === 0

@@ -64,7 +64,10 @@ describe('the arity of a computed field', () => {
   it('serves the value the row carries, list or not', async () => {
     const fields = fieldsOfPost([{ name: 'tags', output: ['string'] }]);
 
-    expect(await fields.tags.resolve({ id: '1', tags: ['a', 'b'] }, {}, {}, {})).toEqual(['a', 'b']);
+    expect(await fields.tags.resolve({ id: '1', tags: ['a', 'b'] }, {}, {}, {})).toEqual([
+      'a',
+      'b',
+    ]);
   });
 
   /**
@@ -75,26 +78,34 @@ describe('the arity of a computed field', () => {
    */
   it('carries the measured arity from the scanned frond to the type', () => {
     const app = {
-      fronds: [{
-        name: 'blog',
-        entities: [{ name: 'post', entityClass: Post }],
-        handlers: [{ address: 'post', operations: new Map() }],
-        presenters: [{
-          entityName: 'post',
-          fields: ['tags', 'excerpt'],
-          fieldMeta: [
-            { name: 'tags', output: ['string'] },
-            { name: 'excerpt', output: 'string' },
+      fronds: [
+        {
+          name: 'blog',
+          entities: [{ name: 'post', entityClass: Post }],
+          handlers: [{ address: 'post', operations: new Map() }],
+          presenters: [
+            {
+              entityName: 'post',
+              fields: ['tags', 'excerpt'],
+              fieldMeta: [
+                { name: 'tags', output: ['string'] },
+                { name: 'excerpt', output: 'string' },
+              ],
+            },
           ],
-        }],
-      }],
+        },
+      ],
       resolve: () => ({ tags: () => [], excerpt: () => [] }),
       presenterFor: () => ({ tags: () => [], excerpt: () => [] }),
       facadeFor: () => ({ list: async () => [] }),
       operationsFor(this: any, address: string) {
-      return served(this.facadeFor(address), this.fronds.flatMap((frond: any) => frond.entities)
-        .find((entity: any) => entity.name === address)?.entityClass);
-    },
+        return served(
+          this.facadeFor(address),
+          this.fronds
+            .flatMap((frond: any) => frond.entities)
+            .find((entity: any) => entity.name === address)?.entityClass,
+        );
+      },
     };
 
     const builder = new SchemaBuilder({});

@@ -4,11 +4,15 @@ import { Container } from '../src/index.js';
 // --- Test fixtures ---
 
 class Logger {
-  log(msg: string) { return msg; }
+  log(msg: string) {
+    return msg;
+  }
 }
 
 class UserRepository {
-  findAll() { return ['alice', 'bob']; }
+  findAll() {
+    return ['alice', 'bob'];
+  }
 }
 
 class UserService {
@@ -27,7 +31,9 @@ class UserService {
 /** Records that it was told, and in which order relative to its siblings. */
 const closing = (log: string[], name: string) =>
   class {
-    async [Symbol.asyncDispose]() { log.push(name); }
+    async [Symbol.asyncDispose]() {
+      log.push(name);
+    }
   };
 
 // --- Tests ---
@@ -45,7 +51,9 @@ describe('Container', () => {
       const container = new Container();
       container.register('Logger', Logger);
       container.register('UserRepository', UserRepository);
-      container.register('UserService', UserService, { deps: ['UserRepository', 'Logger'] });
+      container.register('UserService', UserService, {
+        deps: ['UserRepository', 'Logger'],
+      });
 
       const service = container.resolve<UserService>('UserService');
       expect(service.getUsers()).toEqual(['alice', 'bob']);
@@ -116,7 +124,9 @@ describe('Container', () => {
   describe('extend()', () => {
     class Greeting {
       constructor(private name: { value: string }) {}
-      say() { return `hello ${this.name.value}`; }
+      say() {
+        return `hello ${this.name.value}`;
+      }
     }
 
     it('builds what it takes from its parent with what it registers itself', () => {
@@ -146,7 +156,11 @@ describe('Container', () => {
     it('does not dispose a value its parent was handed', async () => {
       const log: string[] = [];
       const parent = new Container();
-      parent.registerValue('db', { [Symbol.asyncDispose]: async () => { log.push('db'); } });
+      parent.registerValue('db', {
+        [Symbol.asyncDispose]: async () => {
+          log.push('db');
+        },
+      });
       const child = parent.extend();
       child.resolve('db');
 
@@ -173,7 +187,9 @@ describe('Container', () => {
 
       child.registerValue('Name', { value: 'child' });
 
-      expect(() => child.registerValue('Name', { value: 'again' })).toThrow(/already registered/);
+      expect(() => child.registerValue('Name', { value: 'again' })).toThrow(
+        /already registered/,
+      );
     });
 
     it('says what its parent registers asks for, as it builds that too', () => {
@@ -182,12 +198,21 @@ describe('Container', () => {
       const child = parent.extend();
       child.register('Name', class {}, { deps: ['Greeting'] });
 
-      expect(child.dependencies()).toEqual(new Map([['Greeting', ['Name']], ['Name', ['Greeting']]]));
+      expect(child.dependencies()).toEqual(
+        new Map([
+          ['Greeting', ['Name']],
+          ['Name', ['Greeting']],
+        ]),
+      );
     });
 
     it('builds nothing of its parent once closed', async () => {
       const closed: unknown[] = [];
-      class Pool { [Symbol.dispose]() { closed.push(this); } }
+      class Pool {
+        [Symbol.dispose]() {
+          closed.push(this);
+        }
+      }
       const parent = new Container();
       parent.register('Pool', Pool, { lifetime: 'singleton' });
       const child = parent.extend();
@@ -203,7 +228,9 @@ describe('Container', () => {
       const child = new Container().extend();
       child.registerValue('Name', { value: 'one' });
 
-      expect(() => child.registerValue('Name', { value: 'two' })).toThrow(/already registered/);
+      expect(() => child.registerValue('Name', { value: 'two' })).toThrow(
+        /already registered/,
+      );
     });
   });
 
@@ -216,16 +243,31 @@ describe('Container', () => {
       const scope = container.createScope();
       scope.register('UserService', UserService, { deps: ['UserRepository', 'Logger'] });
 
-      expect(container.dependencies()).toEqual(new Map([['Logger', []], ['config', []]]));
-      expect(scope.dependencies()).toEqual(new Map([['UserService', ['UserRepository', 'Logger']]]));
+      expect(container.dependencies()).toEqual(
+        new Map([
+          ['Logger', []],
+          ['config', []],
+        ]),
+      );
+      expect(scope.dependencies()).toEqual(
+        new Map([['UserService', ['UserRepository', 'Logger']]]),
+      );
     });
 
     it('reads what replaced a registration', () => {
       const container = new Container();
-      container.register('UserService', UserService, { deps: ['UserRepository', 'Logger'] });
-      container.register('UserService', UserService, { deps: ['held:UserService', 'Logger'], force: true });
+      container.register('UserService', UserService, {
+        deps: ['UserRepository', 'Logger'],
+      });
+      container.register('UserService', UserService, {
+        deps: ['held:UserService', 'Logger'],
+        force: true,
+      });
 
-      expect(container.dependencies().get('UserService')).toEqual(['held:UserService', 'Logger']);
+      expect(container.dependencies().get('UserService')).toEqual([
+        'held:UserService',
+        'Logger',
+      ]);
     });
   });
 
@@ -234,8 +276,12 @@ describe('Container', () => {
       const container = new Container();
       container.register('Logger', Logger);
 
-      expect(() => container.registerValue('Logger', new Logger())).toThrow(/'Logger' is already registered in this scope/);
-      expect(() => container.register('Logger', Logger)).toThrow(/Pass \{ force: true \}/);
+      expect(() => container.registerValue('Logger', new Logger())).toThrow(
+        /'Logger' is already registered in this scope/,
+      );
+      expect(() => container.register('Logger', Logger)).toThrow(
+        /Pass \{ force: true \}/,
+      );
     });
 
     it('replaces what this scope has when told to', () => {
@@ -299,7 +345,15 @@ describe('Container', () => {
     it('closes a singleton that closes synchronously', async () => {
       const log: string[] = [];
       const container = new Container();
-      container.register('Clock', class { [Symbol.dispose]() { log.push('clock'); } }, { lifetime: 'singleton' });
+      container.register(
+        'Clock',
+        class {
+          [Symbol.dispose]() {
+            log.push('clock');
+          }
+        },
+        { lifetime: 'singleton' },
+      );
       container.resolve('Clock');
 
       await container.dispose();
@@ -321,7 +375,11 @@ describe('Container', () => {
     it('does not dispose a value it did not build', async () => {
       const log: string[] = [];
       const container = new Container();
-      container.registerValue('db', { [Symbol.asyncDispose]: async () => { log.push('db'); } });
+      container.registerValue('db', {
+        [Symbol.asyncDispose]: async () => {
+          log.push('db');
+        },
+      });
       container.resolve('db');
 
       await container.dispose();
@@ -332,7 +390,15 @@ describe('Container', () => {
     it('tells everyone even when one refuses, then reports together', async () => {
       const log: string[] = [];
       const container = new Container();
-      container.register('Bad', class { [Symbol.asyncDispose]() { throw new Error('nope'); } }, { lifetime: 'singleton' });
+      container.register(
+        'Bad',
+        class {
+          [Symbol.asyncDispose]() {
+            throw new Error('nope');
+          }
+        },
+        { lifetime: 'singleton' },
+      );
       container.register('Good', closing(log, 'good'), { lifetime: 'singleton' });
       container.resolve('Bad');
       container.resolve('Good');
@@ -345,9 +411,17 @@ describe('Container', () => {
       const log: string[] = [];
       const root = new Container();
       const scope = root.createScope();
-      scope.register('X', class {
-        async [Symbol.asyncDispose]() { root.createScope().register('Late', closing(log, 'late'), { lifetime: 'singleton' }); }
-      }, { lifetime: 'singleton' });
+      scope.register(
+        'X',
+        class {
+          async [Symbol.asyncDispose]() {
+            root
+              .createScope()
+              .register('Late', closing(log, 'late'), { lifetime: 'singleton' });
+          }
+        },
+        { lifetime: 'singleton' },
+      );
       scope.resolve('X');
 
       await expect(root.dispose()).resolves.toBeUndefined();
@@ -355,13 +429,26 @@ describe('Container', () => {
 
     it('refuses one opened after that, while what it built was closing', async () => {
       const root = new Container();
-      root.register('X', class { async [Symbol.asyncDispose]() { root.createScope(); } }, { lifetime: 'singleton' });
+      root.register(
+        'X',
+        class {
+          async [Symbol.asyncDispose]() {
+            root.createScope();
+          }
+        },
+        { lifetime: 'singleton' },
+      );
       root.resolve('X');
 
-      const refused = await root.dispose().then(() => undefined, (error: AggregateError) => error);
+      const refused = await root.dispose().then(
+        () => undefined,
+        (error: AggregateError) => error,
+      );
 
       expect(refused).toBeInstanceOf(AggregateError);
-      expect(refused!.errors[0].message).toContain('1 scope(s) opened while this one was closing');
+      expect(refused!.errors[0].message).toContain(
+        '1 scope(s) opened while this one was closing',
+      );
     });
 
     it('ignores an instance with no [Symbol.asyncDispose]', async () => {
@@ -380,26 +467,69 @@ describe('Container', () => {
 
     it('names the descent that led to a missing name', () => {
       const container = new Container();
-      container.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
-      container.register('B', class { constructor(_z: unknown) {} }, { deps: ['Zzz'] });
+      container.register(
+        'A',
+        class {
+          constructor(_b: unknown) {}
+        },
+        { deps: ['B'] },
+      );
+      container.register(
+        'B',
+        class {
+          constructor(_z: unknown) {}
+        },
+        { deps: ['Zzz'] },
+      );
 
-      expect(() => container.resolve('A'))
-        .toThrow("'Zzz' is not registered (resolving: A → B → Zzz)");
+      expect(() => container.resolve('A')).toThrow(
+        "'Zzz' is not registered (resolving: A → B → Zzz)",
+      );
     });
 
     it('refuses a cycle, naming the turn', () => {
       const container = new Container();
-      container.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
-      container.register('B', class { constructor(_a: unknown) {} }, { deps: ['A'] });
+      container.register(
+        'A',
+        class {
+          constructor(_b: unknown) {}
+        },
+        { deps: ['B'] },
+      );
+      container.register(
+        'B',
+        class {
+          constructor(_a: unknown) {}
+        },
+        { deps: ['A'] },
+      );
 
       expect(() => container.resolve('A')).toThrow('dependency cycle: A → B → A');
     });
 
     it('names the turn, not the path that led to it', () => {
       const container = new Container();
-      container.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
-      container.register('B', class { constructor(_c: unknown) {} }, { deps: ['C'] });
-      container.register('C', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      container.register(
+        'A',
+        class {
+          constructor(_b: unknown) {}
+        },
+        { deps: ['B'] },
+      );
+      container.register(
+        'B',
+        class {
+          constructor(_c: unknown) {}
+        },
+        { deps: ['C'] },
+      );
+      container.register(
+        'C',
+        class {
+          constructor(_b: unknown) {}
+        },
+        { deps: ['B'] },
+      );
 
       expect(() => container.resolve('A')).toThrow('dependency cycle: A → B → C → B');
     });
@@ -407,40 +537,87 @@ describe('Container', () => {
     it('carries the path across scopes, since the descent continues in the parent', () => {
       const root = new Container();
       const child = root.createScope();
-      child.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
-      root.register('B', class { constructor(_a: unknown) {} }, { deps: ['A'] });
+      child.register(
+        'A',
+        class {
+          constructor(_b: unknown) {}
+        },
+        { deps: ['B'] },
+      );
+      root.register(
+        'B',
+        class {
+          constructor(_a: unknown) {}
+        },
+        { deps: ['A'] },
+      );
 
-      expect(() => child.resolve('A'))
-        .toThrow("'A' is not registered (resolving: A → B → A)");
+      expect(() => child.resolve('A')).toThrow(
+        "'A' is not registered (resolving: A → B → A)",
+      );
     });
 
     it.each<[string, (parent: Container) => void]>([
       ['a value', (parent) => parent.registerValue('A', 'of the parent')],
       ['a class', (parent) => parent.register('A', class {})],
-      ['a singleton', (parent) => parent.register('A', class {}, { lifetime: 'singleton' })],
+      [
+        'a singleton',
+        (parent) => parent.register('A', class {}, { lifetime: 'singleton' }),
+      ],
     ])('tells the A of a scope from the A of its parent: %s', (_kind, registerA) => {
       const parent = new Container();
       registerA(parent);
-      parent.register('B', class { constructor(readonly a: unknown) {} }, { deps: ['A'] });
+      parent.register(
+        'B',
+        class {
+          constructor(readonly a: unknown) {}
+        },
+        { deps: ['A'] },
+      );
       const child = parent.createScope();
-      child.register('A', class { constructor(readonly b: { a: unknown }) {} }, { deps: ['B'] });
+      child.register(
+        'A',
+        class {
+          constructor(readonly b: { a: unknown }) {}
+        },
+        { deps: ['B'] },
+      );
 
       expect(child.resolve<{ b: { a: unknown } }>('A').b.a).toBeDefined();
     });
 
     it('finds a cycle through what a scope takes from the one it extends', () => {
       const base = new Container();
-      base.register('A', class { constructor(_b: unknown) {} }, { deps: ['B'] });
+      base.register(
+        'A',
+        class {
+          constructor(_b: unknown) {}
+        },
+        { deps: ['B'] },
+      );
       base.register('B', class {});
       const child = base.extend();
-      child.register('B', class { constructor(_a: unknown) {} }, { deps: ['A'] });
+      child.register(
+        'B',
+        class {
+          constructor(_a: unknown) {}
+        },
+        { deps: ['A'] },
+      );
 
       expect(() => child.resolve('A')).toThrow('dependency cycle: A → B → A');
     });
 
     it('forgets a name whose constructor threw — the next resolution is not a cycle', () => {
       const container = new Container();
-      container.register('Boom', class { constructor() { throw new Error('db down'); } });
+      container.register(
+        'Boom',
+        class {
+          constructor() {
+            throw new Error('db down');
+          }
+        },
+      );
 
       expect(() => container.resolve('Boom')).toThrow('db down');
       expect(() => container.resolve('Boom')).toThrow('db down');
@@ -455,10 +632,36 @@ describe('a scope closes what it opened', () => {
     const child = root.createScope();
     const grandchild = child.createScope();
 
-    root.register('R', class { [Symbol.asyncDispose]() { order.push('root'); } }, { lifetime: 'singleton' });
-    child.register('C', class { [Symbol.asyncDispose]() { order.push('child'); } }, { lifetime: 'singleton' });
-    grandchild.register('G', class { [Symbol.asyncDispose]() { order.push('grandchild'); } }, { lifetime: 'singleton' });
-    root.resolve('R'); child.resolve('C'); grandchild.resolve('G');
+    root.register(
+      'R',
+      class {
+        [Symbol.asyncDispose]() {
+          order.push('root');
+        }
+      },
+      { lifetime: 'singleton' },
+    );
+    child.register(
+      'C',
+      class {
+        [Symbol.asyncDispose]() {
+          order.push('child');
+        }
+      },
+      { lifetime: 'singleton' },
+    );
+    grandchild.register(
+      'G',
+      class {
+        [Symbol.asyncDispose]() {
+          order.push('grandchild');
+        }
+      },
+      { lifetime: 'singleton' },
+    );
+    root.resolve('R');
+    child.resolve('C');
+    grandchild.resolve('G');
 
     await root.dispose();
 
@@ -471,7 +674,15 @@ describe('a scope closes what it opened', () => {
     const root = new Container();
     for (const name of ['first', 'second', 'third']) {
       const child = root.createScope();
-      child.register('R', class { [Symbol.asyncDispose]() { order.push(name); } }, { lifetime: 'singleton' });
+      child.register(
+        'R',
+        class {
+          [Symbol.asyncDispose]() {
+            order.push(name);
+          }
+        },
+        { lifetime: 'singleton' },
+      );
       child.resolve('R');
     }
 
@@ -487,9 +698,26 @@ describe('a scope closes what it opened', () => {
     const child = root.createScope();
     let reached = false;
 
-    child.register('Bad', class { [Symbol.asyncDispose]() { throw new Error('nope'); } }, { lifetime: 'singleton' });
-    root.register('Good', class { [Symbol.asyncDispose]() { reached = true; } }, { lifetime: 'singleton' });
-    child.resolve('Bad'); root.resolve('Good');
+    child.register(
+      'Bad',
+      class {
+        [Symbol.asyncDispose]() {
+          throw new Error('nope');
+        }
+      },
+      { lifetime: 'singleton' },
+    );
+    root.register(
+      'Good',
+      class {
+        [Symbol.asyncDispose]() {
+          reached = true;
+        }
+      },
+      { lifetime: 'singleton' },
+    );
+    child.resolve('Bad');
+    root.resolve('Good');
 
     await expect(root.dispose()).rejects.toThrow(AggregateError);
     expect(reached).toBe(true);
@@ -498,7 +726,9 @@ describe('a scope closes what it opened', () => {
   describe('closed twice at once', () => {
     class Database {
       isOpen = true;
-      async [Symbol.asyncDispose]() { this.isOpen = false; }
+      async [Symbol.asyncDispose]() {
+        this.isOpen = false;
+      }
     }
     const saved: boolean[] = [];
     class Journal {
@@ -536,10 +766,16 @@ describe('a scope closes what it opened', () => {
   it('closes a value by what it can do, not by a name it carries', async () => {
     const container = new Container();
     let isClosed = false;
-    container.register('Port', class {
-      [Symbol.asyncDispose] = undefined;
-      [Symbol.dispose]() { isClosed = true; }
-    }, { lifetime: 'singleton' });
+    container.register(
+      'Port',
+      class {
+        [Symbol.asyncDispose] = undefined;
+        [Symbol.dispose]() {
+          isClosed = true;
+        }
+      },
+      { lifetime: 'singleton' },
+    );
     container.resolve('Port');
     await container.dispose();
 
@@ -552,7 +788,15 @@ describe('a scope made by hand', () => {
     let isClosed = false;
     const parent = new Container();
     const child = new Container(parent);
-    child.register('Socket', class { [Symbol.dispose]() { isClosed = true; } }, { lifetime: 'singleton' });
+    child.register(
+      'Socket',
+      class {
+        [Symbol.dispose]() {
+          isClosed = true;
+        }
+      },
+      { lifetime: 'singleton' },
+    );
     child.resolve('Socket');
     await parent.dispose();
 

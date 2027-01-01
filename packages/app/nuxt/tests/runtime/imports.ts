@@ -21,21 +21,36 @@ export const defineNuxtPlugin = <Plugin>(plugin: Plugin): Plugin => plugin;
 
 export const useRequestEvent = () => ({ context: { user: page.user } });
 
-export const useRequestFetch = () => async (_url: string, { body }: { body: { id: number; method: string; params: unknown } }) => {
-  page.calls.push(body.method);
-  const answer = page.answers[body.method];
-  const result = typeof answer === 'function' ? (answer as (params: unknown) => unknown)(body.params) : answer;
+export const useRequestFetch =
+  () =>
+  async (
+    _url: string,
+    { body }: { body: { id: number; method: string; params: unknown } },
+  ) => {
+    page.calls.push(body.method);
+    const answer = page.answers[body.method];
+    const result =
+      typeof answer === 'function'
+        ? (answer as (params: unknown) => unknown)(body.params)
+        : answer;
 
-  return result instanceof Error
-    ? { jsonrpc: '2.0', id: body.id, error: { code: -32000, message: result.message, data: result } }
-    : { jsonrpc: '2.0', id: body.id, result };
-};
+    return result instanceof Error
+      ? {
+          jsonrpc: '2.0',
+          id: body.id,
+          error: { code: -32000, message: result.message, data: result },
+        }
+      : { jsonrpc: '2.0', id: body.id, result };
+  };
 
-export const useState = (key: string, first: () => unknown) => page.state.set(key, first());
+export const useState = (key: string, first: () => unknown) =>
+  page.state.set(key, first());
 
 export const createError = createH3Error;
 
-export const setResponseStatus = (_event: unknown, status: number): void => { page.status = status; };
+export const setResponseStatus = (_event: unknown, status: number): void => {
+  page.status = status;
+};
 
 export const refreshNuxtData = async (): Promise<void> => undefined;
 
@@ -57,5 +72,8 @@ export function useAsyncData(key: () => string, read: () => Promise<unknown>) {
     refresh,
   };
 
-  return Object.assign(refresh().then(() => view), view);
+  return Object.assign(
+    refresh().then(() => view),
+    view,
+  );
 }

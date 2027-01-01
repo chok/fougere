@@ -17,7 +17,9 @@ describe('a frond that extends the framework', () => {
     const order = fronds[0]?.entities.find((one) => one.name === 'order');
 
     expect(order).toBeDefined();
-    expect(order!.entityClass.getFields().id.lifecycle?.create).toEqual({ generate: 'ulid' });
+    expect(order!.entityClass.getFields().id.lifecycle?.create).toEqual({
+      generate: 'ulid',
+    });
   }, 30_000);
 
   it('carries what it mounts on the process', async () => {

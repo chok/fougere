@@ -3,8 +3,12 @@ import { Format } from '@fougere/schema';
 import { BootError, Sources } from '../src/index.js';
 
 Sources.register('unreachable', {
-  format: Format.object('source/unreachable').key('type', Format.tokens(['unreachable'])).closed(),
-  open: () => { throw new Error('the directory does not exist'); },
+  format: Format.object('source/unreachable')
+    .key('type', Format.tokens(['unreachable']))
+    .closed(),
+  open: () => {
+    throw new Error('the directory does not exist');
+  },
 });
 
 describe('a source that does not open', () => {
@@ -12,6 +16,8 @@ describe('a source that does not open', () => {
     const opening = () => Sources.open({ type: 'unreachable' }, 'sources.main');
 
     expect(opening).toThrow(BootError);
-    expect(opening).toThrow(/\[source-unopened\] sources\.main\s+It could not be opened: the directory does not exist/);
+    expect(opening).toThrow(
+      /\[source-unopened\] sources\.main\s+It could not be opened: the directory does not exist/,
+    );
   });
 });

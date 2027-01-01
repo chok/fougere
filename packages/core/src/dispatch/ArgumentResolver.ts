@@ -17,10 +17,16 @@ export class ArgumentResolver {
     private readonly entities?: EntityLookup,
   ) {}
 
-  async resolve(plan: BindingPlan, ctx: InvocationContext, output?: SchemaView): Promise<unknown[]> {
+  async resolve(
+    plan: BindingPlan,
+    ctx: InvocationContext,
+    output?: SchemaView,
+  ): Promise<unknown[]> {
     const args: unknown[] = [];
     const body = ArgumentResolver.bodyOf(plan, ctx);
-    const parameters = this.judged(plan, ctx, (source) => ArgumentResolver.sent(source, ctx, body));
+    const parameters = this.judged(plan, ctx, (source) =>
+      ArgumentResolver.sent(source, ctx, body),
+    );
 
     for (const binding of plan) {
       switch (binding.source.kind) {
@@ -34,7 +40,8 @@ export class ArgumentResolver {
         }
         case 'event':
         case 'input': {
-          if (ctx.input === undefined && !binding.optional) throw ArgumentResolver.refused(binding.name, 'Required');
+          if (ctx.input === undefined && !binding.optional)
+            throw ArgumentResolver.refused(binding.name, 'Required');
           args.push(ctx.input);
           break;
         }
@@ -59,7 +66,11 @@ export class ArgumentResolver {
   }
 
   /** The arguments code wrote, judged as a door would have judged them. */
-  given(plan: BindingPlan, input: SchemaView | undefined, ctx: InvocationContext): unknown[] {
+  given(
+    plan: BindingPlan,
+    input: SchemaView | undefined,
+    ctx: InvocationContext,
+  ): unknown[] {
     const args = ctx.args ?? [];
     const parameters = this.judged(plan, ctx, (_source, at) => args[at]);
 
@@ -76,48 +87,87 @@ export class ArgumentResolver {
         case 'query':
           return value;
         default:
-          return BindingSources.resolve(binding.source.kind).given(binding.source, value, { ctx, scope: this.scope, input });
+          return BindingSources.resolve(binding.source.kind).given(
+            binding.source,
+            value,
+            { ctx, scope: this.scope, input },
+          );
       }
     });
   }
 
-  private static bodyOf(plan: BindingPlan, ctx: InvocationContext): Record<string, unknown> | undefined {
+  private static bodyOf(
+    plan: BindingPlan,
+    ctx: InvocationContext,
+  ): Record<string, unknown> | undefined {
     if (plan.some((binding) => binding.source.kind === 'input')) return undefined;
-    if (!ctx.input || typeof ctx.input !== 'object' || Array.isArray(ctx.input)) return undefined;
+    if (!ctx.input || typeof ctx.input !== 'object' || Array.isArray(ctx.input))
+      return undefined;
 
-    const params = plan.flatMap(({ source }) => (source.kind === 'param' ? [source] : []));
-    const designated = new Set(params.flatMap((param) => (param.identifies ? [param.identifies] : [])));
-    const changed = params.filter((param) => !param.identifies && param.field && designated.has(param.field.entity));
+    const params = plan.flatMap(({ source }) =>
+      source.kind === 'param' ? [source] : [],
+    );
+    const designated = new Set(
+      params.flatMap((param) => (param.identifies ? [param.identifies] : [])),
+    );
+    const changed = params.filter(
+      (param) => !param.identifies && param.field && designated.has(param.field.entity),
+    );
     const body = ctx.input as Record<string, unknown>;
-    const read = changed.some(({ name }) => ctx.params[name] === undefined && ctx.query[name] === undefined && body[name] !== undefined);
+    const read = changed.some(
+      ({ name }) =>
+        ctx.params[name] === undefined &&
+        ctx.query[name] === undefined &&
+        body[name] !== undefined,
+    );
     if (!read) return undefined;
 
     const names = new Set(params.map((param) => param.name));
     const stranger = Object.keys(body).find((key) => !names.has(key));
-    if (stranger !== undefined) throw ArgumentResolver.refused(stranger, InputRefusal.unknownField);
+    if (stranger !== undefined)
+      throw ArgumentResolver.refused(stranger, InputRefusal.unknownField);
 
     return Object.fromEntries(changed.map(({ name }) => [name, body[name]]));
   }
 
-  private static sent(source: ParamSource, ctx: InvocationContext, body?: Record<string, unknown>): unknown {
+  private static sent(
+    source: ParamSource,
+    ctx: InvocationContext,
+    body?: Record<string, unknown>,
+  ): unknown {
     const { name, shape } = source;
-    const value: unknown = [ctx.params[name], ctx.query[name], body?.[name]].find((one) => one !== undefined);
+    const value: unknown = [ctx.params[name], ctx.query[name], body?.[name]].find(
+      (one) => one !== undefined,
+    );
 
     return Shapes.fromQuery(shape, value);
   }
 
   /** Every parameter outside the body, judged at once so a call hears all that is wrong with it. */
-  private judged(plan: BindingPlan, ctx: InvocationContext, valueOf: (source: ParamSource, at: number) => unknown): Record<string, unknown> {
-    const input = Object.fromEntries(plan.flatMap(({ source }, at) => {
-      const value = source.kind === 'param' ? valueOf(source, at) : undefined;
+  private judged(
+    plan: BindingPlan,
+    ctx: InvocationContext,
+    valueOf: (source: ParamSource, at: number) => unknown,
+  ): Record<string, unknown> {
+    const input = Object.fromEntries(
+      plan.flatMap(({ source }, at) => {
+        const value = source.kind === 'param' ? valueOf(source, at) : undefined;
 
-      return source.kind === 'param' && value !== undefined ? [[source.name, value] as const] : [];
-    }));
+        return source.kind === 'param' && value !== undefined
+          ? [[source.name, value] as const]
+          : [];
+      }),
+    );
 
-    return new InputView(ParametersSchema.for(plan, this.entities)).judge({ ...ctx, input }).input as Record<string, unknown>;
+    return new InputView(ParametersSchema.for(plan, this.entities)).judge({
+      ...ctx,
+      input,
+    }).input as Record<string, unknown>;
   }
 
   private static refused(name: string, message: string): FougereError {
-    return new ValidationFailedError(`${name}: ${message}`, { details: { errors: [{ path: [name], message }] } });
+    return new ValidationFailedError(`${name}: ${message}`, {
+      details: { errors: [{ path: [name], message }] },
+    });
   }
 }

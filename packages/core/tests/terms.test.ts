@@ -8,19 +8,24 @@ import { createApp, frond } from '../src/index.js';
 
 class Shelf extends entity({ id: primary(), mark: text({ format: 'shelfmark' }) }) {}
 
-const boot = (vocabulary: ReturnType<typeof StringFormats.term>[] = []) => createApp({
-  storageFactory: () => ({}) as never,
-  fronds: [frond('library', { entities: [Shelf] })],
-  vocabulary,
-});
+const boot = (vocabulary: ReturnType<typeof StringFormats.term>[] = []) =>
+  createApp({
+    storageFactory: () => ({}) as never,
+    fronds: [frond('library', { entities: [Shelf] })],
+    vocabulary,
+  });
 
 describe('the terms an entity names', () => {
   it('refuses the boot when nothing answers one, naming the field and the term', async () => {
-    await expect(boot()).rejects.toThrow(/Shelf\.mark uses the format 'shelfmark', which is not defined/);
+    await expect(boot()).rejects.toThrow(
+      /Shelf\.mark uses the format 'shelfmark', which is not defined/,
+    );
   });
 
   it('boots once the process lists it', async () => {
-    const shelfmark = StringFormats.term('shelfmark', (value) => /^[A-Z]\d+$/.test(value));
+    const shelfmark = StringFormats.term('shelfmark', (value) =>
+      /^[A-Z]\d+$/.test(value),
+    );
     await using app = await boot([shelfmark]);
 
     expect(app.fronds.map((one) => one.name)).toEqual(['library']);

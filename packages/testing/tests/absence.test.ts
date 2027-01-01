@@ -21,7 +21,9 @@ checkDoorContract(app, Absence, [
   {
     name: '`foo: T | null` — explicit null remains null',
     operation: 'inspect',
-    input: { input: { optionalOnly: 'value', requiredNullable: null, optionalNullable: 'value' } },
+    input: {
+      input: { optionalOnly: 'value', requiredNullable: null, optionalNullable: 'value' },
+    },
     expected: {
       optionalOnly: 'value',
       requiredNullable: 'null',
@@ -43,7 +45,9 @@ checkDoorContract(app, Absence, [
   {
     name: '`foo?: T | null` — explicit null is never normalized away',
     operation: 'inspect',
-    input: { input: { optionalOnly: 'value', requiredNullable: 'value', optionalNullable: null } },
+    input: {
+      input: { optionalOnly: 'value', requiredNullable: 'value', optionalNullable: null },
+    },
     expected: {
       optionalOnly: 'value',
       requiredNullable: 'value',

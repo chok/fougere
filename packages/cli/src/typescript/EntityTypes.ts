@@ -11,8 +11,14 @@ export interface EntityTypesOptions {
 export class EntityTypes {
   constructor(private readonly descriptor: SchemaDescriptor) {}
 
-  render({ name = upperFirst(this.descriptor.title ?? 'Schema'), exported = true }: EntityTypesOptions = {}): string {
-    if (!isIdentifier(name)) throw new Error(`'${name}' is not a TypeScript identifier — it cannot name a generated declaration`);
+  render({
+    name = upperFirst(this.descriptor.title ?? 'Schema'),
+    exported = true,
+  }: EntityTypesOptions = {}): string {
+    if (!isIdentifier(name))
+      throw new Error(
+        `'${name}' is not a TypeScript identifier — it cannot name a generated declaration`,
+      );
 
     const card = JSON.stringify(this.descriptor, null, 2).replaceAll('\n', '\n  ');
 
@@ -24,7 +30,10 @@ export class EntityTypes {
     const fields = Object.entries(this.descriptor.properties ?? {});
     if (fields.length === 0) return '{}';
 
-    const lines = fields.map(([name, field]) => `${docCommentOf(field.description, '  ')}  ${propertyKey(name)}: ${new ValueType(field).text()};`);
+    const lines = fields.map(
+      ([name, field]) =>
+        `${docCommentOf(field.description, '  ')}  ${propertyKey(name)}: ${new ValueType(field).text()};`,
+    );
 
     return `{\n${lines.join('\n')}\n}`;
   }

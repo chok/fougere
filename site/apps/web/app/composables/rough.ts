@@ -11,7 +11,8 @@ import rough from 'roughjs/bundled/rough.esm.js';
 const HAND = { roughness: 1.6, bowing: 2.2 } as const;
 
 const gen = rough.generator();
-const d = (drawable: ReturnType<typeof gen.circle>) => gen.toPaths(drawable).map((p) => p.d);
+const d = (drawable: ReturnType<typeof gen.circle>) =>
+  gen.toPaths(drawable).map((p) => p.d);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 export function roughHand() {
@@ -36,10 +37,8 @@ export function roughHand() {
      */
     arrow: (x1: number, y1: number, x2: number, y2: number, seed: number) => {
       const angle = Math.atan2(y2 - y1, x2 - x1);
-      const head = (spread: number) => [
-        x2 - 17 * Math.cos(angle - spread),
-        y2 - 17 * Math.sin(angle - spread),
-      ] as const;
+      const head = (spread: number) =>
+        [x2 - 17 * Math.cos(angle - spread), y2 - 17 * Math.sin(angle - spread)] as const;
       const [ax, ay] = head(0.5);
       const [bx, by] = head(-0.5);
       const TIP = { roughness: 0.6, bowing: 0.8 } as const;

@@ -1,4 +1,12 @@
-import { entity, number, optional, primary, readOnly, text, writeOnly } from '@fougere/schema';
+import {
+  entity,
+  number,
+  optional,
+  primary,
+  readOnly,
+  text,
+  writeOnly,
+} from '@fougere/schema';
 
 export default class Product extends entity({
   id: primary(),

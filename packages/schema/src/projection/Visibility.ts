@@ -14,7 +14,11 @@ export class Visibility {
   constructor(private readonly fields: Fields) {}
 
   get input(): Fields {
-    return this.fieldsWhere((field) => new Boundary(field).in !== 'closed' && !(new Role(field).primary && field.lifecycle?.create));
+    return this.fieldsWhere(
+      (field) =>
+        new Boundary(field).in !== 'closed' &&
+        !(new Role(field).primary && field.lifecycle?.create),
+    );
   }
 
   get output(): Fields {
@@ -22,17 +26,26 @@ export class Visibility {
   }
 
   hides(): boolean {
-    return Object.values(this.fields).some((field) =>
-      new Boundary(field).out === 'closed' || new Visibility(EmbeddedFields.in(field.shape)?.entityFields ?? {}).hides());
+    return Object.values(this.fields).some(
+      (field) =>
+        new Boundary(field).out === 'closed' ||
+        new Visibility(EmbeddedFields.in(field.shape)?.entityFields ?? {}).hides(),
+    );
   }
 
   private fieldsWhere(isKept: (field: Field) => boolean): Fields {
-    return Object.fromEntries(Object.entries(this.fields).filter(([, field]) => isKept(field)));
+    return Object.fromEntries(
+      Object.entries(this.fields).filter(([, field]) => isKept(field)),
+    );
   }
 
   withBlanks(input: Record<string, unknown>): Record<string, unknown> {
-    const blank = Object.entries(this.input)
-      .filter(([key, field]) => input[key] === undefined && Shapes.isNullable(field.shape) && field.lifecycle?.create === undefined);
+    const blank = Object.entries(this.input).filter(
+      ([key, field]) =>
+        input[key] === undefined &&
+        Shapes.isNullable(field.shape) &&
+        field.lifecycle?.create === undefined,
+    );
 
     return { ...input, ...Object.fromEntries(blank.map(([key]) => [key, null])) };
   }
@@ -40,9 +53,14 @@ export class Visibility {
   toSend(row: Record<string, unknown>): Record<string, unknown> {
     const { fields } = this;
 
-    return Object.fromEntries(Object.entries(row)
-      .filter(([key]) => !Object.hasOwn(fields, key) || new Boundary(fields[key]!).in !== 'closed')
-      .map(([key, value]) => [key, Visibility.toSendInside(fields[key], value)]));
+    return Object.fromEntries(
+      Object.entries(row)
+        .filter(
+          ([key]) =>
+            !Object.hasOwn(fields, key) || new Boundary(fields[key]!).in !== 'closed',
+        )
+        .map(([key, value]) => [key, Visibility.toSendInside(fields[key], value)]),
+    );
   }
 
   private static toSendInside(field: Field | undefined, value: unknown): unknown {

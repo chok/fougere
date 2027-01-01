@@ -28,12 +28,23 @@ export class PresenterChain implements Presentation {
     /** An entity of this app that keeps a field from its callers. */
     private readonly hiding: string | undefined,
   ) {
-    this.args = FieldArguments.forFields(fields, { has: (type) => scope.has(Key.collect(type)) });
-    this.outputs = new Map(fields.map((field) => [field.name, this.outputOf(field)] as const));
+    this.args = FieldArguments.forFields(fields, {
+      has: (type) => scope.has(Key.collect(type)),
+    });
+    this.outputs = new Map(
+      fields.map((field) => [field.name, this.outputOf(field)] as const),
+    );
   }
 
-  async present(answer: unknown, invocation: InvocationContext, resolver: ArgumentResolver, contract: OperationContract): Promise<unknown> {
-    const presenter = this.scope.resolve<Record<string, unknown>>(Key.present(this.entity));
+  async present(
+    answer: unknown,
+    invocation: InvocationContext,
+    resolver: ArgumentResolver,
+    contract: OperationContract,
+  ): Promise<unknown> {
+    const presenter = this.scope.resolve<Record<string, unknown>>(
+      Key.present(this.entity),
+    );
     const args = await this.args.resolve(invocation, resolver);
 
     return new PresenterExecutor(presenter, this.outputs).present(answer, args, contract);
@@ -42,8 +53,13 @@ export class PresenterChain implements Presentation {
   /** What may leave of a computed field, by the rule an operation's answer leaves by. */
   private outputOf({ name, output }: PresenterFieldMeta): OutputView {
     const contract = new WrittenOperation(name, { params: {}, output }).contract();
-    const outputClosed = contract.output !== undefined && new AnswerSchema(contract.output).isClosed();
+    const outputClosed =
+      contract.output !== undefined && new AnswerSchema(contract.output).isClosed();
 
-    return OutputView.forContract(`${Key.present(this.entity)}.${name}`, { ...contract, outputClosed }, this.hiding);
+    return OutputView.forContract(
+      `${Key.present(this.entity)}.${name}`,
+      { ...contract, outputClosed },
+      this.hiding,
+    );
   }
 }

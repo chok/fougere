@@ -24,12 +24,16 @@ export class Findings {
 
   /** To call where what follows needs everything so far to hold. */
   settle(): void {
-    for (const one of this.found) if (one.severity === 'warning' && !this.alreadyWarned.has(one)) this.warn(one);
+    for (const one of this.found)
+      if (one.severity === 'warning' && !this.alreadyWarned.has(one)) this.warn(one);
     BootError.refuse(this.found);
   }
 
   private warn(one: Diagnostic): void {
     this.alreadyWarned.add(one);
-    this.log.warn(`[${one.code}] ${one.subject ? `${one.subject}: ` : ''}${one.message}`, ...(one.cause === undefined ? [] : [one.cause]));
+    this.log.warn(
+      `[${one.code}] ${one.subject ? `${one.subject}: ` : ''}${one.message}`,
+      ...(one.cause === undefined ? [] : [one.cause]),
+    );
   }
 }

@@ -24,10 +24,17 @@ export interface SqlSource extends Source {
 }
 
 /** Wrap any Kysely dialect, `engine` naming the SQL it speaks. */
-export function createKyselySource(dialect: KyselyDialect, engine: DialectName, { name = engine, tableName, transacts }: SqlSourceOptions = {}): SqlSource {
+export function createKyselySource(
+  dialect: KyselyDialect,
+  engine: DialectName,
+  { name = engine, tableName, transacts }: SqlSourceOptions = {},
+): SqlSource {
   const db = new Kysely<any>({ dialect, log: new QueryLog(name).tell });
   const database = new Database(db, dialects[engine], tableName, transacts);
-  const storagesOn = (connection: Kysely<any>): Storages => (entity, entityName) => database.storageOf(entity, entityName, connection);
+  const storagesOn =
+    (connection: Kysely<any>): Storages =>
+    (entity, entityName) =>
+      database.storageOf(entity, entityName, connection);
 
   return {
     name,
@@ -42,7 +49,8 @@ export function createKyselySource(dialect: KyselyDialect, engine: DialectName, 
 
       return (await database.drift(view)).report();
     },
-    transacted: (fn) => db.transaction().execute((transaction) => fn(storagesOn(transaction))),
+    transacted: (fn) =>
+      db.transaction().execute((transaction) => fn(storagesOn(transaction))),
     close: () => db.destroy(),
   };
 }

@@ -4,7 +4,10 @@ export class Beat {
 
   private sending: Promise<void> | undefined;
 
-  constructor(private readonly send: () => Promise<void>, private readonly ms = 1_000) {
+  constructor(
+    private readonly send: () => Promise<void>,
+    private readonly ms = 1_000,
+  ) {
     this.start();
   }
 
@@ -13,10 +16,14 @@ export class Beat {
     if (this.timer !== undefined || this.ms <= 0) return;
     try {
       this.timer = setInterval(() => {
-        this.sending ??= this.send().finally(() => { this.sending = undefined; });
+        this.sending ??= this.send().finally(() => {
+          this.sending = undefined;
+        });
       }, this.ms);
       this.timer.unref?.();
-    } catch { /* a Worker refuses a timer while its module loads: what waits next, inside a request, starts it */ }
+    } catch {
+      /* a Worker refuses a timer while its module loads: what waits next, inside a request, starts it */
+    }
   }
 
   /** Stops the timer, then sends what is left — the order a process about to exit needs. */

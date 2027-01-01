@@ -25,11 +25,15 @@ describe('a Map keeps unique the way a table does', () => {
 
   it('refuses an update onto a value another row holds, and lets a row keep its own', async () => {
     const authors = createMemoryStorage(Author as never, 'author');
-    const ada = await authors.create({ email: 'ada@b.co' }) as { id: string };
+    const ada = (await authors.create({ email: 'ada@b.co' })) as { id: string };
     await authors.create({ email: 'bob@b.co' });
 
-    await expect(authors.update(ada.id, { email: 'bob@b.co' })).rejects.toMatchObject(conflict);
-    await expect(authors.update(ada.id, { email: 'ada@b.co' })).resolves.toMatchObject({ email: 'ada@b.co' });
+    await expect(authors.update(ada.id, { email: 'bob@b.co' })).rejects.toMatchObject(
+      conflict,
+    );
+    await expect(authors.update(ada.id, { email: 'ada@b.co' })).resolves.toMatchObject({
+      email: 'ada@b.co',
+    });
   });
 
   it('lets several rows leave an optional unique field empty', async () => {
@@ -50,14 +54,19 @@ describe('a Map keeps unique the way a table does', () => {
   it('refuses a page that repeats a value inside itself', async () => {
     const authors = createMemoryStorage(Author as never, 'author');
 
-    await expect(authors.createAll!([{ email: 'x@y.co' }, { email: 'x@y.co' }] as never)).rejects.toMatchObject(conflict);
+    await expect(
+      authors.createAll!([{ email: 'x@y.co' }, { email: 'x@y.co' }] as never),
+    ).rejects.toMatchObject(conflict);
     expect(await authors.list()).toHaveLength(0);
   });
 
   it('lets one of two writes arriving together through, never both', async () => {
     const authors = createMemoryStorage(Author as never, 'author');
 
-    const settled = await Promise.allSettled([authors.create({ email: 'same@b.co' }), authors.create({ email: 'same@b.co' })]);
+    const settled = await Promise.allSettled([
+      authors.create({ email: 'same@b.co' }),
+      authors.create({ email: 'same@b.co' }),
+    ]);
 
     expect(settled.map((one) => one.status).sort()).toEqual(['fulfilled', 'rejected']);
   });

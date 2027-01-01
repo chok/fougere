@@ -12,7 +12,9 @@ describe('Invocation.from', () => {
     expect(Object.hasOwn(invocation.params, 'omitted')).toBe(false);
     expect((invocation.input as Record<string, unknown>).omitted).toBeUndefined();
     expect(Object.hasOwn(invocation.input as object, 'omitted')).toBe(false);
-    expect(Object.hasOwn((invocation.input as { nested: object }).nested, 'omitted')).toBe(false);
+    expect(
+      Object.hasOwn((invocation.input as { nested: object }).nested, 'omitted'),
+    ).toBe(false);
   });
 
   it('never rewrites explicit null as undefined', () => {
@@ -38,7 +40,10 @@ describe('Invocation.from', () => {
   });
 
   it('creates a new value when the input changes', () => {
-    const initial = Invocation.from({ input: { title: 'Before' }, state: { userId: '1' } });
+    const initial = Invocation.from({
+      input: { title: 'Before' },
+      state: { userId: '1' },
+    });
     const changed = initial.withInput({ title: 'After' });
 
     expect(initial.input).toEqual({ title: 'Before' });

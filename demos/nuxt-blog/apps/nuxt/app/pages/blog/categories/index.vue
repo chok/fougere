@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 import { category } from '@fronds/facade';
 
 const { items: categories, loading: pending } = await useQuery(category, 'list');
@@ -12,7 +11,12 @@ const { items: categories, loading: pending } = await useQuery(category, 'list')
         <h1 class="text-2xl font-bold text-highlighted">Categories</h1>
         <p class="text-sm text-muted">Blog categories</p>
       </div>
-      <UButton to="/blog/categories/stats" variant="soft" icon="i-lucide-bar-chart-3" label="Stats" />
+      <UButton
+        to="/blog/categories/stats"
+        variant="soft"
+        icon="i-lucide-bar-chart-3"
+        label="Stats"
+      />
     </div>
 
     <UCard>
@@ -24,7 +28,9 @@ const { items: categories, loading: pending } = await useQuery(category, 'list')
       <table v-else class="w-full">
         <thead>
           <tr class="border-b border-default">
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Name</th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Name
+            </th>
           </tr>
         </thead>
         <tbody>

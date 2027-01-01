@@ -6,7 +6,9 @@ import type { Marker } from '../wire/Marker.js';
 export const create: Marker = { request: (entity) => ({ body: entity! }) };
 
 export const update: Marker = {
-  request: (entity) => ({ body: (entity as SchemaView & { partial(): SchemaView }).partial() }),
+  request: (entity) => ({
+    body: (entity as SchemaView & { partial(): SchemaView }).partial(),
+  }),
 };
 
 export const primary: Marker = {

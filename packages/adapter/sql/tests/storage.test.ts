@@ -5,7 +5,17 @@
  * field↔column mapping, and the lifecycle rules realised on write.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { entity, primary, text, number, bool, created, updated, optional, immutable } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  bool,
+  created,
+  updated,
+  optional,
+  immutable,
+} from '@fougere/schema';
 import { ValueCodec } from '../src/ValueCodec.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
@@ -57,7 +67,10 @@ describe('create', () => {
     expect(post).toHaveProperty('createdAt');
     expect(post).not.toHaveProperty('created_at');
     // …while the table carries SQL names.
-    const raw = setup.sqlite.prepare('select * from posts').get() as Record<string, unknown>;
+    const raw = setup.sqlite.prepare('select * from posts').get() as Record<
+      string,
+      unknown
+    >;
     expect(raw).toHaveProperty('created_at');
     expect(raw).not.toHaveProperty('createdAt');
   });
@@ -136,7 +149,9 @@ describe('list', () => {
   });
 
   it('counts what the filter matches, not what the table holds', async () => {
-    await storage.update((await storage.list({ orderBy: 'title' }))[0].id, { published: true });
+    await storage.update((await storage.list({ orderBy: 'title' }))[0].id, {
+      published: true,
+    });
 
     const page = await storage.list({ where: { published: true }, count: true });
     expect(page).toHaveLength(1);
@@ -206,7 +221,9 @@ describe('a criterion naming a set', () => {
 
   it('values cross the codec, as a single criterion already does', async () => {
     const a = await storage.create({ title: 'one', body: 'a', secret: 's' });
-    expect(await storage.findAllBy({ id: [a.id] })).toEqual([await storage.findById(a.id)]);
+    expect(await storage.findAllBy({ id: [a.id] })).toEqual([
+      await storage.findById(a.id),
+    ]);
   });
 });
 
@@ -256,7 +273,12 @@ describe('findAllByKeys — the other direction of a relation', () => {
     await storage.create({ title: 'b1', body: 'other', secret: 's' });
 
     const grouped = await storage.findAllByKeys('body', ['shared', 'other']);
-    expect(grouped.get('shared')!.map((r: any) => r.title).sort()).toEqual(['a1', 'a2']);
+    expect(
+      grouped
+        .get('shared')!
+        .map((r: any) => r.title)
+        .sort(),
+    ).toEqual(['a1', 'a2']);
     expect(grouped.get('other')!.map((r: any) => r.title)).toEqual(['b1']);
   });
 
@@ -289,8 +311,9 @@ describe('a number the driver hands back as a BigInt', () => {
 
   it('refuses one too large rather than rounding it', () => {
     // Number(9007199254740993n) is 9007199254740992 — a wrong answer, silently.
-    expect(() => ValueCodec.forType('integer').read(9007199254740993n))
-      .toThrow(/is too large for a JavaScript number/);
+    expect(() => ValueCodec.forType('integer').read(9007199254740993n)).toThrow(
+      /is too large for a JavaScript number/,
+    );
   });
 
   it('leaves a plain number and a null alone', () => {
@@ -316,7 +339,8 @@ describe('a key set larger than one statement can bind', () => {
   beforeEach(async () => {
     // Fifty real rows; the rest of the keys match nothing, which is the ordinary case
     // (a page of foreign keys pointing at a table that holds far fewer of them).
-    for (let i = 0; i < 50; i++) await storage.create({ title: `t${i}`, body: 'b', secret: 's' });
+    for (let i = 0; i < 50; i++)
+      await storage.create({ title: `t${i}`, body: 'b', secret: 's' });
   });
 
   it('reads them all — sliced, and the caller never learns there were several', async () => {
@@ -338,14 +362,16 @@ describe('a key set larger than one statement can bind', () => {
     // A limit and an order do not recompose across statements, so this one cannot be
     // split — and truncating in silence would be the failure this whole test exists for.
     const keys = Array.from({ length: MANY }, (_, i) => `k${i}`);
-    await expect(storage.list({ where: { id: keys } }))
-      .rejects.toThrow(/more than the 30000 this database accepts in one query.*findAllByKeys/s);
+    await expect(storage.list({ where: { id: keys } })).rejects.toThrow(
+      /more than the 30000 this database accepts in one query.*findAllByKeys/s,
+    );
   });
 
   it('refuses two oversized criteria rather than guessing their cross product', async () => {
     const keys = Array.from({ length: MANY }, (_, i) => `k${i}`);
-    await expect(storage.findAllBy({ id: keys, title: keys }))
-      .rejects.toThrow(/each have more than 30000 values/);
+    await expect(storage.findAllBy({ id: keys, title: keys })).rejects.toThrow(
+      /each have more than 30000 values/,
+    );
   });
 });
 
@@ -353,7 +379,12 @@ describe('a key set larger than one statement can bind', () => {
 
 describe('upsert', () => {
   it('writes when the row is absent, exactly like create', async () => {
-    const row = await storage.upsert({ id: 'p1', title: 'first', body: 'b', secret: 's' });
+    const row = await storage.upsert({
+      id: 'p1',
+      title: 'first',
+      body: 'b',
+      secret: 's',
+    });
     expect(row.title).toBe('first');
     // The lifecycle a first write owes is realized: a declared default, a stamp.
     expect(row.views).toBe(0);
@@ -362,7 +393,12 @@ describe('upsert', () => {
 
   it('replaces when it is there — the second run of an import must not throw', async () => {
     await storage.upsert({ id: 'p1', title: 'first', body: 'b', secret: 's' });
-    const again = await storage.upsert({ id: 'p1', title: 'revised', body: 'b2', secret: 's' });
+    const again = await storage.upsert({
+      id: 'p1',
+      title: 'revised',
+      body: 'b2',
+      secret: 's',
+    });
 
     expect(again.title).toBe('revised');
     expect(again.body).toBe('b2');
@@ -370,14 +406,26 @@ describe('upsert', () => {
   });
 
   it('keeps the moment the row appeared, when a later write leaves it out', async () => {
-    const first = await storage.upsert({ id: 'p1', title: 'first', body: 'b', secret: 's' });
+    const first = await storage.upsert({
+      id: 'p1',
+      title: 'first',
+      body: 'b',
+      secret: 's',
+    });
     await new Promise((r) => setTimeout(r, 5));
-    const again = await storage.upsert({ id: 'p1', title: 'revised', body: 'b', secret: 's' });
+    const again = await storage.upsert({
+      id: 'p1',
+      title: 'revised',
+      body: 'b',
+      secret: 's',
+    });
 
     // A row keeps its creation stamp — replacing it would erase when it appeared.
     expect(again.createdAt).toEqual(first.createdAt);
     // And it carries when it last changed.
-    expect(new Date(again.updatedAt).getTime()).toBeGreaterThan(new Date(first.updatedAt).getTime());
+    expect(new Date(again.updatedAt).getTime()).toBeGreaterThan(
+      new Date(first.updatedAt).getTime(),
+    );
   });
 
   it('generates the key when the caller brings none', async () => {
@@ -390,13 +438,23 @@ describe('upsert', () => {
 
 describe('upsertAll', () => {
   it('writes a page in one statement, and says how many', async () => {
-    const page = Array.from({ length: 200 }, (_, i) => ({ id: `p${i}`, title: `t${i}`, body: 'b', secret: 's' }));
+    const page = Array.from({ length: 200 }, (_, i) => ({
+      id: `p${i}`,
+      title: `t${i}`,
+      body: 'b',
+      secret: 's',
+    }));
     expect(await storage.upsertAll(page)).toBe(200);
     expect(await storage.list()).toHaveLength(200);
   });
 
   it('replaces on a second pass — the shape of a re-import', async () => {
-    const page = Array.from({ length: 50 }, (_, i) => ({ id: `p${i}`, title: `t${i}`, body: 'b', secret: 's' }));
+    const page = Array.from({ length: 50 }, (_, i) => ({
+      id: `p${i}`,
+      title: `t${i}`,
+      body: 'b',
+      secret: 's',
+    }));
     await storage.upsertAll(page);
     await storage.upsertAll(page.map((r) => ({ ...r, title: `${r.title} révisé` })));
 
@@ -406,7 +464,12 @@ describe('upsertAll', () => {
 
   it('slices by rows × COLUMNS — a statement binds values, not rows', async () => {
     // 9 columns each: 30000 bindings is ~3300 rows per statement, so this spans several.
-    const many = Array.from({ length: 8_000 }, (_, i) => ({ id: `p${i}`, title: `t${i}`, body: 'b', secret: 's' }));
+    const many = Array.from({ length: 8_000 }, (_, i) => ({
+      id: `p${i}`,
+      title: `t${i}`,
+      body: 'b',
+      secret: 's',
+    }));
     expect(await storage.upsertAll(many)).toBe(8_000);
     expect(await storage.list()).toHaveLength(8_000);
   });
@@ -419,7 +482,9 @@ describe('upsertAll', () => {
     const again = await storage.findById('p1');
 
     expect(again.createdAt).toEqual(first.createdAt);
-    expect(new Date(again.updatedAt).getTime()).toBeGreaterThan(new Date(first.updatedAt).getTime());
+    expect(new Date(again.updatedAt).getTime()).toBeGreaterThan(
+      new Date(first.updatedAt).getTime(),
+    );
   });
 
   it('writes nothing for an empty page', async () => {
@@ -438,16 +503,21 @@ describe('an upsert over a row that exists', () => {
     updatedAt: updated(),
   }) {}
 
-  it('updates what it names — `immutable` included, which is the facade\'s to refuse — and leaves the rest', async () => {
+  it("updates what it names — `immutable` included, which is the facade's to refuse — and leaves the rest", async () => {
+    const pages = await (async () => {
+      await setup.migrate({ entities: new Map([['page', Page]]) });
 
-
-
-
-    const pages = await (async () => { await setup.migrate({ entities: new Map([['page', Page]]) }); return setup.storageFactory(Page, 'page') as any; })();
+      return setup.storageFactory(Page, 'page') as any;
+    })();
     const first = await pages.create({ slug: 'hello', title: 'A', note: 'kept' });
     await pages.update(first.id, { views: 5 });
 
-    const again = await pages.upsert({ id: first.id, slug: 'moved', title: 'B', createdAt: new Date(0) });
+    const again = await pages.upsert({
+      id: first.id,
+      slug: 'moved',
+      title: 'B',
+      createdAt: new Date(0),
+    });
 
     expect(again.title).toBe('B');
     expect(again.note).toBe('kept');
@@ -457,11 +527,11 @@ describe('an upsert over a row that exists', () => {
   });
 
   it('leaves each row its own gaps, in one page', async () => {
+    const pages = await (async () => {
+      await setup.migrate({ entities: new Map([['page', Page]]) });
 
-
-
-
-    const pages = await (async () => { await setup.migrate({ entities: new Map([['page', Page]]) }); return setup.storageFactory(Page, 'page') as any; })();
+      return setup.storageFactory(Page, 'page') as any;
+    })();
     const a = await pages.create({ slug: 'a', title: 'A', note: 'a' });
     const b = await pages.create({ slug: 'b', title: 'B' });
     await pages.update(a.id, { views: 3 });

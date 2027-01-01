@@ -1,6 +1,14 @@
-import { BadRequestError, PayloadTooLargeError, UnsupportedMediaTypeError } from '@fougere/error';
+import {
+  BadRequestError,
+  PayloadTooLargeError,
+  UnsupportedMediaTypeError,
+} from '@fougere/error';
 
-export type Body = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array> | null | undefined;
+export type Body =
+  | ReadableStream<Uint8Array>
+  | AsyncIterable<Uint8Array>
+  | null
+  | undefined;
 
 /** Reads a body up to a size and refuses the rest: on its declared length first, then while counting. */
 export class BodyReader {
@@ -36,7 +44,8 @@ export class BodyReader {
 
   /** No body reads as `undefined`, and another type than JSON is refused. */
   async jsonOf(request: Request): Promise<unknown> {
-    if (request.body === null || request.headers.get('content-length') === '0') return undefined;
+    if (request.body === null || request.headers.get('content-length') === '0')
+      return undefined;
 
     const text = await this.textOf(request);
     if (!text) return undefined;
@@ -50,7 +59,7 @@ export class BodyReader {
   }
 
   /** A Web stream is read through its reader, which every runtime has, and cancelled when left early. */
-  private async* chunksOf(body: ReadableStream<Uint8Array>): AsyncIterable<Uint8Array> {
+  private async *chunksOf(body: ReadableStream<Uint8Array>): AsyncIterable<Uint8Array> {
     const reader = body.getReader();
     try {
       for (;;) {

@@ -4,7 +4,11 @@ import { JsonSchemaValidator, type JsonSchema } from '../src/index.js';
 const format: JsonSchema = {
   type: 'object',
   properties: {
-    columnType: { type: 'object', properties: { pg: { type: 'string' } }, additionalProperties: false },
+    columnType: {
+      type: 'object',
+      properties: { pg: { type: 'string' } },
+      additionalProperties: false,
+    },
   },
   additionalProperties: false,
 };
@@ -13,7 +17,9 @@ const validator = JsonSchemaValidator.for(format);
 
 describe('JsonSchemaValidator', () => {
   it('accepts what the schema admits', () => {
-    expect(validator.refusalOf({ columnType: { pg: 'tsvector' } }, ['body'])).toBeUndefined();
+    expect(
+      validator.refusalOf({ columnType: { pg: 'tsvector' } }, ['body']),
+    ).toBeUndefined();
   });
 
   it('compiles a schema once, whoever asks for it', () => {

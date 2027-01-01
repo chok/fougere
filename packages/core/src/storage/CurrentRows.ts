@@ -9,12 +9,18 @@ const VIEW = Symbol('fougere.rows.view');
 
 /** An entity's rows where they are reached NOW: bound to the transaction or the lock the code runs in, else as its source hands them. */
 export class CurrentRows {
-  private static readonly GESTURES = [...Object.getOwnPropertyNames(Storage.prototype), 'query']
-    .filter((name) => name !== 'constructor' && name !== 'output');
+  private static readonly GESTURES = [
+    ...Object.getOwnPropertyNames(Storage.prototype),
+    'query',
+  ].filter((name) => name !== 'constructor' && name !== 'output');
 
   private readonly narrowed = new WeakMap<object, Storage>();
 
-  constructor(private readonly entity: string, private readonly schema: SchemaView, private readonly rows: Storage) {}
+  constructor(
+    private readonly entity: string,
+    private readonly schema: SchemaView,
+    private readonly rows: Storage,
+  ) {}
 
   /** The one storage that reaches them, narrowed to `view` when one is given. */
   reached(view?: SchemaView): Storage {

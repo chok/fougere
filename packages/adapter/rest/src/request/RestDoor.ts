@@ -18,9 +18,17 @@ export class RestDoor implements RestDoorType {
     this.address = route.address;
   }
 
-  carrier = ({ headers }: RestRequest): HttpCarrier => ({ request: headers, response: new Headers() });
+  carrier = ({ headers }: RestRequest): HttpCarrier => ({
+    request: headers,
+    response: new Headers(),
+  });
 
-  decode = async ({ params, query, body, state }: RestRequest): Promise<RestInvocation> => {
+  decode = async ({
+    params,
+    query,
+    body,
+    state,
+  }: RestRequest): Promise<RestInvocation> => {
     const { method, inputFields } = this.route;
     const input = method === 'GET' && inputFields ? this.inputIn(query) : await body();
 
@@ -30,16 +38,23 @@ export class RestDoor implements RestDoorType {
   run = (invocation: RestInvocation): Promise<unknown> => this.route.handler(invocation);
 
   encode: RestDoorType['encode'] = (outcome, _request, carrier) => {
-    const answer = 'refused' in outcome ? RouteAnswer.refusal(outcome.refused) : new RouteAnswer(this.route).response(outcome.answered);
+    const answer =
+      'refused' in outcome
+        ? RouteAnswer.refusal(outcome.refused)
+        : new RouteAnswer(this.route).response(outcome.answered);
     const cookies = (carrier as HttpCarrier | undefined)?.response.getSetCookie() ?? [];
 
-    return cookies.length === 0 ? answer : { ...answer, headers: { ...answer.headers, 'set-cookie': cookies } };
+    return cookies.length === 0
+      ? answer
+      : { ...answer, headers: { ...answer.headers, 'set-cookie': cookies } };
   };
 
   /** A GET has no body: its input is in the query, each field read as its shape says. */
   private inputIn(query: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(this.route.inputFields ?? {})
-      .filter(([name]) => query[name] !== undefined)
-      .map(([name, { shape }]) => [name, Shapes.fromQuery(shape, query[name])]));
+    return Object.fromEntries(
+      Object.entries(this.route.inputFields ?? {})
+        .filter(([name]) => query[name] !== undefined)
+        .map(([name, { shape }]) => [name, Shapes.fromQuery(shape, query[name])]),
+    );
   }
 }

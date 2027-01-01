@@ -3,11 +3,19 @@ import type { ProviderEntry } from './ProviderEntry.js';
 
 /** What answers a port in a frond: the wrappers in front of it, from the outside in, then the class that realizes it. */
 export class PortChain {
-  constructor(readonly port: string, readonly providers: readonly ProviderEntry[]) {}
+  constructor(
+    readonly port: string,
+    readonly providers: readonly ProviderEntry[],
+  ) {}
 
   /** The providers declared in front of a port: they implement it and ask for it. */
-  static wrappersOf<P extends Pick<ProviderEntry, 'implements' | 'deps'>>(port: string, providers: readonly P[]): P[] {
-    return providers.filter((provider) => provider.implements?.includes(port) && provider.deps.includes(port));
+  static wrappersOf<P extends Pick<ProviderEntry, 'implements' | 'deps'>>(
+    port: string,
+    providers: readonly P[],
+  ): P[] {
+    return providers.filter(
+      (provider) => provider.implements?.includes(port) && provider.deps.includes(port),
+    );
   }
 
   get names(): string[] {

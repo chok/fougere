@@ -40,7 +40,9 @@ export class Frames {
 
   register(asked: readonly FrameAsked[]): void {
     const keys = asked.map(({ key }) => key);
-    const frames = asked.filter(({ key }, at) => keys.indexOf(key) === at && new Key(key).transacted());
+    const frames = asked.filter(
+      ({ key }, at) => keys.indexOf(key) === at && new Key(key).transacted(),
+    );
     for (const one of frames) this.registerFrame(one);
   }
 
@@ -48,35 +50,53 @@ export class Frames {
     const names = new Key(asked.key).transacted()!;
     if (!this.isPossible(asked, names)) return;
 
-    const members = names.map((name) => this.memberOf(name) ?? this.refuseUnknown(asked, name));
+    const members = names.map(
+      (name) => this.memberOf(name) ?? this.refuseUnknown(asked, name),
+    );
     if (!members.every((member) => member !== undefined)) return;
 
-    for (const member of members) if (this.world.fronds.isRemote(member.frond)) this.refuseRemote(asked, member);
+    for (const member of members)
+      if (this.world.fronds.isRemote(member.frond)) this.refuseRemote(asked, member);
 
-    const frame = new TransactionFrame(asked.key, members, this.world.options, this.world.log);
+    const frame = new TransactionFrame(
+      asked.key,
+      members,
+      this.world.options,
+      this.world.log,
+    );
     this.world.log.info(frame.describe());
     this.scope.registerValue(asked.key, frame);
   }
 
   private isPossible(asked: FrameAsked, names: readonly string[]): boolean {
     if (!this.world.hasAsyncContext) {
-      this.refuse(asked, 'transaction-without-async-context',
-        'This runtime has no async context, so a write cannot tell which Transaction it belongs to. '
-        + 'On a Worker, add "nodejs_compat" to compatibility_flags.');
+      this.refuse(
+        asked,
+        'transaction-without-async-context',
+        'This runtime has no async context, so a write cannot tell which Transaction it belongs to. ' +
+          'On a Worker, add "nodejs_compat" to compatibility_flags.',
+      );
 
       return false;
     }
 
     if (!this.world.options.storageFactory) {
-      this.refuse(asked, 'transaction-needs-storage', `Transaction<[${names.join(', ')}]> needs a storage, and this app has none.`);
+      this.refuse(
+        asked,
+        'transaction-needs-storage',
+        `Transaction<[${names.join(', ')}]> needs a storage, and this app has none.`,
+      );
 
       return false;
     }
 
     if (new Key(asked.key).subjects.length > 1) {
-      this.refuse(asked, 'transaction-lists-a-class',
-        `${asked.key} lists classes beside its entities, and a Transaction lists the entities its run() writes. `
-        + 'A service writing them opens its own Transaction, or is handed what run() hands.');
+      this.refuse(
+        asked,
+        'transaction-lists-a-class',
+        `${asked.key} lists classes beside its entities, and a Transaction lists the entities its run() writes. ` +
+          'A service writing them opens its own Transaction, or is handed what run() hands.',
+      );
 
       return false;
     }
@@ -91,7 +111,10 @@ export class Frames {
     const own = this.viewIn(opener, name);
     if (own) return own;
 
-    const views = fronds.filter((frond) => !frond.isRemote()).map((frond) => this.viewIn(frond, name)).filter((view) => view !== undefined);
+    const views = fronds
+      .filter((frond) => !frond.isRemote())
+      .map((frond) => this.viewIn(frond, name))
+      .filter((view) => view !== undefined);
     if (views.length === 1) return views[0];
 
     const table = entityByName.get(name);
@@ -110,17 +133,29 @@ export class Frames {
   }
 
   private refuseUnknown(asked: FrameAsked, name: string): undefined {
-    this.refuse(asked, 'transaction-entity-unknown',
-      `Transaction<[…${name}…]>: there is no entity named ${name}. It lists the entities its run() writes.`);
+    this.refuse(
+      asked,
+      'transaction-entity-unknown',
+      `Transaction<[…${name}…]>: there is no entity named ${name}. It lists the entities its run() writes.`,
+    );
   }
 
   private refuseRemote(asked: FrameAsked, { name, frond }: FrameMember): void {
-    this.refuse(asked, 'transaction-member-remote',
-      `${name} belongs to the frond '${frond}', which runs in another process, so a Transaction cannot include it. `
-      + 'Run that frond here, or split the work in two and link the halves with an event.');
+    this.refuse(
+      asked,
+      'transaction-member-remote',
+      `${name} belongs to the frond '${frond}', which runs in another process, so a Transaction cannot include it. ` +
+        'Run that frond here, or split the work in two and link the halves with an event.',
+    );
   }
 
   private refuse({ key, filePath }: FrameAsked, code: string, message: string): void {
-    this.world.findings.push({ severity: 'blocking', filePath, subject: key, code, message });
+    this.world.findings.push({
+      severity: 'blocking',
+      filePath,
+      subject: key,
+      code,
+      message,
+    });
   }
 }

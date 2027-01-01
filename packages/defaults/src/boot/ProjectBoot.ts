@@ -1,4 +1,15 @@
-import { type App, applyConfig, createApp, type CreateAppOptions, type Extension, type FougereConfig, InstalledTerms, Logger, Topology, type Transport } from '@fougere/core';
+import {
+  type App,
+  applyConfig,
+  createApp,
+  type CreateAppOptions,
+  type Extension,
+  type FougereConfig,
+  InstalledTerms,
+  Logger,
+  Topology,
+  type Transport,
+} from '@fougere/core';
 import { ConfigModules, Project } from '@fougere/core/node';
 import type { ResolvedStorage } from '../storage/ResolvedStorage.js';
 import { ProcessOptions, type ProcessStart } from './ProcessOptions.js';
@@ -52,15 +63,22 @@ export class ProjectBoot {
 
     const config = await this.config();
     const read = await new ProjectFronds(this.code, config.conventions).read();
-    const app = await InstalledTerms.installFor(read.vocabulary, async () => createApp(new ProcessOptions(await this.start(config, read)).all));
+    const app = await InstalledTerms.installFor(read.vocabulary, async () =>
+      createApp(new ProcessOptions(await this.start(config, read)).all),
+    );
     this.log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
-    this.log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
+    this.log.info(
+      `ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`,
+    );
 
     return app;
   }
 
   private async config(): Promise<FougereConfig> {
-    const config: FougereConfig = { ...await new Project(this.code).config(), ...this.options.config };
+    const config: FougereConfig = {
+      ...(await new Project(this.code).config()),
+      ...this.options.config,
+    };
     applyConfig(config);
     new Project(this.root).refuseUnknownApps(config);
     this.log.info('config loaded');
@@ -69,10 +87,16 @@ export class ProjectBoot {
   }
 
   /** The sources come last: nothing is left open when a frond does not load. */
-  private async start(config: FougereConfig, { fronds, vocabulary }: FrondsRead): Promise<ProcessStart> {
+  private async start(
+    config: FougereConfig,
+    { fronds, vocabulary }: FrondsRead,
+  ): Promise<ProcessStart> {
     const { process: name, app, remoteTransport, onEmit, extensions } = this.options;
     const placement = this.placement(config);
-    const fromConfig = await new ConfigModules(config.fronds, new ProjectModules(this.root, this.options.built).load).fronds();
+    const fromConfig = await new ConfigModules(
+      config.fronds,
+      new ProjectModules(this.root, this.options.built).load,
+    ).fronds();
 
     return {
       name: name ?? app ?? new Project(this.root).name,
@@ -89,7 +113,8 @@ export class ProjectBoot {
 
   private placement(config: FougereConfig): ProcessStart['placement'] {
     const { only, remotes, process: name, app } = this.options;
-    if (only === undefined && remotes === undefined) return new Topology(config).placement(name, app);
+    if (only === undefined && remotes === undefined)
+      return new Topology(config).placement(name, app);
 
     return { only, remotes: remotes ?? {}, platform: config.platform ?? [] };
   }

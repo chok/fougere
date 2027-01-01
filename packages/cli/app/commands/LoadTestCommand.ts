@@ -11,7 +11,11 @@ export default class LoadTestCommand extends ReportCommand<LoadScenario> {
     if (operations.length === 0) return this.ui.warn('No operation to put under load.');
     if (!file) return this.ui.line(script.trimEnd());
 
-    this.ui.success(`${operations.length} operation(s) against ${facade}: ${operations.join(', ')}`);
-    this.ui.info(`${file} — edit its weights, stages and thresholds, then: k6 run ${file}`);
+    this.ui.success(
+      `${operations.length} operation(s) against ${facade}: ${operations.join(', ')}`,
+    );
+    this.ui.info(
+      `${file} — edit its weights, stages and thresholds, then: k6 run ${file}`,
+    );
   }
 }

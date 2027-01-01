@@ -15,8 +15,9 @@ describe('a config with no processes:', () => {
   });
 
   it('refuses a process named, since it states none', () => {
-    expect(() => new Topology({}).placement('blog'))
-      .toThrow("It states no processes:, so this project runs as one process — start it without naming 'blog'.");
+    expect(() => new Topology({}).placement('blog')).toThrow(
+      "It states no processes:, so this project runs as one process — start it without naming 'blog'.",
+    );
   });
 });
 
@@ -24,8 +25,11 @@ describe('a config that places fronds in other processes', () => {
   const topology = new Topology({ processes });
 
   it('runs, as an app, every frond it places nowhere, and reaches the others at their url', () => {
-    expect(topology.placement(undefined).remotes)
-      .toEqual({ blog: 'http://127.0.0.1:4100', mail: 'http://127.0.0.1:4200', audit: 'http://127.0.0.1:4200' });
+    expect(topology.placement(undefined).remotes).toEqual({
+      blog: 'http://127.0.0.1:4100',
+      mail: 'http://127.0.0.1:4200',
+      audit: 'http://127.0.0.1:4200',
+    });
   });
 
   it('runs, as a process named, its fronds alone', () => {
@@ -38,12 +42,21 @@ describe('a config that places fronds in other processes', () => {
   });
 
   it('refuses a process it does not state, naming the ones it does', () => {
-    expect(() => topology.placement('search')).toThrow("It states no process 'search'. It states blog, mail.");
+    expect(() => topology.placement('search')).toThrow(
+      "It states no process 'search'. It states blog, mail.",
+    );
   });
 
   it('refuses a frond run by two processes', () => {
-    expect(() => new Topology({ processes: { a: { url: 'http://a', fronds: ['blog'] }, b: { url: 'http://b', fronds: ['blog'] } } }))
-      .toThrow("It runs 'blog', which processes.a runs too. A frond runs in one process.");
+    expect(
+      () =>
+        new Topology({
+          processes: {
+            a: { url: 'http://a', fronds: ['blog'] },
+            b: { url: 'http://b', fronds: ['blog'] },
+          },
+        }),
+    ).toThrow("It runs 'blog', which processes.a runs too. A frond runs in one process.");
   });
 });
 
@@ -53,7 +66,10 @@ describe('what each one carries', () => {
   const topology = new Topology({
     platform: base,
     apps: { web: { platform: observed } },
-    processes: { search: { url: 'http://127.0.0.1:4200', fronds: ['search'], platform: observed }, blog: processes.blog },
+    processes: {
+      search: { url: 'http://127.0.0.1:4200', fronds: ['search'], platform: observed },
+      blog: processes.blog,
+    },
   });
 
   it('gives an app or a process that states nothing the platform: of the config', () => {

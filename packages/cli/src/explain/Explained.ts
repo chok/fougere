@@ -1,4 +1,10 @@
-import type { Binding, Cardinality, EffectiveOperation, OperationKind, Placement } from '@fougere/core';
+import type {
+  Binding,
+  Cardinality,
+  EffectiveOperation,
+  OperationKind,
+  Placement,
+} from '@fougere/core';
 
 export type ExplainedBinding = Binding['source'];
 

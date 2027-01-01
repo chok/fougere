@@ -9,8 +9,12 @@ import type { ReadOnlyOf, FieldsOf, NotAnEntity, ImmutableOf } from './StatedFie
  *
  * Documented: [entities](https://fougere.dev/docs/concepts/entity).
  */
-export type Update<E> = [FieldsOf<E>] extends [never] ? NotAnEntity :
-  { [K in Exclude<keyof FieldsOf<E>, ReadOnlyOf<E> | ImmutableOf<E>> & keyof E]?: ChangedInside<E[K]> };
+export type Update<E> = [FieldsOf<E>] extends [never]
+  ? NotAnEntity
+  : {
+      [K in Exclude<keyof FieldsOf<E>, ReadOnlyOf<E> | ImmutableOf<E>> &
+        keyof E]?: ChangedInside<E[K]>;
+    };
 
 /** `Update<Post>` in a `fronds.ts` written by hand. */
 export function Update(entity: SchemaView): TypeNode {

@@ -20,7 +20,8 @@ export class Reads {
     const instance = await DuckDBInstance.create(':memory:');
     const reads = new Reads(instance, await instance.connect(), tables);
     try {
-      for (const source of tables.sources) for (const statement of source.statements) await reads.connection.run(statement);
+      for (const source of tables.sources)
+        for (const statement of source.statements) await reads.connection.run(statement);
     } catch (failure) {
       await reads.close();
       throw failure;
@@ -35,12 +36,21 @@ export class Reads {
   }
 
   /** Name the shape the answer takes, then write the query. */
-  read<E extends Entity>(shape: E): (sql: TemplateStringsArray, ...entities: unknown[]) => Promise<InstanceType<E>[]> {
+  read<E extends Entity>(
+    shape: E,
+  ): (sql: TemplateStringsArray, ...entities: unknown[]) => Promise<InstanceType<E>[]> {
     return async (parts, ...entities) => {
-      const sql = parts.map((part, at) => part + (at < entities.length ? this.tables.tableOf(entities[at]) : '')).join('');
+      const sql = parts
+        .map(
+          (part, at) =>
+            part + (at < entities.length ? this.tables.tableOf(entities[at]) : ''),
+        )
+        .join('');
       const rows = (await this.connection.runAndReadAll(sql)).getRowObjects();
 
-      return new QueriedRows(shape, sql).read(rows as Record<string, unknown>[]) as InstanceType<E>[];
+      return new QueriedRows(shape, sql).read(
+        rows as Record<string, unknown>[],
+      ) as InstanceType<E>[];
     };
   }
 

@@ -11,8 +11,16 @@ export default [
     entities: [Item],
     providers: [Ledger, Clock],
     handlers: [
-      { ctor: ItemHandler, deps: ['Ledger', 'Clock'], operations: { list: op({ cardinality: 'many' }) } },
-      { ctor: OrderHandler, deps: ['Ledger', 'Clock'], operations: { list: op({ cardinality: 'many' }) } },
+      {
+        ctor: ItemHandler,
+        deps: ['Ledger', 'Clock'],
+        operations: { list: op({ cardinality: 'many' }) },
+      },
+      {
+        ctor: OrderHandler,
+        deps: ['Ledger', 'Clock'],
+        operations: { list: op({ cardinality: 'many' }) },
+      },
     ],
   }),
 ];

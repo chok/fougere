@@ -9,7 +9,10 @@ export class DoorRequest {
   /** The names this door can carry back; one kept where the door has nothing to carry it in is refused. */
   readonly keepable = new Set<string>();
 
-  private constructor(readonly id: number, readonly door: string) {
+  private constructor(
+    readonly id: number,
+    readonly door: string,
+  ) {
     Object.freeze(this);
   }
 

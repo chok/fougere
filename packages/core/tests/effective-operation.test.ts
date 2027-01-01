@@ -1,15 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 import { Format, entity, primary, text } from '@fougere/schema';
-import { Protocols, createApp, createAppRunner, EffectiveOperationModel, type FrondDescriptor, type HandlerEntry } from '../src/index.js';
+import {
+  Protocols,
+  createApp,
+  createAppRunner,
+  EffectiveOperationModel,
+  type FrondDescriptor,
+  type HandlerEntry,
+} from '../src/index.js';
 import { EFFECTIVE_OPERATION_SEMANTICS } from '../src/operation/EffectiveOperationSemantics.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import fixture from './fixtures-collector-input/fronds.js';
 import overrideFixture from './fixtures-operation-override/fronds.js';
 
-const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) =>
+  new WrittenOperation(...args).contract();
 
-for (const name of ['rest', 'graphql']) Protocols.register(name, { format: Format.object(`protocol/${name}`).closed() });
+for (const name of ['rest', 'graphql'])
+  Protocols.register(name, { format: Format.object(`protocol/${name}`).closed() });
 
 declare module '../src/index.js' {
   interface FougereProtocols {
@@ -40,13 +49,15 @@ describe('EffectiveOperation as the shared runtime contract', () => {
       exposure: { surfaces: ['default'], adapters: ['rest'] },
       semantics: EFFECTIVE_OPERATION_SEMANTICS,
     });
-    expect(operation.parameters.map((parameter) => ({
-      position: parameter.position,
-      name: parameter.name,
-      source: parameter.binding.source,
-      optional: parameter.optional,
-      undefinable: parameter.undefinable,
-    }))).toEqual([
+    expect(
+      operation.parameters.map((parameter) => ({
+        position: parameter.position,
+        name: parameter.name,
+        source: parameter.binding.source,
+        optional: parameter.optional,
+        undefinable: parameter.undefinable,
+      })),
+    ).toEqual([
       {
         position: 0,
         name: 'user',
@@ -80,12 +91,15 @@ describe('EffectiveOperation as the shared runtime contract', () => {
     });
 
     const operation = app.operationsFor('post')?.get('bodyFirst');
-    const cardOperation = AppCard.write(app).fronds[0]!.facades
-      .find((facade) => facade.name === 'post')!.ops
-      .find((op) => op.name === 'bodyFirst');
+    const cardOperation = AppCard.write(app)
+      .fronds[0]!.facades.find((facade) => facade.name === 'post')!
+      .ops.find((op) => op.name === 'bodyFirst');
 
     expect(operation?.kind).toBe('command');
-    expect(operation?.binding.map((binding) => binding.source.kind)).toEqual(['input', 'collector']);
+    expect(operation?.binding.map((binding) => binding.source.kind)).toEqual([
+      'input',
+      'collector',
+    ]);
     expect(cardOperation?.kind).toBe(operation?.kind);
     expect(Object.keys(app.facadeFor('post')!)).toEqual(['bodyFirst', 'collectorFirst']);
   });
@@ -94,7 +108,9 @@ describe('EffectiveOperation as the shared runtime contract', () => {
     await using app = await createApp({ fronds: overrideFixture });
     const operation = app.operationsFor('post')!.get('publish')!;
     const invocation = {
-      params: {}, query: {}, state: {},
+      params: {},
+      query: {},
+      state: {},
       input: { id: 'p1', title: 'Canonical', handledBy: 'caller' },
     };
 
@@ -103,10 +119,12 @@ describe('EffectiveOperation as the shared runtime contract', () => {
       address: 'archive',
       method: 'execute',
     });
-    await expect(app.facadeFor('post')!.publish!(invocation))
-      .resolves.toMatchObject({ handledBy: 'delegate' });
-    await expect(createAppRunner(app)({ address: 'post', op: 'publish' }, invocation))
-      .resolves.toMatchObject({ handledBy: 'delegate' });
+    await expect(app.facadeFor('post')!.publish!(invocation)).resolves.toMatchObject({
+      handledBy: 'delegate',
+    });
+    await expect(
+      createAppRunner(app)({ address: 'post', op: 'publish' }, invocation),
+    ).resolves.toMatchObject({ handledBy: 'delegate' });
   });
 });
 
@@ -124,9 +142,15 @@ describe('deterministic operation resolution', () => {
     address: 'post',
     ctor: PostHandler,
     operations: new Map([
-      ['publish', {
-        ...contractOf('publish', { params: { input: Post, id: 'string' }, output: Post }),
-      }],
+      [
+        'publish',
+        {
+          ...contractOf('publish', {
+            params: { input: Post, id: 'string' },
+            output: Post,
+          }),
+        },
+      ],
       ['execute', contractOf('execute', { params: { token: { raw: 'OpaqueToken' } } })],
       ['computeReport', contractOf('computeReport', { params: {} })],
       ['findAndArchive', contractOf('findAndArchive', { params: {} })],
@@ -141,17 +165,19 @@ describe('deterministic operation resolution', () => {
     name: 'blog',
     source: { path: '/app/fronds/blog', package: '@fronds/blog' },
     providers: [],
-    entities: [{
-      name: 'post',
-      entityClass: Post,
-      filePath: '/app/fronds/blog/entities/Post.ts',
-      exposed: true,
-    }],
+    entities: [
+      {
+        name: 'post',
+        entityClass: Post,
+        filePath: '/app/fronds/blog/entities/Post.ts',
+        exposed: true,
+      },
+    ],
     handlers: [handler],
     presenters: [],
     collectors: [],
     seeds: [],
-   
+
     surfaces: { public: ['post'] },
     operationsOverrides: {
       'post.publish': {
@@ -174,7 +200,10 @@ describe('deterministic operation resolution', () => {
     const operation = model.forHandler(handler).get('publish')!;
 
     expect(operation.binding.map((binding) => binding.name)).toEqual(['input', 'id']);
-    expect(operation.binding.map((binding) => binding.source.kind)).toEqual(['input', 'param']);
+    expect(operation.binding.map((binding) => binding.source.kind)).toEqual([
+      'input',
+      'param',
+    ]);
     expect(operation).toMatchObject({
       frond: 'blog',
       placement: 'remote',
@@ -193,7 +222,10 @@ describe('deterministic operation resolution', () => {
     expect(model.forHandler(handler).get('computeReport')?.kind).toBe('command');
     expect(model.forHandler(handler).get('findAndArchive')?.kind).toBe('command');
     expect(model.resolutionDiagnostics).toEqual([
-      expect.objectContaining({ code: 'parameter-binding-unknown', subject: 'PostHandler.execute(token)' }),
+      expect.objectContaining({
+        code: 'parameter-binding-unknown',
+        subject: 'PostHandler.execute(token)',
+      }),
     ]);
   });
 });

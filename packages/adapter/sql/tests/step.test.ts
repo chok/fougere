@@ -8,23 +8,43 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import BetterSqlite from 'better-sqlite3';
 import { Kysely, SqliteDialect, sql } from 'kysely';
-import { Bundle, entity, primary, text, number, optional, unique, type Fields, type SetDiffOptions } from '@fougere/schema';
+import {
+  Bundle,
+  entity,
+  primary,
+  text,
+  number,
+  optional,
+  unique,
+  type Fields,
+  type SetDiffOptions,
+} from '@fougere/schema';
 import { Database } from '../src/database/Database.js';
 import { dialects } from '../src/dialect/dialects.js';
 import { DatabaseSchema } from '../src/schema/DatabaseSchema.js';
 import { StepChain } from '../src/migration/StepChain.js';
 import { SourceTables } from '@fougere/core';
 
-const bundle = (fields: Fields) => Bundle.fromSchemas({ post: class extends entity(fields) {} });
+const bundle = (fields: Fields) =>
+  Bundle.fromSchemas({ post: class extends entity(fields) {} });
 const between = (before: Fields, after: Fields, options: SetDiffOptions = {}) =>
   bundle(before).diff(bundle(after), options);
 
 /** The app as it stands today — what the tables are built from. */
-const appOf = (fields: Fields) => ({ entities: new Map([['post', class extends entity(fields) {}]]) });
+const appOf = (fields: Fields) => ({
+  entities: new Map([['post', class extends entity(fields) {}]]),
+});
 
 /** A `posts` table holding these columns. */
 const liveOf = (...columns: string[]) =>
-  new DatabaseSchema(new Map([['posts', new Map(columns.map((name) => [name, { type: 'text', nullable: false }]))]]));
+  new DatabaseSchema(
+    new Map([
+      [
+        'posts',
+        new Map(columns.map((name) => [name, { type: 'text', nullable: false }])),
+      ],
+    ]),
+  );
 
 const V1 = { id: primary(), title: text(), body: text() };
 
@@ -32,10 +52,15 @@ let db: Kysely<any>;
 let database: Database;
 
 beforeEach(async () => {
-  db = new Kysely<any>({ dialect: new SqliteDialect({ database: new BetterSqlite(':memory:') }) });
+  db = new Kysely<any>({
+    dialect: new SqliteDialect({ database: new BetterSqlite(':memory:') }),
+  });
   database = new Database(db, dialects.sqlite);
   await database.migrate(appOf(V1));
-  await db.insertInto('posts').values({ id: '1', title: 'Hello', body: 'the text' }).execute();
+  await db
+    .insertInto('posts')
+    .values({ id: '1', title: 'Hello', body: 'the text' })
+    .execute();
 });
 
 describe('a rename carries the data', () => {
@@ -45,7 +70,9 @@ describe('a rename carries the data', () => {
     const plan = database.plan(step, appOf(current));
 
     expect(plan.refusals).toEqual([]);
-    expect(plan.changes).toEqual([{ kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' }]);
+    expect(plan.changes).toEqual([
+      { kind: 'renameColumn', table: 'posts', from: 'body', to: 'content' },
+    ]);
 
     await database.apply(plan);
 
@@ -57,7 +84,9 @@ describe('a rename carries the data', () => {
   it('snake_cases both ends — a field is not a column', async () => {
     const before = { id: primary(), publishedAt: text() };
     const after = { id: primary(), releasedAt: text() };
-    const step = between(before, after, { renamed: { post: { publishedAt: 'releasedAt' } } });
+    const step = between(before, after, {
+      renamed: { post: { publishedAt: 'releasedAt' } },
+    });
 
     expect(database.plan(step, appOf(after)).changes).toEqual([
       { kind: 'renameColumn', table: 'posts', from: 'published_at', to: 'released_at' },
@@ -73,17 +102,34 @@ describe('a removal is realised, and only from a step', () => {
 
     await database.apply(plan);
 
-    const row = (await db.selectFrom('posts').selectAll().executeTakeFirst()) as Record<string, unknown>;
+    const row = (await db.selectFrom('posts').selectAll().executeTakeFirst()) as Record<
+      string,
+      unknown
+    >;
     expect('body' in row).toBe(false);
     expect(row.title).toBe('Hello');
   });
 
   it('keeps a column another frond still declares on the same table', async () => {
-    const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T => Object.defineProperty(ctor, 'name', { value: 'Post' });
+    const named = <T extends abstract new (...args: never[]) => unknown>(ctor: T): T =>
+      Object.defineProperty(ctor, 'name', { value: 'Post' });
     const current = { id: primary(), title: text() };
     const fronds = [
-      { name: 'blog', entities: [{ name: 'post', entityClass: named(class extends entity(current) {}) }] },
-      { name: 'archive', entities: [{ name: 'post', entityClass: named(class extends entity({ id: primary(), body: text() }) {}) }] },
+      {
+        name: 'blog',
+        entities: [
+          { name: 'post', entityClass: named(class extends entity(current) {}) },
+        ],
+      },
+      {
+        name: 'archive',
+        entities: [
+          {
+            name: 'post',
+            entityClass: named(class extends entity({ id: primary(), body: text() }) {}),
+          },
+        ],
+      },
     ];
     const plan = database.plan(between(V1, current), new SourceTables(fronds).view());
 
@@ -91,7 +137,11 @@ describe('a removal is realised, and only from a step', () => {
 
     expect(plan.changes).toEqual([]);
     expect(plan.keptColumns).toEqual([{ table: 'posts', column: 'body' }]);
-    expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toEqual({ id: '1', title: 'Hello', body: 'the text' });
+    expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toEqual({
+      id: '1',
+      title: 'Hello',
+      body: 'the text',
+    });
   });
 });
 
@@ -150,7 +200,10 @@ describe('what it will not decide alone', () => {
     await expect(database.apply(plan)).rejects.toThrow(/cannot run as it is/);
 
     // …and the column it would have renamed is untouched.
-    const row = (await db.selectFrom('posts').selectAll().executeTakeFirst()) as Record<string, unknown>;
+    const row = (await db.selectFrom('posts').selectAll().executeTakeFirst()) as Record<
+      string,
+      unknown
+    >;
     expect(row.body).toBe('the text');
   });
 });
@@ -161,9 +214,15 @@ describe('the statement itself', () => {
       { kind: 'renamed', from: 'body', to: 'content', field: {} },
       { kind: 'removed', field: 'title' },
     ];
-    const step = { entities: { post: { changes, ambiguous: [] } }, entitiesAdded: [], entitiesRemoved: [] } as never;
+    const step = {
+      entities: { post: { changes, ambiguous: [] } },
+      entitiesAdded: [],
+      entitiesRemoved: [],
+    } as never;
 
-    expect(database.plan(step, appOf({ id: primary(), content: text() })).statements()).toEqual([
+    expect(
+      database.plan(step, appOf({ id: primary(), content: text() })).statements(),
+    ).toEqual([
       'alter table "posts" rename column "body" to "content"',
       'alter table "posts" drop column "title"',
     ]);
@@ -195,8 +254,9 @@ describe('replaying a step changes nothing', () => {
     // Rename by hand, leave the drop undone — the state a run interrupted halfway leaves.
     await sql.raw('alter table "posts" rename column "body" to "content"').execute(db);
 
-    expect(database.plan(step, appOf(current), await database.readSchema()).changes)
-      .toEqual([{ kind: 'dropColumn', table: 'posts', column: 'title' }]);
+    expect(
+      database.plan(step, appOf(current), await database.readSchema()).changes,
+    ).toEqual([{ kind: 'dropColumn', table: 'posts', column: 'title' }]);
   });
 });
 
@@ -205,7 +265,9 @@ describe('a chain composes before it is planned', () => {
     let was = V1 as Fields;
 
     return pairs.map(([from, to]) => {
-      const now = Object.fromEntries(Object.entries(was).map(([key, f]) => [key === from ? to : key, f])) as Fields;
+      const now = Object.fromEntries(
+        Object.entries(was).map(([key, f]) => [key === from ? to : key, f]),
+      ) as Fields;
       const step = between(was, now, { renamed: { post: { [from]: to } } });
       was = now;
 
@@ -214,7 +276,9 @@ describe('a chain composes before it is planned', () => {
   };
 
   it('follows a field renamed twice to the name it ends on', () => {
-    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapse();
+    const steps = new StepChain(
+      chain(['body', 'content'], ['content', 'richText']),
+    ).collapse();
     const current = { id: primary(), title: text(), richText: text() };
 
     expect(database.plan(steps, appOf(current)).changes).toEqual([
@@ -223,7 +287,9 @@ describe('a chain composes before it is planned', () => {
   });
 
   it('proposes nothing once the database ends on that name', () => {
-    const steps = new StepChain(chain(['body', 'content'], ['content', 'richText'])).collapse();
+    const steps = new StepChain(
+      chain(['body', 'content'], ['content', 'richText']),
+    ).collapse();
     const current = { id: primary(), title: text(), richText: text() };
     const live = liveOf('id', 'title', 'rich_text');
 
@@ -231,7 +297,9 @@ describe('a chain composes before it is planned', () => {
   });
 
   it('cancels a rename that comes back to the name it left', () => {
-    const steps = new StepChain(chain(['body', 'content'], ['content', 'body'])).collapse();
+    const steps = new StepChain(
+      chain(['body', 'content'], ['content', 'body']),
+    ).collapse();
     const live = liveOf('id', 'title', 'body');
 
     expect(database.plan(steps, appOf(V1), live).changes).toEqual([]);
@@ -244,21 +312,40 @@ describe('a chain composes before it is planned', () => {
       { id: primary(), title: text() },
     );
 
-    const plan = database.plan(new StepChain([renaming!, gone]).collapse(), appOf({ id: primary(), title: text() }));
-    expect(plan.changes).toEqual([{ kind: 'dropColumn', table: 'posts', column: 'body' }]);
+    const plan = database.plan(
+      new StepChain([renaming!, gone]).collapse(),
+      appOf({ id: primary(), title: text() }),
+    );
+    expect(plan.changes).toEqual([
+      { kind: 'dropColumn', table: 'posts', column: 'body' },
+    ]);
   });
 });
 
 describe('a name used again by a new field', () => {
   it('renames once, and leaves the new column alone afterwards', async () => {
-    const current = { id: primary(), headline: text(), body: text(), title: optional(text()) };
+    const current = {
+      id: primary(),
+      headline: text(),
+      body: text(),
+      title: optional(text()),
+    };
     const step = between(V1, current, { renamed: { post: { title: 'headline' } } });
 
-    expect(await database.apply(database.plan(step, appOf(current), await database.readSchema()))).toHaveLength(1);
+    expect(
+      await database.apply(
+        database.plan(step, appOf(current), await database.readSchema()),
+      ),
+    ).toHaveLength(1);
     await database.migrate(appOf(current));
 
-    expect(database.plan(step, appOf(current), await database.readSchema()).changes).toEqual([]);
-    expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toMatchObject({ headline: 'Hello', title: null });
+    expect(
+      database.plan(step, appOf(current), await database.readSchema()).changes,
+    ).toEqual([]);
+    expect(await db.selectFrom('posts').selectAll().executeTakeFirst()).toMatchObject({
+      headline: 'Hello',
+      title: null,
+    });
   });
 });
 
@@ -270,12 +357,20 @@ describe('a field that becomes unique', () => {
   });
 
   it('is no obstacle with another field either', () => {
-    const grouped = Bundle.fromSchemas({ post: class extends entity(V1, { unique: [['title', 'body']] }) {} });
+    const grouped = Bundle.fromSchemas({
+      post: class extends entity(V1, { unique: [['title', 'body']] }) {},
+    });
 
     expect(database.plan(bundle(V1).diff(grouped), appOf(V1)).refusals).toEqual([]);
   });
 
   it('is refused the other way, since nothing here drops an index', () => {
-    expect(database.plan(between(V2, V1), appOf(V1)).refusals).toMatchObject([{ entity: 'post', field: 'title', reason: expect.stringContaining('no longer unique') }]);
+    expect(database.plan(between(V2, V1), appOf(V1)).refusals).toMatchObject([
+      {
+        entity: 'post',
+        field: 'title',
+        reason: expect.stringContaining('no longer unique'),
+      },
+    ]);
   });
 });

@@ -12,7 +12,6 @@ import { createApp, createAppRunner } from '../src/index.js';
 import type { StorageFactory, IdentityCard } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
-
 /**
  * Full rows — and `output(view)` really narrows, as `SqlStorage` does.
  *
@@ -22,12 +21,15 @@ import { Invocation } from '../src/wire/Invocation.js';
  * have shown the secret leaking and blamed the framework.
  */
 function storageFor(entity: { name: string }) {
-  const full: Record<string, unknown> = entity.name === 'note'
-    ? { id: 'n1', title: 'Titre', secret: 'planqué' }
-    : { id: 'l1', amount: 42 };
+  const full: Record<string, unknown> =
+    entity.name === 'note'
+      ? { id: 'n1', title: 'Titre', secret: 'planqué' }
+      : { id: 'l1', amount: 42 };
 
   const make = (keys?: string[]) => {
-    const row = keys ? Object.fromEntries(keys.filter((k) => k in full).map((k) => [k, full[k]])) : full;
+    const row = keys
+      ? Object.fromEntries(keys.filter((k) => k in full).map((k) => [k, full[k]]))
+      : full;
     const storage: any = {
       list: vi.fn(async () => [row]),
       findById: vi.fn(async () => row),
@@ -36,7 +38,8 @@ function storageFor(entity: { name: string }) {
       create: vi.fn(async () => row),
       update: vi.fn(async () => row),
       delete: vi.fn(async () => true),
-      output: (schema: { getFields(): Record<string, unknown> }) => make(Object.keys(schema.getFields())),
+      output: (schema: { getFields(): Record<string, unknown> }) =>
+        make(Object.keys(schema.getFields())),
     };
 
     return storage;
@@ -45,22 +48,30 @@ function storageFor(entity: { name: string }) {
   return make();
 }
 
-const boot = () => createApp({
-  fronds,
-  storageFactory: ((_e: any, name: string) => storageFor({ name })) as unknown as StorageFactory,
-});
+const boot = () =>
+  createApp({
+    fronds,
+    storageFactory: ((_e: any, name: string) =>
+      storageFor({ name })) as unknown as StorageFactory,
+  });
 
 describe('the envelope, per audience', () => {
   it('the default facade serves the whole row', async () => {
     const app = await boot();
-    const page = await createAppRunner(app)({ address: 'note', op: 'list' }, Invocation.empty) as { items: any[] };
+    const page = (await createAppRunner(app)(
+      { address: 'note', op: 'list' },
+      Invocation.empty,
+    )) as { items: any[] };
     expect(page.items[0]).toHaveProperty('secret', 'planqué');
     await app.dispose();
   });
 
   it('a named facade serves its own façade — the secret does not leave', async () => {
     const app = await boot();
-    const page = await createAppRunner(app, 'public')({ address: 'note', op: 'list' }, Invocation.empty) as { items: any[] };
+    const page = (await createAppRunner(app, 'public')(
+      { address: 'note', op: 'list' },
+      Invocation.empty,
+    )) as { items: any[] };
     expect(Object.keys(page.items[0]).sort()).toEqual(['id', 'title']);
     await app.dispose();
   });
@@ -76,8 +87,14 @@ describe('the envelope, per audience', () => {
 
   it('the identity card answers per audience too', async () => {
     const app = await boot();
-    const all = await createAppRunner(app)({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
-    const pub = await createAppRunner(app, 'public')({ address: 'rpc', op: 'discover' }, Invocation.empty) as IdentityCard;
+    const all = (await createAppRunner(app)(
+      { address: 'rpc', op: 'discover' },
+      Invocation.empty,
+    )) as IdentityCard;
+    const pub = (await createAppRunner(app, 'public')(
+      { address: 'rpc', op: 'discover' },
+      Invocation.empty,
+    )) as IdentityCard;
 
     expect(all.fronds[0]!.facades.map((d) => d.name).sort()).toEqual(['ledger', 'note']);
     expect(pub.fronds[0]!.facades.map((d) => d.name)).toEqual(['note']);

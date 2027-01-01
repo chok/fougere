@@ -14,11 +14,23 @@ export class NuxtFixture {
   private readonly closing: (() => Promise<void>)[] = [];
   private server?: Server;
 
-  private constructor(readonly root: string, readonly nuxt: Nuxt) {}
+  private constructor(
+    readonly root: string,
+    readonly nuxt: Nuxt,
+  ) {}
 
-  static async load(files: Record<string, string>, options: Record<string, unknown> = {}, dev = false): Promise<NuxtFixture> {
+  static async load(
+    files: Record<string, string>,
+    options: Record<string, unknown> = {},
+    dev = false,
+  ): Promise<NuxtFixture> {
     const root = mkdtempSync(join(HERE, '.nuxt-fixture-'));
-    const written = { 'package.json': '{"name":"shop","type":"module"}', 'fronds/blog/handlers/PostHandler.ts': NuxtFixture.POSTS, 'apps/web/package.json': '{"name":"web","type":"module"}', ...files };
+    const written = {
+      'package.json': '{"name":"shop","type":"module"}',
+      'fronds/blog/handlers/PostHandler.ts': NuxtFixture.POSTS,
+      'apps/web/package.json': '{"name":"web","type":"module"}',
+      ...files,
+    };
     for (const [path, text] of Object.entries(written)) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       writeFileSync(join(root, path), text);
@@ -29,7 +41,10 @@ export class NuxtFixture {
       cwd: join(root, 'apps/web'),
       ready: true,
       dev,
-      overrides: { modules: [[join(HERE, '../src/module.ts'), options]], telemetry: false } as never,
+      overrides: {
+        modules: [[join(HERE, '../src/module.ts'), options]],
+        telemetry: false,
+      } as never,
     }).catch((refusal: unknown) => {
       rmSync(root, { recursive: true });
       throw refusal;
@@ -41,13 +56,20 @@ export class NuxtFixture {
   /** Starts the boot the module wrote, then answers each request through its handlers, in their order. */
   async listen(): Promise<string> {
     const plugin = await this.bootPlugin();
-    await plugin({ hooks: { hook: (_name: string, run: () => Promise<void>) => this.closing.push(run) } });
+    await plugin({
+      hooks: {
+        hook: (_name: string, run: () => Promise<void>) => this.closing.push(run),
+      },
+    });
 
     const app = createApp();
     const router = createRouter();
-    for (const { middleware, route, method, handler } of this.nuxt.options.serverHandlers) {
+    for (const { middleware, route, method, handler } of this.nuxt.options
+      .serverHandlers) {
       if (!handler.includes('/src/runtime/')) continue;
-      const answer = (await import(/* @vite-ignore */ `${handler}.ts`) as { default: EventHandler }).default;
+      const answer = (
+        (await import(/* @vite-ignore */ `${handler}.ts`)) as { default: EventHandler }
+      ).default;
       if (middleware) app.use(answer);
       else router.add(route!, answer, method as never);
     }
@@ -66,7 +88,9 @@ export class NuxtFixture {
   /** Whether Nuxt starts again once this file of the project changes, by the rule Nuxt applies to `watch:`. */
   async restartsFor(path: string): Promise<boolean> {
     let restarted = false;
-    this.nuxt.hook('restart', () => { restarted = true; });
+    this.nuxt.hook('restart', () => {
+      restarted = true;
+    });
     await this.nuxt.callHook('builder:watch', 'change', join(this.root, path));
 
     return restarted;
@@ -83,7 +107,11 @@ export class NuxtFixture {
     const file = join(this.nuxt.options.buildDir, 'fougere-boot.ts');
     await this.writeTemplates();
 
-    return (await import(/* @vite-ignore */ file) as { default: (nitro: unknown) => Promise<void> }).default;
+    return (
+      (await import(/* @vite-ignore */ file)) as {
+        default: (nitro: unknown) => Promise<void>;
+      }
+    ).default;
   }
 
   private async writeTemplates(): Promise<void> {
@@ -95,5 +123,6 @@ export class NuxtFixture {
     }
   }
 
-  private static readonly POSTS = 'export default class PostHandler { async count(): Promise<number> { return 3; } }\n';
+  private static readonly POSTS =
+    'export default class PostHandler { async count(): Promise<number> { return 3; } }\n';
 }

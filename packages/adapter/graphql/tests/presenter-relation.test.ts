@@ -14,7 +14,11 @@ import { served } from './served.js';
  */
 class User extends entity({ id: primary(), name: text() }) {}
 class Order extends entity({ id: primary(), user_id: ref(User), label: text() }) {}
-class Line extends entity({ id: primary(), order_id: ref(Order), quantity: number({ integer: true }) }) {}
+class Line extends entity({
+  id: primary(),
+  order_id: ref(Order),
+  quantity: number({ integer: true }),
+}) {}
 
 /** La vue qu'un champ calculé émet — dérivée d'une entité, jamais écrite à la main. */
 class LineView extends entity({ id: primary(), quantity: number({ integer: true }) }) {}
@@ -26,33 +30,48 @@ function fakeApp(presenterFields: string[], fieldMeta: PresenterFieldMeta[] = []
   };
 
   return {
-    fronds: [{
-      name: 'orders',
-      entities: [
-        { name: 'user', entityClass: User },
-        { name: 'order', entityClass: Order },
-        { name: 'line', entityClass: Line },
-      ],
-      handlers: [
-        { address: 'user', operations: new Map() },
-        { address: 'order', operations: new Map() },
-        { address: 'line', operations: new Map() },
-      ],
-      presenters: [{ entityName: 'order', fields: presenterFields, fieldMeta }],
-    }],
+    fronds: [
+      {
+        name: 'orders',
+        entities: [
+          { name: 'user', entityClass: User },
+          { name: 'order', entityClass: Order },
+          { name: 'line', entityClass: Line },
+        ],
+        handlers: [
+          { address: 'user', operations: new Map() },
+          { address: 'order', operations: new Map() },
+          { address: 'line', operations: new Map() },
+        ],
+        presenters: [{ entityName: 'order', fields: presenterFields, fieldMeta }],
+      },
+    ],
     // Une instance de classe, comme le vrai presenter : les méthodes sont sur le prototype,
     // et les dépendances injectées sont les seules propriétés propres.
-    presenterFor: () => new (class {
-      itemStorage = { list: async () => [] };
-      async user() { return { id: '1', name: 'depuis le presenter' }; }
-      async items() { return []; }
-      async total_cents() { return 0; }
-    })(),
-    resolve: () => { throw new Error('no such registration'); },
+    presenterFor: () =>
+      new (class {
+        itemStorage = { list: async () => [] };
+        async user() {
+          return { id: '1', name: 'depuis le presenter' };
+        }
+        async items() {
+          return [];
+        }
+        async total_cents() {
+          return 0;
+        }
+      })(),
+    resolve: () => {
+      throw new Error('no such registration');
+    },
     facadeFor: () => facade,
     operationsFor(this: any, address: string) {
-      return served(this.facadeFor(address), this.fronds.flatMap((frond: any) => frond.entities)
-        .find((entity: any) => entity.name === address)?.entityClass);
+      return served(
+        this.facadeFor(address),
+        this.fronds
+          .flatMap((frond: any) => frond.entities)
+          .find((entity: any) => entity.name === address)?.entityClass,
+      );
     },
   } as never;
 }
@@ -83,9 +102,13 @@ describe('presenter et relation sur un même nom', () => {
     expect(schema.getTypeMap()['OrdersOrder']).toBeDefined();
   });
 
-  it("le champ contesté existe et vient du presenter", () => {
+  it('le champ contesté existe et vient du presenter', () => {
     const schema = build(['user', 'items', 'total_cents']);
-    const fields = (schema.getTypeMap()['OrdersOrder'] as never as { getFields(): Record<string, unknown> }).getFields();
+    const fields = (
+      schema.getTypeMap()['OrdersOrder'] as never as {
+        getFields(): Record<string, unknown>;
+      }
+    ).getFields();
     expect(Object.keys(fields)).toContain('user');
   });
 
@@ -95,13 +118,23 @@ describe('presenter et relation sur un même nom', () => {
     // donc aucun champ calculé n'atteignait le schéma — une commande GraphQL sortait sans
     // son client, ses lignes ni son total, quand REST les portait tous les trois.
     const schema = build(['user', 'items', 'total_cents']);
-    const fields = (schema.getTypeMap()['OrdersOrder'] as never as { getFields(): Record<string, unknown> }).getFields();
-    expect(Object.keys(fields)).toEqual(expect.arrayContaining(['user', 'items', 'total_cents']));
+    const fields = (
+      schema.getTypeMap()['OrdersOrder'] as never as {
+        getFields(): Record<string, unknown>;
+      }
+    ).getFields();
+    expect(Object.keys(fields)).toEqual(
+      expect.arrayContaining(['user', 'items', 'total_cents']),
+    );
   });
 
   it("n'expose pas les dépendances injectées du presenter", () => {
     const schema = build(['user', 'items', 'total_cents']);
-    const fields = (schema.getTypeMap()['OrdersOrder'] as never as { getFields(): Record<string, unknown> }).getFields();
+    const fields = (
+      schema.getTypeMap()['OrdersOrder'] as never as {
+        getFields(): Record<string, unknown>;
+      }
+    ).getFields();
     expect(Object.keys(fields)).not.toContain('itemStorage');
   });
 });

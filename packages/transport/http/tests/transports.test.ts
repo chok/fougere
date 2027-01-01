@@ -26,7 +26,9 @@ const worker = new WorkerBindings(async () => ({
 
 describe('the schemes this package answers', () => {
   it('registers http, https and binding', () => {
-    expect(Transports.names).toEqual(expect.arrayContaining(['http', 'https', 'binding']));
+    expect(Transports.names).toEqual(
+      expect.arrayContaining(['http', 'https', 'binding']),
+    );
   });
 
   it('carries a call to an http:// address with nothing but the `remotes:` line', async () => {
@@ -40,7 +42,9 @@ describe('the schemes this package answers', () => {
         ...(await scannedAppOptions('/tmp/fougere-transports-consumer')),
         remotes: { catalog: `http://127.0.0.1:${receiver.port}` },
       });
-      const facade = consumer.resolve<{ list: () => Promise<unknown> }>('Facade<ProductHandler>');
+      const facade = consumer.resolve<{ list: () => Promise<unknown> }>(
+        'Facade<ProductHandler>',
+      );
 
       expect(await facade.list()).toEqual({ items: PRODUCTS });
     } finally {
@@ -51,15 +55,24 @@ describe('the schemes this package answers', () => {
   it('carries a binding:// call through the service binding of that name', async () => {
     const transport = worker.open(new URL('binding://CATALOG'), {});
 
-    expect(await transport({ address: 'product', op: 'list' }, Invocation.empty)).toEqual(['p1']);
+    expect(await transport({ address: 'product', op: 'list' }, Invocation.empty)).toEqual(
+      ['p1'],
+    );
     expect(reached).toEqual(['https://catalog/_fougere/call']);
   });
 
   it('answers unreachable for a binding the Worker does not have, and names it underneath', async () => {
     const transport = worker.open(new URL('binding://SEARCH'), {});
-    const refused = await transport({ address: 'post', op: 'list' }, Invocation.empty).catch((error: Error) => error);
+    const refused = await transport(
+      { address: 'post', op: 'list' },
+      Invocation.empty,
+    ).catch((error: Error) => error);
 
-    expect((refused as Error).message).toMatch(/post\.list: the process serving it is unreachable/);
-    expect(((refused as Error).cause as Error).message).toMatch(/no service binding named 'SEARCH'/);
+    expect((refused as Error).message).toMatch(
+      /post\.list: the process serving it is unreachable/,
+    );
+    expect(((refused as Error).cause as Error).message).toMatch(
+      /no service binding named 'SEARCH'/,
+    );
   });
 });

@@ -30,7 +30,9 @@ export class OperationName {
   get kind(): OperationKind {
     const { verbs } = this;
 
-    return verbs.length > 0 && verbs.every((verb) => Verbs.find(verb) === 'query') ? 'query' : 'command';
+    return verbs.length > 0 && verbs.every((verb) => Verbs.find(verb) === 'query')
+      ? 'query'
+      : 'command';
   }
 
   isRemoval(): boolean {
@@ -39,6 +41,8 @@ export class OperationName {
 
   /** The first word, and the one after each `and`, `or`, `then`. */
   private get verbs(): readonly string[] {
-    return this.words.filter((_, at) => at === 0 || OperationName.CONNECTORS.has(this.words[at - 1]!));
+    return this.words.filter(
+      (_, at) => at === 0 || OperationName.CONNECTORS.has(this.words[at - 1]!),
+    );
   }
 }

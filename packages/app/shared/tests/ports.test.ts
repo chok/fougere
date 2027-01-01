@@ -9,9 +9,19 @@ import { describe, it, expect } from 'vitest';
 import { frond } from '@fougere/core';
 import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
-abstract class Payment { abstract charge(): string; }
-class StripePayment extends Payment { charge() { return 'stripe'; } }
-class FakePayment extends Payment { charge() { return 'fake'; } }
+abstract class Payment {
+  abstract charge(): string;
+}
+class StripePayment extends Payment {
+  charge() {
+    return 'stripe';
+  }
+}
+class FakePayment extends Payment {
+  charge() {
+    return 'fake';
+  }
+}
 
 describe('ports: on a web host', () => {
   it('answers the port with the realization the config names', async () => {
@@ -21,7 +31,9 @@ describe('ports: on a web host', () => {
     });
 
     const app = await useFougereApp();
-    const scope = app.container.resolve('frond:shop') as { resolve(name: string): Payment };
+    const scope = app.container.resolve('frond:shop') as {
+      resolve(name: string): Payment;
+    };
 
     expect(scope.resolve('Payment').charge()).toBe('fake');
   });

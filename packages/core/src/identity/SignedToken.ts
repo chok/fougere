@@ -23,7 +23,8 @@ export class SignedToken {
   /** Reads a token, `what` naming it in a refusal. */
   static parse(token: string, what: string): SignedToken {
     const [header, payload, signature, ...rest] = token.split('.');
-    if (!header || !payload || !signature || rest.length > 0) throw new Error(`Malformed ${what}`);
+    if (!header || !payload || !signature || rest.length > 0)
+      throw new Error(`Malformed ${what}`);
 
     return new SignedToken(what, header, payload, signature);
   }
@@ -36,12 +37,15 @@ export class SignedToken {
   /** What it carries, once the signature and the dates hold. */
   async verified(verifier: Verifier): Promise<Record<string, unknown>> {
     const signed = bytesOf(`${this.encodedHeader}.${this.encodedPayload}`);
-    if (!await verifier.verify(signed, unb64url(this.encodedSignature))) throw new Error(`Bad ${this.what} signature`);
+    if (!(await verifier.verify(signed, unb64url(this.encodedSignature))))
+      throw new Error(`Bad ${this.what} signature`);
 
     const payload = this.decode(this.encodedPayload);
     const now = Date.now();
-    if (typeof payload.exp === 'number' && now > payload.exp + SignedToken.SKEW_MS) throw new Error(`Expired ${this.what}`);
-    if (typeof payload.nbf === 'number' && now < payload.nbf - SignedToken.SKEW_MS) throw new Error(`${this.what} not yet valid`);
+    if (typeof payload.exp === 'number' && now > payload.exp + SignedToken.SKEW_MS)
+      throw new Error(`Expired ${this.what}`);
+    if (typeof payload.nbf === 'number' && now < payload.nbf - SignedToken.SKEW_MS)
+      throw new Error(`${this.what} not yet valid`);
 
     return payload;
   }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-
 const query = ref('');
 const submitted = ref('');
 const searched = ref(false);
 
 import { post as postFacade } from '@fronds/facade';
 
-const { items: results, loading } = await useQuery(postFacade,
+const { items: results, loading } = await useQuery(
+  postFacade,
   'searchByTitle',
   () => ({ input: { title: submitted.value } }),
   { immediate: false },
@@ -48,15 +48,26 @@ function search() {
       <table v-else class="w-full">
         <thead>
           <tr class="border-b border-default">
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Title</th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Title
+            </th>
             <th class="py-3 px-4 w-20"></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="post in results" :key="post.id" class="border-b border-default hover:bg-elevated/50 transition-colors">
+          <tr
+            v-for="post in results"
+            :key="post.id"
+            class="border-b border-default hover:bg-elevated/50 transition-colors"
+          >
             <td class="py-3 px-4 font-medium text-highlighted">{{ post.title }}</td>
             <td class="py-3 px-4">
-              <UButton :to="`/blog/posts/${post.id}`" variant="ghost" icon="i-lucide-arrow-right" size="xs" />
+              <UButton
+                :to="`/blog/posts/${post.id}`"
+                variant="ghost"
+                icon="i-lucide-arrow-right"
+                size="xs"
+              />
             </td>
           </tr>
         </tbody>

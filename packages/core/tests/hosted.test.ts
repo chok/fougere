@@ -8,11 +8,17 @@ import { frond } from '../src/index.js';
 import { Fronds } from '../src/descriptor/Fronds.js';
 
 class Post extends entity({ id: primary(), title: text() }) {}
-class PostHandler { list() { return []; } }
+class PostHandler {
+  list() {
+    return [];
+  }
+}
 
 describe('what an app hosts', () => {
   it('takes the stated fronds, and reads no disk', () => {
-    expect(Fronds.copy([frond('blog', { entities: [Post] })]).entityNames()).toEqual(['post']);
+    expect(Fronds.copy([frond('blog', { entities: [Post] })]).entityNames()).toEqual([
+      'post',
+    ]);
   });
 
   it('hands each boot its own copy of a frond and of its handlers', () => {

@@ -10,7 +10,10 @@ export class RemotePeer implements Peer {
   constructor(private readonly transport: () => Transport | Promise<Transport>) {}
 
   async missing(entity: string, keys: readonly unknown[]): Promise<readonly unknown[]> {
-    const { missing } = await this.ask<{ missing: readonly unknown[] }>('holds', { entity, keys });
+    const { missing } = await this.ask<{ missing: readonly unknown[] }>('holds', {
+      entity,
+      keys,
+    });
 
     return missing;
   }
@@ -20,7 +23,9 @@ export class RemotePeer implements Peer {
     const known = this.naming.get(entity);
     if (known) return known;
 
-    const asked = this.ask<readonly unknown[]>('dependents', { entity }).then((dependents) => dependents.length > 0);
+    const asked = this.ask<readonly unknown[]>('dependents', { entity }).then(
+      (dependents) => dependents.length > 0,
+    );
     this.naming.set(entity, asked);
     asked.catch(() => this.naming.delete(entity));
 
@@ -31,8 +36,16 @@ export class RemotePeer implements Peer {
     await this.ask('release', { entity, key, visited });
   }
 
-  async refuses(entity: string, key: unknown, visited: readonly string[]): Promise<readonly string[]> {
-    const { leaving } = await this.ask<{ leaving: readonly string[] }>('refuses', { entity, key, visited });
+  async refuses(
+    entity: string,
+    key: unknown,
+    visited: readonly string[],
+  ): Promise<readonly string[]> {
+    const { leaving } = await this.ask<{ leaving: readonly string[] }>('refuses', {
+      entity,
+      key,
+      visited,
+    });
 
     return leaving;
   }
@@ -44,6 +57,9 @@ export class RemotePeer implements Peer {
   private async ask<R>(op: string, params: Record<string, unknown>): Promise<R> {
     const transport = await this.transport();
 
-    return await transport({ address: RPC_ADDRESS, op }, { ...Invocation.empty, params }) as R;
+    return (await transport(
+      { address: RPC_ADDRESS, op },
+      { ...Invocation.empty, params },
+    )) as R;
   }
 }

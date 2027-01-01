@@ -14,7 +14,10 @@ import { join } from 'node:path';
 import { Logger, LogThreshold, applyConfig } from '../src/index.js';
 import { Project } from '../src/node.js';
 
-afterEach(() => { LogThreshold.level = 'info'; vi.restoreAllMocks(); });
+afterEach(() => {
+  LogThreshold.level = 'info';
+  vi.restoreAllMocks();
+});
 
 /**
  * What the logger SAID, whichever console method carried it — one per level now, so a
@@ -22,9 +25,12 @@ afterEach(() => { LogThreshold.level = 'info'; vi.restoreAllMocks(); });
  */
 const said = (fn: () => void): string[] => {
   const lines: string[] = [];
-  const take = (...a: unknown[]) => { lines.push(a.join(' ')); };
-  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const)
-    .map((method) => vi.spyOn(console, method).mockImplementation(take));
+  const take = (...a: unknown[]) => {
+    lines.push(a.join(' '));
+  };
+  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation(take),
+  );
   fn();
   for (const spy of spies) spy.mockRestore();
 
@@ -51,7 +57,12 @@ describe('the log level', () => {
     const log = new Logger('app');
     LogThreshold.level = 'silent';
 
-    expect(said(() => { log.debug('a'); log.info('b'); })).toHaveLength(0);
+    expect(
+      said(() => {
+        log.debug('a');
+        log.info('b');
+      }),
+    ).toHaveLength(0);
   });
 });
 
@@ -76,7 +87,11 @@ describe('applyConfig', () => {
   it('reports what changed and did NOT take effect, rather than pretending', () => {
     LogThreshold.level = 'warn';
     const out = applyConfig(
-      { logLevel: 'warn', sources: { main: {} as never }, ports: { Payment: 'OgonePayment' } },
+      {
+        logLevel: 'warn',
+        sources: { main: {} as never },
+        ports: { Payment: 'OgonePayment' },
+      },
       { logLevel: 'warn', ports: { Payment: 'StripePayment' } },
     );
 
@@ -147,15 +162,21 @@ describe('Project.config re-reading a file that changed', () => {
  */
 describe('a process started at a level', () => {
   it('applies it to the very first emission, before any config is read', () => {
-    const readingSources = "import { registerHooks } from 'node:module';"
-      + " registerHooks({ resolve: (name, context, next) => next(name.startsWith('.') && context.parentURL?.includes('/core/src/') ? name.replace(/\\.js$/, '.ts') : name, context) });";
-    const probe = `${readingSources} const { Logger } = await import(${JSON.stringify(new URL('../src/builtin/Logger.ts', import.meta.url).href)});`
-      + ` new Logger('probe').info('should not appear'); console.log('END');`;
-    const out = execFileSync(process.execPath, ['--experimental-transform-types', '--input-type=module', '-e', probe], {
-      env: { ...process.env, FOUGERE_LOG_LEVEL: 'warn' },
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const readingSources =
+      "import { registerHooks } from 'node:module';" +
+      " registerHooks({ resolve: (name, context, next) => next(name.startsWith('.') && context.parentURL?.includes('/core/src/') ? name.replace(/\\.js$/, '.ts') : name, context) });";
+    const probe =
+      `${readingSources} const { Logger } = await import(${JSON.stringify(new URL('../src/builtin/Logger.ts', import.meta.url).href)});` +
+      ` new Logger('probe').info('should not appear'); console.log('END');`;
+    const out = execFileSync(
+      process.execPath,
+      ['--experimental-transform-types', '--input-type=module', '-e', probe],
+      {
+        env: { ...process.env, FOUGERE_LOG_LEVEL: 'warn' },
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
     expect(out).not.toContain('should not appear');
     expect(out).toContain('END');
   });
@@ -176,12 +197,20 @@ describe('an unknown log level', () => {
     applyConfig({ logLevel: 'error' }, {});
 
     expect(LogThreshold.level).toBe('error');
-    expect(said(() => { new Logger('t').debug('should not appear'); })).toEqual([]);
+    expect(
+      said(() => {
+        new Logger('t').debug('should not appear');
+      }),
+    ).toEqual([]);
     vi.unstubAllEnvs();
   });
 
   it('is refused by name at the facade, so a cast cannot smuggle one in', () => {
-    expect(() => LogThreshold.level = 'verbose' as never).toThrow(/Unknown log level: 'verbose'/);
-    expect(() => LogThreshold.level = 'verbose' as never).toThrow(/debug, info, warn, error, silent/);
+    expect(() => (LogThreshold.level = 'verbose' as never)).toThrow(
+      /Unknown log level: 'verbose'/,
+    );
+    expect(() => (LogThreshold.level = 'verbose' as never)).toThrow(
+      /debug, info, warn, error, silent/,
+    );
   });
 });

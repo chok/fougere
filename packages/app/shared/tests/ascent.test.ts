@@ -9,13 +9,24 @@ import { configureFougere, useFougereApp } from '../src/server/boot.js';
 
 class Note extends entity({ id: primary(), title: text() }) {}
 
-const storage = () => ({
-  list: async () => [], findById: async () => undefined, findBy: async () => undefined,
-  findAllBy: async () => [], create: async (i: unknown) => i, update: async (_: string, i: unknown) => i,
-  delete: async () => true, client: {}, output() { return this; },
-}) as never;
+const storage = () =>
+  ({
+    list: async () => [],
+    findById: async () => undefined,
+    findBy: async () => undefined,
+    findAllBy: async () => [],
+    create: async (i: unknown) => i,
+    update: async (_: string, i: unknown) => i,
+    delete: async () => true,
+    client: {},
+    output() {
+      return this;
+    },
+  }) as never;
 
-afterEach(() => { configureFougere({}); });
+afterEach(() => {
+  configureFougere({});
+});
 
 describe('the ascent a host composes', () => {
   /**
@@ -29,8 +40,18 @@ describe('the ascent a host composes', () => {
     configureFougere({
       storage: { storageFactory: storage },
       extensions: [
-        { name: 'schema', up: () => { ran.push('schema'); } },
-        { name: 'seeds', up: () => { ran.push('seeds'); } },
+        {
+          name: 'schema',
+          up: () => {
+            ran.push('schema');
+          },
+        },
+        {
+          name: 'seeds',
+          up: () => {
+            ran.push('seeds');
+          },
+        },
       ],
     });
 

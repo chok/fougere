@@ -18,7 +18,11 @@ function guardedStorage() {
   // would make the calls below uncompilable. `Record` opens the facade to the unknown keys,
   // which are precisely what these tests send.
   const list = vi.fn(async (_options?: ListOptions & Record<string, unknown>) => []);
-  const storage = { list, create: vi.fn(async () => ({})), update: vi.fn(async () => ({})) };
+  const storage = {
+    list,
+    create: vi.fn(async () => ({})),
+    update: vi.fn(async () => ({})),
+  };
 
   return { storage, guarded: new StorageGuard(Line.getFields(), 'line').guard(storage) };
 }
@@ -26,7 +30,9 @@ function guardedStorage() {
 describe('the read options are judged', () => {
   it('refuses an option the port does not read', async () => {
     const { guarded } = guardedStorage();
-    await expect(guarded.list({ order_id: 'x' })).rejects.toThrow(/unknown option .*order_id/);
+    await expect(guarded.list({ order_id: 'x' })).rejects.toThrow(
+      /unknown option .*order_id/,
+    );
   });
 
   it('names the remedy in the message', async () => {
@@ -50,7 +56,9 @@ describe('the read options are judged', () => {
     const { guarded } = guardedStorage();
     // Without this refusal SQL dropped the sort and answered the page in whatever order
     // the engine chose: a paginated table that is wrong, and nothing to say so.
-    await expect(guarded.list({ orderBy: 'labl' })).rejects.toThrow(/unknown orderBy .*labl/);
+    await expect(guarded.list({ orderBy: 'labl' })).rejects.toThrow(
+      /unknown orderBy .*labl/,
+    );
   });
 
   it('names the declared fields in the message', async () => {
@@ -63,7 +71,11 @@ describe('a filter on a field the facade does not hand back', () => {
   it('says so without refusing — that is legal today', async () => {
     const said: string[] = [];
     const list = vi.fn(async (_o?: ListOptions & Record<string, unknown>) => []);
-    const storage = { list, create: vi.fn(async () => ({})), update: vi.fn(async () => ({})) };
+    const storage = {
+      list,
+      create: vi.fn(async () => ({})),
+      update: vi.fn(async () => ({})),
+    };
     const guarded = new StorageGuard(Line.getFields(), 'line', {
       view: { id: Line.getFields().id },
       outOfView: (message) => said.push(message),
@@ -118,7 +130,9 @@ describe('the criteria are judged the way a write is', () => {
 
   it('refuses a value the field would refuse on a write', async () => {
     const { guarded } = guardedStorage();
-    await expect(guarded.list({ where: { label: 'far too long' } })).rejects.toThrow(/label/);
+    await expect(guarded.list({ where: { label: 'far too long' } })).rejects.toThrow(
+      /label/,
+    );
   });
 
   it('judges a set member by member — that is what `IN` binds', async () => {
@@ -131,7 +145,9 @@ describe('the criteria are judged the way a write is', () => {
   it('refuses a misspelled comparison rather than dropping it', async () => {
     const { guarded } = guardedStorage();
     // Without this refusal, `gtee` filters nothing and the list answered is the whole table.
-    await expect(guarded.list({ where: { label: { gtee: 'a' } } })).rejects.toThrow(/gtee/);
+    await expect(guarded.list({ where: { label: { gtee: 'a' } } })).rejects.toThrow(
+      /gtee/,
+    );
   });
 
   it('lets a known comparison through', async () => {
@@ -142,22 +158,30 @@ describe('the criteria are judged the way a write is', () => {
 
   it('refuses the set one member of which is refused', async () => {
     const { guarded } = guardedStorage();
-    await expect(guarded.list({ where: { label: ['a', 'far too long'] } })).rejects.toThrow(/label/);
+    await expect(
+      guarded.list({ where: { label: ['a', 'far too long'] } }),
+    ).rejects.toThrow(/label/);
   });
 });
 
 describe('a refused read option leaves as BAD_REQUEST, its message kept', () => {
   it('for an option the port does not read', async () => {
     const { guarded } = guardedStorage();
-    await expect(guarded.list({ order_id: 'x' })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(guarded.list({ order_id: 'x' })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
   });
 
   it('for a count that did not read as a whole number', async () => {
     const { guarded } = guardedStorage();
     await expect(guarded.list({ limit: Number('abc') })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
-      message: expect.stringMatching(/`limit` is NaN; it takes a whole number, 0 or more/),
+      message: expect.stringMatching(
+        /`limit` is NaN; it takes a whole number, 0 or more/,
+      ),
     });
-    await expect(guarded.list({ offset: -1 })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(guarded.list({ offset: -1 })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
   });
 });

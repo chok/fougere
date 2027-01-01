@@ -1,0 +1,25 @@
+# Written by a tool, or copied as it is.
+*.md
+*.json
+*.yaml
+*.yml
+*.html
+*.css
+*.svelte
+packages/cli/templates
+packages/cli/tests/fixtures-shell
+packages/app/*/template
+tools/oxlint/anti-slop
+**/*.generated.ts
+**/*.generated.d.ts
+*.jsonc
+.fougere
+.next
+.nuxt
+.output
+.react-router
+.svelte-kit
+demos/split-playground/out
+next-env.d.ts
+**/remotes
+*.gen.ts

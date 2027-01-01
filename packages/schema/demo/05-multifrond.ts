@@ -4,7 +4,17 @@
  * Deux domaines (catalog, orders) avec exports et agrégation.
  * Simule ce que fougere fera en vrai avec les Fronds.
  */
-import { entity, primary, text, number, oneOf, ref, many, created, type Entity } from '../src/index.js';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  ref,
+  many,
+  created,
+  type Entity,
+} from '../src/index.js';
 
 // ─── Frond: catalog ─────────────────────────────
 
@@ -55,12 +65,18 @@ class OrderSummary extends Order.pick('id', 'status', 'total', 'createdAt') {}
 
 class OrderPageView extends Order.pick('id', 'status', 'total', 'createdAt').extend({
   customerName: text(),
-  lines: many(OrderLine),    // avec les détails
+  lines: many(OrderLine), // avec les détails
 }) {}
 
 // Simulation : le service de l'App agrège
 function buildOrderPage(
-  order: { id: string; status: string; total: number; createdAt: Date; customerId: string },
+  order: {
+    id: string;
+    status: string;
+    total: number;
+    createdAt: Date;
+    customerId: string;
+  },
   customer: { name: string },
   lines: { id: string; productId: string; quantity: number; unitPrice: number }[],
 ) {
@@ -95,10 +111,14 @@ console.log(OrderSummary.from(rawOrder));
 
 console.log('\n=== App storefront: OrderPageView (agrégat) ===');
 const page = buildOrderPage(
-  { id: 'ord-1', status: 'pending', total: 59.98, createdAt: new Date(), customerId: 'cust-1' },
+  {
+    id: 'ord-1',
+    status: 'pending',
+    total: 59.98,
+    createdAt: new Date(),
+    customerId: 'cust-1',
+  },
   { name: 'Jean Dupont' },
-  [
-    { id: 'li-1', productId: 'prod-1', quantity: 2, unitPrice: 29.99 },
-  ],
+  [{ id: 'li-1', productId: 'prod-1', quantity: 2, unitPrice: 29.99 }],
 );
 console.log(page);

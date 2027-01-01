@@ -26,7 +26,9 @@ export default class CartHandler {
   /** The monthly roll-up — deliberately uneven, so a histogram has a shape to show. */
   async report() {
     const products = await this.productHandler.list();
-    await new Promise((resolve) => setTimeout(resolve, 5 + Math.floor(Math.random() * 180)));
+    await new Promise((resolve) =>
+      setTimeout(resolve, 5 + Math.floor(Math.random() * 180)),
+    );
 
     return { lines: products.length };
   }

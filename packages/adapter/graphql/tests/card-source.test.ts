@@ -11,7 +11,16 @@
  */
 import SchemaBuilder from '@pothos/core';
 import { describe as suite, expect, it } from 'vitest';
-import { Card, entity, primary, ref, many, text, number, type Entity } from '@fougere/schema';
+import {
+  Card,
+  entity,
+  primary,
+  ref,
+  many,
+  text,
+  number,
+  type Entity,
+} from '@fougere/schema';
 import { registerAll } from '../src/index.js';
 import { served } from './served.js';
 
@@ -35,24 +44,32 @@ function fakeApp(authorSchema: unknown, postSchema: unknown) {
   const facade = { list: async () => [], findById: async () => undefined };
 
   return {
-    fronds: [{
-      name: 'blog',
-      entities: [
-        { name: 'author', entityClass: authorSchema },
-        { name: 'post', entityClass: postSchema },
-      ],
-      handlers: [
-        { address: 'author', operations: new Map() },
-        { address: 'post', operations: new Map() },
-      ],
-      presenters: [],
-    }],
-    resolve: () => { throw new Error('no presenter'); },
+    fronds: [
+      {
+        name: 'blog',
+        entities: [
+          { name: 'author', entityClass: authorSchema },
+          { name: 'post', entityClass: postSchema },
+        ],
+        handlers: [
+          { address: 'author', operations: new Map() },
+          { address: 'post', operations: new Map() },
+        ],
+        presenters: [],
+      },
+    ],
+    resolve: () => {
+      throw new Error('no presenter');
+    },
     presenterFor: () => undefined,
     facadeFor: () => facade,
     operationsFor(this: any, address: string) {
-      return served(this.facadeFor(address), this.fronds.flatMap((frond: any) => frond.entities)
-        .find((entity: any) => entity.name === address)?.entityClass);
+      return served(
+        this.facadeFor(address),
+        this.fronds
+          .flatMap((frond: any) => frond.entities)
+          .find((entity: any) => entity.name === address)?.entityClass,
+      );
     },
   } as any;
 }
@@ -72,26 +89,34 @@ const fieldNamesOf = (schema: any, type: string) =>
 suite('the GraphQL projection reads a card as readily as a class', () => {
   it('registers the same types and fields', () => {
     const fromClasses = schemaFrom(fakeApp(Author, Post));
-    const fromCards = schemaFrom(fakeApp(
-      Card.fromSchema(Author, 'author').toSchema(),
-      Card.fromSchema(Post, 'post').toSchema(),
-    ));
+    const fromCards = schemaFrom(
+      fakeApp(
+        Card.fromSchema(Author, 'author').toSchema(),
+        Card.fromSchema(Post, 'post').toSchema(),
+      ),
+    );
 
-    expect(fieldNamesOf(fromCards, 'BlogPost')).toEqual(fieldNamesOf(fromClasses, 'BlogPost'));
-    expect(fieldNamesOf(fromCards, 'BlogAuthor')).toEqual(fieldNamesOf(fromClasses, 'BlogAuthor'));
+    expect(fieldNamesOf(fromCards, 'BlogPost')).toEqual(
+      fieldNamesOf(fromClasses, 'BlogPost'),
+    );
+    expect(fieldNamesOf(fromCards, 'BlogAuthor')).toEqual(
+      fieldNamesOf(fromClasses, 'BlogAuthor'),
+    );
   });
 
   it('wires the relation both ways, from cards', () => {
-    const schema = schemaFrom(fakeApp(
-      Card.fromSchema(Author, 'author').toSchema(),
-      Card.fromSchema(Post, 'post').toSchema(),
-    ));
+    const schema = schemaFrom(
+      fakeApp(
+        Card.fromSchema(Author, 'author').toSchema(),
+        Card.fromSchema(Post, 'post').toSchema(),
+      ),
+    );
 
     // ref → N:1. `authorId` yields an `author` field typed Author, and its absence is what
     // the object-keyed registry produced without complaining.
     const postFields = (schema.getTypeMap()['BlogPost'] as any).getFields();
     expect(Object.keys(postFields)).toContain('author');
-    expect(String(postFields.author.type)).toBe('BlogAuthor!');   // the FK is not nullable
+    expect(String(postFields.author.type)).toBe('BlogAuthor!'); // the FK is not nullable
 
     // many → 1:N, which needs the TARGET's fields to find the reverse FK — read off the
     // registry, since a card's stand-in target has none to walk.
@@ -108,25 +133,36 @@ suite('the GraphQL projection reads a card as readily as a class', () => {
 
     const facade = { list: async () => [], findById: async () => undefined };
     const schema = schemaFrom({
-      fronds: [{
-        name: 'notes',
-        entities: [
-          { name: 'authorUser', entityClass: Card.fromSchema(AuthorUser, 'authorUser').toSchema() },
-          { name: 'note', entityClass: Card.fromSchema(Note, 'note').toSchema() },
-        ],
-        handlers: [
-          { address: 'authorUser', operations: new Map() },
-          { address: 'note', operations: new Map() },
-        ],
-        presenters: [],
-      }],
-      resolve: () => { throw new Error('no presenter'); },
+      fronds: [
+        {
+          name: 'notes',
+          entities: [
+            {
+              name: 'authorUser',
+              entityClass: Card.fromSchema(AuthorUser, 'authorUser').toSchema(),
+            },
+            { name: 'note', entityClass: Card.fromSchema(Note, 'note').toSchema() },
+          ],
+          handlers: [
+            { address: 'authorUser', operations: new Map() },
+            { address: 'note', operations: new Map() },
+          ],
+          presenters: [],
+        },
+      ],
+      resolve: () => {
+        throw new Error('no presenter');
+      },
       presenterFor: () => undefined,
       facadeFor: () => facade,
       operationsFor(this: any, address: string) {
-      return served(this.facadeFor(address), this.fronds.flatMap((frond: any) => frond.entities)
-        .find((entity: any) => entity.name === address)?.entityClass);
-    },
+        return served(
+          this.facadeFor(address),
+          this.fronds
+            .flatMap((frond: any) => frond.entities)
+            .find((entity: any) => entity.name === address)?.entityClass,
+        );
+      },
     } as any);
 
     const noteFields = (schema.getTypeMap()['NotesNote'] as any).getFields();

@@ -12,25 +12,53 @@ export class SplitProcesses implements Surroundings {
     private readonly processes: readonly Apart[],
   ) {}
 
-  static async start(project: TestProject, transport: (url: string) => Transport, hasPlatform: boolean): Promise<SplitProcesses> {
-    const declared = await Promise.all(Object.entries(project.config.processes ?? {})
-      .map(async ([name, { fronds }]) => ({ name, fronds, port: await Apart.freePort() })));
-    const remotes = Object.fromEntries(declared.flatMap(({ fronds, port }) => fronds.map((frond) => [frond, `http://127.0.0.1:${port}`] as const)));
-    const started = await Promise.allSettled(declared.map(({ name, fronds, port }) => Apart.start(project, {
-      fronds,
-      port,
-      remotes: Object.fromEntries(Object.entries(remotes).filter(([frond]) => !fronds.includes(frond))),
-      transport,
-      platform: hasPlatform ? new Topology(project.config).placement(name).platform : [],
-    })));
-    const processes = started.flatMap((outcome) => (outcome.status === 'fulfilled' ? [outcome.value] : []));
+  static async start(
+    project: TestProject,
+    transport: (url: string) => Transport,
+    hasPlatform: boolean,
+  ): Promise<SplitProcesses> {
+    const declared = await Promise.all(
+      Object.entries(project.config.processes ?? {}).map(async ([name, { fronds }]) => ({
+        name,
+        fronds,
+        port: await Apart.freePort(),
+      })),
+    );
+    const remotes = Object.fromEntries(
+      declared.flatMap(({ fronds, port }) =>
+        fronds.map((frond) => [frond, `http://127.0.0.1:${port}`] as const),
+      ),
+    );
+    const started = await Promise.allSettled(
+      declared.map(({ name, fronds, port }) =>
+        Apart.start(project, {
+          fronds,
+          port,
+          remotes: Object.fromEntries(
+            Object.entries(remotes).filter(([frond]) => !fronds.includes(frond)),
+          ),
+          transport,
+          platform: hasPlatform
+            ? new Topology(project.config).placement(name).platform
+            : [],
+        }),
+      ),
+    );
+    const processes = started.flatMap((outcome) =>
+      outcome.status === 'fulfilled' ? [outcome.value] : [],
+    );
     const refused = started.find((outcome) => outcome.status === 'rejected');
     if (refused) {
       await Promise.all(processes.map((process) => process.close()));
       throw refused.reason;
     }
 
-    return new SplitProcesses((await project.frondNames()).filter((name) => !Object.hasOwn(remotes, name)), remotes, transport, processes);
+    return new SplitProcesses(
+      (await project.frondNames()).filter((name) => !Object.hasOwn(remotes, name)),
+      remotes,
+      transport,
+      processes,
+    );
   }
 
   async close(): Promise<void> {

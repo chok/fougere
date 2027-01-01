@@ -8,7 +8,11 @@ import type { PanelState } from './PanelState.js';
 
 /** One call: how it ended, how long it took and for what, and all it set off. */
 export class CallDetail {
-  constructor(private readonly state: PanelState, private readonly tree: CallTree, private readonly back: string) {}
+  constructor(
+    private readonly state: PanelState,
+    private readonly tree: CallTree,
+    private readonly back: string,
+  ) {}
 
   render(): Markup {
     const { call } = this.tree;
@@ -71,9 +75,12 @@ export class CallDetail {
   private reach(): Markup | undefined {
     const { call, nodes } = this.tree;
     if (nodes.length > 0) return undefined;
-    if (call.refusal?.fields) return html`<p class="soft">It never reached the handler.</p>`;
+    if (call.refusal?.fields)
+      return html`<p class="soft">It never reached the handler.</p>`;
 
-    return call.route === 'remote' ? html`<p class="soft">What it did there is in the panel of that process, and in <code>fougere logs</code>.</p>` : undefined;
+    return call.route === 'remote'
+      ? html`<p class="soft">What it did there is in the panel of that process, and in <code>fougere logs</code>.</p>`
+      : undefined;
   }
 
   private nodes(tree: CallTree, depth: number): Markup[] {
@@ -99,9 +106,13 @@ export class CallDetail {
     const listensTo = this.state.operation(call)?.listensTo;
 
     return [
-      ...(call.isAnnounced ? [html`<i>announced${listensTo && ` by ${listensTo}`}</i>`] : []),
+      ...(call.isAnnounced
+        ? [html`<i>announced${listensTo && ` by ${listensTo}`}</i>`]
+        : []),
       ...(call.route === 'remote' ? [html`<i>in another process</i>`] : []),
-      ...(call.refusal ? [html`<i class="${call.status}">${call.status} · ${call.refusal.message}</i>`] : []),
+      ...(call.refusal
+        ? [html`<i class="${call.status}">${call.status} · ${call.refusal.message}</i>`]
+        : []),
     ];
   }
 }

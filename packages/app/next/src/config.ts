@@ -12,15 +12,22 @@ const PRODUCTION_SERVER = 'phase-production-server';
  * The config of a Next app that holds Fougere, whose own config stays as it is.
  * Ex: `export default withFougere({ reactStrictMode: true })`.
  */
-export function withFougere(config: NextConfig = {}, options: { root?: string } = {}): (phase: string) => Promise<NextConfig> {
+export function withFougere(
+  config: NextConfig = {},
+  options: { root?: string } = {},
+): (phase: string) => Promise<NextConfig> {
   return async (phase) => {
     const app = process.cwd();
     const root = options.root ? resolve(app, options.root) : Project.around(app).root;
     process.env.FOUGERE_ROOT = root;
-    if (phase === PRODUCTION_SERVER) return new BuildConfig(config, { root, app, conventions: Conventions.default }).all;
+    if (phase === PRODUCTION_SERVER)
+      return new BuildConfig(config, { root, app, conventions: Conventions.default }).all;
 
     const project = new HostedProject(root);
-    const [conventions] = await Promise.all([project.conventions(), project.writeDerived()]);
+    const [conventions] = await Promise.all([
+      project.conventions(),
+      project.writeDerived(),
+    ]);
 
     return new BuildConfig(config, { root, app, conventions }).all;
   };

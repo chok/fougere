@@ -14,7 +14,12 @@ export class FieldSet<TFields extends Fields = Fields> {
   constructor(private readonly fields: TFields) {}
 
   static judged(declaration: Fields): Fields {
-    return Object.fromEntries(Object.entries(declaration).map(([key, field]) => [key, field instanceof Field ? field : new Field(field, key)]));
+    return Object.fromEntries(
+      Object.entries(declaration).map(([key, field]) => [
+        key,
+        field instanceof Field ? field : new Field(field, key),
+      ]),
+    );
   }
 
   static split<TFields extends Fields>(
@@ -23,7 +28,10 @@ export class FieldSet<TFields extends Fields = Fields> {
   ): { fields: TFields } & Record<ConstraintKind, FieldGroups<TFields>> {
     const fields: Fields = { ...declaration };
 
-    const composite: Record<ConstraintKind, FieldName<TFields>[][]> = { unique: [], index: [] };
+    const composite: Record<ConstraintKind, FieldName<TFields>[][]> = {
+      unique: [],
+      index: [],
+    };
 
     for (const kind of SchemaConstraints.kinds) {
       for (const group of groups[kind] ?? []) {
@@ -44,7 +52,11 @@ export class FieldSet<TFields extends Fields = Fields> {
       }
     }
 
-    return { fields: fields as TFields, unique: composite.unique, index: composite.index };
+    return {
+      fields: fields as TFields,
+      unique: composite.unique,
+      index: composite.index,
+    };
   }
 
   get primary(): FieldName<TFields> | undefined {
@@ -58,12 +70,14 @@ export class FieldSet<TFields extends Fields = Fields> {
     if (primaries.length < 2) return;
 
     throw new SchemaError(
-      `${primaries.map((name) => `'${name}'`).join(' and ')} are ${primaries.length === 2 ? 'both' : 'all'} primary(). An entity has one primary field: `
-      + `keep one, and for a pair that must not repeat, write unique: [[${primaries.map((name) => `'${name}'`).join(', ')}]].`,
+      `${primaries.map((name) => `'${name}'`).join(' and ')} are ${primaries.length === 2 ? 'both' : 'all'} primary(). An entity has one primary field: ` +
+        `keep one, and for a pair that must not repeat, write unique: [[${primaries.map((name) => `'${name}'`).join(', ')}]].`,
     );
   }
 
   private get primaries(): FieldName<TFields>[] {
-    return Object.keys(this.fields).filter((name) => new Role(this.fields[name]!).primary) as FieldName<TFields>[];
+    return Object.keys(this.fields).filter(
+      (name) => new Role(this.fields[name]!).primary,
+    ) as FieldName<TFields>[];
   }
 }

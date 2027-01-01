@@ -29,12 +29,29 @@ describe('Conventions', () => {
    */
   /** `vocabulary` leads, and the order is load order: an entity may name what it registers. */
   it('derives the frond vocabulary from the names in force', () => {
-    expect(new Conventions(conventions).directories)
-      .toEqual(['vocabulary', 'models', 'usecases', 'helpers', 'seeds', 'rules', 'versions', 'extensions']);
+    expect(new Conventions(conventions).directories).toEqual([
+      'vocabulary',
+      'models',
+      'usecases',
+      'helpers',
+      'seeds',
+      'rules',
+      'versions',
+      'extensions',
+    ]);
   });
 
   it('reads one directory once when two roles name the same one', () => {
-    expect(new Conventions({ dirs: { services: 'code', handlers: 'code' } }).directories)
-      .toEqual(['vocabulary', 'entities', 'code', 'seeds', 'rules', 'versions', 'extensions']);
+    expect(
+      new Conventions({ dirs: { services: 'code', handlers: 'code' } }).directories,
+    ).toEqual([
+      'vocabulary',
+      'entities',
+      'code',
+      'seeds',
+      'rules',
+      'versions',
+      'extensions',
+    ]);
   });
 });

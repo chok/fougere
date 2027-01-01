@@ -8,7 +8,9 @@ export class LogFile {
   constructor(readonly path: string) {}
 
   append(line: unknown): Promise<void> {
-    const written = this.last.then(() => appendFile(this.path, `${JSON.stringify(line)}\n`, 'utf8'));
+    const written = this.last.then(() =>
+      appendFile(this.path, `${JSON.stringify(line)}\n`, 'utf8'),
+    );
     this.last = written.catch(() => undefined);
 
     return written;

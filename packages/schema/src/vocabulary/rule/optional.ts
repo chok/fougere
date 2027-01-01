@@ -11,7 +11,10 @@ export interface Optional extends Nullable {
  * May be `null`, or left out.
  * Ex: `optional(text())`.
  */
-export const optional: <F extends Field>(field: F) => F & Optional = rule('optional', (field) => ({
-  shape: Shapes.nullable(field.shape),
-  lifecycle: { create: field.lifecycle?.create ?? 'optional' },
-}));
+export const optional: <F extends Field>(field: F) => F & Optional = rule(
+  'optional',
+  (field) => ({
+    shape: Shapes.nullable(field.shape),
+    lifecycle: { create: field.lifecycle?.create ?? 'optional' },
+  }),
+);

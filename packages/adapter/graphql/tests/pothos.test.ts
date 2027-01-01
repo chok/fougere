@@ -1,6 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import SchemaBuilder from '@pothos/core';
-import { entity, primary, text, number, bool, created, ref, readOnly, writeOnly } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  bool,
+  created,
+  ref,
+  readOnly,
+  writeOnly,
+} from '@fougere/schema';
 import { registerInput, registerOperations, registerType } from '../src/pothos-entry.js';
 
 // ─── Fixtures ──────────────────────────────────────
@@ -26,12 +36,18 @@ const UpdateProduct = Product.pick('name', 'price', 'stock', 'active').partial()
 
 // ─── In-memory store ───────────────────────────────
 
-const categories = [
-  { id: '1', name: 'Plantes', slug: 'plantes' },
-];
+const categories = [{ id: '1', name: 'Plantes', slug: 'plantes' }];
 
 const products = [
-  { id: '1', categoryId: '1', name: 'Fougère', price: 24.99, stock: 50, active: true, createdAt: '2024-01-01' },
+  {
+    id: '1',
+    categoryId: '1',
+    name: 'Fougère',
+    price: 24.99,
+    stock: 50,
+    active: true,
+    createdAt: '2024-01-01',
+  },
 ];
 
 // ─── Tests ─────────────────────────────────────────
@@ -112,7 +128,7 @@ describe('registerType', () => {
       relations: {
         category: {
           type: CategoryType,
-          resolve: (parent: any) => categories.find(c => c.id === parent.categoryId)!,
+          resolve: (parent: any) => categories.find((c) => c.id === parent.categoryId)!,
         },
       },
     });
@@ -164,7 +180,9 @@ describe('registerType', () => {
     const builder = new SchemaBuilder({});
     const ProductType = registerType(builder, { name: 'Product', entity: Product });
     builder.queryType({
-      fields: (t) => ({ products: t.field({ type: [ProductType], resolve: () => products }) }),
+      fields: (t) => ({
+        products: t.field({ type: [ProductType], resolve: () => products }),
+      }),
     });
 
     const schema = builder.toSchema();
@@ -172,7 +190,12 @@ describe('registerType', () => {
 
     // createdAt is a `date` field → String type, resolved through encode (Date → ISO).
     expect(fields['createdAt'].type.toString()).toMatch(/String/);
-    const resolved = fields['createdAt'].resolve({ createdAt: new Date('2026-05-31T10:00:00.000Z') }, {}, {}, {});
+    const resolved = fields['createdAt'].resolve(
+      { createdAt: new Date('2026-05-31T10:00:00.000Z') },
+      {},
+      {},
+      {},
+    );
     expect(resolved).toBe('2026-05-31T10:00:00.000Z');
   });
 });
@@ -189,7 +212,11 @@ describe("boundary 'closed' → type membership", () => {
     }) {}
 
     const AccountType = registerType(builder, { name: 'Account', entity: Account });
-    const AccountInput = registerInput(builder, { name: 'AccountInput', owner: 'Account', schema: Account });
+    const AccountInput = registerInput(builder, {
+      name: 'AccountInput',
+      owner: 'Account',
+      schema: Account,
+    });
 
     builder.queryType({
       fields: (t) => ({ account: t.field({ type: AccountType, resolve: () => null }) }),
@@ -305,36 +332,55 @@ describe('registerOperations', () => {
 
     const facade = {
       list: () => categories,
-      findById: (ctx: any) => categories.find(c => c.id === ctx.params.id) ?? null,
+      findById: (ctx: any) => categories.find((c) => c.id === ctx.params.id) ?? null,
       create: (ctx: any) => ({ id: String(categories.length + 1), ...ctx.body }),
     };
 
     const operations = new Map<string, any>([
-      ['list', {
-        kind: 'query',
-        signature: {
-          name: 'list',
-          params: [{ name: 'options', type: { raw: 'ListOptions', name: 'ListOptions' }, optional: true }],
-          returnType: { raw: 'ListResult<Category>', name: 'ListResult', generics: [{ raw: 'Category', name: 'Category' }] },
+      [
+        'list',
+        {
+          kind: 'query',
+          signature: {
+            name: 'list',
+            params: [
+              {
+                name: 'options',
+                type: { raw: 'ListOptions', name: 'ListOptions' },
+                optional: true,
+              },
+            ],
+            returnType: {
+              raw: 'ListResult<Category>',
+              name: 'ListResult',
+              generics: [{ raw: 'Category', name: 'Category' }],
+            },
+          },
         },
-      }],
-      ['findById', {
-        kind: 'query',
-        signature: {
-          name: 'findById',
-          params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
-          returnType: { raw: 'Category | undefined', name: 'Category', nullable: true },
+      ],
+      [
+        'findById',
+        {
+          kind: 'query',
+          signature: {
+            name: 'findById',
+            params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
+            returnType: { raw: 'Category | undefined', name: 'Category', nullable: true },
+          },
         },
-      }],
-      ['create', {
-        kind: 'command',
-        input: Category,
-        signature: {
-          name: 'create',
-          params: [{ name: 'input', type: { raw: 'Category', name: 'Category' } }],
-          returnType: { raw: 'Category', name: 'Category' },
+      ],
+      [
+        'create',
+        {
+          kind: 'command',
+          input: Category,
+          signature: {
+            name: 'create',
+            params: [{ name: 'input', type: { raw: 'Category', name: 'Category' } }],
+            returnType: { raw: 'Category', name: 'Category' },
+          },
         },
-      }],
+      ],
     ]);
 
     registerOperations(builder, {
@@ -372,21 +418,30 @@ describe('registerOperations', () => {
       name: 'Category',
       type: CategoryType,
       facade: { publish: () => categories[0] },
-      operations: new Map([['publish', {
-        kind: 'command',
-        signature: {
-          name: 'publish',
-          params: [
-            { name: 'id', type: { raw: 'string', name: 'string' } },
-            { name: 'user', type: { raw: 'User', name: 'User' }, optional: true },
-          ],
-          returnType: { raw: 'Category', name: 'Category' },
-        },
-        binding: [
-          { name: 'id', source: { kind: 'param', name: 'id' }, optional: false },
-          { name: 'user', source: { kind: 'collector', typeName: 'User' }, optional: true },
+      operations: new Map([
+        [
+          'publish',
+          {
+            kind: 'command',
+            signature: {
+              name: 'publish',
+              params: [
+                { name: 'id', type: { raw: 'string', name: 'string' } },
+                { name: 'user', type: { raw: 'User', name: 'User' }, optional: true },
+              ],
+              returnType: { raw: 'Category', name: 'Category' },
+            },
+            binding: [
+              { name: 'id', source: { kind: 'param', name: 'id' }, optional: false },
+              {
+                name: 'user',
+                source: { kind: 'collector', typeName: 'User' },
+                optional: true,
+              },
+            ],
+          },
         ],
-      }]]),
+      ]),
     });
 
     const publish = builder.toSchema().getMutationType()!.getFields()['publish']!;
@@ -410,34 +465,77 @@ describe('registerOperations', () => {
           return categories[0];
         },
       },
-      operations: new Map([['inspect', {
-        kind: 'command',
-        signature: {
-          name: 'inspect',
-          params: [
-            { name: 'requiredNullable', type: { raw: 'string | null', name: 'string', nullable: true } },
-            { name: 'optional', type: { raw: 'string | undefined', name: 'string', undefined: true }, optional: true },
-            { name: 'optionalNullable', type: { raw: 'string | null | undefined', name: 'string', nullable: true, undefined: true }, optional: true },
-          ],
-          returnType: { raw: 'Category', name: 'Category' },
-        },
-        binding: [
-          { name: 'requiredNullable', source: { kind: 'param', name: 'requiredNullable' }, optional: false },
-          { name: 'optional', source: { kind: 'param', name: 'optional' }, optional: true },
-          { name: 'optionalNullable', source: { kind: 'param', name: 'optionalNullable' }, optional: true },
+      operations: new Map([
+        [
+          'inspect',
+          {
+            kind: 'command',
+            signature: {
+              name: 'inspect',
+              params: [
+                {
+                  name: 'requiredNullable',
+                  type: { raw: 'string | null', name: 'string', nullable: true },
+                },
+                {
+                  name: 'optional',
+                  type: { raw: 'string | undefined', name: 'string', undefined: true },
+                  optional: true,
+                },
+                {
+                  name: 'optionalNullable',
+                  type: {
+                    raw: 'string | null | undefined',
+                    name: 'string',
+                    nullable: true,
+                    undefined: true,
+                  },
+                  optional: true,
+                },
+              ],
+              returnType: { raw: 'Category', name: 'Category' },
+            },
+            binding: [
+              {
+                name: 'requiredNullable',
+                source: { kind: 'param', name: 'requiredNullable' },
+                optional: false,
+              },
+              {
+                name: 'optional',
+                source: { kind: 'param', name: 'optional' },
+                optional: true,
+              },
+              {
+                name: 'optionalNullable',
+                source: { kind: 'param', name: 'optionalNullable' },
+                optional: true,
+              },
+            ],
+          },
         ],
-      }]]),
+      ]),
     });
 
     const inspect = builder.toSchema().getMutationType()!.getFields()['inspect']!;
-    expect(Object.fromEntries(inspect.args.map((arg) => [arg.name, arg.type.toString()]))).toEqual({
+    expect(
+      Object.fromEntries(inspect.args.map((arg) => [arg.name, arg.type.toString()])),
+    ).toEqual({
       requiredNullable: 'String',
       optional: 'String',
       optionalNullable: 'String',
     });
 
-    await inspect.resolve!({}, { requiredNullable: null, optionalNullable: null }, { state: {} }, {} as any);
-    expect(invocations[0].params).toEqual({ requiredNullable: null, optionalNullable: null });
+    await inspect.resolve!(
+      {},
+      { requiredNullable: null, optionalNullable: null },
+      { state: {} },
+      {} as any,
+    );
+    expect(invocations[0].params).toEqual({
+      requiredNullable: null,
+      optionalNullable: null,
+    });
     expect(invocations[0].params.optional).toBeUndefined();
     expect(Object.hasOwn(invocations[0].params, 'optional')).toBe(false);
 
@@ -450,7 +548,11 @@ describe('registerOperations', () => {
 describe('value list (list())', () => {
   it('exposes a list field as a GraphQL list of its item scalar', async () => {
     const { list } = await import('@fougere/schema');
-    class Tagged extends entity({ id: primary(), tags: list(text()), scores: list(number({ integer: true })) }) {}
+    class Tagged extends entity({
+      id: primary(),
+      tags: list(text()),
+      scores: list(number({ integer: true })),
+    }) {}
     const builder = new SchemaBuilder({});
     const TaggedType = registerType(builder, { name: 'Tagged', entity: Tagged });
     builder.queryType({
@@ -465,9 +567,15 @@ describe('value list (list())', () => {
     const { list } = await import('@fougere/schema');
     class Tagged extends entity({ id: primary(), tags: list(text()) }) {}
     const builder = new SchemaBuilder({});
-    registerInput(builder, { name: 'CreateTaggedInput', owner: 'Tagged', schema: Tagged.pick('tags') });
+    registerInput(builder, {
+      name: 'CreateTaggedInput',
+      owner: 'Tagged',
+      schema: Tagged.pick('tags'),
+    });
     builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
-    const input = (builder.toSchema().getTypeMap()['CreateTaggedInput'] as any).getFields();
+    const input = (
+      builder.toSchema().getTypeMap()['CreateTaggedInput'] as any
+    ).getFields();
     expect(input['tags'].type.toString()).toBe('[String!]!');
   });
 });
@@ -477,17 +585,26 @@ describe('a custom op names its row', () => {
     class Post extends entity({ id: primary(), reason: text() }) {}
 
     const builder = new SchemaBuilder({});
-    const Input = registerInput(builder, { name: 'PublishPostInput', owner: 'Post', schema: Post });
+    const Input = registerInput(builder, {
+      name: 'PublishPostInput',
+      owner: 'Post',
+      schema: Post,
+    });
     builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
     builder.mutationType({
       fields: (t) => ({
-        publish: t.boolean({ args: { input: t.arg({ type: Input, required: true }) }, resolve: () => true }),
+        publish: t.boolean({
+          args: { input: t.arg({ type: Input, required: true }) },
+          resolve: () => true,
+        }),
       }),
     });
 
     // Without it, `publish(input: { id, reason })` answers
     // `Field "id" is not defined by type "PublishPostInput"` and the op cannot say WHICH post.
-    const fields = (builder.toSchema().getTypeMap()['PublishPostInput'] as any).getFields();
+    const fields = (
+      builder.toSchema().getTypeMap()['PublishPostInput'] as any
+    ).getFields();
     expect(Object.keys(fields)).toContain('id');
   });
 });

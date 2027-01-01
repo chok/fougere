@@ -41,7 +41,10 @@ export function releaseFougere(timeoutMs?: number): Promise<void> {
 /** Get the auth runtime resolved at boot. Throws when no process-local frond brought one. */
 export async function useFougereAuth(): Promise<AuthRuntime> {
   const auth = authOf(await useFougereApp());
-  if (!auth) throw new Error('Auth not configured — declare `fronds: { auth: betterAuth({ … }) }` in fougere.config.ts.');
+  if (!auth)
+    throw new Error(
+      'Auth not configured — declare `fronds: { auth: betterAuth({ … }) }` in fougere.config.ts.',
+    );
 
   return auth;
 }

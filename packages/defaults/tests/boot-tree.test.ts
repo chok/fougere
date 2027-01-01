@@ -19,7 +19,10 @@ describe('boot, on a project whose config states a tree', () => {
   it('lets a child resolve what its parent declared', async () => {
     await using app = await boot({ root, remoteTransport });
 
-    const out = await createLocalRunner(app)({ address: 'cart', op: 'quote' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'cart', op: 'quote' },
+      Invocation.empty,
+    );
 
     expect(out).toBe('12.50 EUR');
   });
@@ -33,7 +36,12 @@ describe('boot, on a project whose config states a tree', () => {
   it('is called what it runs as: its process, or the directory of its project', async () => {
     await using app = await boot({ root, remoteTransport });
     const processes = { stock: { url: 'http://127.0.0.1:4322', fronds: ['shop'] } };
-    await using apart = await boot({ root, remoteTransport, config: { processes }, process: 'stock' });
+    await using apart = await boot({
+      root,
+      remoteTransport,
+      config: { processes },
+      process: 'stock',
+    });
 
     expect([app.name, apart.name]).toEqual(['fixtures-boot-tree', 'stock']);
   });

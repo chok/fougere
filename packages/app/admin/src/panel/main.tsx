@@ -11,8 +11,13 @@ const endpoint = `${location.pathname.replace(/\/$/, '')}/call`;
 
 const signIn = new SignIn(document.documentElement.dataset.auth);
 
-const theme = createTheme(matchMedia('(prefers-color-scheme: dark)').matches ? darkTheme : lightTheme);
+const theme = createTheme(
+  matchMedia('(prefers-color-scheme: dark)').matches ? darkTheme : lightTheme,
+);
 
 createRoot(document.getElementById('root')!).render(
-  <ThemeProvider theme={theme}><CssBaseline /><Panel endpoint={endpoint} fetcher={fetcher} signIn={signIn} /></ThemeProvider>,
+  <ThemeProvider theme={theme}>
+    <CssBaseline />
+    <Panel endpoint={endpoint} fetcher={fetcher} signIn={signIn} />
+  </ThemeProvider>,
 );

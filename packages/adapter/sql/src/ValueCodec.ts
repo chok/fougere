@@ -5,9 +5,15 @@ type Conversion = (value: unknown) => unknown;
 /** A value on both sides of a driver: as an entity declares it, and as the driver binds and returns it. */
 export class ValueCodec {
   /** What goes through as it is. */
-  private static readonly IDENTITY = new ValueCodec((value) => value, (value) => value);
+  private static readonly IDENTITY = new ValueCodec(
+    (value) => value,
+    (value) => value,
+  );
 
-  private static readonly NUMERIC = new ValueCodec((value) => (typeof value === 'bigint' ? ValueCodec.numberOf(value) : value), ValueCodec.readNumber);
+  private static readonly NUMERIC = new ValueCodec(
+    (value) => (typeof value === 'bigint' ? ValueCodec.numberOf(value) : value),
+    ValueCodec.readNumber,
+  );
 
   private static readonly JSON = new ValueCodec(
     (value) => (typeof value === 'string' ? value : JSON.stringify(value)),
@@ -28,17 +34,24 @@ export class ValueCodec {
     choice: ValueCodec.IDENTITY,
   };
 
-  private constructor(private readonly toDriver: Conversion, private readonly fromDriver: Conversion) {}
+  private constructor(
+    private readonly toDriver: Conversion,
+    private readonly fromDriver: Conversion,
+  ) {}
 
   static forType(type?: ShapeType): ValueCodec {
     return type ? ValueCodec.BY_TYPE[type] : ValueCodec.IDENTITY;
   }
 
   /** The codec of each field whose value a driver does not take as it is. */
-  static byField(columns: readonly { field: string; type?: ShapeType }[]): Map<string, ValueCodec> {
-    return new Map(columns
-      .map(({ field, type }) => [field, ValueCodec.forType(type)] as const)
-      .filter(([, codec]) => codec !== ValueCodec.IDENTITY));
+  static byField(
+    columns: readonly { field: string; type?: ShapeType }[],
+  ): Map<string, ValueCodec> {
+    return new Map(
+      columns
+        .map(({ field, type }) => [field, ValueCodec.forType(type)] as const)
+        .filter(([, codec]) => codec !== ValueCodec.IDENTITY),
+    );
   }
 
   /** Entity value → what the driver can bind. */
@@ -62,6 +75,8 @@ export class ValueCodec {
     const number = Number(value);
     if (Number.isSafeInteger(number)) return number;
 
-    throw new Error(`${value} is too large for a JavaScript number. Declare the field as \`text()\` to keep it exact.`);
+    throw new Error(
+      `${value} is too large for a JavaScript number. Declare the field as \`text()\` to keep it exact.`,
+    );
   }
 }

@@ -9,7 +9,16 @@
  * storage is the receiver that sees everything.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { entity, primary, text, oneOf, email, number, optional, readOnly } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  oneOf,
+  email,
+  number,
+  optional,
+  readOnly,
+} from '@fougere/schema';
 import { StorageGuard } from '../src/dispatch/StorageGuard.js';
 import { FougereError } from '@fougere/error';
 
@@ -27,7 +36,9 @@ function spyStorage() {
     create: vi.fn(async (input: Record<string, unknown>) => input),
     update: vi.fn(async (_id: unknown, input: Record<string, unknown>) => input),
     findById: vi.fn(async () => ({ id: 'c1' })),
-    output: vi.fn(function (this: unknown) { return Object.create(this as object); }),
+    output: vi.fn(function (this: unknown) {
+      return Object.create(this as object);
+    }),
   };
 
   return storage;
@@ -36,7 +47,10 @@ function spyStorage() {
 const validated = () => {
   const storage = spyStorage();
 
-  return { storage, guarded: new StorageGuard(Contact.getFields(), 'contact').guard(storage) };
+  return {
+    storage,
+    guarded: new StorageGuard(Contact.getFields(), 'contact').guard(storage),
+  };
 };
 
 const ok = { id: 'c1', name: 'Ada', status: 'draft', ownerId: 'u1' };
@@ -45,14 +59,18 @@ describe('what the shape refuses never reaches storage', () => {
   it('refuses a value outside a closed set', async () => {
     const { storage, guarded } = validated();
 
-    await expect(guarded.create({ ...ok, status: 'n-importe-quoi' })).rejects.toThrow(FougereError);
+    await expect(guarded.create({ ...ok, status: 'n-importe-quoi' })).rejects.toThrow(
+      FougereError,
+    );
     expect(storage.create).not.toHaveBeenCalled();
   });
 
   it('refuses a malformed email and a non-number', async () => {
     const { guarded } = validated();
 
-    await expect(guarded.create({ ...ok, reachAt: 'pas-un-email' })).rejects.toThrow(/reachAt/);
+    await expect(guarded.create({ ...ok, reachAt: 'pas-un-email' })).rejects.toThrow(
+      /reachAt/,
+    );
     await expect(guarded.create({ ...ok, score: 'texte' })).rejects.toThrow(/score/);
   });
 
@@ -102,7 +120,9 @@ describe('what this validator must NOT do', () => {
 describe('the wrapper leaves the rest of the storage alone', () => {
   it('keeps reads reachable', async () => {
     const { guarded } = validated();
-    expect(await (guarded as never as { findById(): Promise<unknown> }).findById()).toEqual({ id: 'c1' });
+    expect(
+      await (guarded as never as { findById(): Promise<unknown> }).findById(),
+    ).toEqual({ id: 'c1' });
   });
 
   it('a copy scoped afterwards still validates', async () => {

@@ -22,53 +22,95 @@ export class ScopeChecks {
   ) {}
 
   missingDependencies(): Diagnostic[] {
-    const refused = this.fronds.filter((frond) => !frond.isExtended()).flatMap((frond) => {
-      const scope = this.scopeOf(frond);
+    const refused = this.fronds
+      .filter((frond) => !frond.isExtended())
+      .flatMap((frond) => {
+        const scope = this.scopeOf(frond);
 
-      return scope ? this.missingDependenciesIn(frond, scope) : [];
-    });
+        return scope ? this.missingDependenciesIn(frond, scope) : [];
+      });
     const keys = refused.map(({ key }) => key);
 
-    return refused.filter(({ key }, at) => keys.indexOf(key) === at).map(({ diagnostic }) => diagnostic);
+    return refused
+      .filter(({ key }, at) => keys.indexOf(key) === at)
+      .map(({ diagnostic }) => diagnostic);
   }
 
   cycles(): Diagnostic[] {
     const ofFronds = this.fronds.flatMap((frond) => {
       const scope = this.scopeOf(frond);
 
-      return scope ? this.cyclesIn(scope).map((path) => this.cycleRefused(path, frond)) : [];
+      return scope
+        ? this.cyclesIn(scope).map((path) => this.cycleRefused(path, frond))
+        : [];
     });
 
-    return [...this.cyclesIn(this.container).map((path) => this.cycleRefused(path)), ...ofFronds];
+    return [
+      ...this.cyclesIn(this.container).map((path) => this.cycleRefused(path)),
+      ...ofFronds,
+    ];
   }
 
   private scopeOf({ name }: Frond): Container | undefined {
-    return this.container.has(`frond:${name}`) ? this.container.resolve<Container>(`frond:${name}`) : undefined;
+    return this.container.has(`frond:${name}`)
+      ? this.container.resolve<Container>(`frond:${name}`)
+      : undefined;
   }
 
-  private missingDependenciesIn(frond: Frond, scope: Container): { key: string; diagnostic: Diagnostic }[] {
-    const classesOf = ({ providers, presenters, collectors }: Frond) => [...providers, ...presenters, ...collectors];
-    const classes = [...frond.handlers, ...classesOf(frond), ...(frond.parent ? classesOf(frond.parent) : [])];
+  private missingDependenciesIn(
+    frond: Frond,
+    scope: Container,
+  ): { key: string; diagnostic: Diagnostic }[] {
+    const classesOf = ({ providers, presenters, collectors }: Frond) => [
+      ...providers,
+      ...presenters,
+      ...collectors,
+    ];
+    const classes = [
+      ...frond.handlers,
+      ...classesOf(frond),
+      ...(frond.parent ? classesOf(frond.parent) : []),
+    ];
 
-    return classes.flatMap((asking) => asking.deps
-      .filter((asked) => !this.isRegistered(asked, scope))
-      .map((asked) => ({ key: `${asking.ctor.name}→${asked}`, diagnostic: this.refusalOf(asking, asked, frond) })));
+    return classes.flatMap((asking) =>
+      asking.deps
+        .filter((asked) => !this.isRegistered(asked, scope))
+        .map((asked) => ({
+          key: `${asking.ctor.name}→${asked}`,
+          diagnostic: this.refusalOf(asking, asked, frond),
+        })),
+    );
   }
 
   private isRegistered(key: string, scope: Container): boolean {
-    return scope.has(key) || this.isExpected(key) || FrondPorts.HOST_PORTS.has(key) || this.remotes?.servesFacade(key) === true;
+    return (
+      scope.has(key) ||
+      this.isExpected(key) ||
+      FrondPorts.HOST_PORTS.has(key) ||
+      this.remotes?.servesFacade(key) === true
+    );
   }
 
-  private refusalOf({ ctor, filePath }: Subject, asked: string, frond: Frond): Diagnostic {
-    const subject = { severity: 'blocking' as const, frond: frond.name, subject: ctor.name, filePath };
+  private refusalOf(
+    { ctor, filePath }: Subject,
+    asked: string,
+    frond: Frond,
+  ): Diagnostic {
+    const subject = {
+      severity: 'blocking' as const,
+      frond: frond.name,
+      subject: ctor.name,
+      filePath,
+    };
     const across = this.fronds.findLast((one) => one.handlerNames.includes(asked));
     if (across) {
       return {
         ...subject,
         code: 'handler-of-another-frond',
-        message: `${ctor.name} asks for ${asked}, a handler of the frond '${across.name}'. A handler is handed only inside its own `
-          + `frond: from another one, ask for its facade — Facade<${asked}> — which validates, runs the middlewares and `
-          + 'crosses a process when the frond moves.',
+        message:
+          `${ctor.name} asks for ${asked}, a handler of the frond '${across.name}'. A handler is handed only inside its own ` +
+          `frond: from another one, ask for its facade — Facade<${asked}> — which validates, runs the middlewares and ` +
+          'crosses a process when the frond moves.',
       };
     }
 
@@ -82,14 +124,16 @@ export class ScopeChecks {
   }
 
   private realizing(port: string, { name }: Frond): string {
-    if (!new FrondKey(name).isPackage()) return `Write a class that extends ${port} in ${this.conventions.directoryOf(name, 'services')}.`;
+    if (!new FrondKey(name).isPackage())
+      return `Write a class that extends ${port} in ${this.conventions.directoryOf(name, 'services')}.`;
 
     return `Extend it — mine: { extends: '${name}' } — and write a class that extends ${port} in fronds/mine/services/.`;
   }
 
   private providing(asked: string, { name }: Frond): string {
     const handler = new Key(asked).handler();
-    if (handler) return `No frond this process loads serves ${handler}: load the one that does, or place it in processes:.`;
+    if (handler)
+      return `No frond this process loads serves ${handler}: load the one that does, or place it in processes:.`;
     if (asked.includes('<')) return 'Check the spelling of the type it asks for.';
 
     return `Add a class named ${asked} in ${this.conventions.directoryOf(name, 'services')}, or check the spelling.`;
@@ -100,7 +144,8 @@ export class ScopeChecks {
     const dependencies = new Graph();
     for (const name of registered.keys()) dependencies.add(name);
     for (const [name, asked] of registered) {
-      for (const key of asked) if (registered.has(key)) dependencies.connect(name, key, key);
+      for (const key of asked)
+        if (registered.has(key)) dependencies.connect(name, key, key);
     }
 
     return [...dependencies.cycles()];
@@ -116,10 +161,11 @@ export class ScopeChecks {
       frond: frond?.name,
       subject: first,
       filePath: declared?.filePath ?? frond?.source.path ?? '',
-      message: path.length === 2
-        ? `${first} asks for itself in its constructor, so it can never be built. Remove that parameter.`
-        : `${path.join(' → ')}: each asks for the next in its constructor, so none of them can be built first. `
-          + `Remove ${second} from ${first}'s constructor, or one of the others.`,
+      message:
+        path.length === 2
+          ? `${first} asks for itself in its constructor, so it can never be built. Remove that parameter.`
+          : `${path.join(' → ')}: each asks for the next in its constructor, so none of them can be built first. ` +
+            `Remove ${second} from ${first}'s constructor, or one of the others.`,
     };
   }
 }

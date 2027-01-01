@@ -54,7 +54,12 @@ describe('a computed field reaching GraphQL', () => {
     const spy = vi.spyOn(presenter, 'excerpt');
     const field = excerptField(presenter);
 
-    await field.resolve({ id: '1', body: 'bonjour tout le monde', excerpt: 'bonjour' }, {}, {}, {});
+    await field.resolve(
+      { id: '1', body: 'bonjour tout le monde', excerpt: 'bonjour' },
+      {},
+      {},
+      {},
+    );
     expect(spy).not.toHaveBeenCalled();
   });
 

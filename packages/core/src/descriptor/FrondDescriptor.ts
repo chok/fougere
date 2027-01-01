@@ -12,9 +12,13 @@ import type { ExtensionEntry } from './ExtensionEntry.js';
 import type { FougereFrondProtocols } from './FougereFrondProtocols.js';
 
 /** The key a provider answers under: the name the source wrote, or its class name. */
-export const nameOf = (provider: ProviderEntry): string => provider.name ?? provider.ctor.name;
+export const nameOf = (provider: ProviderEntry): string =>
+  provider.name ?? provider.ctor.name;
 
-export interface FrondDescriptor extends Pick<FrondConfig, 'surfaces' | 'reads' | 'ports'> {
+export interface FrondDescriptor extends Pick<
+  FrondConfig,
+  'surfaces' | 'reads' | 'ports'
+> {
   name: string;
   source: FrondSource;
   providers: ProviderEntry[];
@@ -32,15 +36,23 @@ export interface FrondDescriptor extends Pick<FrondConfig, 'surfaces' | 'reads' 
   /** What `frond.config.ts` says to each protocol about the whole frond. */
   protocols?: FougereFrondProtocols;
   /** Per-operation overrides from frond.config.ts, keyed `post.list` — read through `OperationOverrides`. */
-  operationsOverrides?: Record<string, OperationContract & Omit<OperationOverride, 'handler'> & {
-    /** The handler CLASS of `frond.config.ts`, by the name DI resolves it under. */
-    handlerName?: string;
-  }>;
+  operationsOverrides?: Record<
+    string,
+    OperationContract &
+      Omit<OperationOverride, 'handler'> & {
+        /** The handler CLASS of `frond.config.ts`, by the name DI resolves it under. */
+        handlerName?: string;
+      }
+  >;
 }
 
 /** Recognized by its FORM, like everything a config holds: a name and the lists every frond carries. */
 export function isFrondDescriptor(value: unknown): value is FrondDescriptor {
   const shape = value as Partial<Record<keyof FrondDescriptor, unknown>> | null;
 
-  return typeof shape?.name === 'string' && Array.isArray(shape.entities) && Array.isArray(shape.handlers);
+  return (
+    typeof shape?.name === 'string' &&
+    Array.isArray(shape.entities) &&
+    Array.isArray(shape.handlers)
+  );
 }

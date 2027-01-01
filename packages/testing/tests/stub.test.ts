@@ -32,7 +32,10 @@ describe('a stubbed port', () => {
     await using app = await testApp({ root, stub: [Payment] });
     app.stub(Payment).charge.mockReturnValue({ provider: 'test', cents: 4990 });
 
-    const out = await createLocalRunner(app)({ address: 'order', op: 'pay' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'order', op: 'pay' },
+      Invocation.empty,
+    );
 
     expect(out).toEqual({ provider: 'test', cents: 4990 });
   });
@@ -48,15 +51,22 @@ describe('a stubbed port', () => {
   it('leaves the realization in place when nothing is stubbed', async () => {
     await using app = await testApp({ root });
 
-    const out = await createLocalRunner(app)({ address: 'order', op: 'pay' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'order', op: 'pay' },
+      Invocation.empty,
+    );
 
     // `StripePayment extends Payment` IS the registration — the port resolves to it.
     expect(out).toEqual({ provider: 'stripe', cents: 4990 });
   });
 
   it('refuses a class nobody answers under, rather than standing in front of no one', async () => {
-    class Nowhere { send(): void {} }
+    class Nowhere {
+      send(): void {}
+    }
 
-    await expect(testApp({ root, stub: [Nowhere] })).rejects.toThrow(/No class extends Nowhere/);
+    await expect(testApp({ root, stub: [Nowhere] })).rejects.toThrow(
+      /No class extends Nowhere/,
+    );
   });
 });

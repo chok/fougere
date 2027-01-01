@@ -15,7 +15,9 @@ export class StockSearchOutput extends entity({
 
 /** Handler that overrides list + adds a custom op. Tests child-wins merge. */
 export default class StockHandler extends Crud<Item> {
-  async list(): Promise<Page<Item>> { return { items: [] }; }
+  async list(): Promise<Page<Item>> {
+    return { items: [] };
+  }
 
   async searchStock(input: StockSearchInput): Promise<StockSearchOutput[]> {
     return [];

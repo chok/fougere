@@ -1,4 +1,9 @@
-import { UnauthorizedError, type FrondCall, type InvocationContext, type Transport } from '@fougere/core/contract';
+import {
+  UnauthorizedError,
+  type FrondCall,
+  type InvocationContext,
+  type Transport,
+} from '@fougere/core/contract';
 import type { RpcCall } from '../jsonrpc/RpcCall.js';
 import { RpcMessage } from '../jsonrpc/RpcMessage.js';
 import type { PeerDoorOptions } from './PeerDoorOptions.js';
@@ -6,7 +11,10 @@ import { RpcDoor } from './RpcDoor.js';
 
 /** The door a process calls another through: what the sender judged is not judged again. */
 export class PeerDoor extends RpcDoor {
-  constructor(runner: Transport, private readonly options: PeerDoorOptions = {}) {
+  constructor(
+    runner: Transport,
+    private readonly options: PeerDoorOptions = {},
+  ) {
     super(runner);
   }
 
@@ -33,15 +41,28 @@ export class PeerDoor extends RpcDoor {
   }
 
   /** Who sends it and for whom: read off the signature where calls are verified, taken as sent otherwise. */
-  private async sender(call: FrondCall, sent: Partial<InvocationContext>): Promise<{ state: Record<string, unknown>; caller?: string }> {
+  private async sender(
+    call: FrondCall,
+    sent: Partial<InvocationContext>,
+  ): Promise<{ state: Record<string, unknown>; caller?: string }> {
     const { params = {}, query = {}, input, args, runAt, identity, state = {} } = sent;
     if (!this.options.verify) return { state };
     if (!identity) throw PeerDoor.refusal('this receiver takes signed calls only', call);
 
     try {
-      return await this.options.verify(identity, { ...call, params, query, input, args, runAt });
+      return await this.options.verify(identity, {
+        ...call,
+        params,
+        query,
+        input,
+        args,
+        runAt,
+      });
     } catch (failure) {
-      throw PeerDoor.refusal((failure as Error)?.message ?? 'unverifiable identity', call);
+      throw PeerDoor.refusal(
+        (failure as Error)?.message ?? 'unverifiable identity',
+        call,
+      );
     }
   }
 

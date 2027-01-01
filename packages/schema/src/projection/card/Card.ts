@@ -29,22 +29,32 @@ type FieldsOf<T> = { [K in keyof T]-?: Field<T[K]> };
 export class Card<T = Values<Fields>> {
   private constructor(readonly descriptor: SchemaDescriptor) {}
 
-  static fromSchema<TFields extends Fields>(schema: SchemaView<TFields>, name?: string): Card<Values<TFields>> {
+  static fromSchema<TFields extends Fields>(
+    schema: SchemaView<TFields>,
+    name?: string,
+  ): Card<Values<TFields>> {
     const fields = Object.entries(schema.getFields());
-    const cards = new Map(fields.map(([key, field]) => [key, FieldCard.fromField(key, field)]));
+    const cards = new Map(
+      fields.map(([key, field]) => [key, FieldCard.fromField(key, field)]),
+    );
     const groups = { unique: schema.getUnique(), index: schema.getIndex() };
     for (const kind of SchemaConstraints.kinds) {
-      for (const group of groups[kind]) for (const member of group) cards.get(member)?.addGroup(kind, group);
+      for (const group of groups[kind])
+        for (const member of group) cards.get(member)?.addGroup(kind, group);
     }
 
     const validator = new InputValidator(schema.getFields());
-    const required = schema.getOpts().patch ? [] : fields.filter(([, field]) => validator.requires(field)).map(([key]) => key);
+    const required = schema.getOpts().patch
+      ? []
+      : fields.filter(([, field]) => validator.requires(field)).map(([key]) => key);
     const title = name ?? Card.titleOf(schema);
     const origin = Card.originOf(schema);
 
     return new Card<Values<TFields>>({
       type: 'object',
-      properties: Object.fromEntries([...cards].map(([key, card]) => [key, card.descriptor])),
+      properties: Object.fromEntries(
+        [...cards].map(([key, card]) => [key, card.descriptor]),
+      ),
       ...ENVELOPE,
       ...(title && { title }),
       ...(required.length > 0 && { required }),
@@ -65,14 +75,23 @@ export class Card<T = Values<Fields>> {
   }
 
   toSchema(resolve?: Resolver, name?: string): SchemaConstructor<FieldsOf<T>> {
-    const cards = Object.entries(this.properties(name)).map(([key, property]) => [key, new FieldCard(key, property)] as const);
-    const groupsOf = (kind: 'unique' | 'index') => cards.flatMap(([, card]) => card.groupsOf(kind));
+    const cards = Object.entries(this.properties(name)).map(
+      ([key, property]) => [key, new FieldCard(key, property)] as const,
+    );
+    const groupsOf = (kind: 'unique' | 'index') =>
+      cards.flatMap(([, card]) => card.groupsOf(kind));
     const schema = Schema.fromFields({
-      fields: Object.fromEntries(cards.map(([key, card]) => [key, card.toField(resolve)])),
-      constraints: new SchemaConstraints({ unique: groupsOf('unique'), index: groupsOf('index') }),
+      fields: Object.fromEntries(
+        cards.map(([key, card]) => [key, card.toField(resolve)]),
+      ),
+      constraints: new SchemaConstraints({
+        unique: groupsOf('unique'),
+        index: groupsOf('index'),
+      }),
     });
     const title = name ?? this.descriptor.title;
-    if (title) Object.defineProperty(schema, 'name', { value: title, configurable: true });
+    if (title)
+      Object.defineProperty(schema, 'name', { value: title, configurable: true });
 
     return schema as unknown as SchemaConstructor<FieldsOf<T>>;
   }
@@ -84,7 +103,11 @@ export class Card<T = Values<Fields>> {
   private properties(name: string | undefined): Record<string, FieldDescriptor> {
     const { descriptor } = this;
     const subject = name ? `schema '${name}'` : 'this schema';
-    if (!isObject(descriptor)) throw new CardError(`${subject} is not an object`, 'A card carries one JSON Schema per facade.');
+    if (!isObject(descriptor))
+      throw new CardError(
+        `${subject} is not an object`,
+        'A card carries one JSON Schema per facade.',
+      );
     const { 'x-fougere-version': version, properties } = descriptor;
     if (version !== ENVELOPE['x-fougere-version']) {
       throw new CardError(
@@ -93,7 +116,10 @@ export class Card<T = Values<Fields>> {
       );
     }
     if (!isObject(properties)) {
-      throw new CardError(`${subject} carries no \`properties\` object`, 'A schema is its fields; there is nothing to rebuild.');
+      throw new CardError(
+        `${subject} carries no \`properties\` object`,
+        'A schema is its fields; there is nothing to rebuild.',
+      );
     }
     for (const [key, property] of Object.entries(properties)) {
       if (isObject(property)) continue;
@@ -107,9 +133,13 @@ export class Card<T = Values<Fields>> {
   }
 
   private static originOf({ derivation }: SchemaView): DerivedFrom | undefined {
-    return derivation && {
-      from: derivation.sourceName,
-      nameOf: Object.fromEntries(Object.entries(derivation.nameOf).map(([key, name]) => [key, name ?? null])),
-    };
+    return (
+      derivation && {
+        from: derivation.sourceName,
+        nameOf: Object.fromEntries(
+          Object.entries(derivation.nameOf).map(([key, name]) => [key, name ?? null]),
+        ),
+      }
+    );
   }
 }

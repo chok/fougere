@@ -12,7 +12,10 @@ import { tmpdir } from 'node:os';
 import { outsideConventions } from '@fougere/compiler';
 import { Conventions } from '@fougere/core';
 
-const frondAt = (path: string) => ({ name: 'catalog', source: { path, package: '@fronds/catalog' } });
+const frondAt = (path: string) => ({
+  name: 'catalog',
+  source: { path, package: '@fronds/catalog' },
+});
 
 describe('a frond holding what no convention names', () => {
   it('names the invented directory and the root module, with the addresses', async () => {
@@ -26,10 +29,12 @@ describe('a frond holding what no convention names', () => {
 
       const found = await outsideConventions([frondAt(root)], Conventions.default);
 
-      expect(found.map((one) => [one.kind, one.filePath.slice(root.length + 1)])).toEqual([
-        ['file', 'Quiet.ts'],
-        ['directory', 'portals'],
-      ]);
+      expect(found.map((one) => [one.kind, one.filePath.slice(root.length + 1)])).toEqual(
+        [
+          ['file', 'Quiet.ts'],
+          ['directory', 'portals'],
+        ],
+      );
       expect(found[0].message).toContain('rules/');
       expect(found[0].message).toContain('services/');
       expect(found[1].message).toContain('rules/');
@@ -41,7 +46,16 @@ describe('a frond holding what no convention names', () => {
   it('says nothing about the eight, `rules/` included', async () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-placement-'));
     try {
-      for (const dir of ['vocabulary', 'entities', 'handlers', 'services', 'seeds', 'rules', 'versions', 'extensions']) {
+      for (const dir of [
+        'vocabulary',
+        'entities',
+        'handlers',
+        'services',
+        'seeds',
+        'rules',
+        'versions',
+        'extensions',
+      ]) {
         mkdirSync(join(root, dir), { recursive: true });
       }
       writeFileSync(join(root, 'rules', 'Quiet.ts'), 'export const bandOf = () => 1;\n');

@@ -19,12 +19,23 @@ export class ValueModule extends Module {
   }
 
   override prepare({ frond, scope }: InstalledFrond): void {
-    const { entityByName, findings, modules, options: { values } } = this.assembly;
+    const {
+      entityByName,
+      findings,
+      modules,
+      options: { values },
+    } = this.assembly;
     const isValue = (entity: string) => modules.holds(entity);
 
-    findings.push(...new ValueUses(frond, new Set(entityByName.keys()), isValue).refusals());
-    for (const { name, entityClass } of frond.entities.filter((entity) => isValue(entity.name))) {
-      scope.registerValue(Key.join('Env', entityClass.name), { read: () => values!.read(name, entityClass) });
+    findings.push(
+      ...new ValueUses(frond, new Set(entityByName.keys()), isValue).refusals(),
+    );
+    for (const { name, entityClass } of frond.entities.filter((entity) =>
+      isValue(entity.name),
+    )) {
+      scope.registerValue(Key.join('Env', entityClass.name), {
+        read: () => values!.read(name, entityClass),
+      });
     }
   }
 }

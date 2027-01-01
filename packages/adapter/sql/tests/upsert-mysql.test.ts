@@ -3,8 +3,22 @@
  * `on duplicate key update` is the one clause SQLite cannot stand in for.
  */
 import { describe, it, expect } from 'vitest';
-import { DummyDriver, Kysely, MysqlAdapter, MysqlIntrospector, MysqlQueryCompiler } from 'kysely';
-import { entity, primary, text, number, optional, created, updated } from '@fougere/schema';
+import {
+  DummyDriver,
+  Kysely,
+  MysqlAdapter,
+  MysqlIntrospector,
+  MysqlQueryCompiler,
+} from 'kysely';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  optional,
+  created,
+  updated,
+} from '@fougere/schema';
 import { SqlStorage } from '../src/crud/SqlStorage.js';
 import { Database } from '../src/database/Database.js';
 import { dialects } from '../src/dialect/dialects.js';
@@ -33,7 +47,10 @@ function mysql(schema: typeof Page | typeof Tag, table: string) {
     },
   });
 
-  return { storage: new SqlStorage(new Database(db, dialects.mysql), schema, table), statements };
+  return {
+    storage: new SqlStorage(new Database(db, dialects.mysql), schema, table),
+    statements,
+  };
 }
 
 const updatedBy = (statement: string) => statement.split(' on duplicate key update ')[1];
@@ -48,9 +65,14 @@ describe('an upsert on MySQL', () => {
 
   it('reads each row of a page from VALUES(), which is how MySQL names the row it refused', async () => {
     const { storage, statements } = mysql(Page, 'pages');
-    await storage.upsertAll([{ id: 'p1', title: 'A' }, { id: 'p2', title: 'B' }]);
+    await storage.upsertAll([
+      { id: 'p1', title: 'A' },
+      { id: 'p2', title: 'B' },
+    ]);
 
-    expect(updatedBy(statements[0]!)).toBe('`id` = values(`id`), `title` = values(`title`), `updated_at` = values(`updated_at`)');
+    expect(updatedBy(statements[0]!)).toBe(
+      '`id` = values(`id`), `title` = values(`title`), `updated_at` = values(`updated_at`)',
+    );
   });
 
   it('still says something when the write replaces no column', async () => {

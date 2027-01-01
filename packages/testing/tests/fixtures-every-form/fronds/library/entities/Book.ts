@@ -1,4 +1,15 @@
-import { bool, created, entity, number, optional, primary, readOnly, ref, text, updated } from '@fougere/schema';
+import {
+  bool,
+  created,
+  entity,
+  number,
+  optional,
+  primary,
+  readOnly,
+  ref,
+  text,
+  updated,
+} from '@fougere/schema';
 import Author from './Author.js';
 
 export default class Book extends entity({

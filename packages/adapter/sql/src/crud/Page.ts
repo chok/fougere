@@ -28,9 +28,18 @@ export class Page {
     if (after !== undefined) this.key.refuseUnnamed();
     let pageQuery = after ? query.where(key, '>', after) : query;
     if (this.page.isByKey()) pageQuery = pageQuery.orderBy(key, 'asc');
-    if (orderBy) pageQuery = pageQuery.orderBy(this.rows.column(orderBy), order === 'desc' ? 'desc' : 'asc');
+    if (orderBy)
+      pageQuery = pageQuery.orderBy(
+        this.rows.column(orderBy),
+        order === 'desc' ? 'desc' : 'asc',
+      );
 
-    return Page.limit(pageQuery, this.dialect, limit === undefined ? undefined : limit + 1, this.page.skippedRows);
+    return Page.limit(
+      pageQuery,
+      this.dialect,
+      limit === undefined ? undefined : limit + 1,
+      this.page.skippedRows,
+    );
   }
 
   /** The list answered, each row shown by `show`. */
@@ -39,14 +48,22 @@ export class Page {
   }
 
   /** `count` rows of a query past the first `offset`, the way the engine says it. */
-  static limit(query: any, { paging }: Dialect, count: number | undefined, offset = 0): any {
+  static limit(
+    query: any,
+    { paging }: Dialect,
+    count: number | undefined,
+    offset = 0,
+  ): any {
     if (count === undefined && offset === 0) return query;
     if (paging === 'limit') {
       const limited = query.limit(count ?? Page.EVERY_ROW);
 
       return offset === 0 ? limited : limited.offset(offset);
     }
-    const sorted = query.toOperationNode().orderBy === undefined ? query.orderBy(sql`(select null)`) : query;
+    const sorted =
+      query.toOperationNode().orderBy === undefined
+        ? query.orderBy(sql`(select null)`)
+        : query;
     const skippedRows = sorted.offset(offset);
 
     return count === undefined ? skippedRows : skippedRows.fetch(count);

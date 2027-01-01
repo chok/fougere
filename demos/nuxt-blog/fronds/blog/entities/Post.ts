@@ -1,4 +1,14 @@
-import { entity, primary, text, ref, created, oneOf, date, readOnly, optional } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  ref,
+  created,
+  oneOf,
+  date,
+  readOnly,
+  optional,
+} from '@fougere/schema';
 import Author from './Author.js';
 
 export default class Post extends entity({

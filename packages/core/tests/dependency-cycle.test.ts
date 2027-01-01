@@ -13,30 +13,45 @@ class Mailer {}
 class Notifier {}
 class OrderHandler {
   constructor(readonly notifier: Notifier) {}
-  async create() { return 'created'; }
+  async create() {
+    return 'created';
+  }
 }
 
-const shop = (providers: Declared[]) => frond('shop', {
-  providers,
-  handlers: [{ ctor: OrderHandler, deps: ['Notifier'], operations: { create: op({ cardinality: 'one' }) } }],
-});
+const shop = (providers: Declared[]) =>
+  frond('shop', {
+    providers,
+    handlers: [
+      {
+        ctor: OrderHandler,
+        deps: ['Notifier'],
+        operations: { create: op({ cardinality: 'one' }) },
+      },
+    ],
+  });
 
 describe('classes that ask for each other', () => {
   it('refuse the boot, naming the way round', async () => {
-    const providers = [{ ctor: Notifier, deps: ['Mailer'] }, { ctor: Mailer, deps: ['Notifier'] }];
+    const providers = [
+      { ctor: Notifier, deps: ['Mailer'] },
+      { ctor: Mailer, deps: ['Notifier'] },
+    ];
 
-    await expect(createApp({ fronds: [shop(providers)] }))
-      .rejects.toThrow(/Notifier → Mailer → Notifier: each asks for the next in its constructor/);
+    await expect(createApp({ fronds: [shop(providers)] })).rejects.toThrow(
+      /Notifier → Mailer → Notifier: each asks for the next in its constructor/,
+    );
   });
 
   it('refuse a class asking for itself', async () => {
-    await expect(createApp({ fronds: [shop([{ ctor: Notifier, deps: ['Notifier'] }])] }))
-      .rejects.toThrow(/Notifier asks for itself in its constructor/);
+    await expect(
+      createApp({ fronds: [shop([{ ctor: Notifier, deps: ['Notifier'] }])] }),
+    ).rejects.toThrow(/Notifier asks for itself in its constructor/);
   });
 
   it('leave a wrapper alone, which names the port it stands in front of', async () => {
     await using app = await createApp({
-      fronds: wrapped, ports: { Payment: ['RetryingPayment', 'StripePayment'] },
+      fronds: wrapped,
+      ports: { Payment: ['RetryingPayment', 'StripePayment'] },
     });
 
     expect(app.fronds.map((one) => one.name)).toEqual(wrapped.map((one) => one.name));
@@ -45,6 +60,8 @@ describe('classes that ask for each other', () => {
   it('leave a logger wrapper alone, which names the builtin it keeps', async () => {
     await using app = await createApp({ fronds: wrappedLogger });
 
-    expect(app.fronds.map((one) => one.name)).toEqual(wrappedLogger.map((one) => one.name));
+    expect(app.fronds.map((one) => one.name)).toEqual(
+      wrappedLogger.map((one) => one.name),
+    );
   });
 });

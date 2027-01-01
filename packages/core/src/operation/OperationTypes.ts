@@ -6,7 +6,9 @@ export class OperationTypes {
   constructor(private readonly operation: EffectiveOperation) {}
 
   input(): string | undefined {
-    const body = this.operation.parameters.find(({ binding }) => binding.source.kind === 'input');
+    const body = this.operation.parameters.find(
+      ({ binding }) => binding.source.kind === 'input',
+    );
 
     return body?.type ?? this.nameOf(this.operation.input);
   }
@@ -16,7 +18,9 @@ export class OperationTypes {
     const { output, cardinality, signature } = this.operation;
     const written = signature?.returnType?.raw?.replace(/^Promise<(.*)>$/s, '$1');
 
-    return cardinality === 'none' ? written ?? this.nameOf(output) : this.nameOf(output) ?? written;
+    return cardinality === 'none'
+      ? (written ?? this.nameOf(output))
+      : (this.nameOf(output) ?? written);
   }
 
   private nameOf(schema: SchemaView | undefined): string | undefined {

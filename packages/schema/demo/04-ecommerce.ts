@@ -3,7 +3,20 @@
  *
  * Plusieurs entités, relations, dérivations pour API REST.
  */
-import { entity, primary, text, number, bool, oneOf, ref, many, created, optional, json, type Entity } from '../src/index.js';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  bool,
+  oneOf,
+  ref,
+  many,
+  created,
+  optional,
+  json,
+  type Entity,
+} from '../src/index.js';
 
 // ─── Entités ─────────────────────────────────────
 
@@ -57,13 +70,33 @@ class Order extends entity({
 // Dérivation nommée = classe : même rang qu'une Entity, vrai nom TypeScript.
 
 // POST /products
-class CreateProduct extends Product.pick('categoryId', 'name', 'slug', 'price', 'stock', 'metadata') {}
+class CreateProduct extends Product.pick(
+  'categoryId',
+  'name',
+  'slug',
+  'price',
+  'stock',
+  'metadata',
+) {}
 
 // PATCH /products/:id
-class UpdateProduct extends Product.pick('name', 'price', 'stock', 'active', 'metadata').partial() {}
+class UpdateProduct extends Product.pick(
+  'name',
+  'price',
+  'stock',
+  'active',
+  'metadata',
+).partial() {}
 
 // GET /products (liste)
-export class ProductSummary extends Product.pick('id', 'name', 'slug', 'price', 'stock', 'active') {}
+export class ProductSummary extends Product.pick(
+  'id',
+  'name',
+  'slug',
+  'price',
+  'stock',
+  'active',
+) {}
 
 // GET /products/:id (détail)
 export class ProductDetail extends Product.extend({
@@ -108,20 +141,34 @@ console.log('Valid:', orderResult.success);
 
 console.log('\n=== Projection liste commandes ===');
 const rawOrders = [
-  { id: 'ord-1', customerId: 'cust-1', status: 'pending', total: 49.98, note: 'secret', createdAt: new Date() },
-  { id: 'ord-2', customerId: 'cust-2', status: 'paid', total: 124.50, note: null, createdAt: new Date() },
+  {
+    id: 'ord-1',
+    customerId: 'cust-1',
+    status: 'pending',
+    total: 49.98,
+    note: 'secret',
+    createdAt: new Date(),
+  },
+  {
+    id: 'ord-2',
+    customerId: 'cust-2',
+    status: 'paid',
+    total: 124.5,
+    note: null,
+    createdAt: new Date(),
+  },
 ];
-const summaries = rawOrders.map(o => OrderSummary.from(o));
+const summaries = rawOrders.map((o) => OrderSummary.from(o));
 console.log(summaries);
 // note et customerId sont absents — que id, status, total, createdAt
 
 console.log('\n=== Validation échouée ===');
 const badProduct = CreateProduct.validate({
   categoryId: 'cat-1',
-  name: '',           // trop court
-  slug: 'INVALID!',   // ne matche pas le pattern
-  price: -5,           // négatif
-  stock: 2.5,          // pas entier
+  name: '', // trop court
+  slug: 'INVALID!', // ne matche pas le pattern
+  price: -5, // négatif
+  stock: 2.5, // pas entier
   metadata: null,
 });
 if (!badProduct.success) {

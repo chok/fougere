@@ -19,8 +19,11 @@ export class WrittenOperation {
     /** The types a collector of its frond fills. */
     private readonly collected: Collected = new Set<string>(),
   ) {
-    this.params = Object.entries(operation.params).map(([param, declared]) => new WrittenParam(param, declared));
-    this.output = operation.output === undefined ? undefined : new WrittenOutput(operation.output);
+    this.params = Object.entries(operation.params).map(
+      ([param, declared]) => new WrittenParam(param, declared),
+    );
+    this.output =
+      operation.output === undefined ? undefined : new WrittenOutput(operation.output);
   }
 
   contract(): OperationContract {
@@ -52,9 +55,13 @@ export class WrittenOperation {
 
   /** The parameters that could each be its body, by name: one is, several are for the author to settle. */
   bodies(): Map<string, SchemaView> {
-    return new Map(this.params
-      .map((param) => [param.name, param.body(this.collected)] as const)
-      .filter((entry): entry is readonly [string, SchemaView] => entry[1] !== undefined));
+    return new Map(
+      this.params
+        .map((param) => [param.name, param.body(this.collected)] as const)
+        .filter(
+          (entry): entry is readonly [string, SchemaView] => entry[1] !== undefined,
+        ),
+    );
   }
 
   private input(): SchemaView | undefined {

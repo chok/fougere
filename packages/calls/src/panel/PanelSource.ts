@@ -31,7 +31,10 @@ export class PanelSource {
 
   private readonly appShape: AppShape;
 
-  constructor(private readonly app: App, private readonly recording: Recording) {
+  constructor(
+    private readonly app: App,
+    private readonly recording: Recording,
+  ) {
     this.served = new ServedModel(app).fronds();
     this.appShape = new AppShape(app, recording.crossings);
   }
@@ -54,14 +57,25 @@ export class PanelSource {
   }
 
   vitals(): PanelEvents['vitals'] {
-    return { inFlight: this.app.inFlight(), dropped: this.recording.calls.since(Infinity).dropped };
+    return {
+      inFlight: this.app.inFlight(),
+      dropped: this.recording.calls.since(Infinity).dropped,
+    };
   }
 
   /** Tells what happens as it does, and answers how to stop. */
-  follow(tell: <Name extends keyof PanelEvents>(name: Name, data: PanelEvents[Name]) => void): () => void {
+  follow(
+    tell: <Name extends keyof PanelEvents>(name: Name, data: PanelEvents[Name]) => void,
+  ): () => void {
     const { calls, lines, statements } = this.recording;
-    const releases = [calls.watch((call) => tell('call', call)), lines.watch((line) => tell('line', line)), statements.watch((statement) => tell('statement', statement))];
+    const releases = [
+      calls.watch((call) => tell('call', call)),
+      lines.watch((line) => tell('line', line)),
+      statements.watch((statement) => tell('statement', statement)),
+    ];
 
-    return () => { for (const release of releases) release(); };
+    return () => {
+      for (const release of releases) release();
+    };
   }
 }

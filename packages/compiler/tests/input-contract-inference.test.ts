@@ -41,19 +41,27 @@ describe('handler input contract inference', () => {
     const normal = ambiguous.find((d) => d.subject === 'TransferHandler.transfer')!;
     expect(normal.message).toContain('source: Account; destination: Ledger');
 
-    const reversed = ambiguous.find((d) => d.subject === 'TransferHandler.transferReversed')!;
+    const reversed = ambiguous.find(
+      (d) => d.subject === 'TransferHandler.transferReversed',
+    )!;
     expect(reversed.message).toContain('destination: Ledger; source: Account');
   });
 
   it('refuses to write the statement, naming the handler, parameters and candidate types', async () => {
-    await expect(scannedAppOptions(root)).rejects.toThrow(/TransferHandler\.transfer.*source: Account; destination: Ledger/s);
-    await expect(scannedAppOptions(root)).rejects.toThrow(/TransferHandler\.transferReversed.*destination: Ledger; source: Account/s);
+    await expect(scannedAppOptions(root)).rejects.toThrow(
+      /TransferHandler\.transfer.*source: Account; destination: Ledger/s,
+    );
+    await expect(scannedAppOptions(root)).rejects.toThrow(
+      /TransferHandler\.transferReversed.*destination: Ledger; source: Account/s,
+    );
   });
 
   it('preserves explicitly declared input and provenance when the signature has several candidates', async () => {
     const scan = await scanProject(explicitRoot);
 
-    expect(scan.diagnostics.filter((d) => d.code === 'input-contract-ambiguous')).toEqual([]);
+    expect(scan.diagnostics.filter((d) => d.code === 'input-contract-ambiguous')).toEqual(
+      [],
+    );
     await using app = await createApp(await scannedAppOptions(explicitRoot));
     const contract = app.operationsFor('settlement')?.get('settle');
 

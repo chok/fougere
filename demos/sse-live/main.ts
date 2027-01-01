@@ -28,7 +28,10 @@ const settle = () => new Promise((r) => setTimeout(r, 120));
 
 /** What a reader sees when it asks — always through the facade, never from the push. */
 async function seenBy(app: App, name: string): Promise<string> {
-  const rows = (await createLocalRunner(app)({ address: 'post', op: 'list' }, as(name))) as {
+  const rows = (await createLocalRunner(app)(
+    { address: 'post', op: 'list' },
+    as(name),
+  )) as {
     title: string;
     status: string;
   }[];
@@ -58,17 +61,23 @@ async function main() {
       const change = payload as Change;
       const told = live.notify('post', change);
       console.log(
-        `  ${dim('carrier')}  ${event} → ${told.length ? told.join(', ') : dim('nobody')}`
-        + dim(`   payload on the wire: { entity: 'post' }`),
+        `  ${dim('carrier')}  ${event} → ${told.length ? told.join(', ') : dim('nobody')}` +
+          dim(`   payload on the wire: { entity: 'post' }`),
       );
     },
   });
 
   const run = createLocalRunner(app);
 
-  console.log(`\n  \x1b[32m🌿 fougere\x1b[0m  sse-live — ${bold('the listeners are not trusted peers')}\n`);
-  console.log(dim('  tunnel.ts already showed a held connection, a registry and a fan-out.'));
-  console.log(dim('  What is new here: who may be told, and what the push is allowed to carry.\n'));
+  console.log(
+    `\n  \x1b[32m🌿 fougere\x1b[0m  sse-live — ${bold('the listeners are not trusted peers')}\n`,
+  );
+  console.log(
+    dim('  tunnel.ts already showed a held connection, a registry and a fan-out.'),
+  );
+  console.log(
+    dim('  What is new here: who may be told, and what the push is allowed to carry.\n'),
+  );
 
   /**
    * What is on each reader's screen. It is written by the NUDGE and by nothing else —
@@ -89,17 +98,24 @@ async function main() {
   );
   for (const name of ['alice', 'bob']) screen[name] = await seenBy(app, name);
   await settle();
-  console.log(`  ${bold('alice')} and ${bold('bob')} are watching :${live.port}${dim('/live')}\n`);
+  console.log(
+    `  ${bold('alice')} and ${bold('bob')} are watching :${live.port}${dim('/live')}\n`,
+  );
 
   const show = () => {
     for (const name of ['alice', 'bob']) {
-      console.log(`  ${dim(`${name}'s screen`.padEnd(14))} ${screen[name]} ${dim(`· ${nudges[name]} nudge(s)`)}`);
+      console.log(
+        `  ${dim(`${name}'s screen`.padEnd(14))} ${screen[name]} ${dim(`· ${nudges[name]} nudge(s)`)}`,
+      );
     }
     console.log('');
   };
 
   console.log(bold('1. alice drafts "Ferns unfurl in silence"'));
-  await run({ address: 'post', op: 'createDraft' }, as('alice', { input: { id: 'p1', title: 'Ferns unfurl in silence' } }));
+  await run(
+    { address: 'post', op: 'createDraft' },
+    as('alice', { input: { id: 'p1', title: 'Ferns unfurl in silence' } }),
+  );
   await settle();
   show();
 
@@ -108,8 +124,12 @@ async function main() {
   await settle();
   show();
 
-  console.log(dim('  Read the two payload lines above: `{ entity: \'post\' }`, both times.'));
-  console.log(dim('  Every title on this screen was answered by PostHandler.list, to a caller'));
+  console.log(
+    dim("  Read the two payload lines above: `{ entity: 'post' }`, both times."),
+  );
+  console.log(
+    dim('  Every title on this screen was answered by PostHandler.list, to a caller'),
+  );
   console.log(dim('  it identified. The push cannot leak what it does not carry.\n'));
 
   stop.forEach((abort) => abort());
@@ -118,4 +138,7 @@ async function main() {
   process.exit(0);
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

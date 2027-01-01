@@ -2,7 +2,20 @@
 import { reactive, computed, onMounted } from 'vue';
 import { useRequestFetch } from '#imports';
 import { useCommand } from './useFougereData.js';
-import { Choices, EntityForm, facadeOf, Submission, type Choice, type Fetcher, type SchemaView, type FormErrors, type FormFieldName, type FormRow, type FormValues, type FormOptions } from '@fougere/app/client';
+import {
+  Choices,
+  EntityForm,
+  facadeOf,
+  Submission,
+  type Choice,
+  type Fetcher,
+  type SchemaView,
+  type FormErrors,
+  type FormFieldName,
+  type FormRow,
+  type FormValues,
+  type FormOptions,
+} from '@fougere/app/client';
 
 export type { FormOptions };
 
@@ -47,7 +60,10 @@ export function useFormFor<E extends SchemaView>(entity: E, options: FormOptions
 
   async function send(): Promise<FormRow<E> | null> {
     if (!validator()) return null;
-    const answer = await command.execute({ params: options.params, input: form.payload(values) });
+    const answer = await command.execute({
+      params: options.params,
+      input: form.payload(values),
+    });
     Object.assign(errors, form.errorsIn(command.error.value));
     if (answer !== null && !options.initial) Object.assign(values, form.opening());
 

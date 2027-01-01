@@ -1,7 +1,30 @@
 import { describe as group, it, expect } from 'vitest';
-import { Bundle, Card, created, email, entity, Field, InputValidator, json, list, many, number, ON_DELETE, optional, primary, readOnly, ref, Role, type SchemaView, text } from '../src/index.js';
+import {
+  Bundle,
+  Card,
+  created,
+  email,
+  entity,
+  Field,
+  InputValidator,
+  json,
+  list,
+  many,
+  number,
+  ON_DELETE,
+  optional,
+  primary,
+  readOnly,
+  ref,
+  Role,
+  type SchemaView,
+  text,
+} from '../src/index.js';
 import type { RoleRules } from '../src/axis/role/Role.js';
-import type { RelationDescriptor, RoleDescriptor } from '../src/projection/card/RoleDescriptor.js';
+import type {
+  RelationDescriptor,
+  RoleDescriptor,
+} from '../src/projection/card/RoleDescriptor.js';
 import type { Entity } from '../src/entity/Entity.js';
 import type { Relation } from '../src/axis/role/Relation.js';
 
@@ -86,8 +109,12 @@ group('a shape the card wrote whole is read back whole', () => {
     const Remote = Card.fromDescriptor(wire).toSchema();
 
     expect(Remote.getFields().at!.shape).toEqual(Boxed.getFields().at.shape);
-    expect(Boxed.validate({ id: 'b1', at: { label: 'x', extra: 1 } }).success).toBe(false);
-    expect(Remote.validate({ id: 'b1', at: { label: 'x', extra: 1 } }).success).toBe(false);
+    expect(Boxed.validate({ id: 'b1', at: { label: 'x', extra: 1 } }).success).toBe(
+      false,
+    );
+    expect(Remote.validate({ id: 'b1', at: { label: 'x', extra: 1 } }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -101,7 +128,10 @@ group('Card.toSchema — card to working schema', () => {
 
   it('validates and re-derives the date codec from format (string → Date)', () => {
     const result = new InputValidator(Remote.getFields(), { byServer: true }).validate({
-      id: 'p1', title: 'Hi', views: 3, author: 'a1',
+      id: 'p1',
+      title: 'Hi',
+      views: 3,
+      author: 'a1',
       createdAt: '2026-06-01T10:00:00.000Z',
     });
     expect(result.success).toBe(true);
@@ -112,8 +142,12 @@ group('Card.toSchema — card to working schema', () => {
   });
 
   it('enforces the reconstructed shape constraints', () => {
-    expect(Remote.validate({ id: 'p1', title: '', views: 3, author: 'a1' }).success).toBe(false);
-    expect(Remote.validate({ id: 'p1', title: 'Hi', views: -1, author: 'a1' }).success).toBe(false);
+    expect(Remote.validate({ id: 'p1', title: '', views: 3, author: 'a1' }).success).toBe(
+      false,
+    );
+    expect(
+      Remote.validate({ id: 'p1', title: 'Hi', views: -1, author: 'a1' }).success,
+    ).toBe(false);
   });
 
   it('keeps the relation kind and a name-bearing stand-in target', () => {
@@ -125,10 +159,20 @@ group('Card.toSchema — card to working schema', () => {
   it('carries what becomes of a row when its target goes, and refuses a word it does not know', () => {
     class Author extends entity({ id: primary() }) {}
     for (const action of ON_DELETE) {
-      class Comment extends entity({ id: primary(), authorId: ref(Author, { onDelete: action }) }) {}
-      const travelled = JSON.parse(JSON.stringify(Card.fromSchema(Comment, 'comment').descriptor));
-      expect(travelled.properties.authorId['x-fougere'].role.relation.onDelete).toBe(action);
-      expect(new Role(Card.fromDescriptor(travelled).toSchema().getFields().authorId!).relation?.onDelete).toBe(action);
+      class Comment extends entity({
+        id: primary(),
+        authorId: ref(Author, { onDelete: action }),
+      }) {}
+      const travelled = JSON.parse(
+        JSON.stringify(Card.fromSchema(Comment, 'comment').descriptor),
+      );
+      expect(travelled.properties.authorId['x-fougere'].role.relation.onDelete).toBe(
+        action,
+      );
+      expect(
+        new Role(Card.fromDescriptor(travelled).toSchema().getFields().authorId!).relation
+          ?.onDelete,
+      ).toBe(action);
     }
 
     const stated = JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor));
@@ -137,7 +181,9 @@ group('Card.toSchema — card to working schema', () => {
   });
 
   it('round-trips through a schema and back to a card', () => {
-    expect(Card.fromSchema(Remote, 'post').descriptor).toEqual(Card.fromSchema(Post, 'post').descriptor);
+    expect(Card.fromSchema(Remote, 'post').descriptor).toEqual(
+      Card.fromSchema(Post, 'post').descriptor,
+    );
   });
 
   it('a value list and a format travel and still validate after reconstruction', () => {
@@ -146,34 +192,50 @@ group('Card.toSchema — card to working schema', () => {
       mail: email(),
       tags: optional(list(text({ min: 1 }), { max: 3 })),
     }) {}
-    const wire = JSON.parse(JSON.stringify(Card.fromSchema(Profile, 'profile').descriptor));
+    const wire = JSON.parse(
+      JSON.stringify(Card.fromSchema(Profile, 'profile').descriptor),
+    );
     expect(wire.properties.mail).toEqual({ type: 'string', format: 'email' });
     expect(wire.properties.tags.type).toEqual(['array', 'null']); // a value list folds nullable
     expect(wire.properties.tags.items).toEqual({ type: 'string', minLength: 1 });
 
     const Remote = Card.fromDescriptor(wire).toSchema();
-    expect(Card.fromSchema(Remote, 'profile').descriptor).toEqual(Card.fromSchema(Profile, 'profile').descriptor);
+    expect(Card.fromSchema(Remote, 'profile').descriptor).toEqual(
+      Card.fromSchema(Profile, 'profile').descriptor,
+    );
     expect(Remote.validate({ mail: 'a@b.co', tags: ['x'] }).success).toBe(true);
     expect(Remote.validate({ mail: 'a@b.co', tags: [''] }).success).toBe(false);
     expect(Remote.validate({ mail: 'nope', tags: ['x'] }).success).toBe(false);
     // a bare many() relation round-trips as an array WITHOUT items — the card always wrote
     // `type: 'array'` for it, and now the field it rebuilds says the same thing it did.
-    expect(Card.fromDescriptor(
-      JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor)),
-    ).toSchema().getFields().tags!.shape).toEqual({ type: 'array' });
+    expect(
+      Card.fromDescriptor(
+        JSON.parse(JSON.stringify(Card.fromSchema(Post, 'post').descriptor)),
+      )
+        .toSchema()
+        .getFields().tags!.shape,
+    ).toEqual({ type: 'array' });
   });
 
   it('an embedded value object (json(Entity)) travels and still validates after reconstruction', () => {
     class Address extends entity({ street: text({ min: 1 }), zip: text() }) {}
     class Customer extends entity({ id: primary(), address: json(Address) }) {}
-    const wire = JSON.parse(JSON.stringify(Card.fromSchema(Customer, 'customer').descriptor));
-    expect(wire.properties.address.properties.street).toEqual({ type: 'string', minLength: 1 });
+    const wire = JSON.parse(
+      JSON.stringify(Card.fromSchema(Customer, 'customer').descriptor),
+    );
+    expect(wire.properties.address.properties.street).toEqual({
+      type: 'string',
+      minLength: 1,
+    });
     expect(wire.properties.address.required).toEqual(['street', 'zip']);
 
     const RemoteCustomer = Card.fromDescriptor(wire).toSchema();
-    expect(Card.fromSchema(RemoteCustomer, 'customer').descriptor)
-      .toEqual(Card.fromSchema(Customer, 'customer').descriptor);
-    expect(RemoteCustomer.validate({ address: { street: 's', zip: 'z' } }).success).toBe(true);
+    expect(Card.fromSchema(RemoteCustomer, 'customer').descriptor).toEqual(
+      Card.fromSchema(Customer, 'customer').descriptor,
+    );
+    expect(RemoteCustomer.validate({ address: { street: 's', zip: 'z' } }).success).toBe(
+      true,
+    );
     expect(RemoteCustomer.validate({ address: { street: 's' } }).success).toBe(false);
   });
 });
@@ -184,7 +246,9 @@ group('Bundle — self-contained $defs map', () => {
   it('packs every entity under $defs, keyed by name', () => {
     expect(Object.keys(bundle.$defs).sort()).toEqual(['author', 'post', 'tag']);
     expect(bundle['x-fougere-version']).toBe(1);
-    expect(bundle.$defs.post!.properties.author!['x-fougere']?.role?.relation?.to).toBe('author');
+    expect(bundle.$defs.post!.properties.author!['x-fougere']?.role?.relation?.to).toBe(
+      'author',
+    );
   });
 
   it('survives a JSON round-trip — pure data, no function leaked', () => {
@@ -201,7 +265,9 @@ group('Bundle — self-contained $defs map', () => {
     // `relation.to()` answers an `Entity` — a bare construct signature,
     // by design (role.ts must not depend on the carrier). Reading its fields means
     // saying, here, that the reconstructed target does carry them.
-    expect(Object.keys((authorTarget as unknown as SchemaView).getFields())).toEqual(['id']);
+    expect(Object.keys((authorTarget as unknown as SchemaView).getFields())).toEqual([
+      'id',
+    ]);
   });
 
   it('a many relation resolves its element target too', () => {
@@ -217,7 +283,10 @@ group('Bundle — self-contained $defs map', () => {
   it('handles a circular relation by reference (no infinite nesting)', () => {
     // The thunk defers the value, not the type: inferring `Node` would require `Node`.
     // Annotating it cuts the loop — `ref()` answers `Field<string>` whatever its target.
-    class Node extends entity({ id: primary(), parent: optional(ref((): Entity => Node)) }) {}
+    class Node extends entity({
+      id: primary(),
+      parent: optional(ref((): Entity => Node)),
+    }) {}
     const set = Bundle.fromDescriptor(
       JSON.parse(JSON.stringify(Bundle.fromSchemas({ node: Node }).descriptor)),
     ).toSchemas();
@@ -229,7 +298,9 @@ group('Bundle — self-contained $defs map', () => {
       JSON.parse(JSON.stringify(Bundle.fromSchemas({ post: Post }).descriptor)),
     ).toSchemas();
     // author/tag not in the set → unresolved $ref → name stand-in
-    expect((onlyPost.post!.getFields().author!.role!.relation!.to() as { name: string }).name).toBe('author');
+    expect(
+      (onlyPost.post!.getFields().author!.role!.relation!.to() as { name: string }).name,
+    ).toBe('author');
   });
 });
 
@@ -265,9 +336,10 @@ group('every member of a role is accounted for on the wire', () => {
   // The wire names groups BY KIND (`unique`), memory holds them in one list (`rules`) —
   // `describeRole` is that projection. The alias is stated here so the check stays total.
   type OnTheWire<K> = K extends 'rules' ? 'unique' : K;
-  type Accounted<Live, Wire> = Exclude<OnTheWire<keyof Live>, keyof Wire> extends never
-    ? true
-    : ['this member reaches no card:', Exclude<OnTheWire<keyof Live>, keyof Wire>];
+  type Accounted<Live, Wire> =
+    Exclude<OnTheWire<keyof Live>, keyof Wire> extends never
+      ? true
+      : ['this member reaches no card:', Exclude<OnTheWire<keyof Live>, keyof Wire>];
 
   it('leaves no member of RoleRules or Relation unaccounted for', () => {
     const role: Accounted<RoleRules, RoleDescriptor> = true;
@@ -296,8 +368,14 @@ group('a view says what it is a view of', () => {
   });
 
   it('survives JSON — a dropped field is null, never erased', () => {
-    const card = JSON.parse(JSON.stringify(Card.fromSchema(Note.pick('id', 'title')).descriptor));
-    expect(card['x-fougere-derived'].nameOf).toEqual({ id: 'id', title: 'title', body: null });
+    const card = JSON.parse(
+      JSON.stringify(Card.fromSchema(Note.pick('id', 'title')).descriptor),
+    );
+    expect(card['x-fougere-derived'].nameOf).toEqual({
+      id: 'id',
+      title: 'title',
+      body: null,
+    });
   });
 
   it('says nothing on a declaration that derives from nothing', () => {
@@ -318,23 +396,53 @@ group('a card is admitted before it becomes a validator', () => {
   });
 
   it('refuses a version it does not speak, and an absent one', () => {
-    expect(() => Card.fromDescriptor({ ...card(), 'x-fougere-version': 2 } as never).toSchema()).toThrow(/speaks 1/);
-    expect(() => Card.fromDescriptor({ ...card(), 'x-fougere-version': undefined } as never).toSchema()).toThrow(/speaks 1/);
+    expect(() =>
+      Card.fromDescriptor({ ...card(), 'x-fougere-version': 2 } as never).toSchema(),
+    ).toThrow(/speaks 1/);
+    expect(() =>
+      Card.fromDescriptor({
+        ...card(),
+        'x-fougere-version': undefined,
+      } as never).toSchema(),
+    ).toThrow(/speaks 1/);
   });
 
   it('refuses a schema that is not its fields', () => {
-    expect(() => Card.fromDescriptor({ ...card(), properties: undefined } as never).toSchema())
-      .toThrow(/no `properties` object/);
+    expect(() =>
+      Card.fromDescriptor({ ...card(), properties: undefined } as never).toSchema(),
+    ).toThrow(/no `properties` object/);
   });
 
   it('refuses a relation whose kind is not one of the two', () => {
-    const bad = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { role: { relation: { to: 'post', kind: 'plusieurs' } } } } } };
-    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(`Field 'a': role.relation.kind: Unknown value. It takes "one", "many".`);
+    const bad = {
+      ...card(),
+      properties: {
+        a: {
+          type: 'string' as const,
+          'x-fougere': { role: { relation: { to: 'post', kind: 'plusieurs' } } },
+        },
+      },
+    };
+    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(
+      `Field 'a': role.relation.kind: Unknown value. It takes "one", "many".`,
+    );
   });
 
   it('refuses an onDelete outside the closed list', () => {
-    const bad = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { role: { relation: { to: 'post', kind: 'one', onDelete: 'boom' } } } } } };
-    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(`Field 'a': role.relation.onDelete: Unknown value. It takes "cascade", "restrict", "set null".`);
+    const bad = {
+      ...card(),
+      properties: {
+        a: {
+          type: 'string' as const,
+          'x-fougere': {
+            role: { relation: { to: 'post', kind: 'one', onDelete: 'boom' } },
+          },
+        },
+      },
+    };
+    expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(
+      `Field 'a': role.relation.onDelete: Unknown value. It takes "cascade", "restrict", "set null".`,
+    );
   });
 
   it.each([
@@ -343,30 +451,70 @@ group('a card is admitted before it becomes a validator', () => {
     [{ relation: { to: 3, kind: 'one' } }, `Field 'a': role.relation.to:`],
     [{ nawak: true }, `Field 'a': role.nawak:`],
   ])('refuses a role the card writes wrong — %j', (role, refusal) => {
-    const bad = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { role } } } };
+    const bad = {
+      ...card(),
+      properties: { a: { type: 'string' as const, 'x-fougere': { role } } },
+    };
     expect(() => Card.fromDescriptor(bad as never).toSchema()).toThrow(refusal);
   });
 
   it('refuses a property that is not a JSON Schema object', () => {
-    expect(() => Card.fromDescriptor({ ...card(), properties: { a: null } } as never).toSchema())
-      .toThrow(/states `a` as null/);
+    expect(() =>
+      Card.fromDescriptor({ ...card(), properties: { a: null } } as never).toSchema(),
+    ).toThrow(/states `a` as null/);
   });
 
   // The engine compiles a `pattern` when a row arrives, so an unusable one would surface
   // as a SyntaxError naming neither the card nor the field.
   it('refuses a pattern the engine could not compile, and finds it nested', () => {
-    const flat = { ...card(), properties: { a: { type: 'string' as const, pattern: '(' } } };
-    expect(() => Card.fromDescriptor(flat as never).toSchema()).toThrow(/`pattern: "\("`/);
-    const nested = { ...card(), properties: { a: { type: 'array' as const, items: { type: 'string' as const, pattern: '[' } } } };
-    expect(() => Card.fromDescriptor(nested as never).toSchema()).toThrow(/Field 'a' states `pattern/);
+    const flat = {
+      ...card(),
+      properties: { a: { type: 'string' as const, pattern: '(' } },
+    };
+    expect(() => Card.fromDescriptor(flat as never).toSchema()).toThrow(
+      /`pattern: "\("`/,
+    );
+    const nested = {
+      ...card(),
+      properties: {
+        a: { type: 'array' as const, items: { type: 'string' as const, pattern: '[' } },
+      },
+    };
+    expect(() => Card.fromDescriptor(nested as never).toSchema()).toThrow(
+      /Field 'a' states `pattern/,
+    );
   });
 
   it('refuses a lifecycle and a boundary through the validator that already reads them', () => {
-    const lifecycle = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { lifecycle: { update: 'jamais' } } } } };
-    expect(() => Card.fromDescriptor(lifecycle as never).toSchema()).toThrow(/lifecycle\.update/);
-    const generate = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { lifecycle: { create: { generate: 3 } } } } } };
-    expect(() => Card.fromDescriptor(generate as never).toSchema()).toThrow(/lifecycle\.create\.generate/);
-    const boundary = { ...card(), properties: { a: { type: 'string' as const, 'x-fougere': { boundary: { in: 42 } } } } };
-    expect(() => Card.fromDescriptor(boundary as never).toSchema()).toThrow(/boundary\.in/);
+    const lifecycle = {
+      ...card(),
+      properties: {
+        a: { type: 'string' as const, 'x-fougere': { lifecycle: { update: 'jamais' } } },
+      },
+    };
+    expect(() => Card.fromDescriptor(lifecycle as never).toSchema()).toThrow(
+      /lifecycle\.update/,
+    );
+    const generate = {
+      ...card(),
+      properties: {
+        a: {
+          type: 'string' as const,
+          'x-fougere': { lifecycle: { create: { generate: 3 } } },
+        },
+      },
+    };
+    expect(() => Card.fromDescriptor(generate as never).toSchema()).toThrow(
+      /lifecycle\.create\.generate/,
+    );
+    const boundary = {
+      ...card(),
+      properties: {
+        a: { type: 'string' as const, 'x-fougere': { boundary: { in: 42 } } },
+      },
+    };
+    expect(() => Card.fromDescriptor(boundary as never).toSchema()).toThrow(
+      /boundary\.in/,
+    );
   });
 });

@@ -1,8 +1,27 @@
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { applyConfig, createApp, InstalledTerms, Logger, migrating, Conventions, Topology } from '@fougere/core';
-import { JITI_OPTIONS, Project, ConfigFile, ConfigModules, ProjectFile } from '@fougere/core/node';
-import { appOptionsOf, ProcessOptions, resolveStorage, type ResolvedStorage } from '@fougere/defaults';
+import {
+  applyConfig,
+  createApp,
+  InstalledTerms,
+  Logger,
+  migrating,
+  Conventions,
+  Topology,
+} from '@fougere/core';
+import {
+  JITI_OPTIONS,
+  Project,
+  ConfigFile,
+  ConfigModules,
+  ProjectFile,
+} from '@fougere/core/node';
+import {
+  appOptionsOf,
+  ProcessOptions,
+  resolveStorage,
+  type ResolvedStorage,
+} from '@fougere/defaults';
 import type { App, CreateAppOptions, FougereConfig } from '@fougere/core';
 import { HostedProject } from '../project/HostedProject.js';
 import { Attempt } from './Attempt.js';
@@ -57,7 +76,10 @@ export class HostedApp {
 
     await this.loadSourcesWith();
 
-    return await (ConfigFile.near(this.directory) ?? ConfigFile.near(this.root))?.load() ?? {};
+    return (
+      (await (ConfigFile.near(this.directory) ?? ConfigFile.near(this.root))?.load()) ??
+      {}
+    );
   }
 
   private async boot(): Promise<App> {
@@ -67,17 +89,29 @@ export class HostedApp {
 
     const config = await this.configured();
     applyConfig(config);
-    if (this.readsSources()) await this.loadSourcesWith(await new Project(this.root).aliases(new Conventions(config.conventions)));
+    if (this.readsSources())
+      await this.loadSourcesWith(
+        await new Project(this.root).aliases(new Conventions(config.conventions)),
+      );
 
-    const read = this.options.fronds ? this.options : await appOptionsOf(this.root, { conventions: config.conventions });
-    const app = await InstalledTerms.installFor(read.vocabulary ?? [], async () => createApp(await this.appOptions(config, read)));
+    const read = this.options.fronds
+      ? this.options
+      : await appOptionsOf(this.root, { conventions: config.conventions });
+    const app = await InstalledTerms.installFor(read.vocabulary ?? [], async () =>
+      createApp(await this.appOptions(config, read)),
+    );
     log.info(`ascent: ${app.extensions().join(' → ') || 'nothing declared'}`);
-    log.info(`ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`);
+    log.info(
+      `ready in ${(performance.now() - start).toFixed(0)}ms — ${app.fronds.length} frond(s)`,
+    );
 
     return app;
   }
 
-  private async appOptions(config: FougereConfig, { fronds = [], vocabulary }: Pick<CreateAppOptions, 'fronds' | 'vocabulary'>): Promise<CreateAppOptions> {
+  private async appOptions(
+    config: FougereConfig,
+    { fronds = [], vocabulary }: Pick<CreateAppOptions, 'fronds' | 'vocabulary'>,
+  ): Promise<CreateAppOptions> {
     const { app, remoteTransport, extensions = [], storage: given } = this.options;
     const name = app ?? Project.around(this.directory).appAt(this.directory);
     const placement = new Topology(config).placement(undefined, name);
@@ -97,7 +131,9 @@ export class HostedApp {
     }).all;
   }
 
-  private migration(storage: ResolvedStorage): NonNullable<CreateAppOptions['extensions']> {
+  private migration(
+    storage: ResolvedStorage,
+  ): NonNullable<CreateAppOptions['extensions']> {
     return this.options.migrates ? [migrating((app) => storage.migrate?.(app))] : [];
   }
 
@@ -109,7 +145,10 @@ export class HostedApp {
     if (!this.readsSources()) return;
 
     const { createJiti } = await import('jiti');
-    const jiti = createJiti(pathToFileURL(resolve(this.directory) + sep).href, { ...JITI_OPTIONS, ...(alias ? { alias } : {}) });
+    const jiti = createJiti(pathToFileURL(resolve(this.directory) + sep).href, {
+      ...JITI_OPTIONS,
+      ...(alias ? { alias } : {}),
+    });
     ProjectFile.loader = (filePath) => jiti.import(filePath);
   }
 }

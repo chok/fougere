@@ -8,7 +8,9 @@ export class DoorResponses {
 
   /** Every `status` written as a literal, with its `headers`, by the method answering it. */
   byMethod(): Record<string, DeclaredAnswer[]> {
-    const read = this.scanned.ownMethods().map((method) => [method.name.getText(), this.answersOf(method)] as const);
+    const read = this.scanned
+      .ownMethods()
+      .map((method) => [method.name.getText(), this.answersOf(method)] as const);
 
     return Object.fromEntries(read.filter(([, answers]) => answers.length > 0));
   }
@@ -19,13 +21,19 @@ export class DoorResponses {
     if (!signature) return [];
     const returnType = checker.getReturnTypeOfSignature(signature);
 
-    return this.membersOf(checker.getAwaitedType(returnType) ?? returnType).flatMap((answer) => {
-      const status = answer.getProperty('status');
-      const codes = status ? this.membersOf(checker.getTypeOfSymbolAtLocation(status, method)) : [];
-      const headers = this.headersOf(answer, method);
+    return this.membersOf(checker.getAwaitedType(returnType) ?? returnType).flatMap(
+      (answer) => {
+        const status = answer.getProperty('status');
+        const codes = status
+          ? this.membersOf(checker.getTypeOfSymbolAtLocation(status, method))
+          : [];
+        const headers = this.headersOf(answer, method);
 
-      return codes.flatMap((code) => (code.isNumberLiteral() ? [{ status: code.value, headers }] : []));
-    });
+        return codes.flatMap((code) =>
+          code.isNumberLiteral() ? [{ status: code.value, headers }] : [],
+        );
+      },
+    );
   }
 
   private headersOf(answer: ts.Type, method: ts.MethodDeclaration): string[] {
@@ -33,7 +41,13 @@ export class DoorResponses {
     const headers = answer.getProperty('headers');
 
     return headers
-      ? checker.getPropertiesOfType(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(headers, method))).map((header) => header.name)
+      ? checker
+          .getPropertiesOfType(
+            checker.getNonNullableType(
+              checker.getTypeOfSymbolAtLocation(headers, method),
+            ),
+          )
+          .map((header) => header.name)
       : [];
   }
 

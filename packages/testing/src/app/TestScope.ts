@@ -22,7 +22,11 @@ export class TestScope {
   }
 
   private static rootOf(directory: string): string | undefined {
-    if (existsSync(join(directory, 'fougere.config.ts')) || existsSync(join(directory, Conventions.default.fronds))) return directory;
+    if (
+      existsSync(join(directory, 'fougere.config.ts')) ||
+      existsSync(join(directory, Conventions.default.fronds))
+    )
+      return directory;
     const parent = dirname(directory);
 
     return parent === directory ? undefined : TestScope.rootOf(parent);

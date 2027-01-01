@@ -11,7 +11,8 @@ export class Crossings {
   /** The transport to another process, noting each operation that crosses it. */
   noting(inner: Transport): Transport {
     return (call, invocation) => {
-      if (call.address !== RPC_ADDRESS) this.note('crossed', `${call.address}.${call.op}`);
+      if (call.address !== RPC_ADDRESS)
+        this.note('crossed', `${call.address}.${call.op}`);
 
       return inner(call, invocation);
     };
@@ -30,9 +31,15 @@ export class Crossings {
   /** The operations a test run crossed and never broke, in name order. */
   neverBroken(): string[] {
     const lines = this.lines();
-    const broken = new Set(lines.filter((line) => line.kind === 'broken').map((line) => line.operation));
+    const broken = new Set(
+      lines.filter((line) => line.kind === 'broken').map((line) => line.operation),
+    );
 
-    return [...new Set(lines.filter((line) => line.kind === 'crossed').map((line) => line.operation))]
+    return [
+      ...new Set(
+        lines.filter((line) => line.kind === 'crossed').map((line) => line.operation),
+      ),
+    ]
       .filter((operation) => !broken.has(operation))
       .sort();
   }
@@ -40,7 +47,10 @@ export class Crossings {
   private note(kind: 'crossed' | 'broken', operation: string): void {
     const directory = join(this.root, Crossings.directory);
     mkdirSync(directory, { recursive: true });
-    appendFileSync(join(directory, `${process.pid}.jsonl`), `${JSON.stringify({ kind, operation })}\n`);
+    appendFileSync(
+      join(directory, `${process.pid}.jsonl`),
+      `${JSON.stringify({ kind, operation })}\n`,
+    );
   }
 
   private lines(): { kind: 'crossed' | 'broken'; operation: string }[] {
@@ -52,6 +62,11 @@ export class Crossings {
       return [];
     }
 
-    return files.flatMap((file) => readFileSync(join(directory, file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)));
+    return files.flatMap((file) =>
+      readFileSync(join(directory, file), 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => JSON.parse(line)),
+    );
   }
 }

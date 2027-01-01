@@ -6,21 +6,20 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-} from "react-router";
+} from 'react-router';
 
-import type { Route } from "./+types/root";
-
+import type { Route } from './+types/root';
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
   {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
+    rel: 'preconnect',
+    href: 'https://fonts.gstatic.com',
+    crossOrigin: 'anonymous',
   },
   {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
+    rel: 'stylesheet',
+    href: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap',
   },
 ];
 
@@ -44,8 +43,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <div style={{ fontFamily: 'ui-sans-serif, system-ui, sans-serif', margin: '0 auto', maxWidth: 720, padding: '2rem 1rem', lineHeight: 1.55 }}>
-      <header style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid #e5e5e5', paddingBottom: '1rem', marginBottom: '2rem' }}>
+    <div
+      style={{
+        fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+        margin: '0 auto',
+        maxWidth: 720,
+        padding: '2rem 1rem',
+        lineHeight: 1.55,
+      }}
+    >
+      <header
+        style={{
+          display: 'flex',
+          gap: '1rem',
+          borderBottom: '1px solid #e5e5e5',
+          paddingBottom: '1rem',
+          marginBottom: '2rem',
+        }}
+      >
         <strong>fougere · react router</strong>
         <nav style={{ display: 'flex', gap: '1rem', marginLeft: 'auto' }}>
           <Link to="/">Published</Link>
@@ -59,15 +74,15 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let message = 'Oops!';
+  let details = 'An unexpected error occurred.';
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? '404' : 'Error';
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? 'The requested page could not be found.'
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;

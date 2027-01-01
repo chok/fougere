@@ -14,18 +14,27 @@ export function resolveStorage(
 ): ResolvedStorage {
   const opened: Record<string, SourceEntities> = {};
   try {
-    for (const [name, entry] of Object.entries(sources ?? {})) opened[name] = new SourceEntry(name, entry, root).open();
+    for (const [name, entry] of Object.entries(sources ?? {}))
+      opened[name] = new SourceEntry(name, entry, root).open();
 
     return storageFrom(opened);
   } catch (refusal) {
-    for (const { source } of Object.values(opened)) void source.close?.().catch(() => undefined);
+    for (const { source } of Object.values(opened))
+      void source.close?.().catch(() => undefined);
     throw refusal;
   }
 }
 
 /** The same routing with no source opened, each one's rows standing in memory. */
 export function storageUnopened(sources: Config): ResolvedStorage {
-  return storageFrom(Object.fromEntries(Object.entries(sources ?? {}).map(([name, entry]) => [name, new SourceEntry(name, entry).unopened()])));
+  return storageFrom(
+    Object.fromEntries(
+      Object.entries(sources ?? {}).map(([name, entry]) => [
+        name,
+        new SourceEntry(name, entry).unopened(),
+      ]),
+    ),
+  );
 }
 
 /** The same routing `resolveStorage` performs, over sources the caller built. */

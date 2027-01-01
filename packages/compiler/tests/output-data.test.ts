@@ -15,19 +15,31 @@ const fixture = join(import.meta.dirname, 'fixtures-output-data');
 describe('an operation answers data', () => {
   it('refuses an undeclared output that carries methods, and nothing else', async () => {
     const scan = await scanProject(fixture);
-    const model = EffectiveOperationModel.fromDescriptors(scan.fronds, { diagnostics: scan.diagnostics });
+    const model = EffectiveOperationModel.fromDescriptors(scan.fronds, {
+      diagnostics: scan.diagnostics,
+    });
 
-    expect(model.resolutionDiagnostics.map((one) => ({ code: one.code, subject: one.subject })))
-      .toEqual([{ code: 'operation-output-not-data', subject: 'RunHandler.findLast' }]);
+    expect(
+      model.resolutionDiagnostics.map((one) => ({
+        code: one.code,
+        subject: one.subject,
+      })),
+    ).toEqual([{ code: 'operation-output-not-data', subject: 'RunHandler.findLast' }]);
     expect(model.resolutionDiagnostics[0]!.message).toContain('at: Map<string, number>');
   });
 
   it('leaves a declared entity alone, whatever its fields convert', async () => {
     const scan = await scanProject(fixture);
     const handler = scan.fronds[0]!.handlers[0]!;
-    const model = EffectiveOperationModel.fromDescriptors(scan.fronds, { diagnostics: scan.diagnostics });
+    const model = EffectiveOperationModel.fromDescriptors(scan.fronds, {
+      diagnostics: scan.diagnostics,
+    });
 
-    expect([...model.forHandler(handler).keys()].sort()).toEqual(['findCount', 'findFirst', 'list']);
+    expect([...model.forHandler(handler).keys()].sort()).toEqual([
+      'findCount',
+      'findFirst',
+      'list',
+    ]);
   });
 
   it('reads an unwritten return type off the checker, so an op that annotates nothing still has a contract', async () => {
@@ -36,7 +48,9 @@ describe('an operation answers data', () => {
 
     // 18 of the 42 unannotated ops in this repo answer a declared entity. Without this they
     // carried no output, so nothing put their `created()` field back for the caller.
-    expect((operations.get('findFirst')?.output as { name?: string } | undefined)?.name).toBe('Run');
+    expect(
+      (operations.get('findFirst')?.output as { name?: string } | undefined)?.name,
+    ).toBe('Run');
     expect(operations.get('findFirst')?.cardinality).toBe('maybe');
   });
 
@@ -50,6 +64,8 @@ describe('an operation answers data', () => {
     // `RedactHandler.set(): Promise<PostPublished>` was refused for a shape it declares.
     expect(operations.get('list')?.signature?.notData).toBeUndefined();
     expect(operations.get('findCount')?.signature?.notData).toBeUndefined();
-    expect(operations.get('findLast')?.signature?.notData).toBe('findLast.at: Map<string, number>');
+    expect(operations.get('findLast')?.signature?.notData).toBe(
+      'findLast.at: Map<string, number>',
+    );
   });
 });

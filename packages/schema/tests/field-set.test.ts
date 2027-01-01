@@ -8,18 +8,28 @@ describe('FieldSet', () => {
   });
 
   it('refuses two primary fields and names both', () => {
-    expect(() => new FieldSet({ id: primary(), externalId: primary() }).primary)
-      .toThrow(/'id' and 'externalId' are both primary\(\)/);
+    expect(() => new FieldSet({ id: primary(), externalId: primary() }).primary).toThrow(
+      /'id' and 'externalId' are both primary\(\)/,
+    );
   });
 
   it('refuses a second primary as the entity is written, and as one is added', () => {
-    expect(() => entity({ userId: primary(), groupId: primary() }))
-      .toThrow(/'userId' and 'groupId' are both primary\(\).*unique: \[\['userId', 'groupId'\]\]/);
-    expect(() => entity({ id: primary() }).extend({ code: primary() })).toThrow(/'id' and 'code' are both primary/);
+    expect(() => entity({ userId: primary(), groupId: primary() })).toThrow(
+      /'userId' and 'groupId' are both primary\(\).*unique: \[\['userId', 'groupId'\]\]/,
+    );
+    expect(() => entity({ id: primary() }).extend({ code: primary() })).toThrow(
+      /'id' and 'code' are both primary/,
+    );
   });
 
   it('lets an extension write its own key in place of the one it had', () => {
-    expect(new FieldSet(entity({ id: primary() }).extend({ id: primary(text()) }).getFields()).primary).toBe('id');
+    expect(
+      new FieldSet(
+        entity({ id: primary() })
+          .extend({ id: primary(text()) })
+          .getFields(),
+      ).primary,
+    ).toBe('id');
   });
 
   it('leaves a composite group to the schema, which is what it constrains', () => {

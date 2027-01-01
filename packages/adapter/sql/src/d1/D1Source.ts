@@ -1,4 +1,13 @@
-import { SqliteAdapter, SqliteIntrospector, SqliteQueryCompiler, type DatabaseConnection, type Dialect, type Driver, type Kysely, type TransactionSettings } from 'kysely';
+import {
+  SqliteAdapter,
+  SqliteIntrospector,
+  SqliteQueryCompiler,
+  type DatabaseConnection,
+  type Dialect,
+  type Driver,
+  type Kysely,
+  type TransactionSettings,
+} from 'kysely';
 import { D1Dialect } from 'kysely-d1';
 import { createKyselySource, type SqlSource } from '../source/SqlSource.js';
 
@@ -12,10 +21,15 @@ class BoundDriver implements Driver {
   async init(): Promise<void> {
     const workers = 'cloudflare:workers';
     const { env } = (await import(workers).catch(() => {
-      throw new Error(`d1 needs cloudflare:workers to read '${this.binding}', and this is not a Cloudflare Worker.`);
+      throw new Error(
+        `d1 needs cloudflare:workers to read '${this.binding}', and this is not a Cloudflare Worker.`,
+      );
     })) as { env: Bindings };
     const database = env[this.binding];
-    if (!database) throw new Error(`This Worker has no D1 binding named '${this.binding}'. Add it to wrangler.toml.`);
+    if (!database)
+      throw new Error(
+        `This Worker has no D1 binding named '${this.binding}'. Add it to wrangler.toml.`,
+      );
 
     this.inner = new D1Dialect({ database: database as never }).createDriver();
     await this.inner.init();
@@ -25,7 +39,10 @@ class BoundDriver implements Driver {
     return this.opened().acquireConnection();
   }
 
-  beginTransaction(connection: DatabaseConnection, settings: TransactionSettings): Promise<void> {
+  beginTransaction(
+    connection: DatabaseConnection,
+    settings: TransactionSettings,
+  ): Promise<void> {
     return this.opened().beginTransaction(connection, settings);
   }
 
@@ -46,7 +63,8 @@ class BoundDriver implements Driver {
   }
 
   private opened(): Driver {
-    if (!this.inner) throw new Error(`The d1 engine was used before '${this.binding}' was read.`);
+    if (!this.inner)
+      throw new Error(`The d1 engine was used before '${this.binding}' was read.`);
 
     return this.inner;
   }
@@ -55,14 +73,26 @@ class BoundDriver implements Driver {
 class BoundDialect implements Dialect {
   constructor(private readonly binding: string) {}
 
-  createAdapter() { return new SqliteAdapter(); }
-  createDriver() { return new BoundDriver(this.binding); }
-  createQueryCompiler() { return new SqliteQueryCompiler(); }
-  createIntrospector(db: Kysely<any>) { return new SqliteIntrospector(db); }
+  createAdapter() {
+    return new SqliteAdapter();
+  }
+  createDriver() {
+    return new BoundDriver(this.binding);
+  }
+  createQueryCompiler() {
+    return new SqliteQueryCompiler();
+  }
+  createIntrospector(db: Kysely<any>) {
+    return new SqliteIntrospector(db);
+  }
 }
 
 export function createD1Source(binding: string): Omit<SqlSource, 'transacted'> {
-  const { transacted: _refusedByD1, ...source } = createKyselySource(new BoundDialect(binding), 'sqlite', { name: binding, transacts: false });
+  const { transacted: _refusedByD1, ...source } = createKyselySource(
+    new BoundDialect(binding),
+    'sqlite',
+    { name: binding, transacts: false },
+  );
 
   return source;
 }

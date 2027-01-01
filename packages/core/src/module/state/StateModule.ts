@@ -18,7 +18,11 @@ export class StateModule extends Module {
   override async open(): Promise<void> {
     const { options, membership, findings } = this.assembly;
 
-    this.keeping = await StateKeeping.open(States.declared(options.state), (entity) => membership.storageFor(entity), findings);
+    this.keeping = await StateKeeping.open(
+      States.declared(options.state),
+      (entity) => membership.storageFor(entity),
+      findings,
+    );
   }
 
   override atDoor(): DoorKeeping | undefined {

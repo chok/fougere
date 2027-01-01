@@ -44,12 +44,17 @@ export class Providers {
 
   /** The providers better-auth does not know by name, each found from where it says it is. */
   get plugins(): BetterAuthPlugin[] {
-    const config = Object.entries(this.options.oidc ?? {}).map(([name, provider]) => Providers.openId(name, provider));
+    const config = Object.entries(this.options.oidc ?? {}).map(([name, provider]) =>
+      Providers.openId(name, provider),
+    );
 
     return config.length > 0 ? [genericOAuth({ config })] : [];
   }
 
-  private static openId(name: string, { id, issuer, scopes, ...rest }: OIDCProviderConfig) {
+  private static openId(
+    name: string,
+    { id, issuer, scopes, ...rest }: OIDCProviderConfig,
+  ) {
     return {
       ...rest,
       providerId: id ?? name,

@@ -28,8 +28,14 @@ export class RemoteRouter implements RemoteListeners {
     private readonly surface?: string,
   ) {
     const urls = [...new Set(Object.values(remotes))];
-    this.processes = urls.map((url) =>
-      new RemoteProcess(url, Object.keys(remotes).filter((frond) => remotes[frond] === url), transportAt));
+    this.processes = urls.map(
+      (url) =>
+        new RemoteProcess(
+          url,
+          Object.keys(remotes).filter((frond) => remotes[frond] === url),
+          transportAt,
+        ),
+    );
   }
 
   async route(address: string): Promise<RemoteRoute> {
@@ -42,9 +48,14 @@ export class RemoteRouter implements RemoteListeners {
   async onSurface(surface: string | undefined): Promise<RemoteRouter> {
     if (surface === undefined) return this;
     if (!this.index.surfaces.has(surface)) await this.discover();
-    if (!this.index.surfaces.has(surface)) throw new NotFoundError(`No process at an address in \`processes:\` answers on the surface '${surface}'.`);
+    if (!this.index.surfaces.has(surface))
+      throw new NotFoundError(
+        `No process at an address in \`processes:\` answers on the surface '${surface}'.`,
+      );
 
-    const known = this.bySurface.get(surface) ?? new RemoteRouter(this.remotes, this.transportAt, surface);
+    const known =
+      this.bySurface.get(surface) ??
+      new RemoteRouter(this.remotes, this.transportAt, surface);
     this.bySurface.set(surface, known);
 
     return known;
@@ -58,10 +69,15 @@ export class RemoteRouter implements RemoteListeners {
   }
 
   /** Who listens to an event elsewhere, and which remotes could not be asked. */
-  async listenersOf(event: string): Promise<{ listeners: RemoteListener[]; unreachable: string[] }> {
+  async listenersOf(
+    event: string,
+  ): Promise<{ listeners: RemoteListener[]; unreachable: string[] }> {
     await this.discover();
 
-    return { listeners: this.index.listeners.get(event) ?? [], unreachable: this.unread().flatMap(({ fronds }) => fronds) };
+    return {
+      listeners: this.index.listeners.get(event) ?? [],
+      unreachable: this.unread().flatMap(({ fronds }) => fronds),
+    };
   }
 
   /** What each frond placed elsewhere says a page may call; one that does not answer is left out. */
@@ -69,20 +85,31 @@ export class RemoteRouter implements RemoteListeners {
     const router = await this.onSurface(surface).catch(() => undefined);
     await router?.discover().catch(() => undefined);
 
-    return (router?.processes ?? []).flatMap(({ card, fronds }) => (card?.fronds ?? []).filter(({ name }) => fronds.includes(name)))
+    return (router?.processes ?? [])
+      .flatMap(({ card, fronds }) =>
+        (card?.fronds ?? []).filter(({ name }) => fronds.includes(name)),
+      )
       .map(({ name, entities, facades }) => ({
         name,
         entities,
-        facades: facades.map((facade) => ({ ...facade, ops: facade.ops.filter(({ listens }) => listens === undefined) })).filter(({ ops }) => ops.length > 0),
+        facades: facades
+          .map((facade) => ({
+            ...facade,
+            ops: facade.ops.filter(({ listens }) => listens === undefined),
+          }))
+          .filter(({ ops }) => ops.length > 0),
         events: [],
       }));
   }
 
   /** One question at a time to the processes whose card is missing or old, whoever waits for it. */
   private discover(): Promise<void> {
-    if (this.indexed && !this.processes.some((process) => process.isDue())) return Promise.resolve();
+    if (this.indexed && !this.processes.some((process) => process.isDue()))
+      return Promise.resolve();
 
-    return this.discovering ??= this.readCards().finally(() => { this.discovering = undefined; });
+    return (this.discovering ??= this.readCards().finally(() => {
+      this.discovering = undefined;
+    }));
   }
 
   private async readCards(): Promise<void> {
@@ -112,8 +139,8 @@ export class RemoteRouter implements RemoteListeners {
     }
 
     throw new NotFoundError(
-      `Nothing serves '${named}', here or at any address in \`processes:\`. `
-      + 'Add its frond to this app, or give the frond that serves it a process in `processes:`.',
+      `Nothing serves '${named}', here or at any address in \`processes:\`. ` +
+        'Add its frond to this app, or give the frond that serves it a process in `processes:`.',
       { address },
     );
   }

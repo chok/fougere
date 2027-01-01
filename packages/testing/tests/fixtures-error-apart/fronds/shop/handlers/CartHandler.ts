@@ -9,7 +9,8 @@ export default class CartHandler {
     try {
       return await this.seats.book(show);
     } catch (error) {
-      if (error instanceof SoldOutError) return `waiting list: ${JSON.stringify(error.details)}, ${error.code}, ${error.message}`;
+      if (error instanceof SoldOutError)
+        return `waiting list: ${JSON.stringify(error.details)}, ${error.code}, ${error.message}`;
       throw error;
     }
   }

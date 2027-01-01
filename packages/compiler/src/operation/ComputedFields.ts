@@ -30,11 +30,18 @@ export class ComputedFields {
 
   async read(): Promise<{ computed: ComputedField[]; privateNames: string[] }> {
     const methods = this.methods();
-    const isPrivate = ({ declaration }: PresenterMethod) => Boolean(ts.getCombinedModifierFlags(declaration) & ComputedFields.PRIVATE);
+    const isPrivate = ({ declaration }: PresenterMethod) =>
+      Boolean(ts.getCombinedModifierFlags(declaration) & ComputedFields.PRIVATE);
 
     return {
-      computed: await Promise.all(methods.filter((method) => !isPrivate(method)).map((method) => this.fieldOf(method))),
-      privateNames: methods.filter(isPrivate).map(({ declaration }) => declaration.name.getText()),
+      computed: await Promise.all(
+        methods
+          .filter((method) => !isPrivate(method))
+          .map((method) => this.fieldOf(method)),
+      ),
+      privateNames: methods
+        .filter(isPrivate)
+        .map(({ declaration }) => declaration.name.getText()),
     };
   }
 
@@ -45,8 +52,11 @@ export class ComputedFields {
     while (current) {
       const { typeArguments } = current;
       for (const member of current.declaration.members.filter(ts.isMethodDeclaration)) {
-        const isStatic = Boolean(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static);
-        if (ts.isIdentifier(member.name) && !isStatic && !methods.has(member.name.text)) methods.set(member.name.text, { declaration: member, typeArguments });
+        const isStatic = Boolean(
+          ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static,
+        );
+        if (ts.isIdentifier(member.name) && !isStatic && !methods.has(member.name.text))
+          methods.set(member.name.text, { declaration: member, typeArguments });
       }
       current = new Heritage(this.scanned).parentOf(current);
     }
@@ -54,21 +64,41 @@ export class ComputedFields {
     return [...methods.values()];
   }
 
-  private async fieldOf({ declaration: method, typeArguments }: PresenterMethod): Promise<ComputedField> {
+  private async fieldOf({
+    declaration: method,
+    typeArguments,
+  }: PresenterMethod): Promise<ComputedField> {
     const { types } = this.scanned;
     const name = method.name.getText();
     const output = await types.answer(this.rowType(method), typeArguments);
-    const [rows, ...parameters] = await Promise.all(method.parameters.map(async (param) =>
-      ({ name: param.name.getText(), type: await types.param(param, typeArguments), raw: param.type?.getText() ?? 'unknown' })));
-    const isUnread = OperationSource.rawText(OperationSource.itemTypeOf(output)) !== undefined;
+    const [rows, ...parameters] = await Promise.all(
+      method.parameters.map(async (param) => ({
+        name: param.name.getText(),
+        type: await types.param(param, typeArguments),
+        raw: param.type?.getText() ?? 'unknown',
+      })),
+    );
+    const isUnread =
+      OperationSource.rawText(OperationSource.itemTypeOf(output)) !== undefined;
 
     return {
       rows,
-      hiding: isUnread ? await MethodReturnType.in(method, this.scanned)?.entitiesWithHiddenFields() ?? [] : [],
+      hiding: isUnread
+        ? ((await MethodReturnType.in(
+            method,
+            this.scanned,
+          )?.entitiesWithHiddenFields()) ?? [])
+        : [],
       meta: {
         name,
         ...(output === undefined ? {} : { output }),
-        ...(parameters.length > 0 ? { params: Object.fromEntries(parameters.map((param) => [param.name, param.type])) } : {}),
+        ...(parameters.length > 0
+          ? {
+              params: Object.fromEntries(
+                parameters.map((param) => [param.name, param.type]),
+              ),
+            }
+          : {}),
       },
     };
   }
@@ -78,12 +108,15 @@ export class ComputedFields {
     const { checker, types } = this.scanned;
     const signature = checker.getSignatureFromDeclaration(method);
 
-    return this.itemOf(method.type ?? (signature && types.nodeOf(signature.getReturnType())));
+    return this.itemOf(
+      method.type ?? (signature && types.nodeOf(signature.getReturnType())),
+    );
   }
 
   private itemOf(node: ts.TypeNode | undefined): ts.TypeNode | undefined {
     if (!node) return undefined;
-    if (ts.isParenthesizedTypeNode(node) || ts.isTypeOperatorNode(node)) return this.itemOf(node.type);
+    if (ts.isParenthesizedTypeNode(node) || ts.isTypeOperatorNode(node))
+      return this.itemOf(node.type);
     if (ts.isArrayTypeNode(node)) return node.elementType;
     if (ts.isTypeReferenceNode(node) && node.typeArguments?.length === 1) {
       const name = this.scanned.types.symbolOf(node.typeName)?.name;

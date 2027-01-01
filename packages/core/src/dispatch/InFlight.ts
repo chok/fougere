@@ -12,7 +12,10 @@ export class InFlight {
 
   enter(address: string, operation: string): () => void {
     if (!this.accepting) {
-      throw new ServiceUnavailableError('This app is shutting down and takes no new calls.', { address, operation });
+      throw new ServiceUnavailableError(
+        'This app is shutting down and takes no new calls.',
+        { address, operation },
+      );
     }
 
     this.running++;
@@ -41,7 +44,12 @@ export class InFlight {
       this.whenIdle().then(() => clearTimeout(timer)),
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error(`[drain] ${this.running} call(s) still running after ${timeoutMs}ms`)),
+          () =>
+            reject(
+              new Error(
+                `[drain] ${this.running} call(s) still running after ${timeoutMs}ms`,
+              ),
+            ),
           timeoutMs,
         );
       }),

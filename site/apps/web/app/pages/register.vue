@@ -31,12 +31,17 @@ async function register() {
 <template>
   <div class="flex items-center justify-center min-h-screen px-4">
     <UCard class="w-full max-w-md">
-      <NuxtLink :to="localePath('/')" class="flex items-center gap-2 text-sm text-muted hover:text-highlighted mb-6">
+      <NuxtLink
+        :to="localePath('/')"
+        class="flex items-center gap-2 text-sm text-muted hover:text-highlighted mb-6"
+      >
         <UIcon name="i-lucide-arrow-left" class="size-4" />
         {{ $t('auth.back') }}
       </NuxtLink>
 
-      <h1 class="text-2xl font-bold text-highlighted mb-6">{{ $t('auth.registerTitle') }}</h1>
+      <h1 class="text-2xl font-bold text-highlighted mb-6">
+        {{ $t('auth.registerTitle') }}
+      </h1>
 
       <UAlert v-if="error" color="error" :title="error" class="mb-4" />
 
@@ -46,7 +51,13 @@ async function register() {
         </UFormField>
 
         <UFormField :label="$t('auth.email')">
-          <UInput v-model="email" type="email" placeholder="you@example.com" required class="w-full" />
+          <UInput
+            v-model="email"
+            type="email"
+            placeholder="you@example.com"
+            required
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField :label="$t('auth.password')" :help="$t('auth.passwordHelp')">
@@ -58,7 +69,9 @@ async function register() {
 
       <p class="mt-4 text-sm text-muted text-center">
         {{ $t('auth.hasAccount') }}
-        <NuxtLink :to="localePath('/login')" class="text-primary">{{ $t('auth.signIn') }}</NuxtLink>
+        <NuxtLink :to="localePath('/login')" class="text-primary">{{
+          $t('auth.signIn')
+        }}</NuxtLink>
       </p>
     </UCard>
   </div>

@@ -9,15 +9,29 @@
 import fronds from './fixtures-ports/fronds.js';
 import { describe, it, expect, vi } from 'vitest';
 import { Container } from '@fougere/container';
-import { AppLifecycle, BootError, checking, createApp, frond, migrating } from '../src/index.js';
+import {
+  AppLifecycle,
+  BootError,
+  checking,
+  createApp,
+  frond,
+  migrating,
+} from '../src/index.js';
 import type { Extension } from '../src/index.js';
-
 
 /** What closes with the container, as an extension puts it there. */
 const pool = (log: string[]): Extension => ({
   name: 'pool',
   up: ({ container }) => {
-    container.register('Pool', class { [Symbol.dispose]() { log.push('container'); } }, { lifetime: 'singleton' });
+    container.register(
+      'Pool',
+      class {
+        [Symbol.dispose]() {
+          log.push('container');
+        }
+      },
+      { lifetime: 'singleton' },
+    );
     container.resolve('Pool');
   },
 });
@@ -25,8 +39,12 @@ const pool = (log: string[]): Extension => ({
 /** An extension that records when each half ran, in a shared list. */
 const recording = (name: string, log: string[]): Extension => ({
   name,
-  up: () => { log.push(`${name} up`); },
-  down: () => { log.push(`${name} down`); },
+  up: () => {
+    log.push(`${name} up`);
+  },
+  down: () => {
+    log.push(`${name} down`);
+  },
 });
 
 describe('Lifecycle', () => {
@@ -53,7 +71,12 @@ describe('Lifecycle', () => {
     const log: string[] = [];
     const lifecycle = new AppLifecycle()
       .add(recording('migrate', log), recording('seeds', log), recording('extra', log))
-      .add({ name: 'seeds', up: () => { log.push('MY seeds'); } });
+      .add({
+        name: 'seeds',
+        up: () => {
+          log.push('MY seeds');
+        },
+      });
 
     expect(lifecycle.names()).toEqual(['migrate', 'seeds', 'extra']);
     await lifecycle.up({} as never);
@@ -61,7 +84,14 @@ describe('Lifecycle', () => {
   });
 
   it('skips an absent member, so a host writes a conditional one inline', () => {
-    expect(new AppLifecycle().add(undefined, migrating(() => {})).names()).toEqual(['schema']);
+    expect(
+      new AppLifecycle()
+        .add(
+          undefined,
+          migrating(() => {}),
+        )
+        .names(),
+    ).toEqual(['schema']);
   });
 
   /**
@@ -83,7 +113,12 @@ describe('Lifecycle', () => {
   it('stops the ascent at the first refusal', async () => {
     const log: string[] = [];
     const lifecycle = new AppLifecycle().add(
-      { name: 'migrate', up: () => { throw new Error('no such table'); } },
+      {
+        name: 'migrate',
+        up: () => {
+          throw new Error('no such table');
+        },
+      },
       recording('seeds', log),
     );
 
@@ -103,8 +138,18 @@ describe('Lifecycle', () => {
 
     const app = await createApp({
       fronds,
-      extensions: [pool(released), { name: 'broken', down: () => { throw new Error('socket already gone'); } }],
-      onDispose: () => { released.push('handed in'); },
+      extensions: [
+        pool(released),
+        {
+          name: 'broken',
+          down: () => {
+            throw new Error('socket already gone');
+          },
+        },
+      ],
+      onDispose: () => {
+        released.push('handed in');
+      },
     });
 
     await expect(app.dispose()).rejects.toThrow(AggregateError);
@@ -124,10 +169,22 @@ describe('Lifecycle', () => {
       fronds,
       extensions: [
         pool(released),
-        { name: 'opens', down: () => { released.push('opens'); } },
-        { name: 'refuses', up: () => { throw new Error('port 5432 refused'); } },
+        {
+          name: 'opens',
+          down: () => {
+            released.push('opens');
+          },
+        },
+        {
+          name: 'refuses',
+          up: () => {
+            throw new Error('port 5432 refused');
+          },
+        },
       ],
-      onDispose: () => { released.push('handed in'); },
+      onDispose: () => {
+        released.push('handed in');
+      },
     });
 
     await expect(boot).rejects.toThrow('port 5432 refused');
@@ -141,10 +198,16 @@ describe('Lifecycle', () => {
    */
   it('releases what it took when the refusal comes before the ascent', async () => {
     const released: string[] = [];
-    const dispose = vi.spyOn(Container.prototype, 'dispose').mockImplementation(async () => { released.push('container'); });
+    const dispose = vi
+      .spyOn(Container.prototype, 'dispose')
+      .mockImplementation(async () => {
+        released.push('container');
+      });
 
     const boot = createApp({
-      onDispose: () => { released.push('handed in'); },
+      onDispose: () => {
+        released.push('handed in');
+      },
     });
 
     await expect(boot).rejects.toThrow(/needs `fronds:`/);
@@ -155,12 +218,24 @@ describe('Lifecycle', () => {
   it('keeps the original refusal beside the ones raised while releasing', async () => {
     const boot = createApp({
       fronds,
-      extensions: [{ name: 'refuses', up: () => { throw new Error('up refused'); } }],
-      onDispose: () => { throw new Error('close refused'); },
+      extensions: [
+        {
+          name: 'refuses',
+          up: () => {
+            throw new Error('up refused');
+          },
+        },
+      ],
+      onDispose: () => {
+        throw new Error('close refused');
+      },
     });
 
     await expect(boot).rejects.toMatchObject({
-      errors: [expect.objectContaining({ message: 'up refused' }), expect.objectContaining({ message: 'close refused' })],
+      errors: [
+        expect.objectContaining({ message: 'up refused' }),
+        expect.objectContaining({ message: 'close refused' }),
+      ],
     });
   });
 
@@ -175,9 +250,16 @@ describe('Lifecycle', () => {
       extensions: [
         // No local storage resolved, so the framework contributes an empty slot…
         migrating(undefined),
-        { name: 'seeds', up: () => { ran.push('seeds'); } },
+        {
+          name: 'seeds',
+          up: () => {
+            ran.push('seeds');
+          },
+        },
         // …and the host fills it here, which must not land after the seeds.
-        migrating(() => { ran.push('migrate'); }),
+        migrating(() => {
+          ran.push('migrate');
+        }),
       ],
     });
 
@@ -189,7 +271,12 @@ describe('Lifecycle', () => {
     const log: string[] = [];
     const lifecycle = new AppLifecycle().add(
       recording('first', log),
-      { name: 'broken', down: () => { throw new Error('socket already gone'); } },
+      {
+        name: 'broken',
+        down: () => {
+          throw new Error('socket already gone');
+        },
+      },
       recording('last', log),
     );
 
@@ -205,8 +292,19 @@ describe('the conventional ascent', () => {
 
     await using app = await createApp({
       fronds: [frond('empty', {})],
-      pending: async () => { ran.push('schema'); return []; },
-      extensions: [{ name: 'host', up: () => { ran.push('host'); } }],
+      pending: async () => {
+        ran.push('schema');
+
+        return [];
+      },
+      extensions: [
+        {
+          name: 'host',
+          up: () => {
+            ran.push('host');
+          },
+        },
+      ],
     });
     void app;
 
@@ -227,14 +325,18 @@ describe('the conventional ascent', () => {
       pending: async () => ['products — no table', 'orders.total — no column'],
     });
 
-    await expect(booting).rejects.toThrow(/missing 2 change\(s\) from the entities:\n +products — no table\n +orders\.total — no column\n[\s\S]*fougere migrate --apply/);
+    await expect(booting).rejects.toThrow(
+      /missing 2 change\(s\) from the entities:\n +products — no table\n +orders\.total — no column\n[\s\S]*fougere migrate --apply/,
+    );
     await expect(booting).rejects.toBeInstanceOf(BootError);
   });
 
   it('lets a failure that is not a refusal through as itself', async () => {
     const booting = createApp({
       fronds: [frond('empty', {})],
-      pending: async () => { throw new TypeError('the engine is gone'); },
+      pending: async () => {
+        throw new TypeError('the engine is gone');
+      },
     });
 
     await expect(booting).rejects.toThrow(TypeError);
@@ -247,7 +349,11 @@ describe('the conventional ascent', () => {
     await using app = await createApp({
       fronds: [frond('empty', {})],
       pending: async () => ['products — no table'],
-      extensions: [migrating(() => { ran.push('migrated'); })],
+      extensions: [
+        migrating(() => {
+          ran.push('migrated');
+        }),
+      ],
     });
 
     expect(app.extensions()).toEqual(['schema', 'values', 'seeds']);
@@ -261,7 +367,14 @@ describe('the conventional ascent', () => {
     // its own members land before the seeds.
     await using app = await createApp({
       fronds: [frond('empty', {})],
-      extensions: [{ name: 'host', up: () => { ran.push('host'); } }],
+      extensions: [
+        {
+          name: 'host',
+          up: () => {
+            ran.push('host');
+          },
+        },
+      ],
     });
 
     expect(app.extensions()).toEqual(['schema', 'values', 'seeds', 'host']);

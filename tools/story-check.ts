@@ -38,15 +38,29 @@ interface Telling {
   named: number;
 }
 
-const sources = execSync("git ls-files 'packages/*/src/**/*.ts' 'packages/*/*/src/**/*.ts'", {
-  cwd: root, encoding: 'utf8', maxBuffer: 1 << 28,
-}).trim().split('\n').filter(Boolean);
+const sources = execSync(
+  "git ls-files 'packages/*/src/**/*.ts' 'packages/*/*/src/**/*.ts'",
+  {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 1 << 28,
+  },
+)
+  .trim()
+  .split('\n')
+  .filter(Boolean);
 
 /** The paragraphs of a body, and how many open with a comment — their name, already written. */
 function paragraphsOf(body: string): { paragraphs: number; named: number } {
-  const groups = body.split(/\n\s*\n/).map((one) => one.trim()).filter(Boolean);
+  const groups = body
+    .split(/\n\s*\n/)
+    .map((one) => one.trim())
+    .filter(Boolean);
 
-  return { paragraphs: groups.length, named: groups.filter((one) => one.startsWith('//') || one.startsWith('/*')).length };
+  return {
+    paragraphs: groups.length,
+    named: groups.filter((one) => one.startsWith('//') || one.startsWith('/*')).length,
+  };
 }
 
 function nameOf(node: ts.Node, source: ts.SourceFile): string {
@@ -63,8 +77,12 @@ for (const file of sources) {
 
   const visit = (node: ts.Node): void => {
     const body = (node as { body?: ts.Node }).body;
-    const holdsOne = ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)
-      || ts.isConstructorDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node);
+    const holdsOne =
+      ts.isFunctionDeclaration(node) ||
+      ts.isMethodDeclaration(node) ||
+      ts.isConstructorDeclaration(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isArrowFunction(node);
 
     if (holdsOne && body && ts.isBlock(body)) {
       const from = source.getLineAndCharacterOfPosition(body.getStart(source)).line;
@@ -74,7 +92,13 @@ for (const file of sources) {
         const inner = text.slice(body.getStart(source) + 1, body.getEnd() - 1);
         const { paragraphs, named } = paragraphsOf(inner);
         if (paragraphs >= MIN_PARAGRAPHS) {
-          told.push({ at: `${file}:${from + 1}`, name: nameOf(node, source), lines, paragraphs, named });
+          told.push({
+            at: `${file}:${from + 1}`,
+            name: nameOf(node, source),
+            lines,
+            paragraphs,
+            named,
+          });
         }
       }
     }
@@ -87,8 +111,8 @@ told.sort((a, b) => b.paragraphs - a.paragraphs || b.lines - a.lines);
 
 for (const one of told) {
   console.log(
-    `  ${String(one.paragraphs).padStart(3)} steps  ${String(one.lines).padStart(4)} lines  `
-    + `${String(one.named).padStart(3)} named   ${one.at}  ${one.name}`,
+    `  ${String(one.paragraphs).padStart(3)} steps  ${String(one.lines).padStart(4)} lines  ` +
+      `${String(one.named).padStart(3)} named   ${one.at}  ${one.name}`,
   );
 }
 
@@ -98,8 +122,12 @@ for (const one of told) {
   byPackage.set(owner, (byPackage.get(owner) ?? 0) + 1);
 }
 
-console.log(`\n${told.length} function(s) list their steps without naming them, over ${sources.length} file(s)`);
+console.log(
+  `\n${told.length} function(s) list their steps without naming them, over ${sources.length} file(s)`,
+);
 for (const [owner, count] of [...byPackage].sort((a, b) => b[1] - a[1])) {
   console.log(`  ${String(count).padStart(3)}  ${owner}`);
 }
-console.log('\n`named` is how many steps open with a comment — extracting one turns that comment into its name.');
+console.log(
+  '\n`named` is how many steps open with a comment — extracting one turns that comment into its name.',
+);

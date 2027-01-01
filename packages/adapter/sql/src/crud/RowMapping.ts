@@ -1,12 +1,22 @@
 import type { Values } from '@fougere/core';
-import { FieldSet, Lifecycle, Role, RowLifecycle, UUID_GENERATORS, type Field, type Fields, type SchemaView } from '@fougere/schema';
+import {
+  FieldSet,
+  Lifecycle,
+  Role,
+  RowLifecycle,
+  UUID_GENERATORS,
+  type Field,
+  type Fields,
+  type SchemaView,
+} from '@fougere/schema';
 import type { Dialect } from '../dialect/Dialect.js';
 import type { Table } from '../table/Table.js';
 import { ValueCodec } from '../ValueCodec.js';
 
 /** An entity's rows on both sides: under the names of its fields, and under those of its columns. */
 export class RowMapping {
-  private static readonly UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  private static readonly UUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   /** A UUID no row holds, asked for in place of a text the engine would refuse to compare. */
   private static readonly UNUSED_UUID = '00000000-0000-0000-0000-000000000000';
@@ -24,7 +34,11 @@ export class RowMapping {
   /** The fields the engine keeps as UUIDs. */
   private readonly uuids: ReadonlySet<string>;
 
-  constructor(readonly table: Table, entity: SchemaView, dialect: Dialect) {
+  constructor(
+    readonly table: Table,
+    entity: SchemaView,
+    dialect: Dialect,
+  ) {
     const { columns } = table;
 
     this.fields = entity.getFields();
@@ -32,13 +46,17 @@ export class RowMapping {
     this.columnOf = new Map(columns.map((column) => [column.field, column.name]));
     this.fieldOf = new Map(columns.map((column) => [column.name, column.field]));
     this.codecs = ValueCodec.byField(columns);
-    this.uuids = new Set(columns
-      .filter((column) => {
-        const uuid = column.uuid || this.referencesUuids(this.fields[column.field]);
+    this.uuids = new Set(
+      columns
+        .filter((column) => {
+          const uuid = column.uuid || this.referencesUuids(this.fields[column.field]);
 
-        return dialect.columnType({ ...column, uuid }, table.isKeyed(column)) === 'uuid';
-      })
-      .map((column) => column.field));
+          return (
+            dialect.columnType({ ...column, uuid }, table.isKeyed(column)) === 'uuid'
+          );
+        })
+        .map((column) => column.field),
+    );
   }
 
   column(field: string): string {
@@ -47,7 +65,8 @@ export class RowMapping {
 
   toRow(data: Values): Values {
     const row: Values = {};
-    for (const [field, value] of Object.entries(data)) row[this.column(field)] = this.encode(field, value);
+    for (const [field, value] of Object.entries(data))
+      row[this.column(field)] = this.encode(field, value);
 
     return row;
   }
@@ -65,7 +84,11 @@ export class RowMapping {
 
   /** A value as a filter compares it. */
   filterValue(field: string, value: unknown): unknown {
-    if (this.uuids.has(field) && !(typeof value === 'string' && RowMapping.UUID.test(value))) return RowMapping.UNUSED_UUID;
+    if (
+      this.uuids.has(field) &&
+      !(typeof value === 'string' && RowMapping.UUID.test(value))
+    )
+      return RowMapping.UNUSED_UUID;
 
     return this.encode(field, value);
   }

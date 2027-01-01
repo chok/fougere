@@ -8,4 +8,6 @@ import Post from './Post.js';
  * touching this file. Nothing marks it as an event: it becomes one because somebody writes
  * `Emit<PostPublished>` — or `Event<PostPublished>` — about it.
  */
-export default class PostPublished extends Post.pick('id', 'title').extend({ at: created() }) {}
+export default class PostPublished extends Post.pick('id', 'title').extend({
+  at: created(),
+}) {}

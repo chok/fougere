@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { entity, type Fields, InputValidator, primary, readOnly, type SchemaConstructor, text, type ValidationResult } from '../src/index.js';
+import {
+  entity,
+  type Fields,
+  InputValidator,
+  primary,
+  readOnly,
+  type SchemaConstructor,
+  text,
+  type ValidationResult,
+} from '../src/index.js';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 class Post extends entity({
@@ -25,8 +34,11 @@ function standardVerdict<T>(
 
   return {
     success: false,
-    paths: result.issues.map((issue) => (issue.path ?? [])
-      .map((segment) => String(typeof segment === 'object' ? segment.key : segment))),
+    paths: result.issues.map((issue) =>
+      (issue.path ?? []).map((segment) =>
+        String(typeof segment === 'object' ? segment.key : segment),
+      ),
+    ),
   };
 }
 
@@ -36,7 +48,9 @@ function expectJudgeParity<TFields extends Fields>(
   expected: Verdict,
 ): void {
   const entityVerdict = rowVerdict(schema.validate(input));
-  const directVerdict = rowVerdict(new InputValidator(schema.getFields(), schema.getOpts()).validate(input));
+  const directVerdict = rowVerdict(
+    new InputValidator(schema.getFields(), schema.getOpts()).validate(input),
+  );
   const standardSchemaVerdict = standardVerdict(schema['~standard'].validate(input));
 
   expect({ entityVerdict, directVerdict, standardSchemaVerdict }).toEqual({
@@ -48,7 +62,11 @@ function expectJudgeParity<TFields extends Fields>(
 
 describe('parity between the three row validates', () => {
   it('returns the same verdict and paths for a valid row', () => {
-    expectJudgeParity(Post, { title: 'Hello', body: 'World' }, { success: true, paths: [] });
+    expectJudgeParity(
+      Post,
+      { title: 'Hello', body: 'World' },
+      { success: true, paths: [] },
+    );
   });
 
   it('returns the same verdict and paths for an unknown key', () => {
@@ -64,11 +82,15 @@ describe('parity between the three row validates', () => {
   });
 
   it('returns the same verdict and paths for a supplied read-only field', () => {
-    expectJudgeParity(Post, {
-      title: 'Hello',
-      body: 'World',
-      publishedAt: '2026-08-24T00:00:00.000Z',
-    }, { success: false, paths: [['publishedAt']] });
+    expectJudgeParity(
+      Post,
+      {
+        title: 'Hello',
+        body: 'World',
+        publishedAt: '2026-08-24T00:00:00.000Z',
+      },
+      { success: false, paths: [['publishedAt']] },
+    );
   });
 
   it('returns the same verdict and paths in patch mode', () => {

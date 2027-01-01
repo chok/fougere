@@ -3,7 +3,9 @@ import type { SchemaView } from '@fougere/schema';
 import type { ColumnName } from './Columns.js';
 import { QueriedRows } from './QueriedRows.js';
 
-type Answering<Row> = { [Field in keyof Row & string as ColumnName<Field>]: unknown } | { [Field in keyof Row]: unknown };
+type Answering<Row> =
+  | { [Field in keyof Row & string as ColumnName<Field>]: unknown }
+  | { [Field in keyof Row]: unknown };
 
 interface Query<Answer> {
   execute(): Promise<Answer[]>;
@@ -17,5 +19,5 @@ interface Query<Answer> {
  */
 export function into<Row>(schema: SchemaView & (abstract new (...args: never[]) => Row)) {
   return async <Answer extends Answering<Row>>(query: Query<Answer>): Promise<Row[]> =>
-    new QueriedRows(schema).read(await query.execute() as Values[]) as Row[];
+    new QueriedRows(schema).read((await query.execute()) as Values[]) as Row[];
 }

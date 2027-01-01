@@ -25,26 +25,35 @@ import path from 'node:path';
 
 /** A cycle this repo has WEIGHED and keeps. Anything else fails the check. */
 const STATED = new Map([
-  ['packages/schema field↔validator',
+  [
+    'packages/schema field↔validator',
     'Type-only from the validator: a judge names the field it judges, and a field calls its ' +
-    'judge at construction, which is what keeps an invalid field from existing.'],
-  ['packages/schema axis↔field',
+      'judge at construction, which is what keeps an invalid field from existing.',
+  ],
+  [
+    'packages/schema axis↔field',
     'Type-only both ways: an axis reads the field it qualifies, and a field names the axes ' +
-    'it carries. Mutual by definition — neither can be named without the other. What an axis ' +
-    'WRITES on a field is not in it: `FougereFieldAxes` sits at the root, outside the layering.'],
-  ['packages/core extension↔operation',
+      'it carries. Mutual by definition — neither can be named without the other. What an axis ' +
+      'WRITES on a field is not in it: `FougereFieldAxes` sits at the root, outside the layering.',
+  ],
+  [
+    'packages/core extension↔operation',
     'Type-only from the extension: a protocol says where an operation answers ' +
-    '(`ProtocolType.answersAt`), and the operation model asks each protocol.'],
-  ['packages/core boot↔config',
+      '(`ProtocolType.answersAt`), and the operation model asks each protocol.',
+  ],
+  [
+    'packages/core boot↔config',
     'Type-only from the config: `platform:` lists what a process carries, and what it carries is ' +
-    'an `Extension`, whose type names the `App` it rises on. The boot reads the config; the config ' +
-    'only names the type of the values it holds, the way `fronds:` names a descriptor.'],
+      'an `Extension`, whose type names the `App` it rises on. The boot reads the config; the config ' +
+      'only names the type of the values it holds, the way `fronds:` names a descriptor.',
+  ],
 ]);
 
 /** A directory under `module/` is a family of its own: two modules reading each other is the cycle that matters. */
 const familyOf = (rel: string): string => {
   const [first, second, ...rest] = rel.split(path.sep);
-  if (first === 'module' && second !== undefined && rest.length > 0) return `module/${second}`;
+  if (first === 'module' && second !== undefined && rest.length > 0)
+    return `module/${second}`;
 
   return second === undefined ? '(root)' : first!;
 };
@@ -74,7 +83,12 @@ const augments = (line: string): boolean => /^\s*declare\s+module\b/.test(line);
 function typeOnly(line: string): boolean {
   if (/^\s*(import|export)\s+type\b/.test(line)) return true;
   const braces = line.match(/\{([^}]*)\}/);
-  const members = braces ? braces[1]!.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  const members = braces
+    ? braces[1]!
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
   return members.length > 0 && members.every((m) => m.startsWith('type '));
 }
@@ -91,13 +105,21 @@ function edgesOf(pkg: string): Map<string, Edge[]> {
   const edges = new Map<string, Edge[]>();
   for (const file of tsFiles(root)) {
     const rel = path.relative(root, file);
-    const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+    const text = readFileSync(file, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*/g, '');
     for (const m of text.matchAll(REACHES)) {
       // The WHOLE line, because `declare module` opens it and `from` sits in the middle of one.
       const ends = text.indexOf('\n', m.index);
-      const line = text.slice(text.lastIndexOf('\n', m.index) + 1, ends === -1 ? text.length : ends);
+      const line = text.slice(
+        text.lastIndexOf('\n', m.index) + 1,
+        ends === -1 ? text.length : ends,
+      );
       if (!/^\s*(import|export|declare)\b/.test(line)) continue; // a string, not a declaration
-      const target = path.relative(root, path.resolve(path.dirname(file), m[1]!.replace(/\.js$/, '.ts')));
+      const target = path.relative(
+        root,
+        path.resolve(path.dirname(file), m[1]!.replace(/\.js$/, '.ts')),
+      );
       const [a, b] = [familyOf(rel), familyOf(target)];
       if (a === b) continue;
       const key = `${a} ${b}`;
@@ -115,11 +137,17 @@ const packages = readdirSync('packages', { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .flatMap((d) => {
     const here = path.join('packages', d.name);
-    if (statSync(path.join(here, 'src'), { throwIfNoEntry: false })?.isDirectory()) return [here];
+    if (statSync(path.join(here, 'src'), { throwIfNoEntry: false })?.isDirectory())
+      return [here];
 
     return readdirSync(here, { withFileTypes: true })
-      .filter((c) => c.isDirectory()
-        && statSync(path.join(here, c.name, 'src'), { throwIfNoEntry: false })?.isDirectory())
+      .filter(
+        (c) =>
+          c.isDirectory() &&
+          statSync(path.join(here, c.name, 'src'), {
+            throwIfNoEntry: false,
+          })?.isDirectory(),
+      )
       .map((c) => path.join(here, c.name));
   });
 
@@ -151,18 +179,23 @@ for (const pkg of packages) {
     unstated++;
     const erased = !forth.some((edge) => edge.value) || !back.some((edge) => edge.value);
     const thin = forth.length <= back.length ? forth : back;
-    console.error(`\n✗ ${id} — ${forth.length}/${back.length} edges${erased ? ' (type-only)' : ''}`);
+    console.error(
+      `\n✗ ${id} — ${forth.length}/${back.length} edges${erased ? ' (type-only)' : ''}`,
+    );
     console.error('  the thin side is what moves:');
-    for (const edge of thin) console.error(`    ${edge.from} → ${edge.to}${edge.value ? '' : '  (type-only)'}`);
+    for (const edge of thin)
+      console.error(`    ${edge.from} → ${edge.to}${edge.value ? '' : '  (type-only)'}`);
   }
 }
 
 if (unstated > 0) {
   console.error(
-    `\n${unstated} unstated cycle(s). Move the thin side — a function, a type — to where it belongs,\n`
-    + 'or state the cycle in tools/cycle-check.ts with the reason it is not a defect.',
+    `\n${unstated} unstated cycle(s). Move the thin side — a function, a type — to where it belongs,\n` +
+      'or state the cycle in tools/cycle-check.ts with the reason it is not a defect.',
   );
   process.exit(1);
 }
 
-console.log(`no unstated cycle between families — ${packages.length} packages, ${stated} stated and kept`);
+console.log(
+  `no unstated cycle between families — ${packages.length} packages, ${stated} stated and kept`,
+);

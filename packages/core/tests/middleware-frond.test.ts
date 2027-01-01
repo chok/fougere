@@ -9,8 +9,12 @@
  */
 import middlewares from './fixtures-middleware/fronds.js';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createApp, createLocalRunner, Invocation, type StorageFactory } from '../src/index.js';
-
+import {
+  createApp,
+  createLocalRunner,
+  Invocation,
+  type StorageFactory,
+} from '../src/index.js';
 
 /** The fixtures push here — see Trail for why it is not a module-level array. */
 const around = () => ((globalThis as Record<string, unknown>).__around ?? []) as string[];
@@ -20,30 +24,42 @@ const memory: StorageFactory = () => {
   const rows = new Map<string, Record<string, unknown>>();
 
   return {
-    async list() { return [...rows.values()]; },
-    async findById(id: string) { return rows.get(id); },
+    async list() {
+      return [...rows.values()];
+    },
+    async findById(id: string) {
+      return rows.get(id);
+    },
     async create(input: Record<string, unknown>) {
       rows.set(String(input.id), input);
 
       return input;
     },
-    async update() { throw new Error('not exercised'); },
-    async delete() { return false; },
-    output() { return this; },
+    async update() {
+      throw new Error('not exercised');
+    },
+    async delete() {
+      return false;
+    },
+    output() {
+      return this;
+    },
   } as never;
 };
 
 /** `ops` serves nothing and holds `Everywhere`; the two that serve sit under it. */
 const family = { shop: { extends: 'ops' }, mail: { extends: 'ops' } };
 
-const app = (under?: typeof family) => createApp({
-  fronds: middlewares,
-  ...(under ? { under } : {}),
-  storageFactory: memory,
-});
+const app = (under?: typeof family) =>
+  createApp({
+    fronds: middlewares,
+    ...(under ? { under } : {}),
+    storageFactory: memory,
+  });
 
 /** What `Audit` counts about itself — on `globalThis` for the reason `Trail` is. */
-const audit = () => (globalThis as Record<string, unknown>).__audit as { built: number; closed: number };
+const audit = () =>
+  (globalThis as Record<string, unknown>).__audit as { built: number; closed: number };
 
 describe('a middleware the frond declares', () => {
   beforeEach(() => {
@@ -113,7 +129,8 @@ describe('how long a middleware lives', () => {
     await using built = await app();
     const run = createLocalRunner(built);
 
-    for (let call = 0; call < 5; call++) await run({ address: 'note', op: 'list' }, Invocation.empty);
+    for (let call = 0; call < 5; call++)
+      await run({ address: 'note', op: 'list' }, Invocation.empty);
 
     // Its only consumer is the dispatch, which lives as long as the app — so there is nothing
     // a sixth construction would give that the first did not.
@@ -144,7 +161,10 @@ describe('how long a middleware lives', () => {
 
     await Promise.all([
       run({ address: 'note', op: 'list' }, Invocation.empty),
-      run({ address: 'note', op: 'findById' }, { ...Invocation.empty, params: { id: 'n1' } }),
+      run(
+        { address: 'note', op: 'findById' },
+        { ...Invocation.empty, params: { id: 'n1' } },
+      ),
     ]);
 
     expect(audit().built).toBe(1);

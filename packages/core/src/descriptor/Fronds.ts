@@ -18,7 +18,10 @@ export class Fronds extends Array<Frond> {
   }
 
   /** The only way in — `Array.of` is taken. */
-  static list(descriptors: readonly FrondDescriptor[], urls: Readonly<Record<string, string>> = {}): Fronds {
+  static list(
+    descriptors: readonly FrondDescriptor[],
+    urls: Readonly<Record<string, string>> = {},
+  ): Fronds {
     const fronds = new Fronds();
     fronds.#urls = urls;
     for (const descriptor of descriptors) fronds.push(new Frond(descriptor, fronds));
@@ -28,10 +31,12 @@ export class Fronds extends Array<Frond> {
 
   /** The same, each frond with its own copy of its handlers: a boot writes on them. */
   static copy(descriptors: readonly FrondDescriptor[]): Fronds {
-    return Fronds.list(descriptors.map((descriptor) => ({
-      ...descriptor,
-      handlers: descriptor.handlers.map((handler) => ({ ...handler })),
-    })));
+    return Fronds.list(
+      descriptors.map((descriptor) => ({
+        ...descriptor,
+        handlers: descriptor.handlers.map((handler) => ({ ...handler })),
+      })),
+    );
   }
 
   named(name: string): Frond | undefined {
@@ -47,15 +52,24 @@ export class Fronds extends Array<Frond> {
   }
 
   local(): Fronds {
-    return Fronds.list(this.filter((frond) => !frond.isRemote()), this.#urls);
+    return Fronds.list(
+      this.filter((frond) => !frond.isRemote()),
+      this.#urls,
+    );
   }
 
   remote(): Fronds {
-    return Fronds.list(this.filter((frond) => frond.isRemote()), this.#urls);
+    return Fronds.list(
+      this.filter((frond) => frond.isRemote()),
+      this.#urls,
+    );
   }
 
   withoutExtensions(): Fronds {
-    return Fronds.list(this.filter((frond) => !frond.fromExtension), this.#urls);
+    return Fronds.list(
+      this.filter((frond) => !frond.fromExtension),
+      this.#urls,
+    );
   }
 
   /** The fronds once each child in `parents` extends the parent it names, parents first. */
@@ -76,10 +90,13 @@ export class Fronds extends Array<Frond> {
   parentsFirst(parents: ReadonlyMap<string, string>): Fronds {
     if (parents.size === 0) return this;
 
-    return Fronds.list([
-      ...this.filter((frond) => !parents.has(frond.name)),
-      ...this.filter((frond) => parents.has(frond.name)),
-    ], this.#urls);
+    return Fronds.list(
+      [
+        ...this.filter((frond) => !parents.has(frond.name)),
+        ...this.filter((frond) => parents.has(frond.name)),
+      ],
+      this.#urls,
+    );
   }
 
   /** The frond that hosts an entity, the one whose view holds `field` when it is named — `undefined` when no loaded frond does. */
@@ -87,27 +104,41 @@ export class Fronds extends Array<Frond> {
     return this.find((frond) => {
       const declared = frond.entity(entity);
 
-      return declared !== undefined && (field === undefined || field in declared.entityClass.getFields());
+      return (
+        declared !== undefined &&
+        (field === undefined || field in declared.entityClass.getFields())
+      );
     });
   }
 
   /** The frond whose default facade answers under that key. */
   servingFacade(key: string): Frond | undefined {
-    this.#facades ??= new Map(this
-      .filter((frond) => !frond.fromExtension)
-      .flatMap((frond) => frond.handlers
-        .filter((handler) => !handler.surface)
-        .map((handler) => [Key.facade(handler.address), frond] as const)));
+    this.#facades ??= new Map(
+      this.filter((frond) => !frond.fromExtension).flatMap((frond) =>
+        frond.handlers
+          .filter((handler) => !handler.surface)
+          .map((handler) => [Key.facade(handler.address), frond] as const),
+      ),
+    );
 
     return this.#facades.get(key);
   }
 
   /** What an operation throws, its collectors included; empty when its frond is not in this project. */
-  errorsOf(address: string, operation: string, surface?: string): readonly DeclaredError[] {
+  errorsOf(
+    address: string,
+    operation: string,
+    surface?: string,
+  ): readonly DeclaredError[] {
     for (const frond of this) {
-      const handler = frond.handlers.find((one) => one.address === address && frond.surfacesOf(one).includes(surface));
+      const handler = frond.handlers.find(
+        (one) => one.address === address && frond.surfacesOf(one).includes(surface),
+      );
       const contract = handler?.operations.get(operation);
-      if (contract) return new Collectors(frond).refusals(contract.errors, contract.binding ?? []) ?? [];
+      if (contract)
+        return (
+          new Collectors(frond).refusals(contract.errors, contract.binding ?? []) ?? []
+        );
     }
 
     return [];
@@ -132,15 +163,19 @@ export class Fronds extends Array<Frond> {
    * Ex: `['public']` for a handler under `handlers/public/` alone.
    */
   surfacesOf(address: string): (string | undefined)[] {
-    return this.flatMap((frond) => frond.handlers
-      .filter((handler) => handler.address === address)
-      .flatMap((handler) => frond.surfacesOf(handler)));
+    return this.flatMap((frond) =>
+      frond.handlers
+        .filter((handler) => handler.address === address)
+        .flatMap((handler) => frond.surfacesOf(handler)),
+    );
   }
 
   /** The names a call may address, sorted — what a NOT_FOUND must print. */
   servedNames(surface?: string): string[] {
-    return this.flatMap((frond) => frond.handlers
-      .filter((handler) => frond.surfacesOf(handler).includes(surface))
-      .map((handler) => handler.address)).sort();
+    return this.flatMap((frond) =>
+      frond.handlers
+        .filter((handler) => frond.surfacesOf(handler).includes(surface))
+        .map((handler) => handler.address),
+    ).sort();
   }
 }

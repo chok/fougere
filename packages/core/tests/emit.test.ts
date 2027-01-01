@@ -14,7 +14,6 @@ import cycle from './fixtures-emit-cycle/fronds.js';
 import { AppCard } from '../src/boot/AppCard.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
-
 /** The fixtures push here — see IndexHandler for why it is not a module-level array. */
 const heard = () => ((globalThis as any).__heard ?? []) as string[];
 
@@ -31,12 +30,17 @@ describe('the key of an emission and its event', () => {
 });
 
 describe('an event reaching several fronds', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; });
+  beforeEach(() => {
+    (globalThis as any).__heard = [];
+  });
 
   it('reaches every handler that accepts it, in fronds that declared nothing', async () => {
     await using app = await createApp({ fronds: emitted });
 
-    await createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '42' } });
+    await createLocalRunner(app)(
+      { address: 'post', op: 'publish' },
+      { ...Invocation.empty, params: { id: '42' } },
+    );
     await settle();
 
     // Two subscribers, two fronds, no registration on either side. Order is scan order
@@ -61,12 +65,18 @@ describe('an event reaching several fronds', () => {
 
   it('binds the event parameter as an event, never as the request input', async () => {
     await using app = await createApp({ fronds: emitted });
-    const contracts = app.container.resolve<Map<string, any>>('Facade<IndexHandler>:contracts');
+    const contracts = app.container.resolve<Map<string, any>>(
+      'Facade<IndexHandler>:contracts',
+    );
 
     // `binding.ts` branch 4 would have handed this parameter whatever a caller typed.
     // The plan says what it is, and that sentence is what makes the index readable.
     expect(contracts.get('reindex')?.binding).toEqual([
-      { name: 'event', source: { kind: 'event', eventName: 'postPublished' }, optional: false },
+      {
+        name: 'event',
+        source: { kind: 'event', eventName: 'postPublished' },
+        optional: false,
+      },
     ]);
   });
 
@@ -76,7 +86,10 @@ describe('an event reaching several fronds', () => {
     await using app = await createApp({ fronds: [blog] });
 
     await expect(
-      createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '1' } }),
+      createLocalRunner(app)(
+        { address: 'post', op: 'publish' },
+        { ...Invocation.empty, params: { id: '1' } },
+      ),
     ).resolves.toEqual({ id: '1' });
     await settle();
     expect(heard()).toEqual([]);
@@ -84,7 +97,9 @@ describe('an event reaching several fronds', () => {
 });
 
 describe('an event is validated where it lands', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; });
+  beforeEach(() => {
+    (globalThis as any).__heard = [];
+  });
 
   it('refuses a payload the event itself refuses, and the op is never called', async () => {
     await using app = await createApp({ fronds: emitted });
@@ -93,8 +108,9 @@ describe('an event is validated where it lands', () => {
     // `PostPublished` picks `title: text({ min: 1 })` from Post, so an empty title is not
     // one. The scan fills no `input` from a parameter type, so this used to pass straight
     // through: a subscriber met no validator at all.
-    await expect(facade.reindex!({ ...Invocation.empty, input: { id: 'x', title: '' } }))
-      .rejects.toThrow(/title/);
+    await expect(
+      facade.reindex!({ ...Invocation.empty, input: { id: 'x', title: '' } }),
+    ).rejects.toThrow(/title/);
     expect(heard()).toEqual([]);
   });
 
@@ -102,7 +118,10 @@ describe('an event is validated where it lands', () => {
     await using app = await createApp({ fronds: emitted });
     const facade = app.facadeFor('index')!;
 
-    await facade.reindex!({ ...Invocation.empty, input: { id: 'ok', title: 'A fern', at: new Date().toISOString() } });
+    await facade.reindex!({
+      ...Invocation.empty,
+      input: { id: 'ok', title: 'A fern', at: new Date().toISOString() },
+    });
     expect(heard()).toEqual(['search:ok']);
   });
 });
@@ -121,7 +140,21 @@ describe('a listener that lives in another process', () => {
       remotes: { search: 'http://127.0.0.1:9' },
       remoteTransport: () => async (call) => {
         if (call.address === 'rpc') {
-          return { fronds: [{ name: 'search', entities: [], facades: [{ name: 'index', ops: [{ name: 'reindex', kind: 'command', params: [] }] }], events: [] }] };
+          return {
+            fronds: [
+              {
+                name: 'search',
+                entities: [],
+                facades: [
+                  {
+                    name: 'index',
+                    ops: [{ name: 'reindex', kind: 'command', params: [] }],
+                  },
+                ],
+                events: [],
+              },
+            ],
+          };
         }
         wire.push(`${call.frond}:${call.address}.${call.op}`);
 
@@ -129,7 +162,10 @@ describe('a listener that lives in another process', () => {
       },
     });
 
-    await createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '9' } });
+    await createLocalRunner(app)(
+      { address: 'post', op: 'publish' },
+      { ...Invocation.empty, params: { id: '9' } },
+    );
     await settle();
 
     expect(wire).toEqual(['search:index.reindex']);
@@ -139,7 +175,9 @@ describe('a listener that lives in another process', () => {
 });
 
 describe('a listener whose code this process never read', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; });
+  beforeEach(() => {
+    (globalThis as any).__heard = [];
+  });
 
   const search = emitted.filter((one) => one.name === 'search');
 
@@ -153,7 +191,10 @@ describe('a listener whose code this process never read', () => {
       remoteTransport: () => createPeerRunner(far),
     });
 
-    await createLocalRunner(near)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '7' } });
+    await createLocalRunner(near)(
+      { address: 'post', op: 'publish' },
+      { ...Invocation.empty, params: { id: '7' } },
+    );
     await settle();
 
     expect(heard()).toEqual(['search:7']);
@@ -186,7 +227,10 @@ describe('a listener whose code this process never read', () => {
       },
     });
 
-    await createLocalRunner(near)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '8' } });
+    await createLocalRunner(near)(
+      { address: 'post', op: 'publish' },
+      { ...Invocation.empty, params: { id: '8' } },
+    );
     await settle();
 
     expect(wire).toEqual(['index.reindex']);
@@ -196,11 +240,17 @@ describe('a listener whose code this process never read', () => {
     await using near = await createApp({
       fronds: [blog],
       remotes: { search: 'http://127.0.0.1:9' },
-      remoteTransport: () => async () => { throw new Error('ECONNREFUSED'); },
+      remoteTransport: () => async () => {
+        throw new Error('ECONNREFUSED');
+      },
     });
 
-    await expect(createLocalRunner(near)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: '9' } }))
-      .resolves.toEqual({ id: '9' });
+    await expect(
+      createLocalRunner(near)(
+        { address: 'post', op: 'publish' },
+        { ...Invocation.empty, params: { id: '9' } },
+      ),
+    ).resolves.toEqual({ id: '9' });
   });
 });
 
@@ -217,7 +267,9 @@ describe('an event on the identity card', () => {
     await using app = await createApp({ fronds: emitted });
     const search = AppCard.write(app).fronds.find((frond) => frond.name === 'search')!;
 
-    expect(search.facades[0]!.ops).toMatchObject([{ name: 'reindex', listens: 'postPublished' }]);
+    expect(search.facades[0]!.ops).toMatchObject([
+      { name: 'reindex', listens: 'postPublished' },
+    ]);
   });
 
   it('publishes what a frond announces, next to what it serves', async () => {
@@ -228,7 +280,9 @@ describe('an event on the identity card', () => {
     expect(blog.facades.map((facade) => facade.name)).toEqual(['post']);
     expect(blog.events.map((event) => event.name)).toEqual(['postPublished']);
     // The shape, so `sync` can write the class the subscriber would otherwise copy.
-    expect(blog.events[0]!.schema?.properties).toMatchObject({ title: expect.anything() });
+    expect(blog.events[0]!.schema?.properties).toMatchObject({
+      title: expect.anything(),
+    });
 
     // A frond that only listens announces nothing — `Emit<T>` is what puts a name here,
     // never `Event<T>`. What a process ACCEPTS is `app.listensTo()`, and it is not the card.
@@ -271,7 +325,10 @@ describe('an event on the identity card', () => {
  * field its own type says is there — a lie no compiler on either side can see.
  */
 describe('an event stamped at the announcement', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; (globalThis as any).__lastEvent = undefined; });
+  beforeEach(() => {
+    (globalThis as any).__heard = [];
+    (globalThis as any).__lastEvent = undefined;
+  });
 
   it('fills what the entity says the system writes', async () => {
     await using app = await createApp({ fronds: emitted });
@@ -279,7 +336,10 @@ describe('an event stamped at the announcement', () => {
     // Through the TYPED emitter, which is what `Emit<T>` being partial buys: `at: created()`
     // is not the announcer's to write, and asking for it made every emitter cast past its
     // own type — so nothing checked the two fields it does write.
-    await createLocalRunner(app)({ address: 'post', op: 'publish' }, { ...Invocation.empty, params: { id: 'z' } });
+    await createLocalRunner(app)(
+      { address: 'post', op: 'publish' },
+      { ...Invocation.empty, params: { id: 'z' } },
+    );
     await settle();
 
     const arrived = (globalThis as any).__lastEvent as { id: string; at: Date };
@@ -294,26 +354,39 @@ describe('an event stamped at the announcement', () => {
     // It rejects here because `mail` fails on every event by design — what this test
     // watches is the value that reached `search`, not the outcome.
     const at = new Date('2020-01-01T00:00:00.000Z');
-    await app.deliver('postPublished', { id: 'y', title: 'A fern', at: at.toISOString() }).catch(() => {});
+    await app
+      .deliver('postPublished', { id: 'y', title: 'A fern', at: at.toISOString() })
+      .catch(() => {});
 
-    expect(((globalThis as any).__lastEvent as { at: Date }).at.toISOString()).toBe(at.toISOString());
+    expect(((globalThis as any).__lastEvent as { at: Date }).at.toISOString()).toBe(
+      at.toISOString(),
+    );
   });
 });
 
 describe('a sender whose copy has moved ahead', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; });
+  beforeEach(() => {
+    (globalThis as any).__heard = [];
+  });
 
   it('is heard without the field this copy does not declare, and a log names it and the remedy', async () => {
     await using app = await createApp({ fronds: emitted });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     try {
-      await app.deliver('postPublished', {
-        id: '77', title: 'a post', at: new Date().toISOString(), author: 'a field this subscriber has never heard of',
-      }).catch(() => {});
+      await app
+        .deliver('postPublished', {
+          id: '77',
+          title: 'a post',
+          at: new Date().toISOString(),
+          author: 'a field this subscriber has never heard of',
+        })
+        .catch(() => {});
 
       expect(heard()).toContain('search:77');
-      expect(warn.mock.calls.flat().join('\n')).toMatch(/postPublished → index\.reindex — left out 'author'.*fougere sync/);
+      expect(warn.mock.calls.flat().join('\n')).toMatch(
+        /postPublished → index\.reindex — left out 'author'.*fougere sync/,
+      );
     } finally {
       warn.mockRestore();
     }
@@ -321,7 +394,9 @@ describe('a sender whose copy has moved ahead', () => {
 
   it('leaves the ANNOUNCEMENT untouched — a refusal reaches a log, never back up', async () => {
     await using app = await createApp({ fronds: emitted });
-    const announce = app.container.resolve<(event: unknown) => Promise<unknown[]>>(Key.emit('PostPublished'));
+    const announce = app.container.resolve<(event: unknown) => Promise<unknown[]>>(
+      Key.emit('PostPublished'),
+    );
 
     // The emission path, not `deliver`: this is the rule that protects the EMITTER, and
     // an earlier version of this test asserted it through the carrier's facade, which is
@@ -335,7 +410,9 @@ describe('a sender whose copy has moved ahead', () => {
   it('refuses an event that lost a field it needs', async () => {
     await using app = await createApp({ fronds: emitted });
 
-    await expect(app.deliver('postPublished', { id: '79' })).rejects.toThrow(/refused it/);
+    await expect(app.deliver('postPublished', { id: '79' })).rejects.toThrow(
+      /refused it/,
+    );
     expect(heard()).not.toContain('search:79');
   });
 });
@@ -352,18 +429,26 @@ describe('a sender whose copy has moved ahead', () => {
  * lives, and that is the position, not an omission.
  */
 describe('a carrier that must decide whether to redeliver', () => {
-  beforeEach(() => { (globalThis as any).__heard = []; });
+  beforeEach(() => {
+    (globalThis as any).__heard = [];
+  });
 
   it('is told which listener refused, and how many', async () => {
     await using app = await createApp({ fronds: emitted });
 
     // `mail` throws on every event by design, `search` accepts this one.
-    const refused = await app.deliver('postPublished', {
-      id: 'ack', title: 'A fern', at: new Date().toISOString(),
-    }).catch((cause: AggregateError) => cause);
+    const refused = await app
+      .deliver('postPublished', {
+        id: 'ack',
+        title: 'A fern',
+        at: new Date().toISOString(),
+      })
+      .catch((cause: AggregateError) => cause);
 
     expect(refused).toBeInstanceOf(AggregateError);
-    expect((refused as AggregateError).message).toMatch(/1 of 2 listener\(s\) refused it/);
+    expect((refused as AggregateError).message).toMatch(
+      /1 of 2 listener\(s\) refused it/,
+    );
     expect((refused as AggregateError).message).toMatch(/digest\.queue/);
     // And it says the framework is not holding it — the carrier decides.
     expect((refused as AggregateError).message).toMatch(/the carrier decides/);
@@ -376,9 +461,13 @@ describe('a carrier that must decide whether to redeliver', () => {
 
     // Nothing settles between the call and the assertion — no `settle()` here, which is
     // the difference from every announcement test above.
-    await app.deliver('postPublished', {
-      id: 'sync', title: 'A fern', at: new Date().toISOString(),
-    }).catch(() => {});
+    await app
+      .deliver('postPublished', {
+        id: 'sync',
+        title: 'A fern',
+        at: new Date().toISOString(),
+      })
+      .catch(() => {});
 
     expect(heard()).toContain('search:sync');
   });

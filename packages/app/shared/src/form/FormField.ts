@@ -11,7 +11,15 @@ export interface FormReference {
 export interface FormField<Name extends string = string> {
   name: Name;
   /** Rendering hint derived from the shape — the page maps it to widgets. */
-  control: 'text' | 'email' | 'url' | 'number' | 'boolean' | 'date' | 'select' | 'reference';
+  control:
+    | 'text'
+    | 'email'
+    | 'url'
+    | 'number'
+    | 'boolean'
+    | 'date'
+    | 'select'
+    | 'reference';
   required: boolean;
   /** i18n key by convention: `entity.field`. The schema never carries display text. */
   labelKey: string;

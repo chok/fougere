@@ -26,13 +26,24 @@ export class OutputJudge {
     const refusals = new Set(this.fieldsOf(output).refusalsOf(answer, cardinality));
     if (refusals.size === 0) return;
 
-    throw new Error(`[output] '${context.address}.${context.operation}' answers what ${output.name ?? 'its output'} forbids: ${[...refusals].join(', ')}`);
+    throw new Error(
+      `[output] '${context.address}.${context.operation}' answers what ${output.name ?? 'its output'} forbids: ${[...refusals].join(', ')}`,
+    );
   }
 
-  private contractOf({ address, operation, frond, handler }: OperationContext): OperationContract | undefined {
+  private contractOf({
+    address,
+    operation,
+    frond,
+    handler,
+  }: OperationContext): OperationContract | undefined {
     const surfaces = this.app.fronds
       .filter(({ name }) => name === frond)
-      .flatMap(({ handlers }) => handlers.filter((entry) => entry.address === address).map(({ surface }) => surface));
+      .flatMap(({ handlers }) =>
+        handlers
+          .filter((entry) => entry.address === address)
+          .map(({ surface }) => surface),
+      );
 
     return surfaces
       .map((surface) => this.app.operationsFor(address, surface)?.get(operation))

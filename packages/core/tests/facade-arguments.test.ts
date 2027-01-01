@@ -10,7 +10,13 @@ import User from './fixtures-facade-arguments/fronds/stock/entities/User.js';
 import type ArticleHandler from './fixtures-facade-arguments/fronds/stock/handlers/ArticleHandler.js';
 import { describe, it, expect } from 'vitest';
 import { json } from '@fougere/schema';
-import { ErrorParser, createApp, createAppRunner, createLocalRunner, FougereError } from '../src/index.js';
+import {
+  ErrorParser,
+  createApp,
+  createAppRunner,
+  createLocalRunner,
+  FougereError,
+} from '../src/index.js';
 import type { App, Extension, Facade, Transport } from '../src/index.js';
 
 /** What an auth extension would declare: the user a door's middleware puts in `state`. */
@@ -20,15 +26,22 @@ const reader = { id: 'u1', email: 'reader@fern.dev' };
 const admin = { id: 'u2', email: 'admin@fern.dev' };
 
 /** Everything crosses as JSON, both directions — what this wire cannot carry, HTTP cannot either. */
-const asWire = (runner: Transport): Transport => async (call, invocation) => {
-  const sent = JSON.parse(JSON.stringify({ call, invocation }));
-  try {
-    return JSON.parse(JSON.stringify(await runner(sent.call, { ...sent.invocation, fromAnotherProcess: true })));
-  } catch (err) {
-    if (err instanceof FougereError) throw ErrorParser.parse(JSON.parse(JSON.stringify(err.toJSON())));
-    throw err;
-  }
-};
+const asWire =
+  (runner: Transport): Transport =>
+  async (call, invocation) => {
+    const sent = JSON.parse(JSON.stringify({ call, invocation }));
+    try {
+      return JSON.parse(
+        JSON.stringify(
+          await runner(sent.call, { ...sent.invocation, fromAnotherProcess: true }),
+        ),
+      );
+    } catch (err) {
+      if (err instanceof FougereError)
+        throw ErrorParser.parse(JSON.parse(JSON.stringify(err.toJSON())));
+      throw err;
+    }
+  };
 
 const here = (): Promise<App> => createApp({ fronds: [stock], extensions: [session] });
 
@@ -53,7 +66,13 @@ async function inThisProcess(): Promise<{ app: App; done: () => Promise<void> }>
 async function inAnotherProcess(): Promise<{ app: App; done: () => Promise<void> }> {
   const { consumer, host } = await elsewhere();
 
-  return { app: consumer, done: async () => { await consumer.dispose(); await host.dispose(); } };
+  return {
+    app: consumer,
+    done: async () => {
+      await consumer.dispose();
+      await host.dispose();
+    },
+  };
 }
 
 describe.each([
@@ -64,10 +83,15 @@ describe.each([
     const { app, done } = await boot();
     const articles = app.resolve<Facade<ArticleHandler>>('Facade<ArticleHandler>');
 
-    expect(await articles.restock('a1', { quantity: 3 }, admin))
-      .toEqual({ id: 'a1', sku: 'fern', quantity: 3, by: 'admin@fern.dev' });
-    await expect(articles.restock('a1', { quantity: 0 }))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(await articles.restock('a1', { quantity: 3 }, admin)).toEqual({
+      id: 'a1',
+      sku: 'fern',
+      quantity: 3,
+      by: 'admin@fern.dev',
+    });
+    await expect(articles.restock('a1', { quantity: 0 })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
 
     await done();
   });
@@ -81,7 +105,7 @@ describe.each([
     await done();
   });
 
-  it('presents nothing — the computed field is a door\'s', async () => {
+  it("presents nothing — the computed field is a door's", async () => {
     const { app, done } = await boot();
     const articles = app.resolve<Facade<ArticleHandler>>('Facade<ArticleHandler>');
 
@@ -95,8 +119,9 @@ describe.each([
     const articles = app.resolve<Facade<ArticleHandler>>('Facade<ArticleHandler>');
 
     expect(await articles.record({ quantity: 4 })).toBe(4);
-    await expect(articles.record({ quantity: 0 }))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await expect(articles.record({ quantity: 0 })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
 
     await done();
   });
@@ -106,20 +131,37 @@ describe.each([
 
     const answered = await createAppRunner(app)(
       { address: 'article', op: 'restock' },
-      { params: { id: 'a1' }, query: {}, input: { quantity: 2 }, state: { user: reader } },
+      {
+        params: { id: 'a1' },
+        query: {},
+        input: { quantity: 2 },
+        state: { user: reader },
+      },
     );
-    expect(answered).toEqual({ id: 'a1', sku: 'fern', quantity: 2, by: 'reader@fern.dev', label: 'fern × 2' });
+    expect(answered).toEqual({
+      id: 'a1',
+      sku: 'fern',
+      quantity: 2,
+      by: 'reader@fern.dev',
+      label: 'fern × 2',
+    });
 
     await done();
   });
 });
 
-it('the type is the handler\'s signature', async () => {
+it("the type is the handler's signature", async () => {
   await using app = await here();
   const articles = app.resolve<Facade<ArticleHandler>>('Facade<ArticleHandler>');
 
+  const invocation = {
+    params: { id: 'a1' },
+    query: {},
+    input: { quantity: 1 },
+    state: {},
+  };
   // @ts-expect-error — an invocation is what a door sends, not what code writes
-  await expect(articles.restock({ params: { id: 'a1' }, query: {}, input: { quantity: 1 }, state: {} })).rejects.toThrow();
+  await expect(articles.restock(invocation)).rejects.toThrow();
   const restocked: { by: string | null } = await articles.restock('a1', { quantity: 1 });
   expect(restocked.by).toBeNull();
 });

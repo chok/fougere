@@ -12,7 +12,10 @@ export default class DevCommand extends ServeCommand {
   /** Its reader wants the address, where a deployment reads how it started. */
   protected override readonly bootLevel = 'warn';
 
-  protected override async hosting(root: string, running: string | undefined): Promise<Hosting> {
+  protected override async hosting(
+    root: string,
+    running: string | undefined,
+  ): Promise<Hosting> {
     const project = new Project(root);
     const config = await project.config();
     const sources = new ProjectSources(root, new Conventions(config.conventions));

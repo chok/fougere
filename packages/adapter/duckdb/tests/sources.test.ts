@@ -17,7 +17,10 @@ class Book extends entity({ id: primary(), title: text(), language: text() }) {}
 class Loan extends entity({ id: primary(), bookId: ref(Book), reader: text() }) {}
 
 /** The answer's shape — no table, no identity: it describes a result. */
-class LoansByLanguage extends entity({ language: text(), loans: number({ integer: true }) }) {}
+class LoansByLanguage extends entity({
+  language: text(),
+  loans: number({ integer: true }),
+}) {}
 
 let dir: string;
 let sources: Reads;
@@ -93,14 +96,16 @@ describe('what the query may name', () => {
   it('refuses an entity outside `reads` — its table is not in this connection', async () => {
     class Elsewhere extends entity({ id: primary() }) {}
     class Item extends entity({ id: primary() }) {}
-    await expect(sources.read(Item)`select id from ${Elsewhere}`)
-      .rejects.toThrow(/Elsewhere is used in a query but is not in `reads`/);
+    await expect(sources.read(Item)`select id from ${Elsewhere}`).rejects.toThrow(
+      /Elsewhere is used in a query but is not in `reads`/,
+    );
   });
 
   it('refuses a plain value — this tag substitutes entities, not parameters', async () => {
     class Item extends entity({ id: primary() }) {}
-    await expect(sources.read(Item)`select id from ${Loan} where reader = ${'r1'}`)
-      .rejects.toThrow(/Only an entity can go inside/);
+    await expect(
+      sources.read(Item)`select id from ${Loan} where reader = ${'r1'}`,
+    ).rejects.toThrow(/Only an entity can go inside/);
   });
 });
 
@@ -115,8 +120,9 @@ describe('the declared shape is the fence', () => {
 
   it('refuses when the query and the shape disagree, showing both', async () => {
     class Mismatched extends entity({ id: primary(), titre: text() }) {}
-    await expect(sources.read(Mismatched)`select l.id, l.reader from ${Loan} l limit 1`)
-      .rejects.toThrow(/expects `titre`, and the query returns `id`, `reader`/);
+    await expect(
+      sources.read(Mismatched)`select l.id, l.reader from ${Loan} l limit 1`,
+    ).rejects.toThrow(/expects `titre`, and the query returns `id`, `reader`/);
   });
 
   it('maps a snake_case column onto the field that declares it', async () => {
@@ -128,23 +134,35 @@ describe('the declared shape is the fence', () => {
 
 describe('a source DuckDB cannot attach', () => {
   it('is refused by name, and says what to do instead', async () => {
-    await expect(connectSources({
-      sources: {
-        main: { type: 'sqlite', path: ':memory:' },
-        legacy: { type: 'mssql', url: 'Server=x;', rows: ['Book'] },
-      },
-      reads: [Book],
-    })).rejects.toThrow(/which DuckDB cannot read/);
+    await expect(
+      connectSources({
+        sources: {
+          main: { type: 'sqlite', path: ':memory:' },
+          legacy: { type: 'mssql', url: 'Server=x;', rows: ['Book'] },
+        },
+        reads: [Book],
+      }),
+    ).rejects.toThrow(/which DuckDB cannot read/);
   });
 
   it('opens a path with an apostrophe, beside a source that holds values alone', async () => {
     const path = join(mkdtempSync(join(tmpdir(), "l'app-")), 'main.db');
     const database = new Database(path);
-    database.exec("create table books(id text primary key, title text, language text); insert into books values ('b', 'Pnin', 'en')");
+    database.exec(
+      "create table books(id text primary key, title text, language text); insert into books values ('b', 'Pnin', 'en')",
+    );
     database.close();
-    const reads = await connectSources({ sources: { main: { type: 'sqlite', path }, config: { type: 'file', path: 'config', values: ['Meili'] } }, reads: [Book] });
+    const reads = await connectSources({
+      sources: {
+        main: { type: 'sqlite', path },
+        config: { type: 'file', path: 'config', values: ['Meili'] },
+      },
+      reads: [Book],
+    });
 
-    expect(await reads.read(Book)`select * from ${Book}`).toEqual([{ id: 'b', title: 'Pnin', language: 'en' }]);
+    expect(await reads.read(Book)`select * from ${Book}`).toEqual([
+      { id: 'b', title: 'Pnin', language: 'en' },
+    ]);
     await reads.close();
     rmSync(dirname(path), { recursive: true });
   });

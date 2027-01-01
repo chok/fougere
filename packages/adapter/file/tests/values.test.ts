@@ -18,7 +18,10 @@ describe('a value in a file', () => {
     const path = directory();
     writeFileSync(join(path, 'meili.yaml'), 'url: https://meili.test\nkey: k\n');
 
-    expect(await createFileSource({ path }).value!(Meili, 'meili')).toEqual({ url: 'https://meili.test', key: 'k' });
+    expect(await createFileSource({ path }).value!(Meili, 'meili')).toEqual({
+      url: 'https://meili.test',
+      key: 'k',
+    });
   });
 
   it('is absent when no file holds it, and says the file to write', async () => {
@@ -26,13 +29,17 @@ describe('a value in a file', () => {
     const source = createFileSource({ path });
 
     expect(await source.value!(Meili, 'meili')).toBeUndefined();
-    expect(source.valueAt!(Meili, 'meili')).toBe(`${join(path, 'meili')}.json|yaml, which does not exist`);
+    expect(source.valueAt!(Meili, 'meili')).toBe(
+      `${join(path, 'meili')}.json|yaml, which does not exist`,
+    );
   });
 
   it('names the file it read', () => {
     const path = directory();
     writeFileSync(join(path, 'meili.json'), '{}');
 
-    expect(createFileSource({ path }).valueAt!(Meili, 'meili')).toBe(join(path, 'meili.json'));
+    expect(createFileSource({ path }).valueAt!(Meili, 'meili')).toBe(
+      join(path, 'meili.json'),
+    );
   });
 });

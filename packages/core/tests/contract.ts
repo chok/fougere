@@ -8,43 +8,68 @@ import type { BindingPlan } from '../src/wire/binding.js';
 import type { DeclaredParams } from '../src/wire/DeclaredType.js';
 import { WrittenOperation } from '../src/frond/WrittenOperation.js';
 
-const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) => new WrittenOperation(...args).contract();
+const contractOf = (...args: ConstructorParameters<typeof WrittenOperation>) =>
+  new WrittenOperation(...args).contract();
 
 type Argument = BindingPlan[number];
 
-const argument = (name: string, source: Argument['source'], optional = false): Argument => ({ name, source, optional });
+const argument = (
+  name: string,
+  source: Argument['source'],
+  optional = false,
+): Argument => ({ name, source, optional });
 
 /** A primitive read off the path or the query — `findById(id: string)`. */
-export const param = (name: string, options: { type?: 'number' | 'boolean'; optional?: boolean } = {}): Argument =>
-  argument(name, { kind: 'param', name, ...(options.type ? { shape: { type: options.type } } : {}) }, options.optional);
+export const param = (
+  name: string,
+  options: { type?: 'number' | 'boolean'; optional?: boolean } = {},
+): Argument =>
+  argument(
+    name,
+    { kind: 'param', name, ...(options.type ? { shape: { type: options.type } } : {}) },
+    options.optional,
+  );
 
 /** The request input, judged against the contract's `input`. */
 export const input = (name = 'input'): Argument => argument(name, { kind: 'input' });
 
 /** What a collector answers for — `user?: User` is `collected('user', 'user', { optional: true })`. */
-export const collected = (name: string, typeName: string, options: { optional?: boolean } = {}): Argument =>
-  argument(name, { kind: 'collector', typeName }, options.optional);
+export const collected = (
+  name: string,
+  typeName: string,
+  options: { optional?: boolean } = {},
+): Argument => argument(name, { kind: 'collector', typeName }, options.optional);
 
 /** An event this operation subscribes to — `Event<PostPublished>`. */
-export const event = (name: string, eventName: string): Argument => argument(name, { kind: 'event', eventName });
-
+export const event = (name: string, eventName: string): Argument =>
+  argument(name, { kind: 'event', eventName });
 
 /** The invocation itself — `ctx: InvocationContext`. */
-export const context = (name = 'ctx'): Argument => argument(name, { kind: 'value', type: 'InvocationContext' });
+export const context = (name = 'ctx'): Argument =>
+  argument(name, { kind: 'value', type: 'InvocationContext' });
 
 /**
  * One operation: what it takes, in order — as `args`, the binding itself, or as `params`, the types
  * of its signature — and what the contract states beside it.
  */
 export function op(
-  contract: Omit<OperationContract, 'binding' | 'signature'> & { args?: Argument[]; params?: DeclaredParams } = {},
+  contract: Omit<OperationContract, 'binding' | 'signature'> & {
+    args?: Argument[];
+    params?: DeclaredParams;
+  } = {},
 ): OperationContract {
   const { args = [], params, ...rest } = contract;
 
-  return params ? { ...contractOf('', { params, ...(rest.input ? { input: rest.input } : {}) }), ...rest } : { ...rest, binding: args };
+  return params
+    ? {
+        ...contractOf('', { params, ...(rest.input ? { input: rest.input } : {}) }),
+        ...rest,
+      }
+    : { ...rest, binding: args };
 }
 
 /** The caller's kept state — `state: State`. */
-export const kept = (name = 'state'): Argument => argument(name, { kind: 'value', type: 'State' });
+export const kept = (name = 'state'): Argument =>
+  argument(name, { kind: 'value', type: 'State' });
 
 export { crud } from '../src/frond/crud.js';

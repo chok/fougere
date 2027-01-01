@@ -9,7 +9,9 @@ const printed = (error: unknown): unknown[] => {
   return spy.mock.calls[0]!.slice(1);
 };
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('an error in a line', () => {
   const bug = new TypeError('no such column');
@@ -27,7 +29,12 @@ describe('an error in a line', () => {
   it('keeps the words of the one thrown for it', () => {
     const error = new FougereError('Could not list', { cause: FougereError.from(bug) });
 
-    expect(printed(error)).toEqual(['cart.list', `#${error.trackingId}`, 'Could not list', bug]);
+    expect(printed(error)).toEqual([
+      'cart.list',
+      `#${error.trackingId}`,
+      'Could not list',
+      bug,
+    ]);
   });
 
   it('is itself when it holds none', () => {

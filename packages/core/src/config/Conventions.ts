@@ -53,9 +53,29 @@ export class Conventions {
 
   /** Every directory of a frond the scan reads, in the order it loads them. */
   get directories(): string[] {
-    const { vocabulary, entities, handlers, services, seeds, rules, versions, extensions } = this.dirs;
+    const {
+      vocabulary,
+      entities,
+      handlers,
+      services,
+      seeds,
+      rules,
+      versions,
+      extensions,
+    } = this.dirs;
 
-    return [...new Set([vocabulary, entities, handlers, services, seeds, rules, versions, extensions])];
+    return [
+      ...new Set([
+        vocabulary,
+        entities,
+        handlers,
+        services,
+        seeds,
+        rules,
+        versions,
+        extensions,
+      ]),
+    ];
   }
 
   packageOf(frond: string): string {

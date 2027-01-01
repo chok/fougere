@@ -17,14 +17,22 @@ export interface DoorContractCase {
 }
 
 /** Run one hand-written invocation contract through every facade. */
-export function checkDoorContract(app: App, entity: SchemaView, cases: readonly DoorContractCase[], { surface }: Pick<DoorOptions, 'surface'> = {}): void {
+export function checkDoorContract(
+  app: App,
+  entity: SchemaView,
+  cases: readonly DoorContractCase[],
+  { surface }: Pick<DoorOptions, 'surface'> = {},
+): void {
   const doors = DoorsCheck.every(new EntityAddress(app, entity, surface));
 
   describe(`${entity.name} — its invocation contract crosses every facade`, () => {
     for (const { name, operation, input, expected } of cases) {
       it(name, async () => {
         for (const door of doors) {
-          expect(DoorsCheck.wire(await door.call(operation, input)), `${door.name} disagrees with the canonical invocation`).toEqual(DoorsCheck.wire(expected));
+          expect(
+            DoorsCheck.wire(await door.call(operation, input)),
+            `${door.name} disagrees with the canonical invocation`,
+          ).toEqual(DoorsCheck.wire(expected));
         }
       });
     }

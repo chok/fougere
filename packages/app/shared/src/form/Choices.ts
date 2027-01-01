@@ -25,7 +25,10 @@ export class Choices {
   private readonly latest = new LatestRequest();
   private readonly rows = new Map<string, Promise<Choice>>();
 
-  constructor(fetcher: Fetcher, private readonly fields: readonly FormField[]) {
+  constructor(
+    fetcher: Fetcher,
+    private readonly fields: readonly FormField[],
+  ) {
     this.client = new AppClient(fetcher);
   }
 
@@ -36,7 +39,11 @@ export class Choices {
 
     const isLatest = this.latest.start(name);
     try {
-      const offer = await this.withChosen(await this.load(reference, text), reference, chosen);
+      const offer = await this.withChosen(
+        await this.load(reference, text),
+        reference,
+        chosen,
+      );
 
       return isLatest() ? offer : undefined;
     } catch (failure) {
@@ -46,9 +53,14 @@ export class Choices {
     }
   }
 
-  private async withChosen(offer: Offer, reference: FormReference, chosen: unknown): Promise<Offer> {
+  private async withChosen(
+    offer: Offer,
+    reference: FormReference,
+    chosen: unknown,
+  ): Promise<Offer> {
     const value = String(chosen ?? '');
-    if (value === '' || offer.choices.some((choice) => choice.value === value)) return offer;
+    if (value === '' || offer.choices.some((choice) => choice.value === value))
+      return offer;
 
     return { ...offer, choices: [await this.rowOf(reference, value), ...offer.choices] };
   }
@@ -67,8 +79,13 @@ export class Choices {
     const named = { value, label: value };
 
     try {
-      const answer = await this.client.send({ address: reference.to, op: 'list' }, { query: { limit: 1, where: { [reference.key]: value } } });
-      const choices = new ResultPage<Record<string, unknown>>(answer).items.map((row) => Choices.choiceOf(reference, row));
+      const answer = await this.client.send(
+        { address: reference.to, op: 'list' },
+        { query: { limit: 1, where: { [reference.key]: value } } },
+      );
+      const choices = new ResultPage<Record<string, unknown>>(answer).items.map((row) =>
+        Choices.choiceOf(reference, row),
+      );
 
       return choices.find((choice) => choice.value === value) ?? named;
     } catch {
@@ -76,17 +93,27 @@ export class Choices {
     }
   }
 
-  private static choiceOf({ key, label }: FormReference, row: Record<string, unknown>): Choice {
+  private static choiceOf(
+    { key, label }: FormReference,
+    row: Record<string, unknown>,
+  ): Choice {
     return { value: String(row[key]), label: String(row[label] ?? row[key]) };
   }
 
   private async load(reference: FormReference, text: string): Promise<Offer> {
     const { to, label } = reference;
-    const query = { limit: Choices.LIMIT + 1, ...(text ? { where: { [label]: { contains: text } } } : {}) };
-    const { items } = new ResultPage<Record<string, unknown>>(await this.client.send({ address: to, op: 'list' }, { query }));
+    const query = {
+      limit: Choices.LIMIT + 1,
+      ...(text ? { where: { [label]: { contains: text } } } : {}),
+    };
+    const { items } = new ResultPage<Record<string, unknown>>(
+      await this.client.send({ address: to, op: 'list' }, { query }),
+    );
 
     return {
-      choices: items.slice(0, Choices.LIMIT).map((row) => Choices.choiceOf(reference, row)),
+      choices: items
+        .slice(0, Choices.LIMIT)
+        .map((row) => Choices.choiceOf(reference, row)),
       more: items.length > Choices.LIMIT,
     };
   }

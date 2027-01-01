@@ -33,7 +33,9 @@ async function main() {
     // Which device this is, read from NODE_ID as the `Node` value the handler asks for.
     ...layerOf(resolveStorage({ env: { type: 'env', values: ['Node'] } })),
     // Upward, on the very socket the device opened. A NAT lets nothing in; it lets this out.
-    onEmit: (event, payload) => { live?.write(`${JSON.stringify({ event, payload })}\n`); },
+    onEmit: (event, payload) => {
+      live?.write(`${JSON.stringify({ event, payload })}\n`);
+    },
   });
 
   /** Reconnect with a backoff that stops growing — a device may be down for hours. */
@@ -45,7 +47,9 @@ async function main() {
       live = socket;
       // The handshake, derived: `listensTo()` comes off `Event<Recalibrate>` in the handler.
       socket.write(`${JSON.stringify({ id: ME, subscribe: app.listensTo() })}\n`);
-      console.log(`\x1b[36m[${ME}]\x1b[0m connected — listens to ${app.listensTo().join(', ')}`);
+      console.log(
+        `\x1b[36m[${ME}]\x1b[0m connected — listens to ${app.listensTo().join(', ')}`,
+      );
     });
 
     socket.setEncoding('utf8');
@@ -53,10 +57,18 @@ async function main() {
       buffer += chunk;
       let cut: number;
       while ((cut = buffer.indexOf('\n')) >= 0) {
-        const { event, payload } = JSON.parse(buffer.slice(0, cut)) as { event: string; payload: unknown };
+        const { event, payload } = JSON.parse(buffer.slice(0, cut)) as {
+          event: string;
+          payload: unknown;
+        };
         buffer = buffer.slice(cut + 1);
-        void app.deliver(event, payload)
-          .catch((cause) => console.log(`\x1b[31m[${ME}]\x1b[0m ${event} refused: ${(cause as Error).message}`));
+        void app
+          .deliver(event, payload)
+          .catch((cause) =>
+            console.log(
+              `\x1b[31m[${ME}]\x1b[0m ${event} refused: ${(cause as Error).message}`,
+            ),
+          );
       }
     });
 
@@ -77,8 +89,14 @@ async function main() {
 
   const run = createLocalRunner(app);
   setInterval(() => {
-    void run({ address: 'sensor', op: 'recordReading' }, { params: { node: ME }, query: {}, input: undefined, state: {} });
+    void run(
+      { address: 'sensor', op: 'recordReading' },
+      { params: { node: ME }, query: {}, input: undefined, state: {} },
+    );
   }, 4000);
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

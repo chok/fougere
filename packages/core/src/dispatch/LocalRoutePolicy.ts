@@ -25,9 +25,11 @@ export class LocalRoutePolicy implements RoutePolicy {
 
     return new NotFoundError(
       (surface
-      ? `'${address}' is not served on surface '${surface}'`
-      : `Nothing here answers at '${address}'`)
-      + (hosted.length ? `. Served here: ${hosted.join(', ')}.` : '. This app serves no address.'),
+        ? `'${address}' is not served on surface '${surface}'`
+        : `Nothing here answers at '${address}'`) +
+        (hosted.length
+          ? `. Served here: ${hosted.join(', ')}.`
+          : '. This app serves no address.'),
       { address, operation: call.address.operation },
     );
   }

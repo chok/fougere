@@ -1,6 +1,14 @@
 /** What stands in front of an address sees and changes a call the same way, whether this process answers it or another one. */
 import { describe, expect, it } from 'vitest';
-import { createApp, createPeerRunner, frond, Invocation, NotFoundError, type App, type AppMiddleware } from '../src/index.js';
+import {
+  createApp,
+  createPeerRunner,
+  frond,
+  Invocation,
+  NotFoundError,
+  type App,
+  type AppMiddleware,
+} from '../src/index.js';
 
 class EchoHandler {
   async say(word: string): Promise<string> {
@@ -9,21 +17,38 @@ class EchoHandler {
     return word;
   }
 }
-const echo = () => frond('voice', {
-  handlers: [{ ctor: EchoHandler, operations: { say: { params: { word: 'string' }, output: 'string' } } }],
-} as never);
+const echo = () =>
+  frond('voice', {
+    handlers: [
+      {
+        ctor: EchoHandler,
+        operations: { say: { params: { word: 'string' }, output: 'string' } },
+      },
+    ],
+  } as never);
 
 const here = () => createApp({ fronds: [echo()] });
 
 async function elsewhere(): Promise<App> {
   const wire = createPeerRunner(await createApp({ fronds: [echo()] }));
 
-  return createApp({ fronds: [echo()], remotes: { voice: 'mem://voice' }, remoteTransport: () => wire });
+  return createApp({
+    fronds: [echo()],
+    remotes: { voice: 'mem://voice' },
+    remoteTransport: () => wire,
+  });
 }
 
-const say = (app: App, word: string) => app.facadeFor('echo')!.say!({ ...Invocation.empty, params: { word } }) as Promise<unknown>;
+const say = (app: App, word: string) =>
+  app.facadeFor('echo')!.say!({
+    ...Invocation.empty,
+    params: { word },
+  }) as Promise<unknown>;
 
-describe.each([['this process', here], ['another process', elsewhere]])('a call answered by %s', (_where, boot) => {
+describe.each([
+  ['this process', here],
+  ['another process', elsewhere],
+])('a call answered by %s', (_where, boot) => {
   it('carries what a middleware wrote in it', async () => {
     const app = await boot();
     const louder: AppMiddleware = (context, next) => {
@@ -51,7 +76,16 @@ describe.each([['this process', here], ['another process', elsewhere]])('a call 
     });
 
     await expect(say(app, 'nothing')).rejects.toThrow('nothing to say');
-    expect(seen).toEqual([['echo', 'voice', 'say'], { code: 'NOT_FOUND', message: 'nothing to say', address: 'echo', operation: 'say', trackingId: expect.any(String) }]);
+    expect(seen).toEqual([
+      ['echo', 'voice', 'say'],
+      {
+        code: 'NOT_FOUND',
+        message: 'nothing to say',
+        address: 'echo',
+        operation: 'say',
+        trackingId: expect.any(String),
+      },
+    ]);
     await app.dispose();
   });
 });

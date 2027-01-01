@@ -17,7 +17,10 @@ describe('the session a page ships with', () => {
 
   it('is what `session.get` answers of the one who is, not what the request holds', async () => {
     page.user = { id: 'u1', secret: 'hidden' };
-    page.answers = { 'session.get': { user: { id: 'u1' } }, 'rpc.discover': { fronds: [] } };
+    page.answers = {
+      'session.get': { user: { id: 'u1' } },
+      'rpc.discover': { fronds: [] },
+    };
     await render();
 
     expect(page.state.get('fougere:session')).toEqual({ user: { id: 'u1' } });

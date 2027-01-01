@@ -9,7 +9,10 @@ export class DispatchLifecycle {
 
   constructor(
     observers: readonly DispatchObserver[] = [],
-    private readonly diagnose: (error: unknown, transition: DispatchTransition | DoorTransition) => void = () => {},
+    private readonly diagnose: (
+      error: unknown,
+      transition: DispatchTransition | DoorTransition,
+    ) => void = () => {},
     /** The request at a door the code runs within, read off the async context. */
     readonly request: () => DoorRequest | undefined = () => undefined,
   ) {
@@ -38,8 +41,7 @@ export class DispatchLifecycle {
       } catch (error) {
         try {
           this.diagnose(error, transition);
-        } catch {
-        }
+        } catch {}
       }
     }
   }

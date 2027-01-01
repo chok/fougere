@@ -21,14 +21,18 @@ type Facade = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
 function startHost(): Promise<{ child: ChildProcess; port: number }> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [join(fixturesDir, 'host.ts')], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [join(fixturesDir, 'host.ts')], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     let out = '';
     let err = '';
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
       reject(new Error(`host never announced its port. stderr:\n${err}`));
     }, 20_000);
-    child.stderr!.on('data', (d) => { err += d; });
+    child.stderr!.on('data', (d) => {
+      err += d;
+    });
     child.stdout!.on('data', (d) => {
       out += d;
       const match = out.match(/FOUGERE_PORT=(\d+)/);
@@ -53,7 +57,10 @@ let facade: Facade;
 
 beforeAll(async () => {
   ({ child, port } = await startHost());
-  control = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
+  control = await createApp({
+    ...(await scannedAppOptions(fixturesDir)),
+    storageFactory: createStorageFactory(),
+  });
   local = control.resolve<Facade>('Facade<ProductHandler>');
   consumer = await createApp({
     ...(await scannedAppOptions(emptyRoot)),
@@ -93,11 +100,15 @@ describe('gradient — the moved Frond behaves identically', () => {
     ['reserve (business failure)', 'reserve', []],
   ];
 
-  it.each(cases)('parity on %s', async (_label, op, args) => {
-    const here = await outcomeOf(() => local[op]!(...args));
-    const moved = await outcomeOf(() => facade[op]!(...args));
-    expect(moved).toEqual(JSON.parse(JSON.stringify(here)));
-  }, 15_000);
+  it.each(cases)(
+    'parity on %s',
+    async (_label, op, args) => {
+      const here = await outcomeOf(() => local[op]!(...args));
+      const moved = await outcomeOf(() => facade[op]!(...args));
+      expect(moved).toEqual(JSON.parse(JSON.stringify(here)));
+    },
+    15_000,
+  );
 
   it('sanity: the dataset actually crossed', async () => {
     expect(await facade.list!()).toEqual({ items: PRODUCTS });
@@ -106,7 +117,11 @@ describe('gradient — the moved Frond behaves identically', () => {
   it('the validation verdict happens handler-side and crosses typed', async () => {
     const failure = facade.create!({ stock: -2 });
     await expect(failure).rejects.toBeInstanceOf(FougereError);
-    await expect(failure).rejects.toMatchObject({ code: 'VALIDATION_FAILED', address: 'product', operation: 'create' });
+    await expect(failure).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      address: 'product',
+      operation: 'create',
+    });
   });
 
   it('a business failure keeps its details across the wire', async () => {
@@ -127,7 +142,8 @@ describe('gradient — the moved Frond goes down', () => {
     const lateConsumer = await createApp({
       ...(await scannedAppOptions(emptyRoot)),
       remotes: { catalog: `http://127.0.0.1:${port}` },
-      remoteTransport: (url) => createHttpTransport(url, { timeoutMs: 2_000, retries: 1 }),
+      remoteTransport: (url) =>
+        createHttpTransport(url, { timeoutMs: 2_000, retries: 1 }),
     });
     const lateFacade = lateConsumer.resolve<Facade>('Facade<ProductHandler>');
     const failure = lateFacade.list!();

@@ -4,10 +4,17 @@ import type { CallInput } from './CallInput.js';
 import type { Fetcher } from './Fetcher.js';
 
 /** One operation of a facade, as a page names it. */
-export class FacadeOperation<Handler, Address extends string, Op extends keyof Handler & string> {
+export class FacadeOperation<
+  Handler,
+  Address extends string,
+  Op extends keyof Handler & string,
+> {
   readonly address: Address;
 
-  constructor(facade: FacadeName<Handler, Address>, private readonly op: Op) {
+  constructor(
+    facade: FacadeName<Handler, Address>,
+    private readonly op: Op,
+  ) {
     this.address = facade.address;
   }
 
@@ -20,7 +27,13 @@ export class FacadeOperation<Handler, Address extends string, Op extends keyof H
     return `fougere:${this.address}.${this.op}:${JSON.stringify(input ?? {})}`;
   }
 
-  async send(fetcher: Fetcher, input?: CallInputOf<Handler, Address, Op>): Promise<Answer<Handler, Op>> {
-    return (await new AppClient(fetcher).send(this.call, input as CallInput | undefined)) as Answer<Handler, Op>;
+  async send(
+    fetcher: Fetcher,
+    input?: CallInputOf<Handler, Address, Op>,
+  ): Promise<Answer<Handler, Op>> {
+    return (await new AppClient(fetcher).send(
+      this.call,
+      input as CallInput | undefined,
+    )) as Answer<Handler, Op>;
   }
 }

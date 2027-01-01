@@ -1,7 +1,17 @@
 /** What a process knows of another one: a listener added while it runs, a surface, an event whose shape moved. */
 import { entity, primary, text } from '@fougere/schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createApp, createAppRunner, createPeerRunner, type App, type Emit, Event, frond, Invocation, type Transport } from '../src/index.js';
+import {
+  createApp,
+  createAppRunner,
+  createPeerRunner,
+  type App,
+  type Emit,
+  Event,
+  frond,
+  Invocation,
+  type Transport,
+} from '../src/index.js';
 import { op } from './contract.js';
 import { memory } from './memory.js';
 
@@ -19,31 +29,54 @@ class PostHandler {
 }
 
 const json = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-const wire = (app: () => App): Transport => async (call, invocation) => json(await createPeerRunner(app())(json(call), json(invocation)));
+const wire =
+  (app: () => App): Transport =>
+  async (call, invocation) =>
+    json(await createPeerRunner(app())(json(call), json(invocation)));
 
-const publisher = (remotes: Record<string, string>, transport: Transport) => createApp({
-  fronds: [frond('blog', {
-    entities: [PostPublished],
-    handlers: [{ ctor: PostHandler, deps: ['Emit<PostPublished>'], operations: { publish: { params: {}, output: 'string' } } }],
-  } as never)],
-  remotes,
-  remoteTransport: () => transport,
-});
+const publisher = (remotes: Record<string, string>, transport: Transport) =>
+  createApp({
+    fronds: [
+      frond('blog', {
+        entities: [PostPublished],
+        handlers: [
+          {
+            ctor: PostHandler,
+            deps: ['Emit<PostPublished>'],
+            operations: { publish: { params: {}, output: 'string' } },
+          },
+        ],
+      } as never),
+    ],
+    remotes,
+    remoteTransport: () => transport,
+  });
 
-const publish = (app: App) => createAppRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty);
+const publish = (app: App) =>
+  createAppRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty);
 
 function listening(heard: string[]) {
   class MailHandler {
-    async send(post: PostPublished): Promise<void> { heard.push(post.title); }
+    async send(post: PostPublished): Promise<void> {
+      heard.push(post.title);
+    }
   }
 
   return frond('mail', {
     entities: [PostPublished],
-    handlers: [{ ctor: MailHandler, operations: { send: { params: { post: Event(PostPublished) } } } }],
+    handlers: [
+      {
+        ctor: MailHandler,
+        operations: { send: { params: { post: Event(PostPublished) } } },
+      },
+    ],
   } as never);
 }
 
-afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 describe('a process that is started again', () => {
   it('is handed the events it began to listen to, once its card is old', async () => {
@@ -52,14 +85,19 @@ describe('a process that is started again', () => {
     await using before = await createApp({ fronds: [] });
     await using after = await createApp({ fronds: [listening(heard)] });
     let running = before;
-    await using app = await publisher({ mail: 'mem://mail' }, wire(() => running));
+    await using app = await publisher(
+      { mail: 'mem://mail' },
+      wire(() => running),
+    );
 
     await publish(app);
     running = after;
     vi.setSystemTime(Date.now() + 31_000);
     await publish(app);
 
-    await vi.waitFor(() => { expect(heard).toEqual(['Pnin']); });
+    await vi.waitFor(() => {
+      expect(heard).toEqual(['Pnin']);
+    });
   });
 
   it('keeps the card it had when it does not answer, so its listener fails instead of being forgotten', async () => {
@@ -70,15 +108,20 @@ describe('a process that is started again', () => {
     let down = false;
     const answering = wire(() => mail);
     await using app = await publisher({ mail: 'mem://mail' }, (call, invocation) =>
-      (down ? Promise.reject(new Error('refused')) : answering(call, invocation)));
+      down ? Promise.reject(new Error('refused')) : answering(call, invocation),
+    );
 
     await publish(app);
-    await vi.waitFor(() => { expect(heard).toHaveLength(1); });
+    await vi.waitFor(() => {
+      expect(heard).toHaveLength(1);
+    });
     down = true;
     vi.setSystemTime(Date.now() + 31_000);
     await publish(app);
 
-    await vi.waitFor(() => { expect(error.mock.calls.flat().join(' ')).toContain('postPublished → mail.send'); });
+    await vi.waitFor(() => {
+      expect(error.mock.calls.flat().join(' ')).toContain('postPublished → mail.send');
+    });
   });
 
   it('is asked once and hears an event once, however many fronds it runs', async () => {
@@ -88,39 +131,67 @@ describe('a process that is started again', () => {
     await using app = await publisher({ mail: 'mem://both', other: 'mem://both' }, asked);
 
     await publish(app);
-    await vi.waitFor(() => { expect(heard).not.toHaveLength(0); });
+    await vi.waitFor(() => {
+      expect(heard).not.toHaveLength(0);
+    });
 
-    expect(asked.mock.calls.map(([call]) => `${call.address}.${call.op}`)).toEqual(['rpc.discover', 'mail.send']);
+    expect(asked.mock.calls.map(([call]) => `${call.address}.${call.op}`)).toEqual([
+      'rpc.discover',
+      'mail.send',
+    ]);
     expect(heard).toEqual(['Pnin']);
   });
 });
 
 class NoteHandler {
-  async list(): Promise<{ id: string; title: string }[]> { return [{ id: '1', title: 'whole' }]; }
+  async list(): Promise<{ id: string; title: string }[]> {
+    return [{ id: '1', title: 'whole' }];
+  }
 }
 const PublicNoteHandler = class NoteHandler {
-  async list(): Promise<{ id: string; title: string }[]> { return [{ id: '1', title: 'public' }]; }
+  async list(): Promise<{ id: string; title: string }[]> {
+    return [{ id: '1', title: 'public' }];
+  }
 };
 const list = { list: op({ output: Post, cardinality: 'many' }) };
-const notes = () => [frond('notes', {
-  entities: [Post],
-  handlers: [{ ctor: NoteHandler, operations: list }, { ctor: PublicNoteHandler, surface: 'public', operations: list }],
-})];
+const notes = () => [
+  frond('notes', {
+    entities: [Post],
+    handlers: [
+      { ctor: NoteHandler, operations: list },
+      { ctor: PublicNoteHandler, surface: 'public', operations: list },
+    ],
+  }),
+];
 const noteList = { address: 'note', op: 'list' };
 
 describe('a named surface of a frond in another process', () => {
   const far = (fronds: ReturnType<typeof notes>, asked: Transport) =>
-    createApp({ fronds, remotes: { notes: 'mem://notes' }, remoteTransport: () => asked });
+    createApp({
+      fronds,
+      remotes: { notes: 'mem://notes' },
+      remoteTransport: () => asked,
+    });
 
-  it.each([['with its code here', notes], ['known by its card alone', () => []]])('answers as it does in one process, %s', async (_name, fronds) => {
+  it.each([
+    ['with its code here', notes],
+    ['known by its card alone', () => []],
+  ])('answers as it does in one process, %s', async (_name, fronds) => {
     await using host = await createApp({ fronds: notes(), storageFactory: memory });
-    await using app = await far(fronds(), wire(() => host));
+    await using app = await far(
+      fronds(),
+      wire(() => host),
+    );
     const here = await createAppRunner(host, 'public')(noteList, Invocation.empty);
 
     expect(json(here)).toEqual([{ id: '1', title: 'public' }]);
-    expect(await createAppRunner(app, 'public')(noteList, Invocation.empty)).toEqual(here);
+    expect(await createAppRunner(app, 'public')(noteList, Invocation.empty)).toEqual(
+      here,
+    );
     expect(await app.facadeFor('note', 'public')!.list!()).toEqual(here);
-    expect(await createAppRunner(app)(noteList, Invocation.empty)).toEqual([{ id: '1', title: 'whole' }]);
+    expect(await createAppRunner(app)(noteList, Invocation.empty)).toEqual([
+      { id: '1', title: 'whole' },
+    ]);
   });
 
   it('refuses a surface no process states without asking for it', async () => {
@@ -136,11 +207,18 @@ describe('a named surface of a frond in another process', () => {
 
   it('lets no page name a surface in the address it calls', async () => {
     await using host = await createApp({ fronds: notes(), storageFactory: memory });
-    await using app = await far([], wire(() => host));
+    await using app = await far(
+      [],
+      wire(() => host),
+    );
     const smuggled = { address: 'public:note', op: 'list' };
 
-    await expect(createAppRunner(host)(smuggled, Invocation.empty)).rejects.toMatchObject({ kind: 'NOT_FOUND' });
-    await expect(createAppRunner(app)(smuggled, Invocation.empty)).rejects.toMatchObject({ kind: 'NOT_FOUND' });
+    await expect(createAppRunner(host)(smuggled, Invocation.empty)).rejects.toMatchObject(
+      { kind: 'NOT_FOUND' },
+    );
+    await expect(createAppRunner(app)(smuggled, Invocation.empty)).rejects.toMatchObject({
+      kind: 'NOT_FOUND',
+    });
   });
 });
 
@@ -152,10 +230,16 @@ describe('an event whose sender declares one field more', () => {
     const event = { id: '1', title: 'Pnin', author: 'Nabokov' };
 
     await mail.deliver('postPublished', event);
-    await wire(() => mail)({ address: 'mail', op: 'send' }, { ...Invocation.empty, input: event });
+    await wire(() => mail)(
+      { address: 'mail', op: 'send' },
+      { ...Invocation.empty, input: event },
+    );
 
     expect(heard).toEqual(['Pnin', 'Pnin']);
-    const said = warn.mock.calls.flat().join(' ').match(/postPublished → mail\.send — left out 'author'/g);
+    const said = warn.mock.calls
+      .flat()
+      .join(' ')
+      .match(/postPublished → mail\.send — left out 'author'/g);
     expect(said).toHaveLength(1);
   });
 
@@ -163,6 +247,8 @@ describe('an event whose sender declares one field more', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await using mail = await createApp({ fronds: [listening([])] });
 
-    await expect(mail.deliver('postPublished', { id: '1', author: 'Nabokov' })).rejects.toThrow(/refused it/);
+    await expect(
+      mail.deliver('postPublished', { id: '1', author: 'Nabokov' }),
+    ).rejects.toThrow(/refused it/);
   });
 });

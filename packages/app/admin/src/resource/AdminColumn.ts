@@ -21,9 +21,14 @@ export class AdminColumn implements TableColumn {
 
   readonly type: ShapeType | undefined;
 
-  constructor({ name, label, labelKey, render, to }: TableColumn, private readonly field: Field, settings: ResourceSettings) {
+  constructor(
+    { name, label, labelKey, render, to }: TableColumn,
+    private readonly field: Field,
+    settings: ResourceSettings,
+  ) {
     this.name = name;
-    this.label = settings.fields?.[name]?.label ?? (to ? label.replace(/ id$/, '') : label);
+    this.label =
+      settings.fields?.[name]?.label ?? (to ? label.replace(/ id$/, '') : label);
     this.labelKey = labelKey;
     this.render = render;
     this.to = to;
@@ -46,12 +51,20 @@ export class AdminColumn implements TableColumn {
   }
 
   fitsCell(): boolean {
-    return this.render !== 'json' && (Shapes.withoutNull(this.field.shape)?.maxLength ?? 0) < AdminColumn.LONG_TEXT;
+    return (
+      this.render !== 'json' &&
+      (Shapes.withoutNull(this.field.shape)?.maxLength ?? 0) < AdminColumn.LONG_TEXT
+    );
   }
 
   /** Whose the row is, where it stands, how much, when, then the rest. */
   rank(): number {
-    const kinds = [this.to !== undefined, this.isChoice(), this.isAmount(), this.render === 'date'];
+    const kinds = [
+      this.to !== undefined,
+      this.isChoice(),
+      this.isAmount(),
+      this.render === 'date',
+    ];
 
     return kinds.includes(true) ? kinds.indexOf(true) : kinds.length;
   }
@@ -61,7 +74,15 @@ export class AdminColumn implements TableColumn {
     const { name, label, to } = this;
     if (to) return { kind: 'reference', name, label, to };
     if (this.type === 'boolean') return { kind: 'boolean', name, label };
-    if (this.isChoice()) return { kind: 'select', name, label, options: Shapes.withoutNull(this.field.shape)!.enum!.filter((value) => value !== null) };
+    if (this.isChoice())
+      return {
+        kind: 'select',
+        name,
+        label,
+        options: Shapes.withoutNull(this.field.shape)!.enum!.filter(
+          (value) => value !== null,
+        ),
+      };
 
     return isTitle && this.type === 'text' ? { kind: 'search', name, label } : undefined;
   }

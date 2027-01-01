@@ -16,10 +16,14 @@ export class RowsByKey {
 
   private readonly batches = new WeakMap<object, Batch>();
 
-  constructor(private readonly facade: Facade, private readonly field: string) {}
+  constructor(
+    private readonly facade: Facade,
+    private readonly field: string,
+  ) {}
 
   async get(key: string, context: unknown): Promise<Row[]> {
-    const scope = context !== null && typeof context === 'object' ? context : RowsByKey.NO_CONTEXT;
+    const scope =
+      context !== null && typeof context === 'object' ? context : RowsByKey.NO_CONTEXT;
     const batch = this.batches.get(scope) ?? this.open(scope, context);
     batch.keys.add(key);
 
@@ -44,12 +48,20 @@ export class RowsByKey {
     return batch;
   }
 
-  private async read(keys: string[], state: Record<string, unknown>): Promise<Map<string, Row[]>> {
+  private async read(
+    keys: string[],
+    state: Record<string, unknown>,
+  ): Promise<Map<string, Row[]>> {
     const byKey = new Map<string, Row[]>();
     for (let start = 0; start < keys.length; start += RowsByKey.KEYS_PER_READ) {
       const where = { [this.field]: keys.slice(start, start + RowsByKey.KEYS_PER_READ) };
-      const answer = await this.facade.list!({ params: {}, query: { where }, input: undefined, state });
-      const rows: Row[] = Array.isArray(answer) ? answer : answer?.items ?? [];
+      const answer = await this.facade.list!({
+        params: {},
+        query: { where },
+        input: undefined,
+        state,
+      });
+      const rows: Row[] = Array.isArray(answer) ? answer : (answer?.items ?? []);
       for (const row of rows) {
         const key = String(row?.[this.field]);
         byKey.set(key, [...(byKey.get(key) ?? []), row]);

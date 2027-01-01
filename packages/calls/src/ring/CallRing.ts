@@ -1,4 +1,13 @@
-import { FougereError, listens, RPC_ADDRESS, validationErrorsOf, type App, type Call, type CallRecord, type DispatchTransition } from '@fougere/core';
+import {
+  FougereError,
+  listens,
+  RPC_ADDRESS,
+  validationErrorsOf,
+  type App,
+  type Call,
+  type CallRecord,
+  type DispatchTransition,
+} from '@fougere/core';
 import { dotted } from '@fougere/schema';
 import { ProjectStack } from '../ProjectStack.js';
 import { Ring } from './Ring.js';
@@ -13,9 +22,16 @@ export class CallRing extends Ring<CallRecord> {
 
   private readonly frondAt: ReadonlyMap<string, string>;
 
-  constructor(private readonly app: App, max = 500) {
+  constructor(
+    private readonly app: App,
+    max = 500,
+  ) {
     super(max);
-    this.frondAt = new Map(app.fronds.flatMap((frond) => frond.handlers.map(({ address }) => [address, frond.name] as const)));
+    this.frondAt = new Map(
+      app.fronds.flatMap((frond) =>
+        frond.handlers.map(({ address }) => [address, frond.name] as const),
+      ),
+    );
   }
 
   record({ stage, call, parent, routeKind, error, request }: DispatchTransition): void {
@@ -53,27 +69,33 @@ export class CallRing extends Ring<CallRecord> {
     const parentId = this.idOf(parent);
 
     this.startedAt.set(call, performance.now());
-    this.records.set(call, this.add({
-      id: ++this.lastId,
-      ...(parentId !== undefined && { parent: parentId }),
-      ...(frond !== undefined && { frond }),
-      address,
-      operation,
-      ...(surface !== undefined && { surface }),
-      ...(trace !== undefined && { trace }),
-      ...(caller !== undefined && { caller }),
-      ...(parentId === undefined && door !== undefined && { door }),
-      ...(served && listens(served) && { isAnnounced: true }),
-      startedAt: performance.timeOrigin + performance.now(),
-      status: 'running',
-    }));
+    this.records.set(
+      call,
+      this.add({
+        id: ++this.lastId,
+        ...(parentId !== undefined && { parent: parentId }),
+        ...(frond !== undefined && { frond }),
+        address,
+        operation,
+        ...(surface !== undefined && { surface }),
+        ...(trace !== undefined && { trace }),
+        ...(caller !== undefined && { caller }),
+        ...(parentId === undefined && door !== undefined && { door }),
+        ...(served && listens(served) && { isAnnounced: true }),
+        startedAt: performance.timeOrigin + performance.now(),
+        status: 'running',
+      }),
+    );
   }
 
   private refuse(record: CallRecord, thrown: unknown): void {
     const refusal = FougereError.from(thrown);
     const isRefusal = refusal.isRefusal();
     record.status = isRefusal ? 'refused' : 'failed';
-    const fields = (validationErrorsOf(thrown) ?? []).map(({ path, message }) => ({ path: dotted(path), message }));
+    const fields = (validationErrorsOf(thrown) ?? []).map(({ path, message }) => ({
+      path: dotted(path),
+      message,
+    }));
     const at = isRefusal ? undefined : new ProjectStack(refusal).place();
     record.refusal = {
       code: refusal.code === 'INTERNAL_ERROR' ? refusal.name : refusal.code,

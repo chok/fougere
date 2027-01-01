@@ -5,7 +5,9 @@ import type LaterRepository from './LaterRepository.js';
 
 /** What a process does again and again: finishes the releases another left, and makes the calls whose hour has come. */
 export class Beat {
-  private static readonly SWEEP = new Call(new RouteAddress({ address: 'run', operation: 'sweep' }));
+  private static readonly SWEEP = new Call(
+    new RouteAddress({ address: 'run', operation: 'sweep' }),
+  );
 
   private readonly later: LaterRepository;
 
@@ -14,12 +16,16 @@ export class Beat {
   private timer: ReturnType<typeof setInterval> | undefined;
 
   constructor(private readonly app: App) {
-    this.later = app.container.resolve<Container>('frond:workflow').resolve<LaterRepository>('LaterRepository');
+    this.later = app.container
+      .resolve<Container>('frond:workflow')
+      .resolve<LaterRepository>('LaterRepository');
     this.log = app.container.resolve<Logger>('Logger').child('workflow');
   }
 
   start(everyMs: number): void {
-    this.timer = setInterval(() => { void this.once(); }, everyMs);
+    this.timer = setInterval(() => {
+      void this.once();
+    }, everyMs);
     this.timer.unref?.();
   }
 
@@ -35,18 +41,24 @@ export class Beat {
   }
 
   private async finishReleases(): Promise<void> {
-    const { failed } = await this.app.dispatch(Beat.SWEEP) as { failed: string[] };
-    if (failed.length > 0) this.log.warn(`${failed.join(', ')} could not be released; tried again at the next beat.`);
+    const { failed } = (await this.app.dispatch(Beat.SWEEP)) as { failed: string[] };
+    if (failed.length > 0)
+      this.log.warn(
+        `${failed.join(', ')} could not be released; tried again at the next beat.`,
+      );
   }
 
   /** A call that fails is kept, and made again once nobody holds it any more. */
   private async make(row: Later): Promise<void> {
-    if (await this.later.take(row.id) === 'busy') return;
+    if ((await this.later.take(row.id)) === 'busy') return;
 
-    await this.trying(`${row.address}.${row.operation}, kept since its hour`, async () => {
-      await this.app.dispatch(this.later.callOf(row));
-      await this.later.done(row.id);
-    });
+    await this.trying(
+      `${row.address}.${row.operation}, kept since its hour`,
+      async () => {
+        await this.app.dispatch(this.later.callOf(row));
+        await this.later.done(row.id);
+      },
+    );
   }
 
   /** Says what failed, and goes on: nobody else waits for it. */

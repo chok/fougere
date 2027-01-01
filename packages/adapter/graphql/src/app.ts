@@ -23,7 +23,11 @@ export interface AppQuery {
 }
 
 /** Auto-register GraphQL types and operations from a fougere App. */
-export function registerAll(builder: PothosBuilder, app: AppLike, options?: RegisterAllOptions): void {
+export function registerAll(
+  builder: PothosBuilder,
+  app: AppLike,
+  options?: RegisterAllOptions,
+): void {
   new AppSchema(SchemaDraft.for(builder), app, options).register();
 }
 
@@ -36,15 +40,24 @@ export function schemaOf(app: AppLike, surface?: string): GraphQLSchema {
  * The root field an operation answers to, `undefined` when the app serves no such operation.
  * Ex: `rootFieldOf(app, { address: 'post', op: 'list' })` is `posts`.
  */
-export function rootFieldOf(app: AppLike, { address, op }: FrondCall, surface?: string): string | undefined {
+export function rootFieldOf(
+  app: AppLike,
+  { address, op }: FrondCall,
+  surface?: string,
+): string | undefined {
   const served = app.operationsFor(address, surface)?.get(op);
 
   return served && ServedOperation.rootFieldOf(op, upperFirst(address), served);
 }
 
 /** Execute a query against the app's own operations. */
-export async function executeOn(app: AppLike, { surface, state, ...document }: AppQuery): Promise<ExecutionResult> {
-  return GraphQLRun.publicResult(await new GraphQLRun(schemaOf(app, surface), state).execute(document));
+export async function executeOn(
+  app: AppLike,
+  { surface, state, ...document }: AppQuery,
+): Promise<ExecutionResult> {
+  return GraphQLRun.publicResult(
+    await new GraphQLRun(schemaOf(app, surface), state).execute(document),
+  );
 }
 
 /** GraphQL's door over one schema, for an app that answers it on a route of its own. */
@@ -61,14 +74,27 @@ export function graphqlSurfaceOf(path: string, mountPath?: string): string | und
 }
 
 /** What GraphQL answers to a `POST` or a `GET` on its path, or `undefined` for any other request. */
-export async function answer(app: AppLike & Pick<App, 'answer'>, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
+export async function answer(
+  app: AppLike & Pick<App, 'answer'>,
+  request: Request,
+  state: () => Promise<Record<string, unknown>>,
+): Promise<Response | undefined> {
   const received = new GraphQLRequest(request);
-  if (!received.isAddressed() || !AppSchemas.for(app).surfaces.includes(received.surface)) return undefined;
+  if (!received.isAddressed() || !AppSchemas.for(app).surfaces.includes(received.surface))
+    return undefined;
 
-  const result = await app.answer(graphqlDoor(schemaOf(app, received.surface)), received.received(await state()));
+  const result = await app.answer(
+    graphqlDoor(schemaOf(app, received.surface)),
+    received.received(await state()),
+  );
   if (result.status === 200) return responseOf(result);
 
-  const { errors: [first] } = result.data as { errors: { message: string }[] };
+  const {
+    errors: [first],
+  } = result.data as { errors: { message: string }[] };
 
-  return responseOf({ ...result, data: { message: first!.message, ...(result.data as Record<string, unknown>) } });
+  return responseOf({
+    ...result,
+    data: { message: first!.message, ...(result.data as Record<string, unknown>) },
+  });
 }

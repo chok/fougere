@@ -63,7 +63,10 @@ hono.get('/api/me', async (c) => {
   return c.json({
     user: { id: user.id, email: user.email, name: user.name, role: user.role },
     activeSessions: sessions.length,
-    accounts: accounts.map((a: any) => ({ providerId: a.providerId, accountId: a.accountId })),
+    accounts: accounts.map((a: any) => ({
+      providerId: a.providerId,
+      accountId: a.accountId,
+    })),
   });
 });
 
@@ -81,7 +84,10 @@ hono.post('/api/notes', async (c) => {
   const body = await c.req.json();
   const validation = CreateNote.validate(body);
   if (!validation.success) return c.json({ errors: validation.errors }, 400);
-  const note = await noteStorage.create({ ...validation.data, userId: user.id as string });
+  const note = await noteStorage.create({
+    ...validation.data,
+    userId: user.id as string,
+  });
 
   return c.json(note, 201);
 });
@@ -91,7 +97,8 @@ hono.delete('/api/notes/:id', async (c) => {
   if (!user) return c.json({ error: 'Not logged in' }, 401);
   const id = c.req.param('id');
   const note = await noteStorage.findById(id);
-  if (!note || (note as any).userId !== user.id) return c.json({ error: 'Not found' }, 404);
+  if (!note || (note as any).userId !== user.id)
+    return c.json({ error: 'Not found' }, 404);
   await noteStorage.delete(id);
 
   return c.json({ success: true });

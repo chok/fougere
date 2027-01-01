@@ -21,7 +21,7 @@ test('le formulaire porte les contraintes que Product déclare', async ({ page }
 
 test('le navigateur refuse ce que le serveur refuserait', async ({ page }) => {
   await page.goto('/');
-  await page.fill('#sku', 'AB');           // sous le minimum déclaré
+  await page.fill('#sku', 'AB'); // sous le minimum déclaré
   await page.fill('#name', 'Une lampe');
   await page.fill('#cents', '1000');
   await page.click('button[type=submit]');
@@ -46,16 +46,31 @@ test('le serveur refuse ce que le navigateur a laissé passer', async ({ page })
   await page.goto('/');
   // La balise ne connaît pas la casse ni l'unicité — mais le juge, lui, refuse une clé
   // hors contrat. Le formulaire est contourné exprès, comme le ferait un client écrit.
-  const answer = await page.evaluate(async () => {
+  const answer = (await page.evaluate(async () => {
     const response = await fetch('/_fougere/call', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'product.create',
-        params: { params: {}, query: {}, input: { sku: 'LAMP-02', name: 'x', cents: 1, status: 'draft', couleur: 'rouge' }, state: {} } }),
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'product.create',
+        params: {
+          params: {},
+          query: {},
+          input: {
+            sku: 'LAMP-02',
+            name: 'x',
+            cents: 1,
+            status: 'draft',
+            couleur: 'rouge',
+          },
+          state: {},
+        },
+      }),
     });
 
     return response.json();
-  }) as { error?: { message: string } };
+  })) as { error?: { message: string } };
 
   expect(answer.error?.message).toContain('Unknown field');
 });

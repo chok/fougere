@@ -8,7 +8,10 @@ export type SqlFields<K extends string> = Readonly<Partial<Record<K, SqlField>>>
 const ENTRY_FORMAT = Format.object('https://fougere.dev/schema/adapter/sql')
   .key(
     'columnType',
-    DIALECTS.reduce((held, engine) => held.key(engine, Format.text), Format.object()).closed(),
+    DIALECTS.reduce(
+      (held, engine) => held.key(engine, Format.text),
+      Format.object(),
+    ).closed(),
   )
   .closed();
 

@@ -15,9 +15,21 @@ export class TransactionModule extends Module {
   }
 
   override provide({ frond, scope, log }: InstalledFrond): void {
-    const asked = frond.classes.flatMap(({ deps, filePath }) => deps.map((key) => ({ key, filePath })));
-    const rowsOf = (owner: string, name: string, schema: SchemaView) => this.assembly.installed.get(owner)!.storages.rowsOf({ name, schema });
+    const asked = frond.classes.flatMap(({ deps, filePath }) =>
+      deps.map((key) => ({ key, filePath })),
+    );
+    const rowsOf = (owner: string, name: string, schema: SchemaView) =>
+      this.assembly.installed.get(owner)!.storages.rowsOf({ name, schema });
 
-    new Frames({ ...this.assembly, opener: frond, hasAsyncContext: !ambient.degraded, rowsOf, log }, scope).register(asked);
+    new Frames(
+      {
+        ...this.assembly,
+        opener: frond,
+        hasAsyncContext: !ambient.degraded,
+        rowsOf,
+        log,
+      },
+      scope,
+    ).register(asked);
   }
 }

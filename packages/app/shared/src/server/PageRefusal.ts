@@ -6,7 +6,12 @@ export class PageRefusal {
   constructor(private readonly failure: unknown) {}
 
   async answer(request: Request): Promise<Response> {
-    const door = new PageDoor(async () => { throw this.failure; }, { state: {} });
+    const door = new PageDoor(
+      async () => {
+        throw this.failure;
+      },
+      { state: {} },
+    );
 
     return Response.json(await answerAt(door, await request.json().catch(() => ({}))));
   }

@@ -50,14 +50,18 @@ describe('entity() per-adapter statements', () => {
   });
 
   it('rename() remaps the keys with their fields', () => {
-    const h = Article.rename({ body: 'content' }).getAdapters() as Record<string, Record<string, unknown>> | undefined;
+    const h = Article.rename({ body: 'content' }).getAdapters() as
+      | Record<string, Record<string, unknown>>
+      | undefined;
     expect(h?.sql?.content).toEqual({ columnType: 'tsvector', index: 'gin' });
     expect(h?.sql?.body).toBeUndefined();
   });
 
   it('partial() and extend() pass them through', () => {
     expect(Article.partial().getAdapters()?.sql?.body?.columnType).toBe('tsvector');
-    expect(Article.extend({ extra: text() }).getAdapters()?.graphql?.title?.description).toBe('The headline');
+    expect(
+      Article.extend({ extra: text() }).getAdapters()?.graphql?.title?.description,
+    ).toBe('The headline');
   });
 
   it('a derivation dropping every named field carries nothing', () => {
@@ -91,7 +95,7 @@ describe('EntityAdapterSet refuses what it addresses, and carries the rest', () 
     ).toThrow(/adapters\.sql: expected an object keyed by field name, got string/);
   });
 
-  it('a field entry is the adapter\'s shape and is carried, never validated', () => {
+  it("a field entry is the adapter's shape and is carried, never validated", () => {
     // `schema` knows no sql option, so a bare string reaches the adapter untouched.
     class Loose extends entity(
       { id: primary(), body: text() },
@@ -109,9 +113,8 @@ describe('EntityAdapterSet refuses what it addresses, and carries the rest', () 
 
 describe('an adapter given nothing', () => {
   it('is refused by name, rather than blowing up on a read further down', () => {
-    expect(() => entity(
-      { id: primary(), title: text() },
-      { adapters: { sql: undefined } } as never,
-    )).toThrow('adapters.sql: expected an object keyed by field name, got undefined.');
+    expect(() =>
+      entity({ id: primary(), title: text() }, { adapters: { sql: undefined } } as never),
+    ).toThrow('adapters.sql: expected an object keyed by field name, got undefined.');
   });
 });

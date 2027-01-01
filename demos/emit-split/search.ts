@@ -27,8 +27,13 @@ async function main() {
   });
 
   await serve(createAppRunner(app), { port: PORT });
-  console.log(`\x1b[36m[search · pid ${process.pid}]\x1b[0m listening on http://127.0.0.1:${PORT}`);
+  console.log(
+    `\x1b[36m[search · pid ${process.pid}]\x1b[0m listening on http://127.0.0.1:${PORT}`,
+  );
   console.log('  waiting for an event…\n');
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

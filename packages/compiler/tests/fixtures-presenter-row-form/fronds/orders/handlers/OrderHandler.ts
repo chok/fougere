@@ -5,5 +5,7 @@ import Order from '../entities/Order.js';
 export default class OrderHandler {
   constructor(private orders: Repository<Order>) {}
 
-  async list() { return this.orders.list(); }
+  async list() {
+    return this.orders.list();
+  }
 }

@@ -21,7 +21,13 @@ export class UniqueGroups {
   /** The fields this row shares with another one, nothing when a field of the group is absent. */
   sharedWith(others: readonly Values[], row: Values): readonly string[] | undefined {
     return this.groups
-      .filter((group) => group.every((field) => row[field] !== null && row[field] !== undefined))
-      .find((group) => others.some((other) => group.every((field) => RowCriteria.isSame(other[field], row[field]))));
+      .filter((group) =>
+        group.every((field) => row[field] !== null && row[field] !== undefined),
+      )
+      .find((group) =>
+        others.some((other) =>
+          group.every((field) => RowCriteria.isSame(other[field], row[field])),
+        ),
+      );
   }
 }

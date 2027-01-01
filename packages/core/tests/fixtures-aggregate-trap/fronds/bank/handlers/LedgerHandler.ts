@@ -5,5 +5,7 @@ import type Ledger from '../entities/Ledger.js';
 export default class LedgerHandler {
   constructor(private lines: Storage<Ledger>) {}
 
-  async all() { return this.lines.list(); }
+  async all() {
+    return this.lines.list();
+  }
 }

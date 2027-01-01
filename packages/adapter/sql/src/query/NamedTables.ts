@@ -1,4 +1,15 @@
-import { AliasNode, FromNode, IdentifierNode, OperationNodeTransformer, TableNode, type JoinNode, type KyselyPlugin, type OperationNode, type QueryId, type SelectQueryNode } from 'kysely';
+import {
+  AliasNode,
+  FromNode,
+  IdentifierNode,
+  OperationNodeTransformer,
+  TableNode,
+  type JoinNode,
+  type KyselyPlugin,
+  type OperationNode,
+  type QueryId,
+  type SelectQueryNode,
+} from 'kysely';
 
 /** Reads each name a query was given as the columns of the entity behind it. */
 export class NamedTables extends OperationNodeTransformer {

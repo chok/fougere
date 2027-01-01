@@ -16,7 +16,8 @@ export class MountedReads {
 
     return () => {
       reads.delete(mounted);
-      if (reads.size === 0 && this.byAddress.get(address) === reads) this.byAddress.delete(address);
+      if (reads.size === 0 && this.byAddress.get(address) === reads)
+        this.byAddress.delete(address);
     };
   }
 
@@ -31,7 +32,9 @@ export class MountedReads {
   }
 
   private readsOf(address?: string): MountedRead[] {
-    return address === undefined ? [...this.byAddress.values()].flatMap((reads) => [...reads]) : [...(this.byAddress.get(address) ?? [])];
+    return address === undefined
+      ? [...this.byAddress.values()].flatMap((reads) => [...reads])
+      : [...(this.byAddress.get(address) ?? [])];
   }
 }
 

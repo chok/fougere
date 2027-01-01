@@ -16,8 +16,15 @@ const base = computed(() => `/diagrams/${props.name}.${locale.value}`);
   <figure class="not-prose my-5">
     <picture>
       <source :srcset="`${base}.dark.svg`" media="(prefers-color-scheme: dark)" />
-      <img :src="`${base}.light.svg`" :alt="caption ?? name" class="w-full h-auto" loading="lazy" />
+      <img
+        :src="`${base}.light.svg`"
+        :alt="caption ?? name"
+        class="w-full h-auto"
+        loading="lazy"
+      />
     </picture>
-    <figcaption v-if="caption" class="mt-3 text-center text-sm text-muted">{{ caption }}</figcaption>
+    <figcaption v-if="caption" class="mt-3 text-center text-sm text-muted">
+      {{ caption }}
+    </figcaption>
   </figure>
 </template>

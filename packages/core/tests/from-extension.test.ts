@@ -13,7 +13,9 @@ import { entity, primary, text } from '@fougere/schema';
 class Product extends entity({ id: primary(), title: text() }) {}
 
 class ProductHandler {
-  async list(): Promise<Product[]> { return []; }
+  async list(): Promise<Product[]> {
+    return [];
+  }
 }
 
 /** The shape every destination in the tree has: a handler, and nothing else. */
@@ -23,26 +25,41 @@ class ExportHandler {
 
 const instrumenting = {
   name: 'exporting',
-  fronds: [frond('exporting', {
-    handlers: [{
-      ctor: ExportHandler,
-      deps: [],
-      operations: {
-        record: {
-          binding: [{ name: 'line', optional: false, source: { kind: 'event' as const, eventName: 'logLine' } }],
+  fronds: [
+    frond('exporting', {
+      handlers: [
+        {
+          ctor: ExportHandler,
+          deps: [],
+          operations: {
+            record: {
+              binding: [
+                {
+                  name: 'line',
+                  optional: false,
+                  source: { kind: 'event' as const, eventName: 'logLine' },
+                },
+              ],
+            },
+          },
         },
-      },
-    }],
-  })],
+      ],
+    }),
+  ],
 };
 
-const built = () => createApp({
-  fronds: [frond('catalog', {
-    entities: [Product],
-    handlers: [{ ctor: ProductHandler, deps: [], operations: { list: { binding: [] } } }],
-  })],
-  extensions: [instrumenting],
-});
+const built = () =>
+  createApp({
+    fronds: [
+      frond('catalog', {
+        entities: [Product],
+        handlers: [
+          { ctor: ProductHandler, deps: [], operations: { list: { binding: [] } } },
+        ],
+      }),
+    ],
+    extensions: [instrumenting],
+  });
 
 describe('a frond an extension brought', () => {
   it('is installed, and answers where it is', async () => {
@@ -65,12 +82,17 @@ describe('a frond an extension brought', () => {
   it('leaves what the app does serve untouched', async () => {
     await using app = await built();
 
-    const facades = AppCard.write(app).fronds.flatMap((one) => one.facades.map((facade) => facade.name));
+    const facades = AppCard.write(app).fronds.flatMap((one) =>
+      one.facades.map((facade) => facade.name),
+    );
     expect(facades).toEqual(['product']);
   });
 
   it('is not brought by an extension another one replaces', async () => {
-    await using app = await createApp({ fronds: [], extensions: [instrumenting, { name: 'exporting' }] });
+    await using app = await createApp({
+      fronds: [],
+      extensions: [instrumenting, { name: 'exporting' }],
+    });
 
     expect(app.fronds.map(({ name }) => name)).not.toContain('exporting');
     expect(app.extensions()).toContain('exporting');

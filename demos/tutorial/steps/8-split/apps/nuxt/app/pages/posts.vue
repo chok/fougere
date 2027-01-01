@@ -11,7 +11,11 @@ const publish = useCommand(post, 'publish');
   <main>
     <form novalidate @submit.prevent="submit">
       <template v-for="field in fields" :key="field.name">
-        <input v-model="values[field.name]" v-bind="field.attrs" :placeholder="field.label" />
+        <input
+          v-model="values[field.name]"
+          v-bind="field.attrs"
+          :placeholder="field.label"
+        />
         <small v-if="errors[field.name]">{{ errors[field.name] }}</small>
       </template>
       <button>Write a draft</button>
@@ -20,7 +24,12 @@ const publish = useCommand(post, 'publish');
     <ul>
       <li v-for="row in items" :key="row.id">
         {{ row.title }} — {{ row.status }}
-        <button v-if="row.status === 'draft'" @click="publish.execute({ params: { id: row.id } })">Publish</button>
+        <button
+          v-if="row.status === 'draft'"
+          @click="publish.execute({ params: { id: row.id } })"
+        >
+          Publish
+        </button>
       </li>
     </ul>
     <p v-if="publish.error.value">{{ publish.error.value.message }}</p>

@@ -10,9 +10,11 @@ import { createHttpTransport, serve } from '../src/index.js';
 const DEFAULT_LIMIT = BodyLimit.bytes;
 const LIMIT = 10_000;
 
-afterEach(() => BodyLimit.bytes = DEFAULT_LIMIT);
+afterEach(() => (BodyLimit.bytes = DEFAULT_LIMIT));
 
-const echo: Transport = async (_call, invocation) => ({ size: String((invocation.input as { text: string }).text).length });
+const echo: Transport = async (_call, invocation) => ({
+  size: String((invocation.input as { text: string }).text).length,
+});
 
 describe('the body limit across a hop', () => {
   it('lets a body just under the limit through, whatever the envelope added', async () => {
@@ -20,11 +22,14 @@ describe('the body limit across a hop', () => {
     const receiver = await serve(echo);
     try {
       const forward = createHttpTransport(`http://127.0.0.1:${receiver.port}`);
-      const answer = await forward({ address: 'note', op: 'create' }, {
-        ...Invocation.empty,
-        input: { text: 'x'.repeat(LIMIT - 200) },
-        state: { user: { id: 'u1', name: 'y'.repeat(3_000) } },
-      });
+      const answer = await forward(
+        { address: 'note', op: 'create' },
+        {
+          ...Invocation.empty,
+          input: { text: 'x'.repeat(LIMIT - 200) },
+          state: { user: { id: 'u1', name: 'y'.repeat(3_000) } },
+        },
+      );
 
       expect(answer).toEqual({ size: LIMIT - 200 });
     } finally {
@@ -32,11 +37,15 @@ describe('the body limit across a hop', () => {
     }
   });
 
-  it('refuses before sending what not even the envelope\'s room holds', async () => {
+  it("refuses before sending what not even the envelope's room holds", async () => {
     BodyLimit.bytes = LIMIT;
     const forward = createHttpTransport('http://127.0.0.1:9');
 
-    await expect(forward({ address: 'note', op: 'create' }, { ...Invocation.empty, input: { text: 'x'.repeat(LIMIT + BodyLimit.ENVELOPE) } }))
-      .rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+    await expect(
+      forward(
+        { address: 'note', op: 'create' },
+        { ...Invocation.empty, input: { text: 'x'.repeat(LIMIT + BodyLimit.ENVELOPE) } },
+      ),
+    ).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
   });
 });

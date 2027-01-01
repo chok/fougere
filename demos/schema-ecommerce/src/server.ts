@@ -12,7 +12,8 @@ const door = graphqlDoor(graphqlSchema);
 const hono = new Hono();
 hono.post('/graphql', async (c) => {
   const { status, data } = await answerAt(door, {
-    document: async () => (await c.req.json().catch(() => undefined)) as GraphQLDocument | undefined,
+    document: async () =>
+      (await c.req.json().catch(() => undefined)) as GraphQLDocument | undefined,
     state: {},
     headers: c.req.raw.headers,
   });

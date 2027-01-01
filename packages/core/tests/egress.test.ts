@@ -33,13 +33,19 @@ class SecretHandler extends Crud<Secret> {
 
 const vault = frond('vault', {
   entities: [Secret],
-  handlers: [crud(SecretHandler, Secret, { operations: { audit: op({ cardinality: 'one' }) } })],
+  handlers: [
+    crud(SecretHandler, Secret, { operations: { audit: op({ cardinality: 'one' }) } }),
+  ],
   operationsOverrides: { 'secret.audit': { kind: 'query' } },
 });
 
 /** The real shape: ListResult IS an array, carrying its cursor on itself. */
 function listResult(rows: Record<string, unknown>[]) {
-  return Object.assign([...rows], { total: rows.length, hasMore: false, endCursor: 'a1' });
+  return Object.assign([...rows], {
+    total: rows.length,
+    hasMore: false,
+    endCursor: 'a1',
+  });
 }
 
 async function boot() {
@@ -51,7 +57,10 @@ async function boot() {
     delete: vi.fn(async () => true),
     output: () => storage,
   };
-  const app = await createApp({ fronds: [vault], storageFactory: (() => storage) as unknown as StorageFactory });
+  const app = await createApp({
+    fronds: [vault],
+    storageFactory: (() => storage) as unknown as StorageFactory,
+  });
 
   return { app, run: createLocalRunner(app) };
 }
@@ -59,10 +68,9 @@ async function boot() {
 const empty = { params: {}, query: {}, input: undefined, state: {} };
 
 describe('a write-only field never crosses the façade outbound', () => {
-
   it('omits it from a list, keeping the cursor the array carries', async () => {
     const { app, run } = await boot();
-    const out = await run({ address: 'secret', op: 'list' }, empty) as any;
+    const out = (await run({ address: 'secret', op: 'list' }, empty)) as any;
 
     expect(out.items[0]).toEqual({ id: 'a1', label: 'prod key' });
     expect(JSON.stringify(out)).not.toContain(SECRET);
@@ -76,7 +84,10 @@ describe('a write-only field never crosses the façade outbound', () => {
 
   it('omits it from a single record', async () => {
     const { app, run } = await boot();
-    const out = await run({ address: 'secret', op: 'findById' }, { ...empty, params: { id: 'a1' } });
+    const out = await run(
+      { address: 'secret', op: 'findById' },
+      { ...empty, params: { id: 'a1' } },
+    );
 
     expect(out).toEqual({ id: 'a1', label: 'prod key' });
     await app.dispose();
@@ -104,7 +115,10 @@ describe('a write-only field never crosses the façade outbound', () => {
 
   it('passes a scalar result through', async () => {
     const { app, run } = await boot();
-    const out = await run({ address: 'secret', op: 'delete' }, { ...empty, params: { id: 'a1' } });
+    const out = await run(
+      { address: 'secret', op: 'delete' },
+      { ...empty, params: { id: 'a1' } },
+    );
 
     expect(out).toBe(true);
     await app.dispose();
@@ -116,30 +130,52 @@ describe('the presenter — computed fields, added last', () => {
   // in the same order — which is what lets a field that reads do it once.
   const presenter = {
     excerpt: (rows: { input: string }[]) => rows.map((p) => p.input.slice(0, 5)),
-    async authorName(rows: { authorId: string }[]) { return rows.map((p) => `author:${p.authorId}`); },
+    async authorName(rows: { authorId: string }[]) {
+      return rows.map((p) => `author:${p.authorId}`);
+    },
   };
-  const names = new Map([['excerpt', new OutputView({})], ['authorName', new OutputView({})]]);
+  const names = new Map([
+    ['excerpt', new OutputView({})],
+    ['authorName', new OutputView({})],
+  ]);
 
   it('adds one field per presenter method, on a single row', async () => {
-    const out = await new PresenterExecutor(presenter, names).present({ id: '1', input: 'abcdefgh', authorId: 'a' });
-    expect(out).toEqual({ id: '1', input: 'abcdefgh', authorId: 'a', excerpt: 'abcde', authorName: 'author:a' });
+    const out = await new PresenterExecutor(presenter, names).present({
+      id: '1',
+      input: 'abcdefgh',
+      authorId: 'a',
+    });
+    expect(out).toEqual({
+      id: '1',
+      input: 'abcdefgh',
+      authorId: 'a',
+      excerpt: 'abcde',
+      authorName: 'author:a',
+    });
   });
 
-  it('walks a list — and keeps a ListResult\'s own properties', async () => {
-    const rows = Object.assign(
-      [{ id: '1', input: 'abcdefgh', authorId: 'a' }],
-      { total: 12, hasMore: true },
-    );
-    const out = await new PresenterExecutor(presenter, names).present(rows) as { total?: number; hasMore?: boolean }[];
+  it("walks a list — and keeps a ListResult's own properties", async () => {
+    const rows = Object.assign([{ id: '1', input: 'abcdefgh', authorId: 'a' }], {
+      total: 12,
+      hasMore: true,
+    });
+    const out = (await new PresenterExecutor(presenter, names).present(rows)) as {
+      total?: number;
+      hasMore?: boolean;
+    }[];
     expect(out[0]).toMatchObject({ excerpt: 'abcde', authorName: 'author:a' });
     expect((out as unknown as { total: number }).total).toBe(12);
     expect((out as unknown as { hasMore: boolean }).hasMore).toBe(true);
   });
 
   it('is a no-op without a presenter, and leaves scalars alone', async () => {
-    expect(await new PresenterExecutor(undefined, names).present({ id: '1' })).toEqual({ id: '1' });
-    expect(await new PresenterExecutor(presenter, new Map()).present({ id: '1' })).toEqual({ id: '1' });
+    expect(await new PresenterExecutor(undefined, names).present({ id: '1' })).toEqual({
+      id: '1',
+    });
+    expect(
+      await new PresenterExecutor(presenter, new Map()).present({ id: '1' }),
+    ).toEqual({ id: '1' });
     expect(await new PresenterExecutor(presenter, names).present(true)).toBe(true);
     expect(await new PresenterExecutor(presenter, names).present(null)).toBeNull();
   });
-})
+});

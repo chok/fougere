@@ -24,16 +24,20 @@ export default function NewPost() {
               value={String(form.values[field.name] ?? '')}
               onChange={(event) => form.setValue(field.name, event.target.value)}
             />
-            {form.errors[field.name] && <small style={{ color: '#b00' }}>{form.errors[field.name]}</small>}
+            {form.errors[field.name] && (
+              <small style={{ color: '#b00' }}>{form.errors[field.name]}</small>
+            )}
           </label>
         ))}
-        <button type="submit" disabled={form.loading}>{form.loading ? 'Saving…' : 'Create draft'}</button>
+        <button type="submit" disabled={form.loading}>
+          {form.loading ? 'Saving…' : 'Create draft'}
+        </button>
         {form.error && <p style={{ color: '#b00' }}>{form.error.message}</p>}
       </form>
       <p style={{ color: '#999', marginTop: '2rem' }}>
-        The form shows {form.fields.length} of the entity's six fields. <code>id</code> and{' '}
-        <code>createdAt</code> are filled by the lifecycle axis, <code>status</code> and{' '}
-        <code>publishedAt</code> are <code>readOnly</code>.
+        The form shows {form.fields.length} of the entity's six fields. <code>id</code>{' '}
+        and <code>createdAt</code> are filled by the lifecycle axis, <code>status</code>{' '}
+        and <code>publishedAt</code> are <code>readOnly</code>.
       </p>
     </main>
   );

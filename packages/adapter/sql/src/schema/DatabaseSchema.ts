@@ -19,16 +19,35 @@ interface Keys {
 /** The tables a database holds now, and their indexes, read from the engine. */
 export class DatabaseSchema {
   constructor(
-    private readonly tables: ReadonlyMap<string, ReadonlyMap<string, DatabaseColumn>> = new Map(),
+    private readonly tables: ReadonlyMap<
+      string,
+      ReadonlyMap<string, DatabaseColumn>
+    > = new Map(),
     private readonly keys: Keys = { indexes: [], longTexts: new Set() },
   ) {}
 
   static async read(db: Kysely<any>, dialect: Dialect): Promise<DatabaseSchema> {
     const tables = (await db.introspection.getTables()).filter((table) => !table.isView);
 
-    return new DatabaseSchema(new Map(tables.map(({ name, columns }) =>
-      [name, new Map(columns.map((column) => [column.name, { type: column.dataType, nullable: column.isNullable }]))])),
-    tables.length === 0 ? undefined : { indexes: await dialect.indexesOf(db), longTexts: await dialect.longTextsOf(db) });
+    return new DatabaseSchema(
+      new Map(
+        tables.map(({ name, columns }) => [
+          name,
+          new Map(
+            columns.map((column) => [
+              column.name,
+              { type: column.dataType, nullable: column.isNullable },
+            ]),
+          ),
+        ]),
+      ),
+      tables.length === 0
+        ? undefined
+        : {
+            indexes: await dialect.indexesOf(db),
+            longTexts: await dialect.longTextsOf(db),
+          },
+    );
   }
 
   has(table: string): boolean {
@@ -36,7 +55,10 @@ export class DatabaseSchema {
   }
 
   without(names: readonly string[]): DatabaseSchema {
-    return new DatabaseSchema(new Map([...this.tables].filter(([name]) => !names.includes(name))), this.keys);
+    return new DatabaseSchema(
+      new Map([...this.tables].filter(([name]) => !names.includes(name))),
+      this.keys,
+    );
   }
 
   column(table: string, column: string): DatabaseColumn | undefined {
@@ -45,7 +67,10 @@ export class DatabaseSchema {
 
   /** Whether it reaches these columns so already, under whatever name. */
   answers(index: Index): boolean {
-    return this.has(index.table) && this.keys.indexes.some((other) => index.isAnsweredBy(other));
+    return (
+      this.has(index.table) &&
+      this.keys.indexes.some((other) => index.isAnsweredBy(other))
+    );
   }
 
   isLongText(table: string, column: string): boolean {
@@ -53,7 +78,7 @@ export class DatabaseSchema {
   }
 
   columnsOf(table: string): string[] {
-    return [...this.tables.get(table)?.keys() ?? []];
+    return [...(this.tables.get(table)?.keys() ?? [])];
   }
 
   /** The columns a table keeps that no field declares while it gains others: a rename nobody stated looks like this. */

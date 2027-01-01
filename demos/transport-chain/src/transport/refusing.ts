@@ -4,7 +4,8 @@ import { type Transport, ConflictError } from '@fougere/core';
 export function refusing(op: string, inner: Transport): Transport {
   return async (call, invocation) => {
     const answer = await inner(call, invocation);
-    if (call.op === op) throw new ConflictError(`the far side refused ${call.address}.${call.op}`);
+    if (call.op === op)
+      throw new ConflictError(`the far side refused ${call.address}.${call.op}`);
 
     return answer;
   };

@@ -15,7 +15,6 @@ export interface OperationOverride extends FougereOperationProtocols {
   /** CASL ability check (e.g. */
   policy?: string;
 
-
   /** What validates the input. The view carries its own mode (`partial()` → patch). */
   input?: SchemaView;
   /** Where each argument is read from; an empty array means the op takes nothing. */

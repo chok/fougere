@@ -7,5 +7,7 @@ export type Operation = [Generated] extends [never] ? string : Generated;
 
 /** What the operation named `address.op` answers, or `unknown` when nothing describes it. */
 export type Answered<Name extends string> = Name extends `${infer Address}.${infer Op}`
-  ? Op extends keyof HandlerOf<Address> ? Answer<HandlerOf<Address>, Op> : unknown
+  ? Op extends keyof HandlerOf<Address>
+    ? Answer<HandlerOf<Address>, Op>
+    : unknown
   : unknown;

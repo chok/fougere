@@ -1,17 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { Graph } from '../src/index.js';
 
-const relations = () => new Graph()
-  .add('tag')
-  .connect('comment', 'post', 'postId')
-  .connect('comment', 'user', 'authorId')
-  .connect('category', 'category', 'parentId');
+const relations = () =>
+  new Graph()
+    .add('tag')
+    .connect('comment', 'post', 'postId')
+    .connect('comment', 'user', 'authorId')
+    .connect('category', 'category', 'parentId');
 
 /** The arrows whose target is not placed before their source, a loop left out. */
 const misplaced = (graph: Graph) => {
   const order = graph.order();
 
-  return order.flatMap((name) => graph.edgesFrom(name))
+  return order
+    .flatMap((name) => graph.edgesFrom(name))
     .filter(({ from, to }) => from !== to && order.indexOf(to) > order.indexOf(from));
 };
 
@@ -32,7 +34,9 @@ describe('Graph', () => {
     const graph = relations();
 
     expect(graph.edgesFrom('comment').map((edge) => edge.to)).toEqual(['post', 'user']);
-    expect(graph.edgesTo('post')).toEqual([{ from: 'comment', to: 'post', label: 'postId' }]);
+    expect(graph.edgesTo('post')).toEqual([
+      { from: 'comment', to: 'post', label: 'postId' },
+    ]);
   });
 
   it('keeps two labels between the same nodes, and the same edge once', () => {
@@ -41,7 +45,10 @@ describe('Graph', () => {
       .connect('comment', 'user', 'approverId')
       .connect('comment', 'user', 'authorId');
 
-    expect(graph.edgesFrom('comment').map((edge) => edge.label)).toEqual(['authorId', 'approverId']);
+    expect(graph.edgesFrom('comment').map((edge) => edge.label)).toEqual([
+      'authorId',
+      'approverId',
+    ]);
     expect(graph.edgesTo('user')).toHaveLength(2);
   });
 
@@ -56,21 +63,39 @@ describe('Graph', () => {
 
   describe('order', () => {
     it('places a node after what it points to', () => {
-      expect(relations().order().sort()).toEqual(['category', 'comment', 'post', 'tag', 'user']);
+      expect(relations().order().sort()).toEqual([
+        'category',
+        'comment',
+        'post',
+        'tag',
+        'user',
+      ]);
       expect(misplaced(relations())).toEqual([]);
     });
 
     it('is right whatever the order the nodes are added in', () => {
-      for (const names of [['comment', 'post', 'user'], ['user', 'post', 'comment'], ['post', 'comment', 'user']]) {
+      for (const names of [
+        ['comment', 'post', 'user'],
+        ['user', 'post', 'comment'],
+        ['post', 'comment', 'user'],
+      ]) {
         const graph = new Graph();
         for (const name of names) graph.add(name);
 
-        expect(graph.connect('comment', 'post', 'postId').connect('post', 'user', 'authorId').order()).toEqual(['user', 'post', 'comment']);
+        expect(
+          graph
+            .connect('comment', 'post', 'postId')
+            .connect('post', 'user', 'authorId')
+            .order(),
+        ).toEqual(['user', 'post', 'comment']);
       }
     });
 
     it('places a node only once all it points to are placed', () => {
-      const graph = new Graph().connect('a', 'b', 'bId').connect('a', 'd', 'dId').connect('d', 'c', 'cId');
+      const graph = new Graph()
+        .connect('a', 'b', 'bId')
+        .connect('a', 'd', 'dId')
+        .connect('d', 'c', 'cId');
 
       const order = graph.order();
 
@@ -80,7 +105,9 @@ describe('Graph', () => {
     });
 
     it('is not held back by a loop', () => {
-      const graph = new Graph().connect('category', 'category', 'parentId').connect('post', 'category', 'categoryId');
+      const graph = new Graph()
+        .connect('category', 'category', 'parentId')
+        .connect('post', 'category', 'categoryId');
 
       expect(graph.order()).toEqual(['category', 'post']);
     });
@@ -108,12 +135,23 @@ describe('Graph', () => {
 
   describe('cycles', () => {
     it('finds none in a graph that has none', () => {
-      expect(new Graph().connect('a', 'b', 'x').connect('b', 'c', 'x').connect('a', 'c', 'x').cycles()).toEqual([]);
+      expect(
+        new Graph()
+          .connect('a', 'b', 'x')
+          .connect('b', 'c', 'x')
+          .connect('a', 'c', 'x')
+          .cycles(),
+      ).toEqual([]);
     });
 
     it('closes the path it found', () => {
-      expect(new Graph().connect('a', 'b', 'x').connect('b', 'c', 'x').connect('c', 'a', 'x').cycles())
-        .toEqual([['c', 'a', 'b', 'c']]);
+      expect(
+        new Graph()
+          .connect('a', 'b', 'x')
+          .connect('b', 'c', 'x')
+          .connect('c', 'a', 'x')
+          .cycles(),
+      ).toEqual([['c', 'a', 'b', 'c']]);
     });
 
     it('counts a loop', () => {
@@ -128,7 +166,12 @@ describe('Graph', () => {
         .connect('b', 'a', 'e')
         .connect('y', 'a', 'e');
 
-      expect(graph.cycles().map((cycle) => [...new Set(cycle)].sort())).toEqual(expect.arrayContaining([['a', 'b'], ['x', 'y']]));
+      expect(graph.cycles().map((cycle) => [...new Set(cycle)].sort())).toEqual(
+        expect.arrayContaining([
+          ['a', 'b'],
+          ['x', 'y'],
+        ]),
+      );
       expect(graph.cycles()).toHaveLength(2);
     });
 
@@ -143,7 +186,11 @@ describe('Graph', () => {
 
   describe('components', () => {
     it('joins nodes whichever way their edges point', () => {
-      expect(relations().components()).toEqual([['tag'], ['comment', 'post', 'user'], ['category']]);
+      expect(relations().components()).toEqual([
+        ['tag'],
+        ['comment', 'post', 'user'],
+        ['category'],
+      ]);
     });
 
     it('reaches what points at a node, after what it points to', () => {

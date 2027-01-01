@@ -7,4 +7,6 @@ import Post from './Post.js';
  * `pick` keeps its source (`entity.ts`), so a constraint that moves on `Post` moves here
  * without anyone touching this file — the event stays a full entity, card included.
  */
-export default class PostPublished extends Post.pick('id', 'title').extend({ at: created() }) {}
+export default class PostPublished extends Post.pick('id', 'title').extend({
+  at: created(),
+}) {}

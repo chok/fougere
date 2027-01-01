@@ -11,9 +11,12 @@ import { Tables } from '../src/index.js';
 
 class Book extends entity({ id: primary(), title: text(), isbn: text() }) {}
 
-const hosting = (name: string, entityClass: unknown) => ({ entities: new Map([[name, entityClass]]) });
+const hosting = (name: string, entityClass: unknown) => ({
+  entities: new Map([[name, entityClass]]),
+});
 
-const tablesOf = (app: unknown) => Tables.fromView(app as never, (n) => `${n}s`).all.map((t) => t.name);
+const tablesOf = (app: unknown) =>
+  Tables.fromView(app as never, (n) => `${n}s`).all.map((t) => t.name);
 
 describe('whose rows a schema holds', () => {
   it('a root is an anchor, and states nothing to be one', () => {
@@ -33,7 +36,7 @@ describe('whose rows a schema holds', () => {
     expect(tablesOf(hosting('titles', Titles))).toEqual([]);
   });
 
-  it("a derivation that anchors holds rows of its own, and gets a table", () => {
+  it('a derivation that anchors holds rows of its own, and gets a table', () => {
     class Archive extends Book.pick('id', 'title').anchor() {}
 
     expect(tablesOf(hosting('archive', Archive))).toEqual(['archives']);
@@ -44,7 +47,6 @@ describe('whose rows a schema holds', () => {
 
     expect(tablesOf(hosting('archive', Archive))).toEqual(['archives']);
   });
-
 });
 
 describe('a derivation that only widened', () => {
@@ -72,14 +74,24 @@ describe('one entity registered twice', () => {
   class User extends entity({ id: primary(), email: text() }) {}
 
   it('makes one table, not two', () => {
-    const app = { entities: new Map([['user', User], ['user', User]]) };
+    const app = {
+      entities: new Map([
+        ['user', User],
+        ['user', User],
+      ]),
+    };
 
     expect(tablesOf(app)).toEqual(['users']);
   });
 
   it('brings in what a frond an extension brought holds', () => {
     class Session extends entity({ id: primary(), userId: text() }) {}
-    const app = { entities: new Map<string, SchemaView>([['user', User], ['session', Session]]) };
+    const app = {
+      entities: new Map<string, SchemaView>([
+        ['user', User],
+        ['session', Session],
+      ]),
+    };
 
     expect(tablesOf(app).sort()).toEqual(['sessions', 'users']);
   });

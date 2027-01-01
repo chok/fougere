@@ -17,15 +17,18 @@ export function receive(
 ): (request: Request) => Promise<Response> {
   if (!options.verify && !allowUnsigned) {
     throw new Error(
-      'This receiver would trust any caller. Pass `verify` (see `CallEnvelope.verify`, `fougere keys`, `fougere grant`),\n'
-      + '  or `allowUnsigned: true` for local development or behind a proxy that already checks callers.',
+      'This receiver would trust any caller. Pass `verify` (see `CallEnvelope.verify`, `fougere keys`, `fougere grant`),\n' +
+        '  or `allowUnsigned: true` for local development or behind a proxy that already checks callers.',
     );
   }
 
   return async (request) => {
-    if (request.method !== 'POST' || new URL(request.url).pathname !== path) return new Response(null, { status: 404 });
+    if (request.method !== 'POST' || new URL(request.url).pathname !== path)
+      return new Response(null, { status: 404 });
 
-    return new HttpExchange(BodyLimit.frameBytes, (message) => handleRpc(runner, message, options)).respond(request);
+    return new HttpExchange(BodyLimit.frameBytes, (message) =>
+      handleRpc(runner, message, options),
+    ).respond(request);
   };
 }
 

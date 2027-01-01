@@ -1,5 +1,11 @@
 import { Format, upperFirst, type Accepted } from '@fougere/schema';
-import { BootError, listens, Protocols, type EffectiveOperation, type Reason } from '@fougere/core';
+import {
+  BootError,
+  listens,
+  Protocols,
+  type EffectiveOperation,
+  type Reason,
+} from '@fougere/core';
 import { answer } from './app.js';
 import { AppSchemas } from './app/AppSchemas.js';
 import { ServedOperation } from './operation/ServedOperation.js';
@@ -36,7 +42,10 @@ class GraphQLProtocol {
         return [];
       } catch (refusal) {
         return GraphQLProtocol.reasonsOf(refusal).map((reason) =>
-          (surface === undefined ? reason : { ...reason, message: `Surface '${surface}': ${reason.message}` }));
+          surface === undefined
+            ? reason
+            : { ...reason, message: `Surface '${surface}': ${reason.message}` },
+        );
       }
     });
   }
@@ -45,7 +54,14 @@ class GraphQLProtocol {
     if (refusal instanceof BootError) return refusal.reasons;
     const message = refusal instanceof Error ? refusal.message : String(refusal);
 
-    return [{ code: 'graphql-schema-refused', subject: 'protocols.graphql', message, cause: refusal }];
+    return [
+      {
+        code: 'graphql-schema-refused',
+        subject: 'protocols.graphql',
+        message,
+        cause: refusal,
+      },
+    ];
   }
 }
 

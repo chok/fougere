@@ -6,7 +6,14 @@
  * same handlers, the same results, and one line of boot output that is not the same.
  */
 import { log } from '@fougere/log';
-import { createApp, createLocalRunner, migrating, type App, type FougereConfig, Invocation } from '@fougere/core';
+import {
+  createApp,
+  createLocalRunner,
+  migrating,
+  type App,
+  type FougereConfig,
+  Invocation,
+} from '@fougere/core';
 import { appOptionsOf, layerOf, resolveStorage } from '@fougere/defaults';
 import { createSqliteSource } from '@fougere/adapter-sql';
 import { observeWith } from '../fronds/banking/extensions/observe.js';
@@ -18,15 +25,19 @@ const data = join(root, '.data');
 rmSync(data, { recursive: true, force: true });
 
 /** Read the demo's own config the way the boot does, so the comment block is the switch. */
-const { default: config } = await import(join(root, 'fougere.config.ts')) as { default: FougereConfig };
+const { default: config } = (await import(join(root, 'fougere.config.ts'))) as {
+  default: FougereConfig;
+};
 const split = Object.keys(config.sources ?? {}).length > 1;
 
 const storage = resolveStorage(config.sources, root);
 
 console.log(`\n${'─'.repeat(72)}`);
-console.log(split
-  ? 'sources: DECLARED — Ledger in its own database, RateCard in a directory of files'
-  : 'sources: commented out — everything shares one connection');
+console.log(
+  split
+    ? 'sources: DECLARED — Ledger in its own database, RateCard in a directory of files'
+    : 'sources: commented out — everything shares one connection',
+);
 console.log('─'.repeat(72));
 
 const app: App = await createApp({
@@ -46,7 +57,9 @@ const app: App = await createApp({
  */
 const outside = createSqliteSource({ path: join(data, 'app.db') });
 observeWith(async () => {
-  const ada = outside.sqlite.prepare('select balance from accounts where id = ?').get('ada') as { balance: number };
+  const ada = outside.sqlite
+    .prepare('select balance from accounts where id = ?')
+    .get('ada') as { balance: number };
 
   return `ada ${ada.balance}`;
 });
@@ -62,12 +75,17 @@ await storageOf('rateCard').create({ code: 'EUR', rate: 0.5 });
 
 /** What the two tables hold, in one line. */
 const state = async () => {
-  const [ada, bob] = await Promise.all([storageOf('account').findById('ada'), storageOf('account').findById('bob')]);
+  const [ada, bob] = await Promise.all([
+    storageOf('account').findById('ada'),
+    storageOf('account').findById('bob'),
+  ]);
   const lines = await storageOf('ledger').list();
   const rates = await storageOf('rateCard').list();
 
   return `ada ${ada?.balance} · bob ${bob?.balance} · ledger ${lines.length} · rates ${rates
-    .map((r: any) => `${r.code}=${r.rate}`).sort().join(' ')}`;
+    .map((r: any) => `${r.code}=${r.rate}`)
+    .sort()
+    .join(' ')}`;
 };
 
 const attempt = async (title: string, what: () => Promise<unknown>) => {
@@ -82,37 +100,55 @@ const attempt = async (title: string, what: () => Promise<unknown>) => {
   console.log(`   after   ${await state()}`);
 };
 
-await attempt('1. a transfer that works', () => run('transfer', 'move', { from: 'ada', to: 'bob', amount: 100 }));
+await attempt('1. a transfer that works', () =>
+  run('transfer', 'move', { from: 'ada', to: 'bob', amount: 100 }),
+);
 
-await attempt('2. the same three writes, and a failure after the last one',
-  () => run('transfer', 'moveAndFail', { from: 'ada', to: 'bob', amount: 100 }));
+await attempt('2. the same three writes, and a failure after the last one', () =>
+  run('transfer', 'moveAndFail', { from: 'ada', to: 'bob', amount: 100 }),
+);
 
-await attempt('3. the ENTITY refusing the last write — balance may not go below zero',
-  () => run('transfer', 'transferOverdrawn', { from: 'ada', to: 'bob' }));
+await attempt(
+  '3. the ENTITY refusing the last write — balance may not go below zero',
+  () => run('transfer', 'transferOverdrawn', { from: 'ada', to: 'bob' }),
+);
 
-await attempt('4. a mirror inside the frame — refused: it writes with rows of its own, which nothing could take back',
-  () => run('refresh', 'syncInside'));
+await attempt(
+  '4. a mirror inside the frame — refused: it writes with rows of its own, which nothing could take back',
+  () => run('refresh', 'syncInside'),
+);
 
-await attempt('5. a page written with what the frame hands — taken back, and EUR is RESTORED to 0.5',
-  () => run('refresh', 'importAndFail'));
+await attempt(
+  '5. a page written with what the frame hands — taken back, and EUR is RESTORED to 0.5',
+  () => run('refresh', 'importAndFail'),
+);
 
-await attempt(`6. a line citing a rate card that does not exist — refused ${split ? 'by the READ' : 'by the KEY'}`,
-  () => storageOf('ledger').create({ from: 'ada', to: 'bob', amount: 1, currency: 'XXX' }));
+await attempt(
+  `6. a line citing a rate card that does not exist — refused ${split ? 'by the READ' : 'by the KEY'}`,
+  () =>
+    storageOf('ledger').create({ from: 'ada', to: 'bob', amount: 1, currency: 'XXX' }),
+);
 
 console.log(`\n${'─'.repeat(72)}`);
-console.log(split
-  ? 'No transaction ran. Every write above was taken back by replaying its inverse —\n'
-    + 'one extra read per write, and no isolation: between two writes, a reader sees the half.'
-  : 'One engine, so the transactions were real: nothing above cost an extra read, and\n'
-    + 'no reader could ever have seen a half-done transfer.');
-console.log(split
-  ? '`ledger.currency` still cannot name a rate card that is not there — RateCard sits in a\n'
-    + 'directory of files, so no key could say it, and the guard read the row instead.'
-  : '`ledger.currency` cannot name a rate card that is not there, and nothing read anything\n'
-    + 'to find out: both tables are in one engine, so the foreign key answered.');
-console.log(split
-  ? 'Comment the two sources out in fougere.config.ts and run again. The handlers do not change.'
-  : 'Uncomment the two sources in fougere.config.ts and run again. The handlers do not change.');
+console.log(
+  split
+    ? 'No transaction ran. Every write above was taken back by replaying its inverse —\n' +
+        'one extra read per write, and no isolation: between two writes, a reader sees the half.'
+    : 'One engine, so the transactions were real: nothing above cost an extra read, and\n' +
+        'no reader could ever have seen a half-done transfer.',
+);
+console.log(
+  split
+    ? '`ledger.currency` still cannot name a rate card that is not there — RateCard sits in a\n' +
+        'directory of files, so no key could say it, and the guard read the row instead.'
+    : '`ledger.currency` cannot name a rate card that is not there, and nothing read anything\n' +
+        'to find out: both tables are in one engine, so the foreign key answered.',
+);
+console.log(
+  split
+    ? 'Comment the two sources out in fougere.config.ts and run again. The handlers do not change.'
+    : 'Uncomment the two sources in fougere.config.ts and run again. The handlers do not change.',
+);
 console.log(`${'─'.repeat(72)}\n`);
 
 await outside.db.destroy();

@@ -28,7 +28,9 @@ export class MapStore implements Store {
 
   private static copyOf(this: void, values: Values): Values {
     const copy: Values = { ...values };
-    for (const [name, value] of Object.entries(copy)) if (typeof value === 'object' && value !== null) copy[name] = structuredClone(value);
+    for (const [name, value] of Object.entries(copy))
+      if (typeof value === 'object' && value !== null)
+        copy[name] = structuredClone(value);
 
     return copy;
   }

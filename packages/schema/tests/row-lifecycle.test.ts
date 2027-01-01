@@ -9,7 +9,19 @@
  * These tests are what a storage adapter no longer has to write.
  */
 import { describe, it, expect } from 'vitest';
-import { RowLifecycle, created, date, entity, Generators, number, oneOf, optional, primary, text, updated } from '../src/index.js';
+import {
+  RowLifecycle,
+  created,
+  date,
+  entity,
+  Generators,
+  number,
+  oneOf,
+  optional,
+  primary,
+  text,
+  updated,
+} from '../src/index.js';
 
 class Product extends entity({
   id: primary(),
@@ -27,17 +39,24 @@ describe('RowLifecycle.create — what the system writes at creation', () => {
   it('fills the three rules and leaves the rest alone', () => {
     const row = new RowLifecycle(fields).create({ sku: 'ABC-123' });
 
-    expect(row.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);   // { generate }
-    expect(row.status).toBe('draft');             // { value } — the one only SQL kept
-    expect(row.stock).toBe(0);                    // a falsy default is still a default
-    expect(row.createdAt).toBeInstanceOf(Date);   // 'now'
+    expect(row.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    ); // { generate }
+    expect(row.status).toBe('draft'); // { value } — the one only SQL kept
+    expect(row.stock).toBe(0); // a falsy default is still a default
+    expect(row.createdAt).toBeInstanceOf(Date); // 'now'
     expect(row.sku).toBe('ABC-123');
     // `optional()` says the system writes nothing — absence stays absence.
     expect('archivedAt' in row).toBe(false);
   });
 
   it('never overwrites what the caller supplied, null included', () => {
-    const row = new RowLifecycle(fields).create({ sku: 'A', id: 'chosen', status: 'published', archivedAt: null });
+    const row = new RowLifecycle(fields).create({
+      sku: 'A',
+      id: 'chosen',
+      status: 'published',
+      archivedAt: null,
+    });
 
     expect(row.id).toBe('chosen');
     expect(row.status).toBe('published');
@@ -59,7 +78,9 @@ describe('RowLifecycle.create — what the system writes at creation', () => {
 
   it('refuses an unknown generator instead of inventing a value', () => {
     class Odd extends entity({ id: primary({ generate: 'snowflake' }) }) {}
-    expect(() => new RowLifecycle(Odd.getFields()).create({})).toThrow(/Unknown generator 'snowflake'/);
+    expect(() => new RowLifecycle(Odd.getFields()).create({})).toThrow(
+      /Unknown generator 'snowflake'/,
+    );
   });
 
   it('a registered generator now reaches every storage, not just the one that knew it', () => {
@@ -86,22 +107,27 @@ describe('RowLifecycle.update — what the system writes at every write', () => 
     expect(new RowLifecycle(fields).update({ updatedAt: when }).updatedAt).toBe(when);
   });
 
-  it('does not validator — refusing an immutable field is the façade\'s job', () => {
+  it("does not validator — refusing an immutable field is the façade's job", () => {
     // `update: 'forbidden'` is enforced by `validateFields` in patch mode. A storage
     // realizes; it never refuses. Both sentences have to stay true for the split to
     // mean anything.
-    expect(new RowLifecycle(fields).update({ createdAt: new Date('2020-01-01') }).createdAt)
-      .toEqual(new Date('2020-01-01'));
+    expect(
+      new RowLifecycle(fields).update({ createdAt: new Date('2020-01-01') }).createdAt,
+    ).toEqual(new Date('2020-01-01'));
   });
 });
 
 describe('a value given as undefined', () => {
   it('is filled like one left out', () => {
-    const { fields } = { fields: entity({ id: primary(), at: created(), seen: updated() }).getFields() };
+    const { fields } = {
+      fields: entity({ id: primary(), at: created(), seen: updated() }).getFields(),
+    };
     const row = new RowLifecycle(fields).create({ id: undefined, at: undefined });
 
     expect(row.id).toEqual(expect.any(String));
     expect(row.at).toBeInstanceOf(Date);
-    expect(new RowLifecycle(fields).update({ seen: undefined }).seen).toBeInstanceOf(Date);
+    expect(new RowLifecycle(fields).update({ seen: undefined }).seen).toBeInstanceOf(
+      Date,
+    );
   });
 });

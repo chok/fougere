@@ -19,8 +19,11 @@ export class CallValue {
   ) {
     const isVerb = typeof opOrInput === 'string';
     this.call = isVerb
-      ? { address: 'address' in target ? target.address : lowerFirst(target.name), op: opOrInput }
-      : target as FrondCall;
+      ? {
+          address: 'address' in target ? target.address : lowerFirst(target.name),
+          op: opOrInput,
+        }
+      : (target as FrondCall);
     this.invocation = Invocation.from(isVerb ? input : opOrInput);
   }
 }

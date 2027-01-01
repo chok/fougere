@@ -4,29 +4,55 @@
  */
 import { describe, it, expect } from 'vitest';
 import { Format } from '@fougere/schema';
-import { createApp, DispatchTransition, DoorTransition, FougereError, frond, Protocols, type Door, type DoorOutcome, ForbiddenError, BadRequestError } from '../src/index.js';
+import {
+  createApp,
+  DispatchTransition,
+  DoorTransition,
+  FougereError,
+  frond,
+  Protocols,
+  type Door,
+  type DoorOutcome,
+  ForbiddenError,
+  BadRequestError,
+} from '../src/index.js';
 import { op } from './contract.js';
 
 class OrderHandler {
-  async list() { return ['a', 'b']; }
-  async count() { return 2; }
-  async boom(): Promise<never> { throw new Error('secret at /etc/db.sqlite'); }
-  async locked(): Promise<never> { throw new ForbiddenError('Not yours.'); }
+  async list() {
+    return ['a', 'b'];
+  }
+  async count() {
+    return 2;
+  }
+  async boom(): Promise<never> {
+    throw new Error('secret at /etc/db.sqlite');
+  }
+  async locked(): Promise<never> {
+    throw new ForbiddenError('Not yours.');
+  }
 }
 
 const shop = frond('shop', {
-  handlers: [{
-    ctor: OrderHandler,
-    deps: [],
-    operations: {
-      list: op({ cardinality: 'many' }), count: op({ cardinality: 'none' }),
-      boom: op({ cardinality: 'none' }), locked: op({ cardinality: 'none' }),
+  handlers: [
+    {
+      ctor: OrderHandler,
+      deps: [],
+      operations: {
+        list: op({ cardinality: 'many' }),
+        count: op({ cardinality: 'none' }),
+        boom: op({ cardinality: 'none' }),
+        locked: op({ cardinality: 'none' }),
+      },
     },
-  }],
+  ],
 });
 
 /** A door of no real kind: it receives op names, calls each, and answers what came back. */
-function lineDoor(app: Awaited<ReturnType<typeof createApp>>, refuseOn?: string): Door<string, string[], DoorOutcome> {
+function lineDoor(
+  app: Awaited<ReturnType<typeof createApp>>,
+  refuseOn?: string,
+): Door<string, string[], DoorOutcome> {
   return {
     name: 'line',
     decode: async (received) => {
@@ -49,13 +75,27 @@ describe('a door', () => {
     const seen: (DispatchTransition | DoorTransition)[] = [];
     app.observe((transition) => seen.push(transition));
 
-    expect(await app.answer(lineDoor(app), 'list count')).toEqual({ answered: [['a', 'b'], 2] });
+    expect(await app.answer(lineDoor(app), 'list count')).toEqual({
+      answered: [['a', 'b'], 2],
+    });
     await app.answer(lineDoor(app), 'list');
 
-    const requests = seen.filter((transition) => transition instanceof DoorTransition && transition.stage === 'received').map((transition) => (transition as DoorTransition).request);
-    const calls = seen.filter((transition): transition is DispatchTransition => transition instanceof DispatchTransition && transition.stage === 'received');
+    const requests = seen
+      .filter(
+        (transition) =>
+          transition instanceof DoorTransition && transition.stage === 'received',
+      )
+      .map((transition) => (transition as DoorTransition).request);
+    const calls = seen.filter(
+      (transition): transition is DispatchTransition =>
+        transition instanceof DispatchTransition && transition.stage === 'received',
+    );
     expect(requests).toHaveLength(2);
-    expect(calls.map((call) => call.request)).toEqual([requests[0], requests[0], requests[1]]);
+    expect(calls.map((call) => call.request)).toEqual([
+      requests[0],
+      requests[0],
+      requests[1],
+    ]);
     expect(requests[0]!.door).toBe('line');
     expect(requests[0]!.id).not.toBe(requests[1]!.id);
   });
@@ -63,13 +103,23 @@ describe('a door', () => {
   it('announces its steps around the calls, in order', async () => {
     await using app = await createApp({ fronds: [shop] });
     const steps: string[] = [];
-    app.observe((transition) => steps.push(transition instanceof DoorTransition ? `door:${transition.stage}` : `call:${transition.stage}`));
+    app.observe((transition) =>
+      steps.push(
+        transition instanceof DoorTransition
+          ? `door:${transition.stage}`
+          : `call:${transition.stage}`,
+      ),
+    );
 
     await app.answer(lineDoor(app), 'count');
 
     expect(steps).toEqual([
-      'door:received', 'door:decoded',
-      'call:received', 'call:resolved', 'call:completed', 'call:settled',
+      'door:received',
+      'door:decoded',
+      'call:received',
+      'call:resolved',
+      'call:completed',
+      'call:settled',
       'door:encoded',
     ]);
   });
@@ -77,27 +127,48 @@ describe('a door', () => {
   it('hands the door a refusal in the words its caller may read', async () => {
     await using app = await createApp({ fronds: [shop] });
 
-    const locked = await app.answer(lineDoor(app), 'locked') as { refused: FougereError };
-    const boom = await app.answer(lineDoor(app), 'boom') as { refused: FougereError };
+    const locked = (await app.answer(lineDoor(app), 'locked')) as {
+      refused: FougereError;
+    };
+    const boom = (await app.answer(lineDoor(app), 'boom')) as { refused: FougereError };
 
-    expect([locked.refused.code, locked.refused.message]).toEqual(['FORBIDDEN', 'Not yours.']);
-    expect([boom.refused.code, boom.refused.message]).toEqual(['INTERNAL_ERROR', 'Internal error']);
+    expect([locked.refused.code, locked.refused.message]).toEqual([
+      'FORBIDDEN',
+      'Not yours.',
+    ]);
+    expect([boom.refused.code, boom.refused.message]).toEqual([
+      'INTERNAL_ERROR',
+      'Internal error',
+    ]);
   });
 
   it('hands a trusted door the accident whole — its caller is the operator', async () => {
     await using app = await createApp({ fronds: [shop] });
 
-    const boom = await app.answer({ ...lineDoor(app), trusted: true }, 'boom') as { refused: FougereError };
+    const boom = (await app.answer({ ...lineDoor(app), trusted: true }, 'boom')) as {
+      refused: FougereError;
+    };
 
-    expect([boom.refused.code, boom.refused.message]).toEqual(['INTERNAL_ERROR', 'secret at /etc/db.sqlite']);
+    expect([boom.refused.code, boom.refused.message]).toEqual([
+      'INTERNAL_ERROR',
+      'secret at /etc/db.sqlite',
+    ]);
   });
 
   it('refuses a request it cannot decode before any call, and still answers it', async () => {
     await using app = await createApp({ fronds: [shop] });
     const seen: string[] = [];
-    app.observe((transition) => seen.push(transition instanceof DoorTransition ? `door:${transition.stage}` : `call:${transition.stage}`));
+    app.observe((transition) =>
+      seen.push(
+        transition instanceof DoorTransition
+          ? `door:${transition.stage}`
+          : `call:${transition.stage}`,
+      ),
+    );
 
-    const answer = await app.answer(lineDoor(app, 'garbled'), 'garbled') as { refused: FougereError };
+    const answer = (await app.answer(lineDoor(app, 'garbled'), 'garbled')) as {
+      refused: FougereError;
+    };
 
     expect(answer.refused.code).toBe('BAD_REQUEST');
     expect(seen).toEqual(['door:received', 'door:failed', 'door:encoded']);
@@ -106,7 +177,9 @@ describe('a door', () => {
   it('leaves a call no door received without a request', async () => {
     await using app = await createApp({ fronds: [shop] });
     const calls: DispatchTransition[] = [];
-    app.observe((transition) => { if (transition instanceof DispatchTransition) calls.push(transition); });
+    app.observe((transition) => {
+      if (transition instanceof DispatchTransition) calls.push(transition);
+    });
 
     await app.facadeFor('order')!.count!({});
 
@@ -115,11 +188,19 @@ describe('a door', () => {
 });
 
 /** What a door package declares: the port its wrappers stand in front of. */
-Protocols.register('line', { format: Format.object('protocol/line').closed(), port: 'Line' });
-Protocols.register('other', { format: Format.object('protocol/other').closed(), port: 'Other' });
+Protocols.register('line', {
+  format: Format.object('protocol/line').closed(),
+  port: 'Line',
+});
+Protocols.register('other', {
+  format: Format.object('protocol/other').closed(),
+  port: 'Other',
+});
 
 /** The port, as the package hands it out: one gesture, the answer to what arrived. */
-declare namespace Line { type Received = { line: string } }
+declare namespace Line {
+  type Received = { line: string };
+}
 abstract class Line {
   abstract answer(received: Line.Received): Promise<DoorOutcome>;
 }
@@ -166,27 +247,48 @@ class Counted implements Partial<Line> {
 }
 
 /** The same door, handed what arrived as an object — what a wrapper at a door is handed on by. */
-function boxedDoor(app: Awaited<ReturnType<typeof createApp>>): Door<{ line: string }, string[], DoorOutcome> {
+function boxedDoor(
+  app: Awaited<ReturnType<typeof createApp>>,
+): Door<{ line: string }, string[], DoorOutcome> {
   const line = lineDoor(app);
 
-  return { name: line.name, run: line.run, decode: (received) => line.decode(received.line), encode: (outcome) => outcome };
+  return {
+    name: line.name,
+    run: line.run,
+    decode: (received) => line.decode(received.line),
+    encode: (outcome) => outcome,
+  };
 }
 
-const wrapperAt = (ctor: abstract new (...args: never[]) => unknown, port: string) =>
-  ({ ctor, name: ctor.name, deps: [port], implements: [port] });
+const wrapperAt = (ctor: abstract new (...args: never[]) => unknown, port: string) => ({
+  ctor,
+  name: ctor.name,
+  deps: [port],
+  implements: [port],
+});
 
 const guarded = frond('shop', {
-  handlers: [{ ctor: OrderHandler, deps: [], operations: { count: op({ cardinality: 'none' }) } }],
-  providers: [wrapperAt(Outer, 'Line'), wrapperAt(Gate, 'Line'), wrapperAt(Elsewhere, 'Other'), wrapperAt(Counted, 'Line<OrderHandler>')],
+  handlers: [
+    { ctor: OrderHandler, deps: [], operations: { count: op({ cardinality: 'none' }) } },
+  ],
+  providers: [
+    wrapperAt(Outer, 'Line'),
+    wrapperAt(Gate, 'Line'),
+    wrapperAt(Elsewhere, 'Other'),
+    wrapperAt(Counted, 'Line<OrderHandler>'),
+  ],
   ports: { Line: ['Outer', 'Gate'] },
 });
 
 describe('a wrapper at a door', () => {
-  it('stands around a door answering for its frond\'s address, outermost first, and may rewrite the answer', async () => {
+  it("stands around a door answering for its frond's address, outermost first, and may rewrite the answer", async () => {
     heard.length = 0;
     await using app = await createApp({ fronds: [guarded] });
 
-    const answer = await app.answer({ ...boxedDoor(app), address: 'order' }, { line: 'count' });
+    const answer = await app.answer(
+      { ...boxedDoor(app), address: 'order' },
+      { line: 'count' },
+    );
 
     expect(answer).toEqual({ answered: { wrapped: [2] } });
     expect(heard).toEqual(['outer:count', 'gate:count', 'counted:count']);
@@ -196,11 +298,19 @@ describe('a wrapper at a door', () => {
     heard.length = 0;
     await using app = await createApp({ fronds: [guarded] });
     const steps: string[] = [];
-    app.observe((transition) => { if (transition instanceof DoorTransition) steps.push(transition.stage); });
+    app.observe((transition) => {
+      if (transition instanceof DoorTransition) steps.push(transition.stage);
+    });
 
-    const answer = await app.answer({ ...boxedDoor(app), address: 'order' }, { line: 'forbidden' }) as { refused: FougereError };
+    const answer = (await app.answer(
+      { ...boxedDoor(app), address: 'order' },
+      { line: 'forbidden' },
+    )) as { refused: FougereError };
 
-    expect([answer.refused.code, answer.refused.message]).toEqual(['FORBIDDEN', 'Not at this door.']);
+    expect([answer.refused.code, answer.refused.message]).toEqual([
+      'FORBIDDEN',
+      'Not at this door.',
+    ]);
     expect(steps).toEqual(['received', 'failed', 'encoded']);
   });
 
@@ -214,26 +324,48 @@ describe('a wrapper at a door', () => {
     expect(heard).toEqual([]);
   });
 
-  it('refuses a method of a handler\'s wrapper that names no op of it', async () => {
+  it("refuses a method of a handler's wrapper that names no op of it", async () => {
     class Misspelt {
       constructor(private inner: Line) {}
-      async cuont(received: Line.Received) { return this.inner.answer(received); }
+      async cuont(received: Line.Received) {
+        return this.inner.answer(received);
+      }
     }
     const typo = frond('shop', {
-      handlers: [{ ctor: OrderHandler, deps: [], operations: { count: op({ cardinality: 'none' }) } }],
+      handlers: [
+        {
+          ctor: OrderHandler,
+          deps: [],
+          operations: { count: op({ cardinality: 'none' }) },
+        },
+      ],
       providers: [wrapperAt(Misspelt, 'Line<OrderHandler>')],
     });
 
-    await expect(createApp({ fronds: [typo] })).rejects.toThrow(/Misspelt\.cuont names no operation of OrderHandler/);
+    await expect(createApp({ fronds: [typo] })).rejects.toThrow(
+      /Misspelt\.cuont names no operation of OrderHandler/,
+    );
   });
 
   it('refuses a class of the frond named after a bare key core answers, whatever it does', async () => {
-    class Line { tally() { return 0; } }
+    class Line {
+      tally() {
+        return 0;
+      }
+    }
     const unrelated = frond('shop', {
-      handlers: [{ ctor: OrderHandler, deps: [], operations: { count: op({ cardinality: 'none' }) } }],
+      handlers: [
+        {
+          ctor: OrderHandler,
+          deps: [],
+          operations: { count: op({ cardinality: 'none' }) },
+        },
+      ],
       providers: [Line],
     });
 
-    await expect(createApp({ fronds: [unrelated] })).rejects.toThrow(/Line answers the rest of the request in every frond.*Rename the class/s);
+    await expect(createApp({ fronds: [unrelated] })).rejects.toThrow(
+      /Line answers the rest of the request in every frond.*Rename the class/s,
+    );
   });
 });

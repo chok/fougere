@@ -25,7 +25,10 @@ export class InstalledTerms {
   }
 
   /** Installs them for what `run` starts; when it fails, those before them come back. */
-  static async installFor<R>(terms: readonly Term<unknown>[], run: () => Promise<R>): Promise<R> {
+  static async installFor<R>(
+    terms: readonly Term<unknown>[],
+    run: () => Promise<R>,
+  ): Promise<R> {
     const undo = InstalledTerms.install(terms);
     try {
       return await run();
@@ -36,14 +39,20 @@ export class InstalledTerms {
   }
 
   private static replaceBy(terms: readonly Term<unknown>[]): void {
-    for (const installed of InstalledTerms.installed.splice(0).reverse()) InstalledTerms.remove(installed);
+    for (const installed of InstalledTerms.installed.splice(0).reverse())
+      InstalledTerms.remove(installed);
     for (const term of terms) InstalledTerms.add(term);
   }
 
   private static add(term: Term<unknown>): void {
     const { registry, name, value, options } = term;
-    const other = InstalledTerms.installed.find((one) => one.term.registry === registry && one.term.name === name);
-    if (other && other.term !== term) throw new RegistryError(`Two files of this project state the ${registry.label} '${name}'. Keep one.`);
+    const other = InstalledTerms.installed.find(
+      (one) => one.term.registry === registry && one.term.name === name,
+    );
+    if (other && other.term !== term)
+      throw new RegistryError(
+        `Two files of this project state the ${registry.label} '${name}'. Keep one.`,
+      );
 
     const original = registry.find(name);
     registry.register(name, value, options);

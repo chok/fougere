@@ -6,7 +6,21 @@
  * which one by carrying `why`.
  */
 import { describe, it, expect } from 'vitest';
-import { entity, primary, text, number, oneOf, bool, email, created, immutable, readOnly, list, InputValidator, Cases } from '../src/index.js';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  bool,
+  email,
+  created,
+  immutable,
+  readOnly,
+  list,
+  InputValidator,
+  Cases,
+} from '../src/index.js';
 
 class Article extends entity({
   id: primary(),
@@ -25,8 +39,14 @@ class Article extends entity({
 // The valid body is handed IN: deriving the cases reads the axes, inventing a value needs
 // a generator, and only the second belongs outside this package.
 const baseline = {
-  title: 'A stated title', body: 'A body', status: 'draft', views: 3,
-  featured: false, contact: 'a@b.co', tags: ['one'], reference: 'AB',
+  title: 'A stated title',
+  body: 'A body',
+  status: 'draft',
+  views: 3,
+  featured: false,
+  contact: 'a@b.co',
+  tags: ['one'],
+  reference: 'AB',
 };
 const table = Cases.fromSchema(Article, baseline).all;
 const verdict = (body: unknown, patch: boolean) =>
@@ -49,7 +69,9 @@ describe('the table', () => {
     const messages = new Set<string>();
     for (const one of table) {
       const result = verdict(one.input, one.patch);
-      if (!result.success) for (const error of result.errors) messages.add(error.message.replace(/\(.*\)/, '').trim());
+      if (!result.success)
+        for (const error of result.errors)
+          messages.add(error.message.replace(/\(.*\)/, '').trim());
     }
 
     expect(messages).toContain('Unknown field');
@@ -67,8 +89,12 @@ describe('each case', () => {
   // while testing nothing about the set.
   it('gives a numeric set an outsider of its own type, so the set is what refuses it', () => {
     class Turn extends entity({ id: primary(), angle: oneOf(0, 90, 180, 270) }) {}
-    const outside = Cases.fromSchema(Turn, { angle: 90 }).all.find((one) => one.why === 'angle outside the stated set');
-    const result = new InputValidator(Turn.getFields(), { patch: false }).validate(outside!.input);
+    const outside = Cases.fromSchema(Turn, { angle: 90 }).all.find(
+      (one) => one.why === 'angle outside the stated set',
+    );
+    const result = new InputValidator(Turn.getFields(), { patch: false }).validate(
+      outside!.input,
+    );
 
     expect(typeof (outside!.input as { angle: unknown }).angle).toBe('number');
     expect(result.success).toBe(false);
@@ -79,7 +105,10 @@ describe('each case', () => {
     for (const one of table) {
       const result = verdict(one.input, one.patch);
 
-      expect(Cases.holds(one.expect, result), `${one.why} → ${JSON.stringify(result)}`).toBe(true);
+      expect(
+        Cases.holds(one.expect, result),
+        `${one.why} → ${JSON.stringify(result)}`,
+      ).toBe(true);
     }
   });
 });

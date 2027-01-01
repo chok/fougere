@@ -8,7 +8,17 @@ const query = { cardinality: 'none' as const, binding: [] };
 
 export const fronds = {
   cart: frond('cart', {
-    handlers: [{ ctor: CartHandler, deps: ['Facade<PriceHandler>', 'Facade<ProductHandler>', 'Facade<PreferenceHandler>'], operations: { checkout: query } }],
+    handlers: [
+      {
+        ctor: CartHandler,
+        deps: [
+          'Facade<PriceHandler>',
+          'Facade<ProductHandler>',
+          'Facade<PreferenceHandler>',
+        ],
+        operations: { checkout: query },
+      },
+    ],
   }),
   pricing: frond('pricing', {
     handlers: [{ ctor: PriceHandler, operations: { total: query } }],
@@ -16,14 +26,25 @@ export const fronds = {
   }),
   preferences: frond('preferences', {
     entities: [Preference],
-    handlers: [{
-      ctor: PreferenceHandler,
-      deps: ['Storage<Preference>'],
-      operations: {
-        current: query,
-        choose: { cardinality: 'none' as const, binding: [{ name: 'currency', source: { kind: 'param' as const, name: 'currency' }, optional: false }] },
+    handlers: [
+      {
+        ctor: PreferenceHandler,
+        deps: ['Storage<Preference>'],
+        operations: {
+          current: query,
+          choose: {
+            cardinality: 'none' as const,
+            binding: [
+              {
+                name: 'currency',
+                source: { kind: 'param' as const, name: 'currency' },
+                optional: false,
+              },
+            ],
+          },
+        },
       },
-    }],
+    ],
     operationsOverrides: { 'preference.current': { kind: 'query' } },
   }),
   catalog: frond('catalog', {

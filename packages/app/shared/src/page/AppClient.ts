@@ -1,5 +1,16 @@
-import { FougereError, OutputView, RPC_ADDRESS, ServiceUnavailableError, type FrondCall } from '@fougere/core/contract';
-import { CALL_PATH, frameCall, unframeResponse, type RpcResponse } from '@fougere/transport-http/client';
+import {
+  FougereError,
+  OutputView,
+  RPC_ADDRESS,
+  ServiceUnavailableError,
+  type FrondCall,
+} from '@fougere/core/contract';
+import {
+  CALL_PATH,
+  frameCall,
+  unframeResponse,
+  type RpcResponse,
+} from '@fougere/transport-http/client';
 import { AnswerSchemas } from './AnswerSchemas.js';
 import type { CallInput } from './CallInput.js';
 import type { Fetcher } from './Fetcher.js';
@@ -15,7 +26,10 @@ export class AppClient {
 
   private readonly schemas: AnswerSchemas;
 
-  constructor(private readonly fetcher: Fetcher, private readonly endpoint: string = CALL_PATH) {
+  constructor(
+    private readonly fetcher: Fetcher,
+    private readonly endpoint: string = CALL_PATH,
+  ) {
     this.schemas = AnswerSchemas.at(endpoint);
   }
 
@@ -23,11 +37,17 @@ export class AppClient {
     try {
       const answer = await this.post(call, input);
 
-      return call.address === RPC_ADDRESS ? this.readingOf(call, answer) : await this.decode(call, answer);
+      return call.address === RPC_ADDRESS
+        ? this.readingOf(call, answer)
+        : await this.decode(call, answer);
     } catch (failure) {
       if (failure instanceof FougereError) throw failure;
       const message = FougereError.from(failure).message;
-      throw new ServiceUnavailableError(message, { address: call.address, operation: call.op, cause: failure });
+      throw new ServiceUnavailableError(message, {
+        address: call.address,
+        operation: call.op,
+        cause: failure,
+      });
     }
   }
 

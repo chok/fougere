@@ -6,14 +6,30 @@ import AccountHandler from './fronds/bank/handlers/AccountHandler.js';
 import AccountRepository from './fronds/bank/services/AccountRepository.js';
 import LedgerHandler from './fronds/bank/handlers/LedgerHandler.js';
 
-export default [frond('bank', {
-  entities: [Account, Ledger],
-  providers: [{ ctor: AccountRepository, extends: [Repository, Account, Ledger], deps: ['Storage<Account>', 'Storage<Ledger>'] }],
-  handlers: [{
-      ctor: AccountHandler,
-      deps: ['AccountRepository'],
-      operations: {
-        withdraw: op({ args: [param('id')], output: Account, cardinality: 'maybe', description: 'Take money out, and journal it.' }),
+export default [
+  frond('bank', {
+    entities: [Account, Ledger],
+    providers: [
+      {
+        ctor: AccountRepository,
+        extends: [Repository, Account, Ledger],
+        deps: ['Storage<Account>', 'Storage<Ledger>'],
       },
-    }, crud(LedgerHandler, Ledger)],
-})];
+    ],
+    handlers: [
+      {
+        ctor: AccountHandler,
+        deps: ['AccountRepository'],
+        operations: {
+          withdraw: op({
+            args: [param('id')],
+            output: Account,
+            cardinality: 'maybe',
+            description: 'Take money out, and journal it.',
+          }),
+        },
+      },
+      crud(LedgerHandler, Ledger),
+    ],
+  }),
+];

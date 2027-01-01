@@ -35,32 +35,41 @@ export class Criteria {
     if (!oversizedList) return [this];
     if (others.length > 0) {
       throw new Error(
-        `${this.rows.table.name}: ${[oversizedList, ...others].map(([field]) => `\`${field}\``).join(' and ')} each have more than `
-        + `${this.maxBindings} values. Split one of them yourself before the call.`,
+        `${this.rows.table.name}: ${[oversizedList, ...others].map(([field]) => `\`${field}\``).join(' and ')} each have more than ` +
+          `${this.maxBindings} values. Split one of them yourself before the call.`,
       );
     }
     const [field, values] = oversizedList;
 
-    return Slices.cut([...values], this.maxBindings).map((slice) => new Criteria(this.rows, { ...this.criteria, [field]: slice }, this.maxBindings));
+    return Slices.cut([...values], this.maxBindings).map(
+      (slice) =>
+        new Criteria(this.rows, { ...this.criteria, [field]: slice }, this.maxBindings),
+    );
   }
 
   /** Refuses a list of values one page cannot be asked with. */
   refuseOversized(method: string): void {
     for (const [field, values] of this.oversizedLists()) {
       throw new Error(
-        `${this.rows.table.name}.${method}(): \`${field}\` has ${values.size} values, more than the ${this.maxBindings} `
-        + `this database accepts in one query. Use \`findAllByKeys('${field}', keys)\`, which splits them.`,
+        `${this.rows.table.name}.${method}(): \`${field}\` has ${values.size} values, more than the ${this.maxBindings} ` +
+          `this database accepts in one query. Use \`findAllByKeys('${field}', keys)\`, which splits them.`,
       );
     }
   }
 
   private oversizedLists(): [string, Set<unknown>][] {
     return Object.entries(this.criteria)
-      .flatMap(([field, value]) => (Array.isArray(value) ? [[field, new Set(value)] as [string, Set<unknown>]] : []))
+      .flatMap(([field, value]) =>
+        Array.isArray(value) ? [[field, new Set(value)] as [string, Set<unknown>]] : [],
+      )
       .filter(([, values]) => values.size > this.maxBindings);
   }
 
-  private whereCompares<Query extends FilterableQuery<Query>>(query: Query, field: string, criterion: Criterion): Query {
+  private whereCompares<Query extends FilterableQuery<Query>>(
+    query: Query,
+    field: string,
+    criterion: Criterion,
+  ): Query {
     const column = this.rows.column(field);
     const filterValue = (value: unknown) => this.rows.filterValue(field, value);
 
@@ -69,45 +78,75 @@ export class Criteria {
         case 'gte':
         case 'lte':
         case 'gt':
-        case 'lt': return filtered.where(column, Criteria.OPERATORS[name], filterValue(value));
-        case 'ne': return this.whereNotIn(filtered, field, [value]);
-        case 'notIn': return this.whereNotIn(filtered, field, value as readonly unknown[]);
-        case 'contains': return filtered.where(sql`${sql.ref(column)} like ${`%${String(value).replace(/[!%_]/g, '!$&')}%`} escape '!'`);
-        case 'isNull': return filtered.where(column, value ? 'is' : 'is not', null);
+        case 'lt':
+          return filtered.where(column, Criteria.OPERATORS[name], filterValue(value));
+        case 'ne':
+          return this.whereNotIn(filtered, field, [value]);
+        case 'notIn':
+          return this.whereNotIn(filtered, field, value as readonly unknown[]);
+        case 'contains':
+          return filtered.where(
+            sql`${sql.ref(column)} like ${`%${String(value).replace(/[!%_]/g, '!$&')}%`} escape '!'`,
+          );
+        case 'isNull':
+          return filtered.where(column, value ? 'is' : 'is not', null);
         case 'between': {
           const [low, high] = value as [unknown, unknown];
 
-          return filtered.where(column, '>=', filterValue(low)).where(column, '<=', filterValue(high));
+          return filtered
+            .where(column, '>=', filterValue(low))
+            .where(column, '<=', filterValue(high));
         }
       }
     }, query);
   }
 
   /** The rows holding one of these values, `null` read as a value as JavaScript does. */
-  private whereIn<Query extends FilterableQuery<Query>>(query: Query, field: string, values: readonly unknown[]): Query {
+  private whereIn<Query extends FilterableQuery<Query>>(
+    query: Query,
+    field: string,
+    values: readonly unknown[],
+  ): Query {
     const column = this.rows.column(field);
     const { filterValues, includesNull } = this.separateNull(field, values);
 
-    return query.where((is) => is.or([
-      ...(filterValues.length > 0 ? [is(column, 'in', filterValues)] : []),
-      ...(includesNull ? [is(column, 'is', null)] : []),
-    ]));
+    return query.where((is) =>
+      is.or([
+        ...(filterValues.length > 0 ? [is(column, 'in', filterValues)] : []),
+        ...(includesNull ? [is(column, 'is', null)] : []),
+      ]),
+    );
   }
 
-  private whereNotIn<Query extends FilterableQuery<Query>>(query: Query, field: string, values: readonly unknown[]): Query {
+  private whereNotIn<Query extends FilterableQuery<Query>>(
+    query: Query,
+    field: string,
+    values: readonly unknown[],
+  ): Query {
     if (values.length === 0) return query;
     const column = this.rows.column(field);
     const { filterValues, includesNull } = this.separateNull(field, values);
-    const others = (is: any) => (filterValues.length > 0 ? [is(column, 'not in', filterValues)] : []);
+    const others = (is: any) =>
+      filterValues.length > 0 ? [is(column, 'not in', filterValues)] : [];
 
-    return query.where((is) => (includesNull
-      ? is.and([is(column, 'is not', null), ...others(is)])
-      : is.or([is(column, 'is', null), ...others(is)])));
+    return query.where((is) =>
+      includesNull
+        ? is.and([is(column, 'is not', null), ...others(is)])
+        : is.or([is(column, 'is', null), ...others(is)]),
+    );
   }
 
-  private separateNull(field: string, values: readonly unknown[]): { filterValues: unknown[]; includesNull: boolean } {
+  private separateNull(
+    field: string,
+    values: readonly unknown[],
+  ): { filterValues: unknown[]; includesNull: boolean } {
     const present = values.filter((value) => value !== null && value !== undefined);
 
-    return { filterValues: [...new Set(present)].map((value) => this.rows.filterValue(field, value)), includesNull: present.length < values.length };
+    return {
+      filterValues: [...new Set(present)].map((value) =>
+        this.rows.filterValue(field, value),
+      ),
+      includesNull: present.length < values.length,
+    };
   }
 }

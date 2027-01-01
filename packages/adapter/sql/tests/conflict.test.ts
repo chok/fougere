@@ -10,7 +10,10 @@ import { entity, primary, text } from '@fougere/schema';
 import { dialects } from '../src/dialect/dialects.js';
 import { createSqliteSource, type SqliteSource } from '../src/sqlite/SqliteSource.js';
 
-class Member extends entity({ id: primary(), email: text({ min: 3 }) }, { unique: [['email']] }) {}
+class Member extends entity(
+  { id: primary(), email: text({ min: 3 }) },
+  { unique: [['email']] },
+) {}
 
 let setup: SqliteSource;
 
@@ -34,7 +37,9 @@ describe('a duplicate', () => {
     const storage = setup.storageFactory(Member as never, 'Member');
     await storage.create({ id: 'a', email: 'ada@x.io' });
 
-    const refused = await storage.create({ id: 'b', email: 'ada@x.io' }).catch((e) => e as Error);
+    const refused = await storage
+      .create({ id: 'b', email: 'ada@x.io' })
+      .catch((e) => e as Error);
 
     expect(refused.message).not.toMatch(/UNIQUE constraint/);
     expect(refused.message).toContain('members');
@@ -55,7 +60,9 @@ describe('a duplicate', () => {
     // every engine answered before. Swallowing an unrelated failure would be worse.
     const storage = setup.storageFactory(Member as never, 'Member');
 
-    await expect(storage.create({ id: 'a', email: 'ada@x.io', nope: 1 })).rejects.not.toMatchObject({
+    await expect(
+      storage.create({ id: 'a', email: 'ada@x.io', nope: 1 }),
+    ).rejects.not.toMatchObject({
       code: 'CONFLICT',
     });
   });
@@ -67,7 +74,10 @@ describe('each engine recognizes its own words', () => {
   it.each([
     [dialects.sqlite, new Error('UNIQUE constraint failed: members.email')],
     [dialects.pg, Object.assign(new Error('duplicate key value'), { code: '23505' })],
-    [dialects.mysql, new Error("ER_DUP_ENTRY: Duplicate entry 'ada@x.io' for key 'email'")],
+    [
+      dialects.mysql,
+      new Error("ER_DUP_ENTRY: Duplicate entry 'ada@x.io' for key 'email'"),
+    ],
     [dialects.mssql, new Error('Violation of UNIQUE KEY constraint (2627)')],
   ])('%#', (dialect, error) => {
     expect(dialect.isUniqueViolation(error)).toBe(true);
@@ -75,7 +85,9 @@ describe('each engine recognizes its own words', () => {
   });
 
   it('reads through a wrapper, because Kysely and D1 each add one', () => {
-    const wrapped = new Error('insert failed', { cause: new Error('UNIQUE constraint failed: members.email') });
+    const wrapped = new Error('insert failed', {
+      cause: new Error('UNIQUE constraint failed: members.email'),
+    });
 
     expect(dialects.sqlite.isUniqueViolation(wrapped)).toBe(true);
   });

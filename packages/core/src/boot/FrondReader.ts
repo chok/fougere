@@ -39,7 +39,9 @@ export class FrondReader {
       remotes,
       protocols: new ServedProtocols(protocols).judge(fronds),
     });
-    this.log.info(`read ${fronds.length} frond(s) in ${(performance.now() - start).toFixed(0)}ms`);
+    this.log.info(
+      `read ${fronds.length} frond(s) in ${(performance.now() - start).toFixed(0)}ms`,
+    );
     BootError.refuse(operationModel.resolutionDiagnostics);
 
     return { fronds, operationModel };
@@ -48,17 +50,24 @@ export class FrondReader {
   /** The fronds this app lists, then those its extensions and its modules bring. */
   private declaredFronds(): Fronds {
     const { fronds, extensions = [] } = this.options;
-    const extensionFronds = [...extensions.flatMap((extension) => extension?.fronds ?? []), ...this.modules.fronds()];
+    const extensionFronds = [
+      ...extensions.flatMap((extension) => extension?.fronds ?? []),
+      ...this.modules.fronds(),
+    ];
     if (!fronds && extensionFronds.length === 0) {
       throw new BootError({
         code: 'fronds-missing',
-        message: 'createApp needs `fronds:`, the list of fronds this app runs. Pass one:\n'
-          + 'createApp({ fronds: [blog] })\n'
-          + 'createApp({ ...(await appOptionsOf(root)) })',
+        message:
+          'createApp needs `fronds:`, the list of fronds this app runs. Pass one:\n' +
+          'createApp({ fronds: [blog] })\n' +
+          'createApp({ ...(await appOptionsOf(root)) })',
       });
     }
 
-    return Fronds.copy([...(fronds ?? []), ...extensionFronds.map((frond) => ({ ...frond, fromExtension: true as const }))]);
+    return Fronds.copy([
+      ...(fronds ?? []),
+      ...extensionFronds.map((frond) => ({ ...frond, fromExtension: true as const })),
+    ]);
   }
 
   private nest(fronds: Fronds): Fronds {
@@ -75,19 +84,28 @@ export class FrondReader {
   }
 
   private specialize(fronds: Fronds): Fronds {
-    return Fronds.list(fronds.map((frond) => new GenericClasses(frond).specialized()), this.options.remotes);
+    return Fronds.list(
+      fronds.map((frond) => new GenericClasses(frond).specialized()),
+      this.options.remotes,
+    );
   }
 
   private missingTerms(fronds: Fronds): Diagnostic[] {
-    return fronds.flatMap((frond) => frond.entities.flatMap(({ entityClass, filePath }) =>
-      NamedTerm.in(entityClass).filter((term) => !term.isRegistered()).map((term) => ({
-        severity: 'blocking' as const,
-        code: 'term-missing',
-        frond: frond.name,
-        subject: entityClass.name,
-        filePath,
-        message: `${entityClass.name}.${term.field} uses the ${term.kind} '${term.name}', which is not defined. `
-          + `Export it from ${this.conventions.directoryOf(frond.name, 'vocabulary')}.`,
-      }))));
+    return fronds.flatMap((frond) =>
+      frond.entities.flatMap(({ entityClass, filePath }) =>
+        NamedTerm.in(entityClass)
+          .filter((term) => !term.isRegistered())
+          .map((term) => ({
+            severity: 'blocking' as const,
+            code: 'term-missing',
+            frond: frond.name,
+            subject: entityClass.name,
+            filePath,
+            message:
+              `${entityClass.name}.${term.field} uses the ${term.kind} '${term.name}', which is not defined. ` +
+              `Export it from ${this.conventions.directoryOf(frond.name, 'vocabulary')}.`,
+          })),
+      ),
+    );
   }
 }

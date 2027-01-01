@@ -10,10 +10,25 @@ it('has its type in GraphQL', async () => {
   await using app = await testApp({ root });
   await app.storageFor('order')!.create({ id: 'o1', label: 'one' });
 
-  const query = '{ orders { items { tags lines { id quantity } first { id } cheapest { id } best { id } } } }';
+  const query =
+    '{ orders { items { tags lines { id quantity } first { id } cheapest { id } best { id } } } }';
   const answer = await answered(app, 'POST', '/graphql', { body: { query } });
 
-  expect(answer!.body).toEqual({ data: { orders: { items: [{ tags: ['one'], lines: [{ id: 'o1-1', quantity: 2 }], first: { id: 'o1-1' }, cheapest: { id: 'o1-1' }, best: { id: 'o1-1' } }] } } });
+  expect(answer!.body).toEqual({
+    data: {
+      orders: {
+        items: [
+          {
+            tags: ['one'],
+            lines: [{ id: 'o1-1', quantity: 2 }],
+            first: { id: 'o1-1' },
+            cheapest: { id: 'o1-1' },
+            best: { id: 'o1-1' },
+          },
+        ],
+      },
+    },
+  });
 });
 
 it('keeps what its entity hides', async () => {

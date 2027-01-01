@@ -18,8 +18,24 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body style={{ fontFamily: 'ui-sans-serif, system-ui, sans-serif', margin: '0 auto', maxWidth: 720, padding: '2rem 1rem', lineHeight: 1.55 }}>
-        <header style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid #e5e5e5', paddingBottom: '1rem', marginBottom: '2rem' }}>
+      <body
+        style={{
+          fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+          margin: '0 auto',
+          maxWidth: 720,
+          padding: '2rem 1rem',
+          lineHeight: 1.55,
+        }}
+      >
+        <header
+          style={{
+            display: 'flex',
+            gap: '1rem',
+            borderBottom: '1px solid #e5e5e5',
+            paddingBottom: '1rem',
+            marginBottom: '2rem',
+          }}
+        >
           <strong>fougere · tanstack start</strong>
           <nav style={{ display: 'flex', gap: '1rem', marginLeft: 'auto' }}>
             <Link to="/">Published</Link>

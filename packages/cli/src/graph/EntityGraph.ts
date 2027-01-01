@@ -25,12 +25,17 @@ export class EntityGraph {
 
   constructor(fronds: readonly FrondDescriptor[]) {
     this.relations = new RelationGraph(Fronds.list(fronds).schemas());
-    this.nodes = new Map(fronds.flatMap((frond) => frond.entities.map(({ name }) => [name, this.nodeOf(name, frond.name)] as const)));
+    this.nodes = new Map(
+      fronds.flatMap((frond) =>
+        frond.entities.map(({ name }) => [name, this.nodeOf(name, frond.name)] as const),
+      ),
+    );
   }
 
   /** The entities a `ref()` joins, whichever way it points. */
   joined(): Domain[] {
-    return this.relations.components()
+    return this.relations
+      .components()
       .map((component) => component.filter((name) => this.nodes.has(name)))
       .filter((entities) => entities.length > 0)
       .map((entities) => this.domainOf(entities));
@@ -43,7 +48,9 @@ export class EntityGraph {
     if (!only || others.length > 0) return joined;
     if (only.entities.length <= EntityGraph.SMALLEST) return joined;
 
-    return this.withCrossRefs(this.cutAtRoots(only.entities).map((entities) => this.domainOf(entities)));
+    return this.withCrossRefs(
+      this.cutAtRoots(only.entities).map((entities) => this.domainOf(entities)),
+    );
   }
 
   private nodeOf(name: string, frond: string): EntityNode {
@@ -57,7 +64,11 @@ export class EntityGraph {
 
   /** Named after its most referenced entity. */
   private domainOf(entities: string[]): Domain {
-    const [hub] = entities.toSorted((one, other) => this.nodes.get(other)!.referencedBy.length - this.nodes.get(one)!.referencedBy.length);
+    const [hub] = entities.toSorted(
+      (one, other) =>
+        this.nodes.get(other)!.referencedBy.length -
+        this.nodes.get(one)!.referencedBy.length,
+    );
 
     return { name: hub!, entities, crossRefs: [] };
   }
@@ -66,20 +77,32 @@ export class EntityGraph {
   private cutAtRoots(entities: readonly string[]): string[][] {
     const left = new Set(entities);
     const take = (names: readonly string[]) => names.filter((name) => left.delete(name));
-    const groups = entities.filter((name) => this.nodes.get(name)!.refs.length === 0)
+    const groups = entities
+      .filter((name) => this.nodes.get(name)!.refs.length === 0)
       .map((root) => [...take([root]), ...take(this.nodes.get(root)!.referencedBy)]);
 
     return [...groups, [...left]].filter((group) => group.length > 0);
   }
 
   private withCrossRefs(domains: Domain[]): Domain[] {
-    const domainOf = new Map(domains.flatMap(({ name, entities }) => entities.map((entity) => [entity, name] as const)));
+    const domainOf = new Map(
+      domains.flatMap(({ name, entities }) =>
+        entities.map((entity) => [entity, name] as const),
+      ),
+    );
 
     return domains.map((domain) => ({
       ...domain,
-      crossRefs: domain.entities.flatMap((from) => this.nodes.get(from)!.refs
-        .map((to) => ({ from, to, targetCluster: domainOf.get(to) ?? domain.name }))
-        .filter(({ targetCluster }) => targetCluster !== domain.name)),
+      crossRefs: domain.entities.flatMap((from) =>
+        this.nodes
+          .get(from)!
+          .refs.map((to) => ({
+            from,
+            to,
+            targetCluster: domainOf.get(to) ?? domain.name,
+          }))
+          .filter(({ targetCluster }) => targetCluster !== domain.name),
+      ),
     }));
   }
 }

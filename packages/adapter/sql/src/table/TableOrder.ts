@@ -10,7 +10,12 @@ export class TableOrder {
 
   constructor(tables: readonly Table[]) {
     const names = new Set(tables.map((table) => table.name));
-    const waiting = new Map(tables.map((table) => [table, new Set(TableOrder.targetsOf(table).filter((target) => names.has(target)))]));
+    const waiting = new Map(
+      tables.map((table) => [
+        table,
+        new Set(TableOrder.targetsOf(table).filter((target) => names.has(target))),
+      ]),
+    );
 
     while (waiting.size > 0) {
       const ready = [...waiting].find(([, targets]) => targets.size === 0)?.[0];
@@ -21,11 +26,17 @@ export class TableOrder {
 
   /** The columns of a table whose foreign key is added later. */
   deferredColumnsOf(table: Table): ReadonlySet<string> {
-    return new Set(this.deferredReferences.filter((one) => one.table === table).map(({ column }) => column.name));
+    return new Set(
+      this.deferredReferences
+        .filter((one) => one.table === table)
+        .map(({ column }) => column.name),
+    );
   }
 
   private static targetsOf({ name, columns }: Table): string[] {
-    return columns.flatMap(({ references }) => (references && references.table !== name ? [references.table] : []));
+    return columns.flatMap(({ references }) =>
+      references && references.table !== name ? [references.table] : [],
+    );
   }
 
   private place(table: Table, waiting: Map<Table, Set<string>>): void {
@@ -37,7 +48,11 @@ export class TableOrder {
   private breakCycle(waiting: Map<Table, Set<string>>): void {
     const [table, targets] = [...waiting][0]!;
     const [target] = targets;
-    this.deferredReferences.push(...table.columns.filter(({ references }) => references?.table === target).map((column) => ({ table, column })));
+    this.deferredReferences.push(
+      ...table.columns
+        .filter(({ references }) => references?.table === target)
+        .map((column) => ({ table, column })),
+    );
     targets.delete(target!);
   }
 }

@@ -23,7 +23,8 @@ declare module '../src/index.js' {
 }
 
 const shape = { type: 'string' } as const;
-const stating = (tenancy: unknown) => () => new Field({ shape, tenancy } as never, 'owner');
+const stating = (tenancy: unknown) => () =>
+  new Field({ shape, tenancy } as never, 'owner');
 
 /**
  * An axis a package declares outside `@fougere/schema`: the key is refused until it is
@@ -59,7 +60,9 @@ describe('an axis registered from outside', () => {
     expect(Doc.getFields().owner.tenancy).toEqual({ scope: 'tenant' });
 
     const descriptor = Card.fromSchema(Doc, 'doc').descriptor;
-    expect(descriptor.properties.owner!['x-fougere']?.tenancy).toEqual({ scope: 'tenant' });
+    expect(descriptor.properties.owner!['x-fougere']?.tenancy).toEqual({
+      scope: 'tenant',
+    });
 
     const rebuilt = Card.fromDescriptor(descriptor).toSchema();
     expect(rebuilt.getFields().owner!.tenancy).toEqual({ scope: 'tenant' });

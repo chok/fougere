@@ -12,10 +12,16 @@ export class RouteAnswer {
   }
 
   response(answer: unknown): ResponseResult {
-    if (this.isMissing(answer)) return RouteAnswer.refusal(new NotFoundError(`No row answers ${this.route.method} ${this.route.path}.`));
+    if (this.isMissing(answer))
+      return RouteAnswer.refusal(
+        new NotFoundError(`No row answers ${this.route.method} ${this.route.path}.`),
+      );
     if (this.isEmpty(answer)) return { status: this.status(true), data: null };
 
-    return { status: this.status(false), data: this.route.cardinality === 'page' ? RouteAnswer.pageOf(answer) : answer };
+    return {
+      status: this.status(false),
+      data: this.route.cardinality === 'page' ? RouteAnswer.pageOf(answer) : answer,
+    };
   }
 
   static refusal(failure: FougereError): ResponseResult {
@@ -27,19 +33,30 @@ export class RouteAnswer {
     const { method, cardinality } = this.route;
     if (method === 'DELETE' && typeof answer === 'boolean') return !answer;
 
-    return (answer === null || answer === undefined) && (cardinality === 'maybe' || cardinality === 'one');
+    return (
+      (answer === null || answer === undefined) &&
+      (cardinality === 'maybe' || cardinality === 'one')
+    );
   }
 
   private isEmpty(answer: unknown): boolean {
     const isRemoved = this.route.method === 'DELETE' && answer === true;
 
-    return isRemoved || answer === undefined || (answer === null && this.route.answersNothing === true);
+    return (
+      isRemoved ||
+      answer === undefined ||
+      (answer === null && this.route.answersNothing === true)
+    );
   }
 
   /** What a list carries beside its rows is lost in JSON, unless it is written as fields. */
   private static pageOf(answer: unknown): unknown {
     if (!Array.isArray(answer)) return answer;
-    const { total, hasMore, endCursor } = answer as { total?: number; hasMore?: boolean; endCursor?: string };
+    const { total, hasMore, endCursor } = answer as {
+      total?: number;
+      hasMore?: boolean;
+      endCursor?: string;
+    };
 
     return { items: [...answer], total, hasMore, endCursor };
   }

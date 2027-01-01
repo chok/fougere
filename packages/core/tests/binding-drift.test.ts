@@ -13,30 +13,68 @@ import { HandlerContracts } from '../src/operation/HandlerContracts.js';
 import type { FrondDescriptor } from '../src/descriptor/FrondDescriptor.js';
 import type { HandlerEntry } from '../src/descriptor/HandlerEntry.js';
 
-class PostHandler { publish() { /* stands in for the real one */ } }
+class PostHandler {
+  publish() {
+    /* stands in for the real one */
+  }
+}
 
-const handlerWith = (params: string[]): HandlerEntry => ({
-  name: 'PostHandler', address: 'post', entityName: 'post', ctor: PostHandler,
-  filePath: '/blog/PostHandler.ts', deps: [], exposed: true,
-  operations: new Map([['publish', {
-    signature: {
-      name: 'publish',
-      params: params.map((name) => ({ name, type: { raw: 'string', name: 'string' }, optional: false })),
+const handlerWith = (params: string[]): HandlerEntry =>
+  ({
+    name: 'PostHandler',
+    address: 'post',
+    entityName: 'post',
+    ctor: PostHandler,
+    filePath: '/blog/PostHandler.ts',
+    deps: [],
+    exposed: true,
+    operations: new Map([
+      [
+        'publish',
+        {
+          signature: {
+            name: 'publish',
+            params: params.map((name) => ({
+              name,
+              type: { raw: 'string', name: 'string' },
+              optional: false,
+            })),
+          },
+        },
+      ],
+    ]),
+  }) as unknown as HandlerEntry;
+
+const frondStating = (bound: string[]): FrondDescriptor =>
+  ({
+    name: 'blog',
+    source: { path: '', package: '@fronds/blog' },
+    providers: [],
+    entities: [],
+    handlers: [],
+    presenters: [],
+    collectors: [],
+    seeds: [],
+    operationsOverrides: {
+      'post.publish': {
+        binding: bound.map((name) => ({
+          name,
+          source: { kind: 'param' as const, name },
+          optional: false,
+        })),
+      },
     },
-  }]]),
-} as unknown as HandlerEntry);
+  }) as unknown as FrondDescriptor;
 
-const frondStating = (bound: string[]): FrondDescriptor => ({
-  name: 'blog', source: { path: '', package: '@fronds/blog' },
-  providers: [], entities: [], handlers: [], presenters: [], collectors: [], seeds: [],
-  operationsOverrides: {
-    'post.publish': { binding: bound.map((name) => ({ name, source: { kind: 'param' as const, name }, optional: false })) },
-  },
-} as unknown as FrondDescriptor);
-
-const contractsOf = (frond: FrondDescriptor, handler: HandlerEntry) => new HandlerContracts(Fronds.list([frond])[0]!, handler);
-const bindingDrift = (frond: FrondDescriptor, handler: HandlerEntry) => contractsOf(frond, handler).driftedBindings();
-const operationsWithoutMethod = (frond: FrondDescriptor, handler: HandlerEntry, names: string[]) => contractsOf(frond, handler).withoutMethod(names);
+const contractsOf = (frond: FrondDescriptor, handler: HandlerEntry) =>
+  new HandlerContracts(Fronds.list([frond])[0]!, handler);
+const bindingDrift = (frond: FrondDescriptor, handler: HandlerEntry) =>
+  contractsOf(frond, handler).driftedBindings();
+const operationsWithoutMethod = (
+  frond: FrondDescriptor,
+  handler: HandlerEntry,
+  names: string[],
+) => contractsOf(frond, handler).withoutMethod(names);
 
 describe('a stated binding, against the signature it is about', () => {
   it('says nothing while the two agree', () => {
@@ -57,7 +95,7 @@ describe('a stated binding, against the signature it is about', () => {
     expect(found!.message).toContain('(it has postId)');
   });
 
-  it('warns rather than refuses — the statement is still the author\'s word', () => {
+  it("warns rather than refuses — the statement is still the author's word", () => {
     const [found] = bindingDrift(frondStating(['id']), handlerWith(['postId']));
 
     // A boot that ran yesterday must not stop running because a parameter moved. What it
@@ -68,7 +106,10 @@ describe('a stated binding, against the signature it is about', () => {
   it('leaves alone a statement about a signature nothing read', () => {
     // An op inherited from an INSTALLED base class: the workspace scan sees no signature,
     // and stating its contract is exactly what config exists for. Not drift.
-    const unread = { ...handlerWith(['id']), operations: new Map() } as unknown as HandlerEntry;
+    const unread = {
+      ...handlerWith(['id']),
+      operations: new Map(),
+    } as unknown as HandlerEntry;
 
     expect(bindingDrift(frondStating(['id']), unread)).toEqual([]);
   });
@@ -85,7 +126,10 @@ describe('a stated binding, against the signature it is about', () => {
 
 describe('an operation, against the class that should answer it', () => {
   it('refuses one whose method is not there', () => {
-    const [found, ...rest] = operationsWithoutMethod(frondStating([]), handlerWith([]), ['publish', 'list']);
+    const [found, ...rest] = operationsWithoutMethod(frondStating([]), handlerWith([]), [
+      'publish',
+      'list',
+    ]);
 
     expect(rest).toHaveLength(0);
     expect(found).toMatchObject({
@@ -101,7 +145,11 @@ describe('an operation, against the class that should answer it', () => {
   });
 
   it('finds a method the class inherits', () => {
-    class Base { list() { /* an installed base class */ } }
+    class Base {
+      list() {
+        /* an installed base class */
+      }
+    }
     class Child extends Base {}
     const inherited = { ...handlerWith([]), ctor: Child } as unknown as HandlerEntry;
 

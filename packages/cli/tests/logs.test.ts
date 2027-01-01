@@ -43,7 +43,9 @@ describe('logs', () => {
   it('reads every address the project declares, plus the local one', async () => {
     const view = await logs().execute({ root: fixture });
 
-    expect(view.sources.map((one) => `${one.fronds?.join('+') ?? 'local'} ${one.url}`)).toEqual([
+    expect(
+      view.sources.map((one) => `${one.fronds?.join('+') ?? 'local'} ${one.url}`),
+    ).toEqual([
       `local ${here}`,
       'blog http://127.0.0.1:4991',
       'shop http://127.0.0.1:4992',
@@ -52,11 +54,19 @@ describe('logs', () => {
 
   it('asks a process that runs two fronds once', async () => {
     const root = await mkdtemp(join(tmpdir(), 'fougere-logs-'));
-    await writeFile(join(root, 'fougere.config.ts'), "export default { processes: { back: { url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] } } };\n");
+    await writeFile(
+      join(root, 'fougere.config.ts'),
+      "export default { processes: { back: { url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] } } };\n",
+    );
 
     const view = await logs().execute({ root });
 
-    expect(view.sources.slice(1)).toEqual([expect.objectContaining({ url: 'http://127.0.0.1:4993', fronds: ['mail', 'stats'] })]);
+    expect(view.sources.slice(1)).toEqual([
+      expect.objectContaining({
+        url: 'http://127.0.0.1:4993',
+        fronds: ['mail', 'stats'],
+      }),
+    ]);
   });
 
   it('gives an address that did not answer a reason rather than dropping it', async () => {
@@ -69,7 +79,9 @@ describe('logs', () => {
   });
 
   it('says so when an address answers but serves no call log', async () => {
-    const stranger = createServer((_request, response) => { response.writeHead(404).end(); });
+    const stranger = createServer((_request, response) => {
+      response.writeHead(404).end();
+    });
     await new Promise<void>((ready) => stranger.listen(0, '127.0.0.1', ready));
     const address = stranger.address();
     const port = typeof address === 'object' && address ? address.port : 0;

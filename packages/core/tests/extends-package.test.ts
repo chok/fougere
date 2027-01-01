@@ -44,46 +44,68 @@ class ResendMailer extends Mailer {
   }
 }
 
-const handler = { ctor: MailHandler, deps: ['MailService'], operations: { welcome: op({ cardinality: 'none', args: [param('to')] }) } };
+const handler = {
+  ctor: MailHandler,
+  deps: ['MailService'],
+  operations: { welcome: op({ cardinality: 'none', args: [param('to')] }) },
+};
 
-const pkg = (withDefault: boolean) => frond('@acme/mail', {
-  providers: [
-    { ctor: Mailer, deps: [], abstract: true },
-    { ctor: MailService, deps: ['Mailer'] },
-    ...(withDefault ? [{ ctor: SmtpMailer, deps: [] }] : []),
-  ],
-  handlers: [handler],
-});
+const pkg = (withDefault: boolean) =>
+  frond('@acme/mail', {
+    providers: [
+      { ctor: Mailer, deps: [], abstract: true },
+      { ctor: MailService, deps: ['Mailer'] },
+      ...(withDefault ? [{ ctor: SmtpMailer, deps: [] }] : []),
+    ],
+    handlers: [handler],
+  });
 
-const welcome = async (fronds: ReturnType<typeof frond>[], under: Record<string, { extends?: string }>) => {
+const welcome = async (
+  fronds: ReturnType<typeof frond>[],
+  under: Record<string, { extends?: string }>,
+) => {
   await using app = await createApp({ fronds, under });
 
-  return createLocalRunner(app)({ address: 'mail', op: 'welcome' }, Invocation.from({ params: { to: 'a@b.fr' } }));
+  return createLocalRunner(app)(
+    { address: 'mail', op: 'welcome' },
+    Invocation.from({ params: { to: 'a@b.fr' } }),
+  );
 };
 
 describe('a frond extended from a package', () => {
   it('sends through the Mailer the child states, reached by the service of the package', async () => {
     const mine = frond('mymail', { providers: [ResendMailer] });
 
-    const sent = await welcome([pkg(false), mine], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } });
+    const sent = await welcome([pkg(false), mine], {
+      '@acme/mail': {},
+      mymail: { extends: '@acme/mail' },
+    });
 
     expect(sent).toBe('resend:a@b.fr');
   });
 
   it('refuses the package alone when nothing realizes its port, naming the port', async () => {
-    await expect(welcome([pkg(false)], { '@acme/mail': {} }))
-      .rejects.toThrow(/a port nothing in the frond '@acme\/mail' realizes\. Extend it — mine: \{ extends: '@acme\/mail' \}/);
+    await expect(welcome([pkg(false)], { '@acme/mail': {} })).rejects.toThrow(
+      /a port nothing in the frond '@acme\/mail' realizes\. Extend it — mine: \{ extends: '@acme\/mail' \}/,
+    );
   });
 
   it('refuses a child that realizes nothing either, in the child', async () => {
-    await expect(welcome([pkg(false), frond('mymail')], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } }))
-      .rejects.toThrow(/a port nothing in the frond 'mymail' realizes/);
+    await expect(
+      welcome([pkg(false), frond('mymail')], {
+        '@acme/mail': {},
+        mymail: { extends: '@acme/mail' },
+      }),
+    ).rejects.toThrow(/a port nothing in the frond 'mymail' realizes/);
   });
 
   it('keeps the package default when the child states none', async () => {
     const mine = frond('mymail');
 
-    const sent = await welcome([pkg(true), mine], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } });
+    const sent = await welcome([pkg(true), mine], {
+      '@acme/mail': {},
+      mymail: { extends: '@acme/mail' },
+    });
 
     expect(sent).toBe('smtp:a@b.fr');
   });
@@ -91,22 +113,39 @@ describe('a frond extended from a package', () => {
   it('lets the child replace the package default', async () => {
     const mine = frond('mymail', { providers: [ResendMailer] });
 
-    const sent = await welcome([pkg(true), mine], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } });
+    const sent = await welcome([pkg(true), mine], {
+      '@acme/mail': {},
+      mymail: { extends: '@acme/mail' },
+    });
 
     expect(sent).toBe('resend:a@b.fr');
   });
 
   it('refuses a class that has the name of one of the package and does not extend it', async () => {
-    const { SmtpMailer: stranger } = { SmtpMailer: class SmtpMailer { print() { return 'a form'; } } };
+    const { SmtpMailer: stranger } = {
+      SmtpMailer: class SmtpMailer {
+        print() {
+          return 'a form';
+        }
+      },
+    };
 
-    await expect(welcome([pkg(true), frond('mymail', { providers: [stranger] })], { '@acme/mail': {}, mymail: { extends: '@acme/mail' } }))
-      .rejects.toThrow(/frond-class-taken.*'mymail' has a class SmtpMailer, and so does '@acme\/mail'/s);
+    await expect(
+      welcome([pkg(true), frond('mymail', { providers: [stranger] })], {
+        '@acme/mail': {},
+        mymail: { extends: '@acme/mail' },
+      }),
+    ).rejects.toThrow(
+      /frond-class-taken.*'mymail' has a class SmtpMailer, and so does '@acme\/mail'/s,
+    );
   });
 
   it('lets a class of the same name replace the one it extends', async () => {
     const { MailService: mine } = {
       MailService: class MailService extends PackageMailService {
-        override welcome(to: string): Promise<string> { return super.welcome(`mine+${to}`); }
+        override welcome(to: string): Promise<string> {
+          return super.welcome(`mine+${to}`);
+        }
       },
     };
 
@@ -119,9 +158,12 @@ describe('a frond extended from a package', () => {
   });
 
   it('refuses two children of one package until each answers under its own name', async () => {
-    await expect(welcome(
-      [pkg(true), frond('news'), frond('docs')],
-      { '@acme/mail': {}, news: { extends: '@acme/mail' }, docs: { extends: '@acme/mail' } },
-    )).rejects.toThrow(/frond-key-taken/);
+    await expect(
+      welcome([pkg(true), frond('news'), frond('docs')], {
+        '@acme/mail': {},
+        news: { extends: '@acme/mail' },
+        docs: { extends: '@acme/mail' },
+      }),
+    ).rejects.toThrow(/frond-key-taken/);
   });
 });

@@ -42,7 +42,9 @@ function typeMapOf(register: (builder: any) => void) {
 function enumValueNames(type: unknown): string[] | undefined {
   const t = type as { getValues?: () => { name: string }[] } | undefined;
 
-  return typeof t?.getValues === 'function' ? t.getValues().map((v) => v.name) : undefined;
+  return typeof t?.getValues === 'function'
+    ? t.getValues().map((v) => v.name)
+    : undefined;
 }
 
 describe('a bounded set becomes a GraphQL enum', () => {
@@ -60,12 +62,22 @@ describe('a bounded set becomes a GraphQL enum', () => {
   it('shares one enum between the type and an input derived from it', () => {
     const types = typeMapOf((b) => {
       registerType(b, { name: 'Post', entity: Post });
-      registerInput(b, { name: 'CreatePostInput', owner: 'Post', schema: Post.pick('title', 'visibility') });
+      registerInput(b, {
+        name: 'CreatePostInput',
+        owner: 'Post',
+        schema: Post.pick('title', 'visibility'),
+      });
     });
 
-    expect(Object.keys(types).filter((n) => n.startsWith('PostVisibility'))).toEqual(['PostVisibility']);
-    expect((types.CreatePostInput as any).getFields().visibility.type.toString()).toBe('PostVisibility');
-    expect((types.Post as any).getFields().visibility.type.toString()).toBe('PostVisibility!');
+    expect(Object.keys(types).filter((n) => n.startsWith('PostVisibility'))).toEqual([
+      'PostVisibility',
+    ]);
+    expect((types.CreatePostInput as any).getFields().visibility.type.toString()).toBe(
+      'PostVisibility',
+    );
+    expect((types.Post as any).getFields().visibility.type.toString()).toBe(
+      'PostVisibility!',
+    );
   });
 
   /**
@@ -81,16 +93,25 @@ describe('a bounded set becomes a GraphQL enum', () => {
   });
 
   it('names the enum after the type it belongs to, so two fronds declaring one entity name keep their own', () => {
-    const BlogAuthor = class Author extends entity({ id: primary(), status: oneOf('guest', 'staff') }) {};
-    const ShopAuthor = class Author extends entity({ id: primary(), status: oneOf('seller', 'buyer') }) {};
+    const BlogAuthor = class Author extends entity({
+      id: primary(),
+      status: oneOf('guest', 'staff'),
+    }) {};
+    const ShopAuthor = class Author extends entity({
+      id: primary(),
+      status: oneOf('seller', 'buyer'),
+    }) {};
     const types = typeMapOf((b) => {
       registerType(b, { name: 'BlogAuthor', entity: BlogAuthor });
       registerType(b, { name: 'ShopAuthor', entity: ShopAuthor });
     });
 
-    expect((types.BlogAuthor as any).getFields().status.type.toString()).toBe('BlogAuthorStatus!');
-    expect((types.ShopAuthor as any).getFields().status.type.toString()).toBe('ShopAuthorStatus!');
+    expect((types.BlogAuthor as any).getFields().status.type.toString()).toBe(
+      'BlogAuthorStatus!',
+    );
+    expect((types.ShopAuthor as any).getFields().status.type.toString()).toBe(
+      'ShopAuthorStatus!',
+    );
     expect(enumValueNames(types.ShopAuthorStatus)).toEqual(['buyer', 'seller']);
   });
 });
-

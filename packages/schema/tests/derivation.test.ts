@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { created, entity, number, oneOf, optional, primary, Schema, Shapes, text } from '../src/index.js';
+import {
+  created,
+  entity,
+  number,
+  oneOf,
+  optional,
+  primary,
+  Schema,
+  Shapes,
+  text,
+} from '../src/index.js';
 
 class Order extends entity({
   id: primary(),
@@ -30,7 +40,9 @@ describe('derivation', () => {
     });
 
     it('refuses a name the prototype answers and the declaration never stated', () => {
-      expect(() => Order.pick('constructor' as never)).toThrow(/unknown field `constructor`/);
+      expect(() => Order.pick('constructor' as never)).toThrow(
+        /unknown field `constructor`/,
+      );
       expect(() => Order.omit('toString' as never)).toThrow(/unknown field `toString`/);
     });
   });
@@ -174,9 +186,15 @@ describe('derivation', () => {
     });
 
     it('applies the same merge law per adapter, per field — later wins', () => {
-      const A = entity({ a: text(), shared: text() }, { adapters: { sql: { a: { columnType: 'x' }, shared: { columnType: 'old' } } } } as never);
-      const B = entity({ b: text(), shared: text() }, { adapters: { sql: { shared: { columnType: 'new' } } } } as never);
-      const h = Schema.compose(A, B).getAdapters() as Record<string, Record<string, { columnType: string }>> | undefined;
+      const A = entity({ a: text(), shared: text() }, {
+        adapters: { sql: { a: { columnType: 'x' }, shared: { columnType: 'old' } } },
+      } as never);
+      const B = entity({ b: text(), shared: text() }, {
+        adapters: { sql: { shared: { columnType: 'new' } } },
+      } as never);
+      const h = Schema.compose(A, B).getAdapters() as
+        | Record<string, Record<string, { columnType: string }>>
+        | undefined;
       expect(h?.sql?.a?.columnType).toBe('x');
       expect(h?.sql?.shared?.columnType).toBe('new');
     });
@@ -186,7 +204,11 @@ describe('derivation', () => {
     it('says what is here and what is not, keyed by the origin', () => {
       const view = Order.pick('id', 'status');
       expect(view.derivation?.nameOf).toEqual({
-        id: 'id', status: 'status', total: undefined, note: undefined, createdAt: undefined,
+        id: 'id',
+        status: 'status',
+        total: undefined,
+        note: undefined,
+        createdAt: undefined,
       });
     });
 
@@ -194,7 +216,11 @@ describe('derivation', () => {
       const view = Order.pick('id', 'status', 'total').omit('total');
       expect(view.derivation?.source).toBe(Order);
       expect(view.derivation?.nameOf).toEqual({
-        id: 'id', status: 'status', total: undefined, note: undefined, createdAt: undefined,
+        id: 'id',
+        status: 'status',
+        total: undefined,
+        note: undefined,
+        createdAt: undefined,
       });
     });
 
@@ -207,7 +233,11 @@ describe('derivation', () => {
       const view = Order.pick('id').extend({ at: created() });
       expect(Object.keys(view.getFields())).toEqual(['id', 'at']);
       expect(view.derivation?.nameOf).toEqual({
-        id: 'id', status: undefined, total: undefined, note: undefined, createdAt: undefined,
+        id: 'id',
+        status: undefined,
+        total: undefined,
+        note: undefined,
+        createdAt: undefined,
       });
     });
 
@@ -253,7 +283,6 @@ describe('derivation', () => {
       expect(Archived.partial().anchored).toBe(false);
       expect(Archived.extend({ extra: text() }).anchored).toBe(false);
     });
-
   });
 });
 
@@ -261,18 +290,28 @@ describe('rename() onto a name already taken', () => {
   const Post = entity({ id: primary(), title: text(), body: text() });
 
   it('refuses, naming both fields, where one of them was lost', () => {
-    expect(() => Post.rename({ title: 'body' })).toThrow('rename(): `title` and `body` would both be called `body`');
-    expect(() => Post.rename({ title: 'x', body: 'x' })).toThrow('`title` and `body` would both be called `x`');
+    expect(() => Post.rename({ title: 'body' })).toThrow(
+      'rename(): `title` and `body` would both be called `body`',
+    );
+    expect(() => Post.rename({ title: 'x', body: 'x' })).toThrow(
+      '`title` and `body` would both be called `x`',
+    );
   });
 
   it('lets two fields trade their names', () => {
-    expect(Object.keys(Post.rename({ title: 'body', body: 'title' }).getFields()).sort()).toEqual(['body', 'id', 'title']);
+    expect(
+      Object.keys(Post.rename({ title: 'body', body: 'title' }).getFields()).sort(),
+    ).toEqual(['body', 'id', 'title']);
   });
 });
 
 describe('a field added by extend()', () => {
   it('is refused under its name when it is not one, as entity() does', () => {
-    expect(() => Order.extend({ note: text as never })).toThrow("Field 'note': Expected an object — got function");
-    expect(() => entity({ note: text as never })).toThrow("Field 'note': Expected an object — got function");
+    expect(() => Order.extend({ note: text as never })).toThrow(
+      "Field 'note': Expected an object — got function",
+    );
+    expect(() => entity({ note: text as never })).toThrow(
+      "Field 'note': Expected an object — got function",
+    );
   });
 });

@@ -5,12 +5,31 @@ import { toPublicError } from '../src/index.js';
 import { StateShape } from '../src/wire/StateShape.js';
 
 const facadeThrowing = (error: FougereError) => {
-  const route = { frond: 'box', outputs: new Map(), kinds: new Map([['find', 'query']]), transport: async () => { throw ErrorParser.parse(JSON.parse(JSON.stringify(error))); } };
+  const route = {
+    frond: 'box',
+    outputs: new Map(),
+    kinds: new Map([['find', 'query']]),
+    transport: async () => {
+      throw ErrorParser.parse(JSON.parse(JSON.stringify(error)));
+    },
+  };
   const router = { onSurface: async () => ({ route: async () => route }) };
 
-  return new RemoteFacade('seat', router as never, () => [], StateShape.empty, () => [NotFoundError]);
+  return new RemoteFacade(
+    'seat',
+    router as never,
+    () => [],
+    StateShape.empty,
+    () => [NotFoundError],
+  );
 };
-const caught = (error: FougereError) => facadeThrowing(error).execute('find').then(() => undefined, (thrown: unknown) => thrown);
+const caught = (error: FougereError) =>
+  facadeThrowing(error)
+    .execute('find')
+    .then(
+      () => undefined,
+      (thrown: unknown) => thrown,
+    );
 
 describe('an error another process threw', () => {
   it('stays private when it was, under the code of a public one the operation declares', async () => {

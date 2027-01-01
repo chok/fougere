@@ -26,8 +26,13 @@ async function main() {
   const app = await createApp(await appOptionsOf(import.meta.dirname));
 
   await serve(createAppRunner(app), { port: PORT });
-  console.log(`\x1b[33m[blog · pid ${process.pid}]\x1b[0m card on http://127.0.0.1:${PORT}/_fougere/call`);
+  console.log(
+    `\x1b[33m[blog · pid ${process.pid}]\x1b[0m card on http://127.0.0.1:${PORT}/_fougere/call`,
+  );
   console.log('   run `pnpm sync` in ../search — it announces postPublished\n');
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

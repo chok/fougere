@@ -1,4 +1,9 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
 import type { App } from '@fougere/core';
 import { page } from './pageFile.js';
 import type { Recording } from '../Recording.js';
@@ -14,7 +19,11 @@ export class PanelServer {
   private static readonly BEAT_MS = 1_000;
 
   /** The names this machine has for itself: another is a site that points its own at it, to read what is here. */
-  private static readonly OWN_NAMES: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost', '[::1]']);
+  private static readonly OWN_NAMES: ReadonlySet<string> = new Set([
+    '127.0.0.1',
+    'localhost',
+    '[::1]',
+  ]);
 
   private static readonly byPort = new Map<number, Promise<PanelServer>>();
 
@@ -22,7 +31,9 @@ export class PanelServer {
 
   private readonly tabs = new Set<ServerResponse>();
 
-  private readonly server: Server = createServer((request, response) => this.answer(request, response));
+  private readonly server: Server = createServer((request, response) =>
+    this.answer(request, response),
+  );
 
   private beat: NodeJS.Timeout | undefined;
 
@@ -31,7 +42,11 @@ export class PanelServer {
   private constructor(private readonly askedPort: number) {}
 
   /** Shows an app on this port, `0` being a free one, and answers how to take it off. */
-  static async open(app: App, recording: Recording, port: number): Promise<() => Promise<void>> {
+  static async open(
+    app: App,
+    recording: Recording,
+    port: number,
+  ): Promise<() => Promise<void>> {
     const server = await PanelServer.on(port);
     const source = new PanelSource(app, recording);
     server.show(source);
@@ -115,22 +130,42 @@ export class PanelServer {
     if (this.tabs.size > 0) this.tell('vitals', this.source.vitals());
   }
 
-  private tell<Name extends keyof PanelEvents>(name: Name, data: PanelEvents[Name]): void {
+  private tell<Name extends keyof PanelEvents>(
+    name: Name,
+    data: PanelEvents[Name],
+  ): void {
     for (const tab of this.tabs) this.write(tab, name, data);
   }
 
-  private write<Name extends keyof PanelEvents>(tab: ServerResponse, name: Name, data: PanelEvents[Name]): void {
+  private write<Name extends keyof PanelEvents>(
+    tab: ServerResponse,
+    name: Name,
+    data: PanelEvents[Name],
+  ): void {
     tab.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
   }
 
   private answer(request: IncomingMessage, response: ServerResponse): void {
-    if (!this.isFromHere(request)) return void response.writeHead(403, { 'content-type': 'text/plain' }).end('This panel answers this machine alone.\n');
+    if (!this.isFromHere(request))
+      return void response
+        .writeHead(403, { 'content-type': 'text/plain' })
+        .end('This panel answers this machine alone.\n');
 
     switch (new URL(request.url ?? '/', this.url).pathname) {
-      case '/': return void response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
-      case '/events': return this.open(request, response);
-      case '/shape.json': return void response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(this.source.shape()));
-      default: return void response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found.\n');
+      case '/':
+        return void response
+          .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+          .end(page);
+      case '/events':
+        return this.open(request, response);
+      case '/shape.json':
+        return void response
+          .writeHead(200, { 'content-type': 'application/json' })
+          .end(JSON.stringify(this.source.shape()));
+      default:
+        return void response
+          .writeHead(404, { 'content-type': 'text/plain' })
+          .end('Not found.\n');
     }
   }
 
@@ -139,7 +174,11 @@ export class PanelServer {
   }
 
   private open(request: IncomingMessage, tab: ServerResponse): void {
-    tab.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    tab.writeHead(200, {
+      'content-type': 'text/event-stream',
+      'cache-control': 'no-cache',
+      connection: 'keep-alive',
+    });
     this.write(tab, 'app', this.source.snapshot());
     this.tabs.add(tab);
     request.on('close', () => this.tabs.delete(tab));

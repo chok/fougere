@@ -70,7 +70,9 @@ export class Schema {
 
   static from(data: Record<string, unknown>) {
     const { fields } = this.definition;
-    const known = Object.keys(fields).filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]] as const);
+    const known = Object.keys(fields)
+      .filter((key) => Object.hasOwn(data, key))
+      .map((key) => [key, data[key]] as const);
 
     return new Visibility(fields).decode(Object.fromEntries(known));
   }
@@ -141,7 +143,9 @@ export class Schema {
     return Schema.subclass(SchemaDefinition.merge(sources));
   }
 
-  static fromFields<TFields extends Fields>(declaration: SchemaDeclaration<TFields>): SchemaConstructor<TFields> {
+  static fromFields<TFields extends Fields>(
+    declaration: SchemaDeclaration<TFields>,
+  ): SchemaConstructor<TFields> {
     return Schema.subclass(SchemaDefinition.create(declaration));
   }
 

@@ -17,7 +17,8 @@ export default defineFougere({
     // A frond like any other: the process that runs it starts its engine.
     auth: betterAuth({
       user: User,
-      secret: process.env.SITE_AUTH_SECRET ?? 'fougere-site-dev-secret-at-least-32-characters!',
+      secret:
+        process.env.SITE_AUTH_SECRET ?? 'fougere-site-dev-secret-at-least-32-characters!',
       baseUrl: process.env.SITE_URL ?? 'http://localhost:3000',
       basePath: '/auth',
       trustedOrigins: [process.env.SITE_URL ?? 'http://localhost:3000'],

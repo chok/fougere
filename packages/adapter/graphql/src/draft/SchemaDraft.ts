@@ -83,15 +83,25 @@ export class SchemaDraft {
   nameType(name: string, origin: string): void {
     const first = this.typeOrigins.get(name);
     if (first !== undefined && first !== origin) {
-      throw new BootError({ code: 'graphql-type-taken', subject: name, message: `Two GraphQL types would be named \`${name}\`: ${first} and ${origin}. Rename one of them.` });
+      throw new BootError({
+        code: 'graphql-type-taken',
+        subject: name,
+        message: `Two GraphQL types would be named \`${name}\`: ${first} and ${origin}. Rename one of them.`,
+      });
     }
     this.typeOrigins.set(name, origin);
   }
 
   /** Adds a root field, refused when another operation has its name. */
-  addRootField(kind: RootKind, name: string, owner: RootFieldOwner, define: (t: any) => any): void {
+  addRootField(
+    kind: RootKind,
+    name: string,
+    owner: RootFieldOwner,
+    define: (t: any) => any,
+  ): void {
     const first = this.rootFields.get(name);
-    if (first !== undefined && first.origin !== owner.origin) this.refuseRootField(name, first, owner);
+    if (first !== undefined && first.origin !== owner.origin)
+      this.refuseRootField(name, first, owner);
 
     this.rootFields.set(name, owner);
     this.kinds.add(kind);
@@ -103,7 +113,11 @@ export class SchemaDraft {
   addFields(type: any, fields: Record<string, (t: any) => any>): void {
     if (Object.keys(fields).length === 0) return;
 
-    this.builder.objectFields(type, (t: any) => Object.fromEntries(Object.entries(fields).map(([name, define]) => [name, define(t)])));
+    this.builder.objectFields(type, (t: any) =>
+      Object.fromEntries(
+        Object.entries(fields).map(([name, define]) => [name, define(t)]),
+      ),
+    );
   }
 
   /** Whether an operation of this kind is served; GraphQL refuses a root type with no field. */
@@ -111,12 +125,17 @@ export class SchemaDraft {
     return this.kinds.has(kind);
   }
 
-  private refuseRootField(name: string, first: RootFieldOwner, second: RootFieldOwner): never {
+  private refuseRootField(
+    name: string,
+    first: RootFieldOwner,
+    second: RootFieldOwner,
+  ): never {
     throw new BootError({
       code: 'graphql-field-taken',
       subject: name,
-      message: `Two operations have the same GraphQL field \`${name}\`:\n  ${first.origin}\n  ${second.origin}\n`
-        + `Rename one of the methods, or name its field in the frond.config.ts of its frond:\n  operations: { '${second.key}': { graphql: '…' } }`,
+      message:
+        `Two operations have the same GraphQL field \`${name}\`:\n  ${first.origin}\n  ${second.origin}\n` +
+        `Rename one of the methods, or name its field in the frond.config.ts of its frond:\n  operations: { '${second.key}': { graphql: '…' } }`,
     });
   }
 }

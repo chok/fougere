@@ -23,7 +23,9 @@ export class LineBuffer {
     if (this.take) {
       try {
         this.take(record);
-      } catch { /* announcing never breaks logging, for the same reason a sink does not */ }
+      } catch {
+        /* announcing never breaks logging, for the same reason a sink does not */
+      }
 
       return;
     }
@@ -36,7 +38,9 @@ export class LineBuffer {
     this.take = take;
     for (const line of this.lines.splice(0)) take(line);
 
-    return () => { this.take = undefined; };
+    return () => {
+      this.take = undefined;
+    };
   }
 
   /** Forgets what is held and holds nothing more: nobody is coming. */

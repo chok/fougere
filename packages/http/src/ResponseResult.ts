@@ -10,7 +10,12 @@ export interface ResponseResult {
 const WITHOUT_BODY = [204, 205, 304];
 
 /** The Web `Response` a result is sent as — raw, empty where HTTP has no body, JSON otherwise. */
-export function responseOf({ status, data, headers: written = {}, raw }: ResponseResult): Response {
+export function responseOf({
+  status,
+  data,
+  headers: written = {},
+  raw,
+}: ResponseResult): Response {
   const headers = new Headers();
   for (const [name, value] of Object.entries(written)) {
     for (const one of Array.isArray(value) ? value : [value]) headers.append(name, one);

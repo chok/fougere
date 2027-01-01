@@ -4,7 +4,10 @@ import RunRepository from './RunRepository.js';
 
 /** The journal core asks for, answered by a row. */
 export default class RunJournal implements Journal {
-  constructor(private runs: RunRepository, private later: LaterRepository) {}
+  constructor(
+    private runs: RunRepository,
+    private later: LaterRepository,
+  ) {}
 
   keep(call: Call, runAt: number): Promise<void> {
     return this.later.keep(call, runAt);

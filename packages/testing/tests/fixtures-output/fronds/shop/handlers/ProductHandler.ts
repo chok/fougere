@@ -16,12 +16,17 @@ export default class ProductHandler extends Crud<Product> {
   async listDiscounted(): Promise<Page<Product>> {
     const products = await this.products.list();
 
-    return { items: products.map((product) => ({ ...product, price: product.price - 50 })) };
+    return {
+      items: products.map((product) => ({ ...product, price: product.price - 50 })),
+    };
   }
 
   async listUnnamed(): Promise<Product[]> {
     const products = await this.products.list();
 
-    return products.map((product) => ({ ...product, supplier: { name: '', contract: 'c' } }));
+    return products.map((product) => ({
+      ...product,
+      supplier: { name: '', contract: 'c' },
+    }));
   }
 }

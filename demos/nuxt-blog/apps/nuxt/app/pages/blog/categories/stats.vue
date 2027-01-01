@@ -20,14 +20,20 @@ const { items: stats, loading: pending } = await useQuery(category, 'stats');
       <table v-else-if="stats?.length" class="w-full">
         <thead>
           <tr class="border-b border-default">
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Category</th>
-            <th class="text-right py-3 px-4 text-xs font-semibold uppercase text-muted">Posts</th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Category
+            </th>
+            <th class="text-right py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Posts
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="cat in stats" :key="cat.id" class="border-b border-default">
             <td class="py-3 px-4 text-highlighted">{{ cat.name }}</td>
-            <td class="py-3 px-4 text-right font-semibold text-highlighted">{{ cat.postCount }}</td>
+            <td class="py-3 px-4 text-right font-semibold text-highlighted">
+              {{ cat.postCount }}
+            </td>
           </tr>
         </tbody>
       </table>

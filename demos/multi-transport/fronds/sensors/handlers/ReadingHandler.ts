@@ -11,16 +11,24 @@ export default class ReadingHandler {
   constructor(private readings: Repository<Reading>) {}
 
   /** Every reading the station has sent. */
-  async list() { return this.readings.list(); }
+  async list() {
+    return this.readings.list();
+  }
 
   /** One reading by id. */
-  async findById(id: Primary<Reading>) { return this.readings.findById(id); }
+  async findById(id: Primary<Reading>) {
+    return this.readings.findById(id);
+  }
 
   /** Record a reading — validated by the façade before it lands here. */
-  async create(input: Reading) { return this.readings.create(input); }
+  async create(input: Reading) {
+    return this.readings.create(input);
+  }
 
   /** A deliberate business failure, to show a typed error crossing intact. */
   async sendCalibration(): Promise<never> {
-    throw new ConflictError('station is mid-cycle', { details: { retryAfterSeconds: 30 } });
+    throw new ConflictError('station is mid-cycle', {
+      details: { retryAfterSeconds: 30 },
+    });
   }
 }

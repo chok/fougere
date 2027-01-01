@@ -66,10 +66,9 @@ export class Bundle {
     for (const [name, descriptor] of Object.entries(before)) {
       const target = Object.hasOwn(after, name) ? after[name] : undefined;
       if (target === undefined) continue;
-      const diff = Card.fromDescriptor(descriptor).diff(
-        Card.fromDescriptor(target),
-        { renamed: options.renamed?.[name] ?? {} },
-      );
+      const diff = Card.fromDescriptor(descriptor).diff(Card.fromDescriptor(target), {
+        renamed: options.renamed?.[name] ?? {},
+      });
       if (diff.changes.length > 0 || diff.ambiguous.length > 0) entities[name] = diff;
     }
 

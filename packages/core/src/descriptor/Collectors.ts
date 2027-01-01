@@ -11,7 +11,11 @@ export class Collectors {
 
   constructor(private readonly frond: Frond) {
     for (const { collectors } of [...frond.ancestors].reverse().concat(frond)) {
-      for (const { typeName } of collectors) this.byType.set(typeName, collectors.filter((one) => one.typeName === typeName));
+      for (const { typeName } of collectors)
+        this.byType.set(
+          typeName,
+          collectors.filter((one) => one.typeName === typeName),
+        );
     }
   }
 
@@ -24,9 +28,15 @@ export class Collectors {
   }
 
   /** What the operation refuses, with what the collectors it takes refuse. */
-  refusals(errors: readonly DeclaredError[] | undefined, binding: BindingPlan): DeclaredError[] | undefined {
+  refusals(
+    errors: readonly DeclaredError[] | undefined,
+    binding: BindingPlan,
+  ): DeclaredError[] | undefined {
     const collected = binding.flatMap(({ source, optional }) =>
-      (source.kind === 'collector' ? this.refusalsOf(source.typeName, optional === true) : []));
+      source.kind === 'collector'
+        ? this.refusalsOf(source.typeName, optional === true)
+        : [],
+    );
     if (collected.length === 0) return errors ? [...errors] : undefined;
 
     return OperationRefusals.once([...(errors ?? []), ...collected]);
@@ -34,13 +44,16 @@ export class Collectors {
 
   private refusalsOf(typeName: string, optional: boolean): DeclaredError[] {
     return this.chainOf(typeName).flatMap(({ errors }) => [
-      ...(optional ? [] : errors?.missing ?? []),
-      ...errors?.collect ?? [],
+      ...(optional ? [] : (errors?.missing ?? [])),
+      ...(errors?.collect ?? []),
     ]);
   }
 
   private chainOf(typeName: string): Pick<CollectorEntry, 'errors'>[] {
-    const wrappers = PortChain.wrappersOf(Key.collect(typeName), this.frond.providersInScope);
+    const wrappers = PortChain.wrappersOf(
+      Key.collect(typeName),
+      this.frond.providersInScope,
+    );
 
     return [...(this.byType.get(typeName) ?? []), ...wrappers];
   }

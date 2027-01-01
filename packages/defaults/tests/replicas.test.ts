@@ -18,7 +18,9 @@ const ROUNDS = 5;
 const noSeeds = { name: 'seeds', up: async () => {} };
 
 const dirs: string[] = [];
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 async function migratedDatabase(): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), 'replicas-'));
@@ -26,11 +28,13 @@ async function migratedDatabase(): Promise<string> {
   const path = join(dir, 'app.db');
   const storage = storageFrom({ main: { source: createSqliteSource({ path }) } });
 
-  await (await createApp({
-    ...layerOf(storage),
-    extensions: [migrating(storage.migrate), noSeeds],
-    fronds: [notes],
-  } as never)).dispose();
+  await (
+    await createApp({
+      ...layerOf(storage),
+      extensions: [migrating(storage.migrate), noSeeds],
+      fronds: [notes],
+    } as never)
+  ).dispose();
   await storage.close?.();
 
   return path;
@@ -43,20 +47,28 @@ function started(path: string): Promise<ChildProcess> {
   });
 
   return new Promise((resolve, reject) => {
-    child.stdout!.once('data', (line) => String(line).startsWith('READY') ? resolve(child) : reject(new Error(String(line))));
-    child.once('exit', (code) => reject(new Error(`replica exited before it was ready (code ${code})`)));
+    child.stdout!.once('data', (line) =>
+      String(line).startsWith('READY') ? resolve(child) : reject(new Error(String(line))),
+    );
+    child.once('exit', (code) =>
+      reject(new Error(`replica exited before it was ready (code ${code})`)),
+    );
   });
 }
 
 function outcomeOf(child: ChildProcess): Promise<string> {
   let out = '';
-  child.stdout!.on('data', (chunk) => { out += chunk; });
+  child.stdout!.on('data', (chunk) => {
+    out += chunk;
+  });
 
   return new Promise((resolve) => child.once('exit', () => resolve(out.trim())));
 }
 
 async function bootTransaction(path: string): Promise<string[]> {
-  const children = await Promise.all(Array.from({ length: REPLICAS }, () => started(path)));
+  const children = await Promise.all(
+    Array.from({ length: REPLICAS }, () => started(path)),
+  );
   const outcomes = children.map(outcomeOf);
   for (const child of children) child.stdin!.write('go\n');
 
@@ -65,7 +77,11 @@ async function bootTransaction(path: string): Promise<string[]> {
 
 async function titlesIn(path: string): Promise<string[]> {
   const storage = storageFrom({ main: { source: createSqliteSource({ path }) } });
-  await using app = await createApp({ ...layerOf(storage), extensions: [noSeeds], fronds: [notes] } as never);
+  await using app = await createApp({
+    ...layerOf(storage),
+    extensions: [noSeeds],
+    fronds: [notes],
+  } as never);
   const rows = Page.from(await app.storageFor('note')!.list({ limit: 1000 })).items;
   await storage.close?.();
 
@@ -73,12 +89,16 @@ async function titlesIn(path: string): Promise<string[]> {
 }
 
 describe.skip(`${REPLICAS} replicas booting together on one SQLite file`, () => {
-  it.each(Array.from({ length: ROUNDS }, (_, round) => round + 1))('plant the seeds once — round %i', async () => {
-    const path = await migratedDatabase();
+  it.each(Array.from({ length: ROUNDS }, (_, round) => round + 1))(
+    'plant the seeds once — round %i',
+    async () => {
+      const path = await migratedDatabase();
 
-    const outcomes = await bootTransaction(path);
+      const outcomes = await bootTransaction(path);
 
-    expect(outcomes).toEqual(Array(REPLICAS).fill('BOOTED'));
-    expect(await titlesIn(path)).toEqual([...SEEDED].sort());
-  }, 30_000);
+      expect(outcomes).toEqual(Array(REPLICAS).fill('BOOTED'));
+      expect(await titlesIn(path)).toEqual([...SEEDED].sort());
+    },
+    30_000,
+  );
 });

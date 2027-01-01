@@ -39,7 +39,8 @@ export class Emissions {
   note(contracts: OperationsMap, facade: string): void {
     for (const [op, { binding = [] }] of contracts) {
       for (const { source } of binding) {
-        if (source.kind === 'event') this.listeners.add(source.eventName, new Listener(facade, op));
+        if (source.kind === 'event')
+          this.listeners.add(source.eventName, new Listener(facade, op));
       }
     }
   }
@@ -61,7 +62,9 @@ export class Emissions {
 
     this.calls = calls;
     for (const event of new Set([...announced, ...this.listeners.events()])) {
-      container.registerValue(Key.emit(event), (raw: unknown) => this.announce(event, raw));
+      container.registerValue(Key.emit(event), (raw: unknown) =>
+        this.announce(event, raw),
+      );
     }
     this.registerAwaited();
 
@@ -70,8 +73,9 @@ export class Emissions {
         severity: 'warning',
         code: 'async-context-missing',
         subject: 'Event',
-        message: 'This runtime has no async context, so an event that triggers itself in a loop is not detected. '
-          + 'On a Worker, add "nodejs_compat" to compatibility_flags.',
+        message:
+          'This runtime has no async context, so an event that triggers itself in a loop is not detected. ' +
+          'On a Worker, add "nodejs_compat" to compatibility_flags.',
       });
     }
   }
@@ -81,21 +85,26 @@ export class Emissions {
     const announcement = new Announcement(event, this.calls, this.options.log);
     announcement.deliver(payload, this.listeners.local(event));
 
-    await announcement.answers((refused, total) =>
-      `${total} listener(s) refused it (${refused}). Nothing here holds it: the carrier decides whether it comes back.`);
+    await announcement.answers(
+      (refused, total) =>
+        `${total} listener(s) refused it (${refused}). Nothing here holds it: the carrier decides whether it comes back.`,
+    );
   }
 
   private registerAwaited(): void {
     const { fronds, container, carrier } = this.options;
 
     if (carrier) {
-      for (const event of new Set(fronds.flatMap((frond) => frond.awaitedEvents()))) this.refuseAwaitedByCarrier(event);
+      for (const event of new Set(fronds.flatMap((frond) => frond.awaitedEvents())))
+        this.refuseAwaitedByCarrier(event);
 
       return;
     }
 
     for (const key of new Set(fronds.flatMap((frond) => frond.awaitKeys()))) {
-      container.registerValue(key, (raw: unknown) => this.announceAndWait(new Key(key).awaitedEvent()!, raw));
+      container.registerValue(key, (raw: unknown) =>
+        this.announceAndWait(new Key(key).awaitedEvent()!, raw),
+      );
     }
   }
 
@@ -117,21 +126,32 @@ export class Emissions {
       announcement.deliver(payload, listeners);
       announcement.letFinish();
     } catch (cause) {
-      this.options.log.error(`${event} — its listeners in the other processes were not reached`, cause);
+      this.options.log.error(
+        `${event} — its listeners in the other processes were not reached`,
+        cause,
+      );
     }
   }
 
   private async announceAndWait(event: string, raw: unknown): Promise<unknown[]> {
     const { announcement, payload } = this.start(event, raw);
-    announcement.deliver(payload, [...this.listeners.local(event), ...await this.listeners.remoteListeners(event, true)]);
+    announcement.deliver(payload, [
+      ...this.listeners.local(event),
+      ...(await this.listeners.remoteListeners(event, true)),
+    ]);
 
-    return announcement.answers((refused, total) =>
-      `${total} subscriber(s) did not answer (${refused}). An announcement with an answer type waits for everyone: `
-      + 'a partial answer would look like a complete one.');
+    return announcement.answers(
+      (refused, total) =>
+        `${total} subscriber(s) did not answer (${refused}). An announcement with an answer type waits for everyone: ` +
+        'a partial answer would look like a complete one.',
+    );
   }
 
   /** The event as every listener receives it: filled, and sent to the carrier. */
-  private start(event: string, raw: unknown): { announcement: Announcement; payload: unknown } {
+  private start(
+    event: string,
+    raw: unknown,
+  ): { announcement: Announcement; payload: unknown } {
     refuseInTransaction(`${event} is announced`, 'Announce it after run() returns.');
 
     const announcement = new Announcement(event, this.calls, this.options.log);
@@ -144,22 +164,28 @@ export class Emissions {
   private sendToCarrier(event: string, payload: unknown): void {
     const { carrier, log } = this.options;
 
-    void Promise.resolve(carrier?.(event, payload)).catch((cause: unknown) => log.error(`${event} — carrier refused it`, cause));
+    void Promise.resolve(carrier?.(event, payload)).catch((cause: unknown) =>
+      log.error(`${event} — carrier refused it`, cause),
+    );
   }
 
   private refuseAwaitedByCarrier(event: string): void {
     const { fronds, findings } = this.options;
-    const announcing = fronds.flatMap((frond) => frond.handlers)
-      .find((handler) => handler.deps.some((key) => new Key(key).awaitedEvent() === event));
+    const announcing = fronds
+      .flatMap((frond) => frond.handlers)
+      .find((handler) =>
+        handler.deps.some((key) => new Key(key).awaitedEvent() === event),
+      );
 
     findings.push({
       severity: 'blocking',
       code: 'emit-await-with-carrier',
       filePath: announcing?.filePath ?? '',
       subject: event,
-      message: `Emit<${event}, …> waits for answers, but this app sends events through a carrier (onEmit), `
-        + "which brings no answer back. Place the subscribers' fronds in `processes:`, "
-        + `or use Emit<${event}> without the second type.`,
+      message:
+        `Emit<${event}, …> waits for answers, but this app sends events through a carrier (onEmit), ` +
+        "which brings no answer back. Place the subscribers' fronds in `processes:`, " +
+        `or use Emit<${event}> without the second type.`,
     });
   }
 }

@@ -9,12 +9,19 @@ export default class ProjectScan {
   /** Scan the project at `root`, relative to where the command was invoked — the one around it when absent. */
   async at(root?: string): Promise<ScannedProject> {
     const project = root ? new Project(root) : Project.around(process.cwd());
-    const conventions = await ProjectLoader.install(project.root, { from: import.meta.url });
+    const conventions = await ProjectLoader.install(project.root, {
+      from: import.meta.url,
+    });
     const config = await project.config();
     const scanned = await scanProject(project.root, undefined, conventions);
 
     InstalledTerms.install((scanned.vocabulary ?? []).map(({ term }) => term));
 
-    return { config, ...scanned, source: scanned.fronds, fronds: FrondTree.nested(scanned.fronds, config.fronds) };
+    return {
+      config,
+      ...scanned,
+      source: scanned.fronds,
+      fronds: FrondTree.nested(scanned.fronds, config.fronds),
+    };
   }
 }

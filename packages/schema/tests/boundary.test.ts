@@ -1,10 +1,32 @@
-import { Boundaries, Boundary, date, entity, Field, InputValidator, json, list, optional, primary, readOnly, text, Visibility, writeOnly } from '../src/index.js';
+import {
+  Boundaries,
+  Boundary,
+  date,
+  entity,
+  Field,
+  InputValidator,
+  json,
+  list,
+  optional,
+  primary,
+  readOnly,
+  text,
+  Visibility,
+  writeOnly,
+} from '../src/index.js';
 import { describe, it, expect } from 'vitest';
 
 /** Cents on the wire, euros in the code — both describes below read this one alias. */
-Boundaries.decoders.register('fromCents', (v) => ({ value: typeof v === 'number' ? v / 100 : v }));
-Boundaries.encoders.register('toCents', (v) => (typeof v === 'number' ? Math.round(v * 100) : v));
-Boundaries.aliases.register('moneyCents', { in: { decode: 'fromCents' }, out: { encode: 'toCents' } });
+Boundaries.decoders.register('fromCents', (v) => ({
+  value: typeof v === 'number' ? v / 100 : v,
+}));
+Boundaries.encoders.register('toCents', (v) =>
+  typeof v === 'number' ? Math.round(v * 100) : v,
+);
+Boundaries.aliases.register('moneyCents', {
+  in: { decode: 'fromCents' },
+  out: { encode: 'toCents' },
+});
 
 class Event extends entity({
   id: primary(),
@@ -14,13 +36,21 @@ class Event extends entity({
 
 describe('boundary · date default (derived from shape)', () => {
   it('validate() decodes an ISO string into a Date', () => {
-    const result = Event.validate({ id: 'e1', name: 'Launch', startsAt: '2026-05-31T10:00:00.000Z' });
+    const result = Event.validate({
+      id: 'e1',
+      name: 'Launch',
+      startsAt: '2026-05-31T10:00:00.000Z',
+    });
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.startsAt).toBeInstanceOf(Date);
   });
 
   it('from() decodes too — the returned value matches its declared Date type (#3)', () => {
-    const out = Event.from({ id: 'e1', name: 'Launch', startsAt: '2026-05-31T10:00:00.000Z' });
+    const out = Event.from({
+      id: 'e1',
+      name: 'Launch',
+      startsAt: '2026-05-31T10:00:00.000Z',
+    });
     expect(out.startsAt).toBeInstanceOf(Date);
   });
 
@@ -47,8 +77,14 @@ describe('boundary · date default (derived from shape)', () => {
   });
 
   it('a readOnly date is still read back as a Date — closed refuses a caller, it converts nothing less', () => {
-    class Post extends entity({ id: primary(), publishedAt: readOnly(optional(date())) }) {}
-    const row = new Visibility(Post.getFields()).decode({ id: 'p1', publishedAt: '2026-05-31T10:00:00.000Z' });
+    class Post extends entity({
+      id: primary(),
+      publishedAt: readOnly(optional(date())),
+    }) {}
+    const row = new Visibility(Post.getFields()).decode({
+      id: 'p1',
+      publishedAt: '2026-05-31T10:00:00.000Z',
+    });
     expect(row.publishedAt).toBeInstanceOf(Date);
   });
 });
@@ -62,15 +98,20 @@ describe('boundary · non-date kinds are identity', () => {
 
 describe('boundary · override slot', () => {
   it('a registered alias overrides the shape-derived default', () => {
-
-    const price = new Field<number>({ shape: { type: 'number' }, boundary: 'moneyCents' });
+    const price = new Field<number>({
+      shape: { type: 'number' },
+      boundary: 'moneyCents',
+    });
     const { decode, encode } = new Boundary(price);
     expect(decode(1099)).toEqual({ value: 10.99 });
     expect(encode(10.99)).toBe(1099);
   });
 
   it('directional form allows asymmetry — an absent direction is identity', () => {
-    const f = new Field<number>({ shape: { type: 'number' }, boundary: { in: { decode: 'fromCents' } } });
+    const f = new Field<number>({
+      shape: { type: 'number' },
+      boundary: { in: { decode: 'fromCents' } },
+    });
     expect(new Boundary(f).decode(500)).toEqual({ value: 5 });
     expect(new Boundary(f).encode(5)).toBe(5); // no out rule → identity
   });
@@ -84,10 +125,16 @@ describe('boundary · override slot', () => {
   // fall back to identity: the value arrived unconverted while the card said it had
   // been converted, and nothing said a word.
   it('an unregistered NAMED codec throws too, in both directions', () => {
-    const inbound = new Field<number>({ shape: { type: 'number' }, boundary: { in: { decode: 'celsius' } } });
+    const inbound = new Field<number>({
+      shape: { type: 'number' },
+      boundary: { in: { decode: 'celsius' } },
+    });
     expect(() => new Boundary(inbound)).toThrow(/Unknown boundary decoder 'celsius'/);
 
-    const outbound = new Field<number>({ shape: { type: 'number' }, boundary: { out: { encode: 'celsius' } } });
+    const outbound = new Field<number>({
+      shape: { type: 'number' },
+      boundary: { out: { encode: 'celsius' } },
+    });
     expect(() => new Boundary(outbound)).toThrow(/Unknown boundary encoder 'celsius'/);
   });
 });
@@ -97,11 +144,14 @@ describe("boundary · 'closed' permissions (readOnly / writeOnly)", () => {
     const fields = { views: readOnly(text()), title: text() };
     const present = new InputValidator(fields).validate({ views: '9', title: 'x' });
     expect(present.success).toBe(false);
-    if (!present.success) expect(present.errors[0]).toEqual({ path: ['views'], message: 'Read-only' });
+    if (!present.success)
+      expect(present.errors[0]).toEqual({ path: ['views'], message: 'Read-only' });
     // absent: the server owns it — no Required error despite no create rule
     expect(new InputValidator(fields).validate({ title: 'x' }).success).toBe(true);
     // rejected in patch mode too
-    expect(new InputValidator(fields, { patch: true }).validate({ views: '9' }).success).toBe(false);
+    expect(
+      new InputValidator(fields, { patch: true }).validate({ views: '9' }).success,
+    ).toBe(false);
   });
 
   it('writeOnly() closes out — accepted at ingress, omitted at egress', () => {
@@ -117,26 +167,36 @@ describe("boundary · 'closed' permissions (readOnly / writeOnly)", () => {
   it('closing one direction keeps the derived conversion of the other (writeOnly date)', () => {
     const f = writeOnly(date());
     expect(new Boundary(f).out === 'closed').toBe(true);
-    expect(new Boundary(f).decode('2026-05-31T10:00:00.000Z')).toEqual({ value: new Date('2026-05-31T10:00:00.000Z') });
+    expect(new Boundary(f).decode('2026-05-31T10:00:00.000Z')).toEqual({
+      value: new Date('2026-05-31T10:00:00.000Z'),
+    });
   });
 });
 
 describe('boundary · survives every field transform', () => {
-  const money = () => new Field<number>({ shape: { type: 'number' }, boundary: 'moneyCents' });
+  const money = () =>
+    new Field<number>({ shape: { type: 'number' }, boundary: 'moneyCents' });
 
   it('optional() keeps the boundary', () => {
     expect(new Boundary(optional(money())).decode(1099)).toEqual({ value: 10.99 });
   });
 
   it('primary(field) keeps the boundary AND the description', () => {
-    const f = primary(new Field<string>({ shape: { type: 'string', description: 'id' }, boundary: 'moneyCents' }));
+    const f = primary(
+      new Field<string>({
+        shape: { type: 'string', description: 'id' },
+        boundary: 'moneyCents',
+      }),
+    );
     expect(new Boundary(f).decode(1099)).toEqual({ value: 10.99 });
     expect(f.shape?.description).toBe('id');
   });
 
   it('partial() keeps the boundary', () => {
     class M extends entity({ price: money() }) {}
-    expect(new Boundary(M.partial().getFields().price).decode(1099)).toEqual({ value: 10.99 });
+    expect(new Boundary(M.partial().getFields().price).decode(1099)).toEqual({
+      value: 10.99,
+    });
   });
 
   /**
@@ -147,13 +207,19 @@ describe('boundary · survives every field transform', () => {
   it('answers a value it already produced — the shipped decoder is idempotent', () => {
     const once = Boundaries.decoders.resolve('isoDate')('2026-09-05T00:00:00.000Z');
     expect(once).toEqual({ value: new Date('2026-09-05T00:00:00.000Z') });
-    expect(Boundaries.decoders.resolve('isoDate')((once as { value: unknown }).value)).toEqual(once);
+    expect(
+      Boundaries.decoders.resolve('isoDate')((once as { value: unknown }).value),
+    ).toEqual(once);
   });
 });
 
 describe('boundary · a nested date is rebuilt by the shape that holds it', () => {
   class Member extends entity({ id: primary(), since: date() }) {}
-  class Club extends entity({ id: primary(), owner: json(Member), members: list(json(Member)) }) {}
+  class Club extends entity({
+    id: primary(),
+    owner: json(Member),
+    members: list(json(Member)),
+  }) {}
 
   const iso = '2026-05-31T10:00:00.000Z';
 
@@ -163,7 +229,11 @@ describe('boundary · a nested date is rebuilt by the shape that holds it', () =
   });
 
   it('list(json(Member)) decodes each item', () => {
-    const out = Club.from({ id: 'c1', owner: { id: 'm1', since: iso }, members: [{ id: 'm2', since: iso }, null] });
+    const out = Club.from({
+      id: 'c1',
+      owner: { id: 'm1', since: iso },
+      members: [{ id: 'm2', since: iso }, null],
+    });
     expect(out.members).toEqual([{ id: 'm2', since: new Date(iso) }, null]);
   });
 
@@ -175,8 +245,13 @@ describe('boundary · a nested date is rebuilt by the shape that holds it', () =
 
   it('encodes back to the ISO string, and says where a refusal sits', () => {
     const boundary = new Boundary(Club.getFields().members);
-    expect(boundary.encode([{ id: 'm2', since: new Date(iso) }])).toEqual([{ id: 'm2', since: iso }]);
-    expect(boundary.decode([{ id: 'm2', since: 'nope' }])).toEqual({ message: 'Invalid date', path: ['0', 'since'] });
+    expect(boundary.encode([{ id: 'm2', since: new Date(iso) }])).toEqual([
+      { id: 'm2', since: iso },
+    ]);
+    expect(boundary.decode([{ id: 'm2', since: 'nope' }])).toEqual({
+      message: 'Invalid date',
+      path: ['0', 'since'],
+    });
   });
 });
 
@@ -221,35 +296,57 @@ describe('boundary · writeOnly inside json(Entity)', () => {
 });
 
 describe('boundary · what an entity inside another says is heard', () => {
-  Boundaries.decoders.register('nestedFromCents', (v) => ({ value: typeof v === 'number' ? v / 100 : v }));
-  Boundaries.encoders.register('nestedToCents', (v) => (typeof v === 'number' ? Math.round(v * 100) : v));
-  Boundaries.aliases.register('nestedCents', { in: { decode: 'nestedFromCents' }, out: { encode: 'nestedToCents' } });
+  Boundaries.decoders.register('nestedFromCents', (v) => ({
+    value: typeof v === 'number' ? v / 100 : v,
+  }));
+  Boundaries.encoders.register('nestedToCents', (v) =>
+    typeof v === 'number' ? Math.round(v * 100) : v,
+  );
+  Boundaries.aliases.register('nestedCents', {
+    in: { decode: 'nestedFromCents' },
+    out: { encode: 'nestedToCents' },
+  });
 
-  class Line extends entity({ price: new Field<number>({ shape: { type: 'number' }, boundary: 'nestedCents' }), cost: readOnly(optional(text())) }) {}
+  class Line extends entity({
+    price: new Field<number>({ shape: { type: 'number' }, boundary: 'nestedCents' }),
+    cost: readOnly(optional(text())),
+  }) {}
   class Order extends entity({ lines: list(json(Line)) }) {}
 
   it('converts by the codec of the field, both ways', () => {
     const order = Order.validate({ lines: [{ price: 1099 }] });
     expect(order).toEqual({ success: true, data: { lines: [{ price: 10.99 }] } });
-    expect(new Visibility(Order.getFields()).encode({ lines: [{ price: 10.99 }] })).toEqual({ lines: [{ price: 1099 }] });
+    expect(
+      new Visibility(Order.getFields()).encode({ lines: [{ price: 10.99 }] }),
+    ).toEqual({ lines: [{ price: 1099 }] });
   });
 
   it('refuses a null where a caller may write nothing', () => {
     expect(Order.validate({ lines: [{ price: 1, cost: null }] })).toEqual({
-      success: false, errors: [{ path: ['lines', '0', 'cost'], message: 'Read-only' }],
+      success: false,
+      errors: [{ path: ['lines', '0', 'cost'], message: 'Read-only' }],
     });
   });
 
   it('reads the items of a list, and nothing else the array carries', () => {
     const lines = Object.assign([{ price: 10.99 }], { hasMore: false });
-    expect(new Visibility(Order.getFields()).encode({ lines })).toEqual({ lines: [{ price: 1099 }] });
-    expect(Order.validate({ lines: Object.assign([{ price: 1099 }], { hasMore: false }) }).success).toBe(true);
+    expect(new Visibility(Order.getFields()).encode({ lines })).toEqual({
+      lines: [{ price: 1099 }],
+    });
+    expect(
+      Order.validate({ lines: Object.assign([{ price: 1099 }], { hasMore: false }) })
+        .success,
+    ).toBe(true);
   });
 });
 
 describe('what a person fills', () => {
   it('has the key when nobody makes it, and not when it is made', () => {
-    expect(Object.keys(new Visibility({ slug: primary(text()), title: text() }).input)).toEqual(['slug', 'title']);
-    expect(Object.keys(new Visibility({ id: primary(), title: text() }).input)).toEqual(['title']);
+    expect(
+      Object.keys(new Visibility({ slug: primary(text()), title: text() }).input),
+    ).toEqual(['slug', 'title']);
+    expect(Object.keys(new Visibility({ id: primary(), title: text() }).input)).toEqual([
+      'title',
+    ]);
   });
 });

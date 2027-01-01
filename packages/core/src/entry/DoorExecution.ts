@@ -39,11 +39,18 @@ export class DoorExecution<Received, Decoded, Answer> {
 
   private throughWrappers(): Promise<Answer> {
     const { address, name } = this.door;
-    const wrappers = address ? (this.cycle.middlewaresAt?.(address) ?? []).filter((wrapper) => wrapper.door === name) : [];
+    const wrappers = address
+      ? (this.cycle.middlewaresAt?.(address) ?? []).filter(
+          (wrapper) => wrapper.door === name,
+        )
+      : [];
     const refuse = (failure: unknown) => this.refuse(failure);
 
     return wrappers.reduceRight<() => Promise<Answer>>(
-      (next, wrapper) => () => this.answering(async () => await wrapper.around(this.received, next, refuse) as Answer),
+      (next, wrapper) => () =>
+        this.answering(
+          async () => (await wrapper.around(this.received, next, refuse)) as Answer,
+        ),
       () => this.answering(() => this.answer()),
     )();
   }
@@ -67,9 +74,14 @@ export class DoorExecution<Received, Decoded, Answer> {
   }
 
   private refuse(failure: unknown): Answer {
-    if (this.isObserved) this.cycle.lifecycle.publish(DoorTransition.failed(this.request, failure));
+    if (this.isObserved)
+      this.cycle.lifecycle.publish(DoorTransition.failed(this.request, failure));
 
-    return this.door.encode({ refused: this.refusalOf(failure) }, this.received, this.carrier);
+    return this.door.encode(
+      { refused: this.refusalOf(failure) },
+      this.received,
+      this.carrier,
+    );
   }
 
   /** What the caller may read of a failure: all of it for the operator, no internal error for anyone else. */
@@ -81,6 +93,7 @@ export class DoorExecution<Received, Decoded, Answer> {
   }
 
   private publish(stage: 'received' | 'decoded' | 'encoded'): void {
-    if (this.isObserved) this.cycle.lifecycle.publish(DoorTransition[stage](this.request));
+    if (this.isObserved)
+      this.cycle.lifecycle.publish(DoorTransition[stage](this.request));
   }
 }

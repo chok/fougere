@@ -24,22 +24,51 @@ export default class FreezeHandler {
   constructor(private projectScan: ProjectScan) {}
 
   /** Record the entities as a version. */
-  async execute({ version, root, dropped, renamed: answers = {} }: { version: Freeze['version']; root?: string; dropped?: string; renamed?: Record<string, Record<string, string>> }): Promise<FreezeInspection> {
+  async execute({
+    version,
+    root,
+    dropped,
+    renamed: answers = {},
+  }: {
+    version: Freeze['version'];
+    root?: string;
+    dropped?: string;
+    renamed?: Record<string, Record<string, string>>;
+  }): Promise<FreezeInspection> {
     const { fronds: scanned, config } = await this.projectScan.at(root);
-    const fronds = FrozenFrond.among(scanned, new Conventions(config.conventions).dirs.versions);
-    const renamed = this.mergeRenames([...fronds.map(({ shapes }) => shapes.renames()), answers]);
-    const drafts = await Promise.all(fronds.map(async ({ shapes, versions }) => {
-      const previous = await versions.before(version);
+    const fronds = FrozenFrond.among(
+      scanned,
+      new Conventions(config.conventions).dirs.versions,
+    );
+    const renamed = this.mergeRenames([
+      ...fronds.map(({ shapes }) => shapes.renames()),
+      answers,
+    ]);
+    const drafts = await Promise.all(
+      fronds.map(async ({ shapes, versions }) => {
+        const previous = await versions.before(version);
 
-      return { versions, bundle: shapes.bundle(), previous: previous?.name, step: previous && shapes.diffFrom(previous.bundle, renamed) };
-    }));
+        return {
+          versions,
+          bundle: shapes.bundle(),
+          previous: previous?.name,
+          step: previous && shapes.diffFrom(previous.bundle, renamed),
+        };
+      }),
+    );
 
     const steps = drafts.flatMap((draft) => draft.step ?? []);
-    const ambiguous = this.undecided(steps, new Set(dropped?.split(',').map((field) => field.trim())));
+    const ambiguous = this.undecided(
+      steps,
+      new Set(dropped?.split(',').map((field) => field.trim())),
+    );
     const written = Object.keys(ambiguous).length === 0;
     if (written) {
-      await Promise.all(drafts.map(({ versions, bundle, previous, step: own }) =>
-        versions.write(version, bundle, own && { previous, renamed, kept: {}, ...own })));
+      await Promise.all(
+        drafts.map(({ versions, bundle, previous, step: own }) =>
+          versions.write(version, bundle, own && { previous, renamed, kept: {}, ...own }),
+        ),
+      );
     }
 
     return {
@@ -52,11 +81,18 @@ export default class FreezeHandler {
     };
   }
 
-  private undecided(steps: readonly SetDiff[], dropped: ReadonlySet<string>): FreezeInspection['ambiguous'] {
+  private undecided(
+    steps: readonly SetDiff[],
+    dropped: ReadonlySet<string>,
+  ): FreezeInspection['ambiguous'] {
     const undecided: FreezeInspection['ambiguous'] = {};
-    for (const [entity, { ambiguous }] of steps.flatMap((step) => Object.entries(step.entities))) {
-      const pairs = ambiguous.filter(({ removed }) => !dropped.has(`${entity}.${removed}`));
-      if (pairs.length > 0) undecided[entity] = [...undecided[entity] ?? [], ...pairs];
+    for (const [entity, { ambiguous }] of steps.flatMap((step) =>
+      Object.entries(step.entities),
+    )) {
+      const pairs = ambiguous.filter(
+        ({ removed }) => !dropped.has(`${entity}.${removed}`),
+      );
+      if (pairs.length > 0) undecided[entity] = [...(undecided[entity] ?? []), ...pairs];
     }
 
     return undecided;
@@ -64,7 +100,8 @@ export default class FreezeHandler {
 
   private mergeRenames(sources: readonly Renames[]): Renames {
     const merged: Renames = {};
-    for (const [entity, fields] of sources.flatMap((source) => Object.entries(source))) merged[entity] = { ...merged[entity], ...fields };
+    for (const [entity, fields] of sources.flatMap((source) => Object.entries(source)))
+      merged[entity] = { ...merged[entity], ...fields };
 
     return merged;
   }
@@ -73,7 +110,9 @@ export default class FreezeHandler {
     if (steps.length === 0) return undefined;
 
     return {
-      entities: Object.fromEntries(steps.flatMap((step) => Object.entries(step.entities))),
+      entities: Object.fromEntries(
+        steps.flatMap((step) => Object.entries(step.entities)),
+      ),
       entitiesAdded: steps.flatMap((step) => step.entitiesAdded),
       entitiesRemoved: steps.flatMap((step) => step.entitiesRemoved),
     };

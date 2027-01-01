@@ -7,6 +7,10 @@ export default class BillingHandler {
   async check(question: Event<CanBook>): Promise<Verdict> {
     const owing = question.room === 'atrium';
 
-    return { from: 'billing', ok: !owing, ...(owing ? { because: 'unpaid invoice' } : {}) } as Verdict;
+    return {
+      from: 'billing',
+      ok: !owing,
+      ...(owing ? { because: 'unpaid invoice' } : {}),
+    } as Verdict;
   }
 }

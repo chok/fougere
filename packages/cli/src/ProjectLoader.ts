@@ -9,7 +9,10 @@ export class ProjectLoader {
    * Installs it for this process, and answers the conventions of the project.
    * `from` is where a package is looked for, the project unless said.
    */
-  static async install(root: string, { from = pathToFileURL(resolve(root) + sep).href } = {}): Promise<Conventions> {
+  static async install(
+    root: string,
+    { from = pathToFileURL(resolve(root) + sep).href } = {},
+  ): Promise<Conventions> {
     const { createJiti } = await import('jiti');
     const use = (options: Parameters<typeof createJiti>[1]): void => {
       const jiti = createJiti(from, { ...JITI_OPTIONS, ...options });

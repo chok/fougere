@@ -18,14 +18,21 @@ import { lowerFirst } from '@fougere/schema';
 import { createApp } from '../src/index.js';
 import type { Storage } from '../src/storage/Storage.js';
 
+const fakeStorage = () =>
+  ({
+    list: async () => [],
+    findById: async () => undefined,
+    findBy: async () => undefined,
+    findAllBy: async () => [],
+    create: async () => ({}),
+    update: async () => ({}),
+    delete: async () => true,
+    output(this: unknown) {
+      return this;
+    },
+  }) as unknown as Storage;
 
-const fakeStorage = () => ({
-  list: async () => [], findById: async () => undefined, findBy: async () => undefined,
-  findAllBy: async () => [], create: async () => ({}), update: async () => ({}),
-  delete: async () => true, output(this: unknown) { return this; },
-}) as unknown as Storage;
-
-describe('les clés d\'enregistrement ont une seule orthographe', () => {
+describe("les clés d'enregistrement ont une seule orthographe", () => {
   it('ce que le boot enregistre répond à la clé que la fonction rend', async () => {
     await using app = await createApp({ fronds, storageFactory: fakeStorage });
 
@@ -37,7 +44,10 @@ describe('les clés d\'enregistrement ont une seule orthographe', () => {
       }
       for (const handler of frond.handlers) {
         if (handler.surface) continue;
-        expect(() => app.resolve(Key.facade(handler.address)), handler.ctor.name).not.toThrow();
+        expect(
+          () => app.resolve(Key.facade(handler.address)),
+          handler.ctor.name,
+        ).not.toThrow();
       }
     }
   });
@@ -56,7 +66,9 @@ describe('les clés d\'enregistrement ont une seule orthographe', () => {
       ...f.presenters.flatMap((p) => p.deps),
     ]);
 
-    for (const dep of asked.filter((d) => known(lowerFirst(new Key(d).entityOf('Storage') ?? '')))) {
+    for (const dep of asked.filter((d) =>
+      known(lowerFirst(new Key(d).entityOf('Storage') ?? '')),
+    )) {
       expect(registered.has(dep), `${dep} demandé mais jamais enregistré`).toBe(true);
     }
   });

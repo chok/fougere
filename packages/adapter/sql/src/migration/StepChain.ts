@@ -8,8 +8,10 @@ export class StepChain {
 
   collapse(): SetDiff {
     const entities: SetDiff['entities'] = {};
-    for (const [entity, { changes, ambiguous }] of this.steps.flatMap((step) => Object.entries(step.entities))) {
-      const entry = entities[entity] ??= { changes: [], ambiguous: [] };
+    for (const [entity, { changes, ambiguous }] of this.steps.flatMap((step) =>
+      Object.entries(step.entities),
+    )) {
+      const entry = (entities[entity] ??= { changes: [], ambiguous: [] });
       entry.ambiguous.push(...ambiguous);
       for (const change of changes) this.follow(entry.changes, change);
     }

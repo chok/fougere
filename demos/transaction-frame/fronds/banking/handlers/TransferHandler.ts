@@ -34,8 +34,8 @@ export default class TransferHandler {
       await this.write(accounts, ledger, from, to, amount);
       const inside = await accounts.findById(from);
       throw new Error(
-        `the confirmation service timed out\n`
-        + `           inside the block, ada is ${inside!.balance} — and an outside reader sees ${await observe?.()}`,
+        `the confirmation service timed out\n` +
+          `           inside the block, ada is ${inside!.balance} — and an outside reader sees ${await observe?.()}`,
       );
     });
   }
@@ -55,7 +55,13 @@ export default class TransferHandler {
     });
   }
 
-  private async write(accounts: any, ledger: any, from: string, to: string, amount: number): Promise<void> {
+  private async write(
+    accounts: any,
+    ledger: any,
+    from: string,
+    to: string,
+    amount: number,
+  ): Promise<void> {
     const debited = await accounts.findById(from);
     const credited = await accounts.findById(to);
     if (!debited || !credited) throw new Error('no such account');

@@ -1,4 +1,9 @@
-import { BadRequestError, type DoorOutcome, type FrondCall, type InvocationContext } from '@fougere/core/contract';
+import {
+  BadRequestError,
+  type DoorOutcome,
+  type FrondCall,
+  type InvocationContext,
+} from '@fougere/core/contract';
 import { APP_ERROR, INVALID_REQUEST } from './RpcErrorShape.js';
 import type { RpcRequest } from './RpcRequest.js';
 import type { RpcResponse } from './RpcResponse.js';
@@ -26,10 +31,19 @@ export class RpcMessage {
   response(outcome: DoorOutcome): RpcResponse {
     const id = this.id();
     if ('answered' in outcome) return { jsonrpc: '2.0', id, result: outcome.answered };
-    if (this.defect() !== undefined) return { jsonrpc: '2.0', id, error: { code: INVALID_REQUEST, message: outcome.refused.message } };
+    if (this.defect() !== undefined)
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: INVALID_REQUEST, message: outcome.refused.message },
+      };
     const data = outcome.refused.toJSON();
 
-    return { jsonrpc: '2.0', id, error: { code: APP_ERROR, message: data.message, data } };
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code: APP_ERROR, message: data.message, data },
+    };
   }
 
   private id(): string | number | null {
@@ -41,8 +55,11 @@ export class RpcMessage {
   /** Why it is no JSON-RPC call, `undefined` when it is one. */
   private defect(): string | undefined {
     const { jsonrpc, method } = this.request;
-    if (jsonrpc !== '2.0' || typeof method !== 'string' || this.id() === null) return 'Invalid JSON-RPC 2.0 request';
+    if (jsonrpc !== '2.0' || typeof method !== 'string' || this.id() === null)
+      return 'Invalid JSON-RPC 2.0 request';
 
-    return /^[^.]+\../.test(method) ? undefined : `Invalid method '${method}' — expected 'address.op'`;
+    return /^[^.]+\../.test(method)
+      ? undefined
+      : `Invalid method '${method}' — expected 'address.op'`;
   }
 }

@@ -1,5 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { Card, entity, primary, text, number, bool, created, oneOf, ref, optional, many, json, type Entity } from '@fougere/schema';
+import {
+  Card,
+  entity,
+  primary,
+  text,
+  number,
+  bool,
+  created,
+  oneOf,
+  ref,
+  optional,
+  many,
+  json,
+  type Entity,
+} from '@fougere/schema';
 import { Table, dialects } from '../src/index.js';
 import type { Column } from '../src/table/Column.js';
 import { ReferenceTargets } from '../src/table/ReferenceTargets.js';
@@ -49,7 +63,14 @@ describe('Table', () => {
     const table = new Table('products', Product);
     expect(table.name).toBe('products');
     expect(table.columns.map((c) => c.field)).toEqual([
-      'id', 'categoryId', 'name', 'price', 'stock', 'active', 'note', 'createdAt',
+      'id',
+      'categoryId',
+      'name',
+      'price',
+      'stock',
+      'active',
+      'note',
+      'createdAt',
     ]);
   });
 
@@ -100,15 +121,25 @@ describe('isKeyed', () => {
 describe('references', () => {
   it('resolves the target via the identity map when the target is part of the same batch', () => {
     const tableNameOf = new Map<any, string>([[Category, 'categories']]);
-    const table = new Table('products', Product, new ReferenceTargets((n) => `custom_${n}`, tableNameOf));
-    expect(column(table, 'categoryId').references).toMatchObject({ table: 'categories', column: 'id' });
+    const table = new Table(
+      'products',
+      Product,
+      new ReferenceTargets((n) => `custom_${n}`, tableNameOf),
+    );
+    expect(column(table, 'categoryId').references).toMatchObject({
+      table: 'categories',
+      column: 'id',
+    });
   });
 
   it('falls back to deriving the name from the class when there is no identity map', () => {
     // No `relations` option — the default resolver (camelCase → snake_case + 's')
     // applied to the class name is all that's left.
     const table = new Table('products', Product);
-    expect(column(table, 'categoryId').references).toMatchObject({ table: 'categories', column: 'id' });
+    expect(column(table, 'categoryId').references).toMatchObject({
+      table: 'categories',
+      column: 'id',
+    });
   });
 
   it('an identity map miss still derives a name, even off a custom resolver', () => {
@@ -121,15 +152,27 @@ describe('references', () => {
   it("resolves the target's real primary key column, not just a guess", () => {
     class Tag extends entity({ slug: primary(), label: text({ min: 1 }) }) {}
     class Post extends entity({ id: primary(), tagSlug: ref(Tag) }) {}
-    const table = new Table('posts', Post, new ReferenceTargets((n) => `${n}s`, new Map<any, string>([[Tag, 'tags']])));
-    expect(column(table, 'tagSlug').references).toMatchObject({ table: 'tags', column: 'slug' });
+    const table = new Table(
+      'posts',
+      Post,
+      new ReferenceTargets((n) => `${n}s`, new Map<any, string>([[Tag, 'tags']])),
+    );
+    expect(column(table, 'tagSlug').references).toMatchObject({
+      table: 'tags',
+      column: 'slug',
+    });
   });
 
   it('carries onDelete only when the field declares it', () => {
-    class CascadingProduct extends entity({ id: primary(), categoryId: ref(Category, { onDelete: 'cascade' }) }) {}
+    class CascadingProduct extends entity({
+      id: primary(),
+      categoryId: ref(Category, { onDelete: 'cascade' }),
+    }) {}
     const cascading = new Table('products', CascadingProduct);
     expect(cascading.columns[1]!.references?.onDelete).toBe('cascade');
-    expect(column(new Table('products', Product), 'categoryId').references?.onDelete).toBeUndefined();
+    expect(
+      column(new Table('products', Product), 'categoryId').references?.onDelete,
+    ).toBeUndefined();
   });
 
   it('assumes the PK is "id" for a relation reconstructed from a lone card — the thunk is gone', () => {
@@ -138,7 +181,10 @@ describe('references', () => {
       type: 'object' as const,
       properties: {
         id: { type: 'string', 'x-fougere': { role: { primary: true } } },
-        tagSlug: { type: 'string', 'x-fougere': { role: { relation: { to: 'tag', kind: 'one' as const } } } },
+        tagSlug: {
+          type: 'string',
+          'x-fougere': { role: { relation: { to: 'tag', kind: 'one' as const } } },
+        },
       },
       required: ['tagSlug'],
       'x-fougere-version': 1 as const,
@@ -146,7 +192,10 @@ describe('references', () => {
     };
     const Post = Card.fromDescriptor(card as any).toSchema();
     const table = new Table('posts', Post, new ReferenceTargets((n) => `${n}s`));
-    expect(column(table, 'tagSlug').references).toMatchObject({ table: 'tags', column: 'id' });
+    expect(column(table, 'tagSlug').references).toMatchObject({
+      table: 'tags',
+      column: 'id',
+    });
   });
 
   it('a many relation owns no column, so it carries no reference either', () => {

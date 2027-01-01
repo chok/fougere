@@ -15,23 +15,35 @@ describe('a presenter reads its plan once and its values per call', () => {
 
     expect([...plans.keys()]).toEqual(['viewerLabel']);
     expect(plans.get('viewerLabel')).toEqual([
-      { name: 'prefix', source: { kind: 'param', name: 'prefix', shape: { type: 'string' } }, optional: false },
+      {
+        name: 'prefix',
+        source: { kind: 'param', name: 'prefix', shape: { type: 'string' } },
+        optional: false,
+      },
     ]);
   });
 
   it('resolves those plans against the invocation it is handed', async () => {
-    await expect(FieldArguments.forFields(fields, new Set()).resolve(
-      Invocation.from({ query: { prefix: '#' } }),
-      new ArgumentResolver(),
-    )).resolves.toEqual({ viewerLabel: ['#'] });
+    await expect(
+      FieldArguments.forFields(fields, new Set()).resolve(
+        Invocation.from({ query: { prefix: '#' } }),
+        new ArgumentResolver(),
+      ),
+    ).resolves.toEqual({ viewerLabel: ['#'] });
   });
 
   it('answers two invocations from one plan without carrying the first over', async () => {
     const args = FieldArguments.forFields(fields, new Set());
     const resolver = new ArgumentResolver();
 
-    const first = await args.resolve(Invocation.from({ query: { prefix: '#' } }), resolver);
-    const second = await args.resolve(Invocation.from({ query: { prefix: '@' } }), resolver);
+    const first = await args.resolve(
+      Invocation.from({ query: { prefix: '#' } }),
+      resolver,
+    );
+    const second = await args.resolve(
+      Invocation.from({ query: { prefix: '@' } }),
+      resolver,
+    );
 
     expect(first).toEqual({ viewerLabel: ['#'] });
     expect(second).toEqual({ viewerLabel: ['@'] });

@@ -12,4 +12,6 @@ export default class TypoHandler {
 }
 
 /** Declared so the file compiles, and NAMED so the refusal can quote what was written. */
-interface Ledgre { readonly notAnEntity: true }
+interface Ledgre {
+  readonly notAnEntity: true;
+}

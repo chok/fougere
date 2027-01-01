@@ -23,7 +23,9 @@ async function main() {
   const app = await createApp(await appOptionsOf(import.meta.dirname));
   const topics = app.listensTo();
 
-  console.log(`\x1b[36m[search · pid ${process.pid}]\x1b[0m repository B — knows only itself`);
+  console.log(
+    `\x1b[36m[search · pid ${process.pid}]\x1b[0m repository B — knows only itself`,
+  );
   console.log(`   introducing itself for: ${topics.join(', ') || '(nothing)'}\n`);
 
   const socket = connect(PORT, '127.0.0.1', () => {
@@ -42,12 +44,22 @@ async function main() {
       // The same local dispatch as in-process — validator, binding and middlewares included.
       // It rejects when a listener refused; this carrier keeps nothing, so it can only
       // report. `main.ts` shows the other half: a broker that replays what was not acked.
-      void app.deliver(event, payload)
-        .catch((cause) => console.log(`\x1b[31m[search]\x1b[0m ${event} refused: ${(cause as Error).message}`));
+      void app
+        .deliver(event, payload)
+        .catch((cause) =>
+          console.log(
+            `\x1b[31m[search]\x1b[0m ${event} refused: ${(cause as Error).message}`,
+          ),
+        );
     }
   });
 
-  socket.on('close', () => { console.log('\x1b[36m[search]\x1b[0m tunnel closed — nothing is held'); });
+  socket.on('close', () => {
+    console.log('\x1b[36m[search]\x1b[0m tunnel closed — nothing is held');
+  });
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

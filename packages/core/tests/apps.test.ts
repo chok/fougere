@@ -23,7 +23,9 @@ describe('an app', () => {
     const root = project('web');
     mkdirSync(join(root, 'fronds'));
 
-    expect(Project.around(join(root, 'apps', 'web')).appAt(join(root, 'apps', 'web'))).toBe('web');
+    expect(
+      Project.around(join(root, 'apps', 'web')).appAt(join(root, 'apps', 'web')),
+    ).toBe('web');
     expect(Project.around(root).appAt(root)).toBeUndefined();
   });
 
@@ -42,11 +44,14 @@ describe('an app', () => {
 
 describe('apps: in the config', () => {
   it('refuses an entry naming no directory under apps/, naming the ones there are', () => {
-    expect(() => new Project(project('web', 'ops')).refuseUnknownApps({ apps: { wbe: {} } }))
-      .toThrow("apps.wbe names no directory under apps/. The project has 'ops', 'web'.");
+    expect(() =>
+      new Project(project('web', 'ops')).refuseUnknownApps({ apps: { wbe: {} } }),
+    ).toThrow("apps.wbe names no directory under apps/. The project has 'ops', 'web'.");
   });
 
   it('accepts an entry for each app the project holds', () => {
-    expect(() => new Project(project('web')).refuseUnknownApps({ apps: { web: {} } })).not.toThrow();
+    expect(() =>
+      new Project(project('web')).refuseUnknownApps({ apps: { web: {} } }),
+    ).not.toThrow();
   });
 });

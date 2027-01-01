@@ -49,7 +49,11 @@ export default class BuildHandler {
     const names = join(dirname(out), NAMES_OUT);
     await writeFile(names, new NamesModule(scan).text);
 
-    const built = await compileProject(scan.root, scan, resolve(scan.root, BUILD.directory));
+    const built = await compileProject(
+      scan.root,
+      scan,
+      resolve(scan.root, BUILD.directory),
+    );
 
     return {
       out,

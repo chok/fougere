@@ -12,7 +12,12 @@ import { ScanContext } from '../src/source/ScanContext.js';
 const operationsOf = (handler: string, name: string, root: string) => {
   const run = new ScanContext(root);
 
-  return new HandlerOperations(run.classIn(handler), name, { collectorTypes: new Set(), configuredInputs: new Set() }, run).read();
+  return new HandlerOperations(
+    run.classIn(handler),
+    name,
+    { collectorTypes: new Set(), configuredInputs: new Set() },
+    run,
+  ).read();
 };
 
 /** A mixin file plus a handler extending it — the smallest thing the parser reads. */
@@ -56,11 +61,16 @@ describe('checked parameter types', () => {
   it('resolves a type alias and treats undefined as absence', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'fougere-checked-parser-'));
     const handler = join(dir, 'AccountHandler.ts');
-    writeFileSync(join(dir, 'identity.ts'), `
+    writeFileSync(
+      join(dir, 'identity.ts'),
+      `
       export class User { id!: string }
       export type CurrentUser = User | undefined;
-    `);
-    writeFileSync(handler, `
+    `,
+    );
+    writeFileSync(
+      handler,
+      `
       import type { CurrentUser, User } from './identity.js';
 
       export default class AccountHandler {
@@ -70,10 +80,13 @@ describe('checked parameter types', () => {
           return { requiredNullable, optional, optionalNullable };
         }
       }
-    `);
+    `,
+    );
 
     try {
-      const methods = [...(await operationsOf(handler, 'AccountHandler', dir)).values()].map(({ signature }) => signature!);
+      const methods = [
+        ...(await operationsOf(handler, 'AccountHandler', dir)).values(),
+      ].map(({ signature }) => signature!);
       for (const name of ['concise', 'aliased']) {
         const method = methods.find((candidate) => candidate.name === name);
         expect(method?.params[0]).toMatchObject({
@@ -88,7 +101,11 @@ describe('checked parameter types', () => {
       expect(semantics?.params).toMatchObject([
         { name: 'requiredNullable', type: { name: 'string', nullable: true } },
         { name: 'optional', type: { name: 'string' }, optional: true },
-        { name: 'optionalNullable', type: { name: 'string', nullable: true }, optional: true },
+        {
+          name: 'optionalNullable',
+          type: { name: 'string', nullable: true },
+          optional: true,
+        },
       ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });

@@ -10,6 +10,9 @@ export interface Nullable {
  * May be `null`, and must still be sent.
  * Ex: `nullable(text())`.
  */
-export const nullable: <F extends Field>(field: F) => F & Nullable = rule('nullable', (field) => ({
-  shape: Shapes.nullable(field.shape),
-}));
+export const nullable: <F extends Field>(field: F) => F & Nullable = rule(
+  'nullable',
+  (field) => ({
+    shape: Shapes.nullable(field.shape),
+  }),
+);

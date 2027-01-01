@@ -19,7 +19,8 @@ export class SharedLocks {
   }
 
   async alone<R>(names: readonly string[], work: () => Promise<R>): Promise<R> {
-    while (names.some((name) => this.alones.has(name) || this.sharers(name) > 0)) await this.turn();
+    while (names.some((name) => this.alones.has(name) || this.sharers(name) > 0))
+      await this.turn();
     for (const name of names) this.alones.add(name);
 
     try {
@@ -41,7 +42,9 @@ export class SharedLocks {
   }
 
   private turn(): Promise<void> {
-    return new Promise((resolve) => { this.waiting.push(resolve); });
+    return new Promise((resolve) => {
+      this.waiting.push(resolve);
+    });
   }
 
   private wake(): void {

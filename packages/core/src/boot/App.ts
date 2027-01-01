@@ -46,13 +46,23 @@ export class App implements DispatchPort {
     private readonly registries: readonly Registry<unknown>[],
     private readonly release: () => Promise<void>,
   ) {
-    const { options, container, fronds, dispatch, targetLocks, doorMiddlewaresAt, modules } = assembly;
+    const {
+      options,
+      container,
+      fronds,
+      dispatch,
+      targetLocks,
+      doorMiddlewaresAt,
+      modules,
+    } = assembly;
 
     this.name = options.name ?? 'app';
     this.container = container;
     this.fronds = fronds;
     this.protocols = options.protocols ?? {};
-    this.remotes = Object.freeze(options.remotes ?? (Object.create(null) as Record<string, string>));
+    this.remotes = Object.freeze(
+      options.remotes ?? (Object.create(null) as Record<string, string>),
+    );
     this.local = dispatch.localDispatcher;
     this.mounts = lifecycle.mounts();
     this.targetLocks = targetLocks;
@@ -84,7 +94,10 @@ export class App implements DispatchPort {
   }
 
   /** The resolved contracts served beside a facade. */
-  operationsFor(address: string, surface?: string): Map<string, EffectiveOperation> | undefined {
+  operationsFor(
+    address: string,
+    surface?: string,
+  ): Map<string, EffectiveOperation> | undefined {
     return this.assembly.membership.operationsFor(address, surface);
   }
 
@@ -106,7 +119,8 @@ export class App implements DispatchPort {
   /** Hand an event that came from OUTSIDE to the listeners in this process — and stop there. */
   async deliver(event: string, payload: unknown): Promise<void> {
     const events = this.assembly.modules.events();
-    if (!events) throw new Error(`Nothing in this app takes events, so ${event} was not delivered.`);
+    if (!events)
+      throw new Error(`Nothing in this app takes events, so ${event} was not delivered.`);
 
     await events.deliver(event, payload);
   }
@@ -117,7 +131,10 @@ export class App implements DispatchPort {
     if (operation) return listens(operation);
 
     const router = this.assembly.remotes?.router;
-    const route = await router?.onSurface(surface).then((one) => one.route(address)).catch(() => undefined);
+    const route = await router
+      ?.onSurface(surface)
+      .then((one) => one.route(address))
+      .catch(() => undefined);
 
     return route?.listening.has(op) ?? false;
   }
@@ -128,7 +145,11 @@ export class App implements DispatchPort {
       .map(({ label, names }): Plugged => ({ point: label, by: 'name', answers: names }))
       .sort((one, other) => one.point.localeCompare(other.point));
 
-    return [...byName, ...this.assembly.plugged, { point: 'extension', by: 'name', answers: this.extensions() }];
+    return [
+      ...byName,
+      ...this.assembly.plugged,
+      { point: 'extension', by: 'name', answers: this.extensions() },
+    ];
   }
 
   /** The extensions this app took on, in the order it will release them. */
@@ -147,7 +168,10 @@ export class App implements DispatchPort {
   }
 
   /** Run one request through a door — the cycle every way in shares, whichever package brought it. */
-  answer<Received, Decoded, Answer>(door: Door<Received, Decoded, Answer>, received: Received): Promise<Answer> {
+  answer<Received, Decoded, Answer>(
+    door: Door<Received, Decoded, Answer>,
+    received: Received,
+  ): Promise<Answer> {
     return answerAt(door, received, this.doorCycle);
   }
 

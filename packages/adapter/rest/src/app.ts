@@ -10,7 +10,10 @@ import type { RouteDefinition } from './route/RouteDefinition.js';
 import { RouteTable, type Matchable } from './route/RouteTable.js';
 
 /** The REST routes of an app — one per operation, per address served. */
-export function generateRoutes(app: AppLike, options?: GenerateRoutesOptions): RouteDefinition[] {
+export function generateRoutes(
+  app: AppLike,
+  options?: GenerateRoutesOptions,
+): RouteDefinition[] {
   return new AppRoutes(app, options).all;
 }
 
@@ -30,6 +33,10 @@ export function restDoor(route: RouteDefinition): RestDoor {
 }
 
 /** What REST answers to the request, or `undefined` when its path is not REST's. */
-export async function answer(app: App, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined> {
+export async function answer(
+  app: App,
+  request: Request,
+  state: () => Promise<Record<string, unknown>>,
+): Promise<Response | undefined> {
   return new HttpRequest(app, request, state).answer();
 }

@@ -19,7 +19,13 @@ import { createServer, connect, type Server, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { createApp, createLocalRunner, FougereError } from '@fougere/core';
 import type { App, InvocationContext, Transport } from '@fougere/core';
-import { frameCall, unframeResponse, handleRpc, serve, createHttpTransport } from '../src/index.js';
+import {
+  frameCall,
+  unframeResponse,
+  handleRpc,
+  serve,
+  createHttpTransport,
+} from '../src/index.js';
 import type { RpcResponse, RunningReceiver } from '../src/index.js';
 import { createStorageFactory, PRODUCTS } from './fixtures/data.js';
 
@@ -28,8 +34,13 @@ const emptyRoot = '/tmp/fougere-socket-consumer';
 
 type Facade = Record<string, (...args: unknown[]) => Promise<unknown>>;
 
-const inv = (over: Partial<InvocationContext> = {}): InvocationContext =>
-  ({ params: {}, query: {}, input: undefined, state: {}, ...over });
+const inv = (over: Partial<InvocationContext> = {}): InvocationContext => ({
+  params: {},
+  query: {},
+  input: undefined,
+  state: {},
+  ...over,
+});
 
 /** One JSON value per line — the whole framing a stream protocol needs. */
 function lines(onLine: (raw: string) => void): (chunk: Buffer) => void {
@@ -49,16 +60,22 @@ function lines(onLine: (raw: string) => void): (chunk: Buffer) => void {
 /** Receiving half over a socket — same `handleRpc`, no HTTP anywhere. */
 function serveSocket(runner: Transport): Promise<{ port: number; server: Server }> {
   const server = createServer((socket) => {
-    socket.on('data', lines(async (raw) => {
-      const response = await handleRpc(runner, JSON.parse(raw));
-      socket.write(`${JSON.stringify(response)}\n`);
-    }));
+    socket.on(
+      'data',
+      lines(async (raw) => {
+        const response = await handleRpc(runner, JSON.parse(raw));
+        socket.write(`${JSON.stringify(response)}\n`);
+      }),
+    );
   });
 
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       const address = server.address();
-      resolve({ port: typeof address === 'object' && address ? address.port : 0, server });
+      resolve({
+        port: typeof address === 'object' && address ? address.port : 0,
+        server,
+      });
     });
   });
 }
@@ -69,19 +86,25 @@ function serveSocket(runner: Transport): Promise<{ port: number; server: Server 
  * difference from `createHttpTransport`; the framing is the same two functions.
  */
 function createSocketTransport(port: number): Transport & { close(): void } {
-  const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: unknown) => void }>();
+  const pending = new Map<
+    number,
+    { resolve: (v: unknown) => void; reject: (e: unknown) => void }
+  >();
   let nextId = 1;
 
   const socket: Socket = connect(port, '127.0.0.1');
-  socket.on('data', lines((raw) => {
-    const response = JSON.parse(raw) as RpcResponse;
-    const waiting = pending.get(response.id as number);
-    if (!waiting) return;
-    pending.delete(response.id as number);
-    // The call is only known here — `unframeResponse` wants it to name the
-    // entity on a malformed error, so the pairing carries it back.
-    waiting.resolve(response);
-  }));
+  socket.on(
+    'data',
+    lines((raw) => {
+      const response = JSON.parse(raw) as RpcResponse;
+      const waiting = pending.get(response.id as number);
+      if (!waiting) return;
+      pending.delete(response.id as number);
+      // The call is only known here — `unframeResponse` wants it to name the
+      // entity on a malformed error, so the pairing carries it back.
+      waiting.resolve(response);
+    }),
+  );
 
   const transport = (async (call, invocation) => {
     const id = nextId++;
@@ -108,7 +131,10 @@ let consumer: App;
 let facade: Facade;
 
 beforeAll(async () => {
-  app = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
+  app = await createApp({
+    ...(await scannedAppOptions(fixturesDir)),
+    storageFactory: createStorageFactory(),
+  });
   localRun = createLocalRunner(app);
 
   httpReceiver = await serve(localRun, { port: 0 });
@@ -155,21 +181,29 @@ describe('the protocol changes, the call does not', () => {
     ['findById (hit)', 'findById', inv({ params: { id: 'p1' } })],
     ['findById (miss)', 'findById', inv({ params: { id: 'ghost' } })],
     ['create (valid)', 'create', inv({ input: { title: 'Ivy', stock: 5 } })],
-    ['create (invalid — validated where the handler lives)', 'create', inv({ input: { stock: -2 } })],
+    [
+      'create (invalid — validated where the handler lives)',
+      'create',
+      inv({ input: { stock: -2 } }),
+    ],
     ['reserve (business failure)', 'reserve', inv()],
     ['unknown op', 'teleport', inv()],
   ];
 
-  it.each(cases)('in-process, HTTP and TCP agree on %s', async (_label, op, invocation) => {
-    const call = { address: 'product', op };
-    const local = await outcomeOf(() => localRun(call, invocation));
-    const http = await outcomeOf(() => httpTransport(call, invocation));
-    const tcp = await outcomeOf(() => socketTransport(call, invocation));
+  it.each(cases)(
+    'in-process, HTTP and TCP agree on %s',
+    async (_label, op, invocation) => {
+      const call = { address: 'product', op };
+      const local = await outcomeOf(() => localRun(call, invocation));
+      const http = await outcomeOf(() => httpTransport(call, invocation));
+      const tcp = await outcomeOf(() => socketTransport(call, invocation));
 
-    const wire = JSON.parse(JSON.stringify(local));
-    expect(http).toEqual(wire);
-    expect(tcp).toEqual(wire);
-  }, 15_000);
+      const wire = JSON.parse(JSON.stringify(local));
+      expect(http).toEqual(wire);
+      expect(tcp).toEqual(wire);
+    },
+    15_000,
+  );
 
   it('the identity card crosses a socket, so `remotes:` routes without HTTP', async () => {
     expect(await facade.list!()).toEqual({ items: PRODUCTS });
@@ -190,9 +224,15 @@ describe('asynchrony — what the socket makes visible and HTTP hid', () => {
     // the same socket. HTTP would have opened three connections and let the
     // kernel do the pairing; here the contract does it.
     const inFlight = [
-      socketTransport({ address: 'product', op: 'findById' }, inv({ params: { id: 'p2' } })),
+      socketTransport(
+        { address: 'product', op: 'findById' },
+        inv({ params: { id: 'p2' } }),
+      ),
       outcomeOf(() => socketTransport({ address: 'product', op: 'reserve' }, inv())),
-      socketTransport({ address: 'product', op: 'findById' }, inv({ params: { id: 'p1' } })),
+      socketTransport(
+        { address: 'product', op: 'findById' },
+        inv({ params: { id: 'p1' } }),
+      ),
       socketTransport({ address: 'rpc', op: 'discover' }, inv()),
     ];
     const [second, failure, first, card] = await Promise.all(inFlight);
@@ -200,7 +240,9 @@ describe('asynchrony — what the socket makes visible and HTTP hid', () => {
     expect(second).toEqual(PRODUCTS[1]);
     expect(first).toEqual(PRODUCTS[0]);
     expect(failure).toMatchObject({ failed: { code: 'CONFLICT' } });
-    expect((card as { fronds: { name: string }[] }).fronds.map((f) => f.name)).toEqual(['catalog']);
+    expect((card as { fronds: { name: string }[] }).fronds.map((f) => f.name)).toEqual([
+      'catalog',
+    ]);
   }, 15_000);
 
   it('a fire-and-forget command is REFUSED: the receiver has no notification', async () => {
@@ -209,13 +251,22 @@ describe('asynchrony — what the socket makes visible and HTTP hid', () => {
     // result nobody waits for". `handleRpc` (server.ts:14) treats a missing id
     // as a malformed request instead, so the async regime has no wire form yet.
     const answered = await new Promise<RpcResponse>((resolve) => {
-      const probe = connect(socketServer.address() ? (socketServer.address() as { port: number }).port : 0, '127.0.0.1', () => {
-        probe.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'product.create', params: inv({ input: { title: 'Ivy', stock: 1 } }) })}\n`);
-      });
-      probe.on('data', lines((raw) => {
-        probe.destroy();
-        resolve(JSON.parse(raw) as RpcResponse);
-      }));
+      const probe = connect(
+        socketServer.address() ? (socketServer.address() as { port: number }).port : 0,
+        '127.0.0.1',
+        () => {
+          probe.write(
+            `${JSON.stringify({ jsonrpc: '2.0', method: 'product.create', params: inv({ input: { title: 'Ivy', stock: 1 } }) })}\n`,
+          );
+        },
+      );
+      probe.on(
+        'data',
+        lines((raw) => {
+          probe.destroy();
+          resolve(JSON.parse(raw) as RpcResponse);
+        }),
+      );
     });
 
     expect(answered).toMatchObject({

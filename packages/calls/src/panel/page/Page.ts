@@ -19,17 +19,32 @@ export class Page {
 
   private isDrawing = false;
 
-  constructor(private readonly events: Pick<EventSource, 'addEventListener'>, private readonly readShape: () => Promise<ShapeReport>) {}
+  constructor(
+    private readonly events: Pick<EventSource, 'addEventListener'>,
+    private readonly readShape: () => Promise<ShapeReport>,
+  ) {}
 
   start(): void {
     this.on('app', (snapshot) => this.state.open(snapshot));
     this.on('call', (call) => this.state.addCall(call));
     this.on('line', (line) => this.state.addLine(line));
     this.on('statement', (statement) => this.state.addStatement(statement));
-    this.on('vitals', ({ inFlight, dropped }) => this.show('flight', html`in flight <b>${inFlight}</b>${dropped > 0 && html` · <span class="failed">${dropped} dropped</span>`}`));
-    this.events.addEventListener('open', () => this.show('live', html`<i class="dot on"></i>live`));
-    this.events.addEventListener('error', () => this.show('live', html`<i class="dot off"></i>the app is not running`));
-    addEventListener('hashchange', () => { this.draw(); void this.followShape(); });
+    this.on('vitals', ({ inFlight, dropped }) =>
+      this.show(
+        'flight',
+        html`in flight <b>${inFlight}</b>${dropped > 0 && html` · <span class="failed">${dropped} dropped</span>`}`,
+      ),
+    );
+    this.events.addEventListener('open', () =>
+      this.show('live', html`<i class="dot on"></i>live`),
+    );
+    this.events.addEventListener('error', () =>
+      this.show('live', html`<i class="dot off"></i>the app is not running`),
+    );
+    addEventListener('hashchange', () => {
+      this.draw();
+      void this.followShape();
+    });
     setInterval(() => void this.followShape(), 1_000);
     this.draw();
     void this.followShape();
@@ -41,18 +56,31 @@ export class Page {
     document.title = `${this.state.name} — Fougere`;
     this.show('name', html`${this.state.name}`);
     this.show('fronds', html`${this.state.fronds.join(', ')}`);
-    this.show('nav', html`${Page.TABS.map((one) => html`<a href="#${one}" ${one === current && html`aria-current="page"`}>${one[0]!.toUpperCase()}${one.slice(1)}</a>`)}`);
+    this.show(
+      'nav',
+      html`${Page.TABS.map((one) => html`<a href="#${one}" ${one === current && html`aria-current="page"`}>${one[0]!.toUpperCase()}${one.slice(1)}</a>`)}`,
+    );
     this.show('main', this.viewOf(current, rest));
   }
 
-  private viewOf(tab: (typeof Page.TABS)[number], [first, second]: readonly string[]): Markup {
+  private viewOf(
+    tab: (typeof Page.TABS)[number],
+    [first, second]: readonly string[],
+  ): Markup {
     if (tab === 'shape') return new ShapeView(this.shape, first).render();
     if (tab === 'served') return new ServedView(this.state).render();
 
-    return new CallsView(this.state, first || 'all', second === undefined ? undefined : Number(second)).render();
+    return new CallsView(
+      this.state,
+      first || 'all',
+      second === undefined ? undefined : Number(second),
+    ).render();
   }
 
-  private on<Name extends keyof PanelEvents>(name: Name, take: (data: PanelEvents[Name]) => void): void {
+  private on<Name extends keyof PanelEvents>(
+    name: Name,
+    take: (data: PanelEvents[Name]) => void,
+  ): void {
     this.events.addEventListener(name, (event) => {
       take(JSON.parse((event as MessageEvent<string>).data) as PanelEvents[Name]);
       this.drawSoon();
@@ -74,9 +102,12 @@ export class Page {
     if (this.shown.get(id) === text) return;
     this.shown.set(id, text);
     const place = document.getElementById(id)!;
-    const scrolls = [...place.querySelectorAll('.list, .detail')].map(({ scrollTop }) => scrollTop);
+    const scrolls = [...place.querySelectorAll('.list, .detail')].map(
+      ({ scrollTop }) => scrollTop,
+    );
     place.innerHTML = text;
-    for (const [index, part] of [...place.querySelectorAll('.list, .detail')].entries()) part.scrollTop = scrolls[index] ?? 0;
+    for (const [index, part] of [...place.querySelectorAll('.list, .detail')].entries())
+      part.scrollTop = scrolls[index] ?? 0;
   }
 
   /** Read while it is looked at. */

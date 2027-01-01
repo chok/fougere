@@ -18,7 +18,9 @@ const publish = useCommand(postFacade, 'publish');
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold text-highlighted">My Posts</h1>
-        <p class="text-sm text-muted">Drafts and published posts — publishing is an operation, not a field.</p>
+        <p class="text-sm text-muted">
+          Drafts and published posts — publishing is an operation, not a field.
+        </p>
       </div>
       <UButton to="/blog/posts/new" icon="i-lucide-plus" label="New Post" />
     </div>
@@ -32,7 +34,12 @@ const publish = useCommand(postFacade, 'publish');
     </UCard>
 
     <UCard v-else>
-      <UAlert v-if="publish.error.value" color="error" :title="publish.error.value.message" class="mb-4" />
+      <UAlert
+        v-if="publish.error.value"
+        color="error"
+        :title="publish.error.value.message"
+        class="mb-4"
+      />
       <div v-if="loading" class="py-8 text-center text-muted">Loading...</div>
       <div v-else-if="!posts.length" class="py-8 text-center text-muted">
         <UIcon name="i-lucide-file-text" class="size-8 mb-2 mx-auto" />
@@ -41,15 +48,25 @@ const publish = useCommand(postFacade, 'publish');
       <table v-else class="w-full">
         <thead>
           <tr class="border-b border-default">
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Title</th>
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Status</th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Title
+            </th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Status
+            </th>
             <th class="py-3 px-4 w-40"></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="post in posts" :key="post.id" class="border-b border-default hover:bg-elevated/50 transition-colors">
+          <tr
+            v-for="post in posts"
+            :key="post.id"
+            class="border-b border-default hover:bg-elevated/50 transition-colors"
+          >
             <td class="py-3 px-4 font-medium text-highlighted">
-              <NuxtLink :to="`/blog/posts/${post.id}`" class="hover:underline">{{ post.title }}</NuxtLink>
+              <NuxtLink :to="`/blog/posts/${post.id}`" class="hover:underline">{{
+                post.title
+              }}</NuxtLink>
             </td>
             <td class="py-3 px-4">
               <UBadge
@@ -68,7 +85,9 @@ const publish = useCommand(postFacade, 'publish');
                 :loading="publish.loading.value"
                 @click="doPublish(post.id)"
               />
-              <span v-else class="text-xs text-muted">{{ post.publishedAt?.slice(0, 10) }}</span>
+              <span v-else class="text-xs text-muted">{{
+                post.publishedAt?.slice(0, 10)
+              }}</span>
             </td>
           </tr>
         </tbody>

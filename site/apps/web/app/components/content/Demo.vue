@@ -41,7 +41,8 @@ const run = async () => {
       form.appendChild(field);
     };
 
-    for (const [path, content] of Object.entries(files)) state(`project[files][${path}]`, content);
+    for (const [path, content] of Object.entries(files))
+      state(`project[files][${path}]`, content);
 
     state('project[title]', props.name);
     state('project[description]', `The ${props.name} demo, from the Fougere repository`);
@@ -57,8 +58,13 @@ const run = async () => {
 </script>
 
 <template>
-  <section v-if="demo" class="not-prose my-6 rounded-[var(--radius-card)] border border-default overflow-hidden">
-    <header class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-default bg-elevated/50">
+  <section
+    v-if="demo"
+    class="not-prose my-6 rounded-[var(--radius-card)] border border-default overflow-hidden"
+  >
+    <header
+      class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-default bg-elevated/50"
+    >
       <UIcon name="i-lucide-folder-tree" class="size-4 text-muted" />
       <code class="text-sm font-medium text-highlighted">demos/{{ demo.name }}</code>
       <span class="text-xs text-muted">{{ demo.count }} files</span>
@@ -78,8 +84,12 @@ const run = async () => {
           <UBadge color="neutral" variant="subtle" size="sm">Local only</UBadge>
           <template #content>
             <div class="p-3 text-xs space-y-1 max-w-xs">
-              <p class="text-muted">This demo loads a native binary, which a web sandbox cannot.</p>
-              <code class="block text-highlighted">pnpm -C demos/{{ demo.name }} dev</code>
+              <p class="text-muted">
+                This demo loads a native binary, which a web sandbox cannot.
+              </p>
+              <code class="block text-highlighted"
+                >pnpm -C demos/{{ demo.name }} dev</code
+              >
             </div>
           </template>
         </UPopover>

@@ -5,5 +5,7 @@ export default class ItemHandler {
   constructor(private items: Storage<Item>) {}
 
   /** Every item. */
-  async all() { return this.items.list(); }
+  async all() {
+    return this.items.list();
+  }
 }

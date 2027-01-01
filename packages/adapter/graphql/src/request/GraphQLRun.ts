@@ -10,15 +10,30 @@ export interface GraphQLDocument {
 
 /** A document run against a schema, with the state of its caller. */
 export class GraphQLRun {
-  constructor(private readonly schema: GraphQLSchema, private readonly state: Record<string, unknown> = {}) {}
+  constructor(
+    private readonly schema: GraphQLSchema,
+    private readonly state: Record<string, unknown> = {},
+  ) {}
 
-  async execute({ query, variables, operationName }: GraphQLDocument & { query: string }): Promise<ExecutionResult> {
-    return graphql({ schema: this.schema, source: query, variableValues: variables, operationName, contextValue: { state: this.state } });
+  async execute({
+    query,
+    variables,
+    operationName,
+  }: GraphQLDocument & { query: string }): Promise<ExecutionResult> {
+    return graphql({
+      schema: this.schema,
+      source: query,
+      variableValues: variables,
+      operationName,
+      contextValue: { state: this.state },
+    });
   }
 
   /** What its caller may read: a refusal in its own words, an accident as `Internal error`. */
   static publicResult(result: ExecutionResult): ExecutionResult {
-    return result.errors?.length ? { ...result, errors: result.errors.map(GraphQLRun.publicError) } : result;
+    return result.errors?.length
+      ? { ...result, errors: result.errors.map(GraphQLRun.publicError) }
+      : result;
   }
 
   private static publicError(error: GraphQLError): GraphQLError {

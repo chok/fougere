@@ -29,7 +29,6 @@ class Post extends entity({
 const posts = facade('post');
 const authors = facade('author');
 
-
 /** The wire, stubbed: one JSON-RPC answer per call, and the calls recorded. */
 function wire(answer: (method: string, params: unknown) => unknown) {
   const calls: { method: string; params: any }[] = [];
@@ -41,7 +40,15 @@ function wire(answer: (method: string, params: unknown) => unknown) {
     return {
       json: async () =>
         result instanceof Error
-          ? { jsonrpc: '2.0', id: body.id, error: { code: -32000, message: result.message, data: (result as any).data } }
+          ? {
+              jsonrpc: '2.0',
+              id: body.id,
+              error: {
+                code: -32000,
+                message: result.message,
+                data: (result as any).data,
+              },
+            }
           : { jsonrpc: '2.0', id: body.id, result },
     } as any;
   }) as any;
@@ -59,7 +66,10 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
  * the framework. Disposal belongs in teardown, not after an assertion that can fail.
  */
 const mounted: { dispose(): void }[] = [];
-const track = <T extends { dispose(): void }>(store: T): T => (mounted.push(store), store);
+const track = <T extends { dispose(): void }>(store: T): T => (
+  mounted.push(store),
+  store
+);
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -89,7 +99,13 @@ describe('useQuery', () => {
       const nth = ++asked;
       await new Promise((resolve) => setTimeout(resolve, nth === 1 ? 30 : 1));
 
-      return { json: async () => ({ jsonrpc: '2.0', id, result: [{ id: nth === 1 ? 'slow' : 'quick' }] }) } as any;
+      return {
+        json: async () => ({
+          jsonrpc: '2.0',
+          id,
+          result: [{ id: nth === 1 ? 'slow' : 'quick' }],
+        }),
+      } as any;
     }) as any;
     const query = track(useQuery(posts, 'list'));
     void query.refresh();
@@ -130,7 +146,9 @@ describe('useQuery', () => {
 describe('the link — a command revalidates the reads on its entity', () => {
   it('re-reads a mounted query after a successful command', async () => {
     let round = 0;
-    const calls = wire((method) => (method === 'post.list' ? [{ id: String(++round) }] : { ok: true }));
+    const calls = wire((method) =>
+      method === 'post.list' ? [{ id: String(++round) }] : { ok: true },
+    );
 
     const rows = track(useQuery(posts, 'list'));
     await settle();
@@ -140,7 +158,11 @@ describe('the link — a command revalidates the reads on its entity', () => {
     await settle();
 
     expect(get(rows).items).toEqual([{ id: '2' }]);
-    expect(calls.map((c) => c.method)).toEqual(['post.list', 'post.publish', 'post.list']);
+    expect(calls.map((c) => c.method)).toEqual([
+      'post.list',
+      'post.publish',
+      'post.list',
+    ]);
   });
 
   it('forgets a read once disposed — a stale key would refetch nothing', async () => {
@@ -155,7 +177,7 @@ describe('the link — a command revalidates the reads on its entity', () => {
     expect(calls.filter((c) => c.method === 'post.list')).toHaveLength(1);
   });
 
-  it('leaves another entity\'s reads alone', async () => {
+  it("leaves another entity's reads alone", async () => {
     const calls = wire(() => []);
 
     track(useQuery(authors, 'list'));
@@ -187,9 +209,13 @@ describe('useFormFor', () => {
     expect(names).toEqual(['title', 'body']);
   });
 
-  it('carries the shape\'s bounds under the names a browser enforces', () => {
+  it("carries the shape's bounds under the names a browser enforces", () => {
     const form = useFormFor(Post);
-    expect(form.fieldsByName.title!.attrs).toMatchObject({ minLength: 1, maxLength: 200, required: true });
+    expect(form.fieldsByName.title!.attrs).toMatchObject({
+      minLength: 1,
+      maxLength: 200,
+      required: true,
+    });
   });
 
   it('validates locally with the same rules the handler runs', async () => {
@@ -231,7 +257,10 @@ describe('useFormFor', () => {
   it('lands a remote refusal per field, so the form never knows who validated', async () => {
     wire(() =>
       Object.assign(new Error('title: too short'), {
-        data: { code: 'VALIDATION_FAILED', details: { errors: [{ path: ['title'], message: 'too short' }] } },
+        data: {
+          code: 'VALIDATION_FAILED',
+          details: { errors: [{ path: ['title'], message: 'too short' }] },
+        },
       }),
     );
     const form = useFormFor(Post);
@@ -244,7 +273,11 @@ describe('useFormFor', () => {
 
   it('rides the op it is told to, on the target it names', async () => {
     const calls = wire(() => ({ id: 'a' }));
-    const form = useFormFor(Post, { op: 'update', params: { id: 'a' }, initial: { title: 'was', body: 'b' } });
+    const form = useFormFor(Post, {
+      op: 'update',
+      params: { id: 'a' },
+      initial: { title: 'was', body: 'b' },
+    });
 
     expect(get(form.values).title).toBe('was');
     await form.submit();
@@ -277,18 +310,28 @@ describe('the packaging decision', () => {
 describe('useFormFor — a reference', () => {
   class Writer extends entity({ id: primary(), name: text() }) {}
   class Note extends entity({ id: primary(), body: text(), writerId: ref(Writer) }) {}
-  const rows = [{ id: 'w1', name: 'Alice' }, { id: 'w2', name: 'Bob' }];
+  const rows = [
+    { id: 'w1', name: 'Alice' },
+    { id: 'w2', name: 'Bob' },
+  ];
 
   it('searches its target by the field that names a row, a handful at a time', async () => {
     const calls = wire((method, params: any) =>
       method === 'writer.list'
-        ? rows.filter((row) => !params.query.where || row.name.includes(params.query.where.name.contains))
-        : null);
+        ? rows.filter(
+            (row) =>
+              !params.query.where || row.name.includes(params.query.where.name.contains),
+          )
+        : null,
+    );
     const form = useFormFor(Note);
 
     await form.search('writerId', 'Bo');
     expect(get(form.choices).writerId).toEqual([{ value: 'w2', label: 'Bob' }]);
-    expect(calls.at(-1)!.params.query).toEqual({ limit: 21, where: { name: { contains: 'Bo' } } });
+    expect(calls.at(-1)!.params.query).toEqual({
+      limit: 21,
+      where: { name: { contains: 'Bo' } },
+    });
   });
 
   it('offers what the last search found, whichever answers last', async () => {
@@ -297,10 +340,19 @@ describe('useFormFor — a reference', () => {
       const text = JSON.stringify(body.params ?? {}).includes('slow') ? 'slow' : 'quick';
       await new Promise((resolve) => setTimeout(resolve, text === 'slow' ? 40 : 1));
 
-      return { json: async () => ({ jsonrpc: '2.0', id: body.id, result: [{ id: text, name: text }] }) } as any;
+      return {
+        json: async () => ({
+          jsonrpc: '2.0',
+          id: body.id,
+          result: [{ id: text, name: text }],
+        }),
+      } as any;
     }) as any;
     const form = useFormFor(Note);
-    await Promise.all([form.search('writerId', 'slow'), form.search('writerId', 'quick')]);
+    await Promise.all([
+      form.search('writerId', 'slow'),
+      form.search('writerId', 'quick'),
+    ]);
 
     expect(get(form.choices).writerId).toEqual([{ value: 'quick', label: 'quick' }]);
   });
@@ -317,7 +369,14 @@ describe('a form that is sent', () => {
   });
 
   it('says a refused field under it, and not a second time beside the form', async () => {
-    wire(() => Object.assign(new Error('title: taken'), { data: { code: 'VALIDATION_FAILED', details: { errors: [{ path: ['title'], message: 'taken' }] } } }));
+    wire(() =>
+      Object.assign(new Error('title: taken'), {
+        data: {
+          code: 'VALIDATION_FAILED',
+          details: { errors: [{ path: ['title'], message: 'taken' }] },
+        },
+      }),
+    );
     const form = useFormFor(Post);
     form.values.set({ title: 'ok', body: 'b' });
     await form.submit();
@@ -333,7 +392,9 @@ describe('a session that changes', () => {
     wire((method) => {
       if (method === 'session.get') return { user };
 
-      return user ? [{ id: 'mine' }] : Object.assign(new Error('Sign in.'), { data: { code: 'UNAUTHORIZED' } });
+      return user
+        ? [{ id: 'mine' }]
+        : Object.assign(new Error('Sign in.'), { data: { code: 'UNAUTHORIZED' } });
     });
     hydrateSession({ user });
     const mine = track(useQuery(posts, 'mine' as never));

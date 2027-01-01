@@ -1,4 +1,9 @@
-import { FougereError, type Door, type DoorOutcome, type Transport } from '@fougere/core/contract';
+import {
+  FougereError,
+  type Door,
+  type DoorOutcome,
+  type Transport,
+} from '@fougere/core/contract';
 import type { RpcCall } from '../jsonrpc/RpcCall.js';
 import { RpcMessage } from '../jsonrpc/RpcMessage.js';
 import type { RpcResponse } from '../jsonrpc/RpcResponse.js';
@@ -16,7 +21,11 @@ export abstract class RpcDoor implements Door<unknown, RpcCall, RpcResponse> {
       return await this.runner({ address, op }, invocation);
     } catch (failure) {
       if (failure instanceof FougereError) throw failure;
-      throw new FougereError((failure as Error)?.message ?? 'Internal error', { address, operation: op, cause: failure });
+      throw new FougereError((failure as Error)?.message ?? 'Internal error', {
+        address,
+        operation: op,
+        cause: failure,
+      });
     }
   }
 

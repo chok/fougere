@@ -20,24 +20,39 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const jiti = createJiti(import.meta.url, { interopDefault: false, alias: await new Project(root).aliases() });
-ProjectFile.loader = (filePath) => jiti.import(filePath) as Promise<Record<string, unknown>>;
+const jiti = createJiti(import.meta.url, {
+  interopDefault: false,
+  alias: await new Project(root).aliases(),
+});
+ProjectFile.loader = (filePath) =>
+  jiti.import(filePath) as Promise<Record<string, unknown>>;
 
 /** Rows in a Map: this demo is about where a LINE goes, not where a row lives. */
 const rows = new Map<string, Record<string, unknown>>();
-const storageFactory = () => ({
-  async list() { return [...rows.values()]; },
-  async findById(id: string) { return rows.get(id); },
-  async create(input: Record<string, unknown>) {
-    const row = { ...input, id: input.id ?? `o${rows.size + 1}` };
-    rows.set(String(row.id), row);
+const storageFactory = () =>
+  ({
+    async list() {
+      return [...rows.values()];
+    },
+    async findById(id: string) {
+      return rows.get(id);
+    },
+    async create(input: Record<string, unknown>) {
+      const row = { ...input, id: input.id ?? `o${rows.size + 1}` };
+      rows.set(String(row.id), row);
 
-    return row;
-  },
-  async update() { throw new Error('not exercised'); },
-  async delete() { return false; },
-  output() { return this; },
-}) as never;
+      return row;
+    },
+    async update() {
+      throw new Error('not exercised');
+    },
+    async delete() {
+      return false;
+    },
+    output() {
+      return this;
+    },
+  }) as never;
 
 // The whole statement about logging: the frond is taken on, or it is not.
 /** Where the file destination writes. A real app names a path it keeps. */
@@ -52,13 +67,16 @@ const app = await createApp({
 
 const run = createLocalRunner(app);
 for (const sku of ['fern', 'moss', 'ivy']) {
-  await run({ address: 'order', op: 'create' }, { ...Invocation.empty, input: { sku, cents: 1200 } });
+  await run(
+    { address: 'order', op: 'create' },
+    { ...Invocation.empty, input: { sku, cents: 1200 } },
+  );
 }
 
 // Dispatch is not delivery: the writer returned before the destinations finished.
 await new Promise((resolve) => setTimeout(resolve, 50));
 
-const kept = await run({ address: 'keep', op: 'list' }, Invocation.empty) as string[];
+const kept = (await run({ address: 'keep', op: 'list' }, Invocation.empty)) as string[];
 console.log(`
   Logger printed the three lines above, and it always does — a destination is an addition.
   The same lines reached TWO of them, each declared by its signature alone: a file

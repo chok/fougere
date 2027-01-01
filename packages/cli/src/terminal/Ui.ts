@@ -27,7 +27,11 @@ export class Ui {
   }
 
   static jsonOf(value: unknown): string {
-    return JSON.stringify(value, (_key, one) => (one instanceof Map ? Object.fromEntries(one) : one), 2);
+    return JSON.stringify(
+      value,
+      (_key, one) => (one instanceof Map ? Object.fromEntries(one) : one),
+      2,
+    );
   }
 
   /** Several lines under a title. */
@@ -82,15 +86,29 @@ export class Ui {
     return this.orCancel(await this.clack.confirm(options));
   }
 
-  async select(options: { message: string; options: { value: string; label?: string; hint?: string }[]; initialValue?: string }): Promise<string> {
-    return this.orCancel(await this.clack.select(options as Parameters<Clack['select']>[0]) as string | symbol);
+  async select(options: {
+    message: string;
+    options: { value: string; label?: string; hint?: string }[];
+    initialValue?: string;
+  }): Promise<string> {
+    return this.orCancel(
+      (await this.clack.select(options as Parameters<Clack['select']>[0])) as
+        | string
+        | symbol,
+    );
   }
 
-  spinner(text: string): { update: (text: string) => void; stop: (text: string) => void } {
+  spinner(text: string): {
+    update: (text: string) => void;
+    stop: (text: string) => void;
+  } {
     const spinner = this.clack.spinner();
     spinner.start(text);
 
-    return { update: (next) => spinner.message(next), stop: (last) => spinner.stop(last) };
+    return {
+      update: (next) => spinner.message(next),
+      stop: (last) => spinner.stop(last),
+    };
   }
 
   private orCancel<T>(answer: T | symbol): T {

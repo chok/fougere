@@ -26,8 +26,8 @@ const { circle, arc, arrow } = roughHand();
 const CX = 520;
 const CY = 330;
 const CORE = 196;
-const SURFACE = 620;   // outer ring — two thirds, its gap on the right
-const PORTS = 372;     // inner ring — two thirds, its gap on the left
+const SURFACE = 620; // outer ring — two thirds, its gap on the right
+const PORTS = 372; // inner ring — two thirds, its gap on the left
 
 /** Degrees, y-down: 180 is due left, 0 due right. */
 const DOORS = [
@@ -43,7 +43,10 @@ const DRIVEN = [
 ] as const;
 
 const rad = (d: number) => (d * Math.PI) / 180;
-const at = (deg: number, r: number) => ({ x: CX + r * Math.cos(rad(deg)), y: CY + r * Math.sin(rad(deg)) });
+const at = (deg: number, r: number) => ({
+  x: CX + r * Math.cos(rad(deg)),
+  y: CY + r * Math.sin(rad(deg)),
+});
 
 const shapes = {
   core: circle(CX, CY, CORE, 1),
@@ -69,7 +72,11 @@ const stream = (
     const word = at(ray.deg, ring / 2 + 58);
     const [from, to] = outward ? [onRing, word] : [word, onRing];
 
-    return { ...ray, paths: arrow(from.x, from.y, to.x, to.y, seed0 + i * 3), tip: at(ray.deg, ring / 2 + 70) };
+    return {
+      ...ray,
+      paths: arrow(from.x, from.y, to.x, to.y, seed0 + i * 3),
+      tip: at(ray.deg, ring / 2 + 70),
+    };
   });
 
 const facades = stream(DOORS, SURFACE, true, 40);
@@ -78,26 +85,47 @@ const driven = stream(DRIVEN, PORTS, false, 70);
 
 <template>
   <div class="not-prose my-2">
-    <svg data-diagram="core-and-arcs" viewBox="30 40 940 590" class="hand-svg w-full h-auto" role="img" :aria-label="t('diagram.arcs.core')">
+    <svg
+      data-diagram="core-and-arcs"
+      viewBox="30 40 940 590"
+      class="hand-svg w-full h-auto"
+      role="img"
+      :aria-label="t('diagram.arcs.core')"
+    >
       <path v-for="(d, i) in shapes.surface" :key="'s' + i" :d="d" class="hand-faint" />
       <path v-for="(d, i) in shapes.ports" :key="'p' + i" :d="d" class="hand-faint" />
 
       <template v-for="ray in driven" :key="ray.label">
         <path v-for="(d, i) in ray.paths" :key="i" :d="d" class="hand-ink" />
-        <text :x="ray.tip.x + 6" :y="ray.tip.y + 5" class="hand-members">{{ ray.label }}</text>
+        <text :x="ray.tip.x + 6" :y="ray.tip.y + 5" class="hand-members">
+          {{ ray.label }}
+        </text>
       </template>
 
       <template v-for="facade in facades" :key="facade.label">
         <path v-for="(d, i) in facade.paths" :key="i" :d="d" class="hand-accent" />
-        <text :x="facade.tip.x - 6" :y="facade.tip.y + 5" text-anchor="end" class="hand-members">{{ facade.label }}</text>
+        <text
+          :x="facade.tip.x - 6"
+          :y="facade.tip.y + 5"
+          text-anchor="end"
+          class="hand-members"
+        >
+          {{ facade.label }}
+        </text>
       </template>
 
       <path v-for="(d, i) in shapes.core" :key="'c' + i" :d="d" class="hand-ink" />
-      <text x="520" y="336" text-anchor="middle" class="hand-title">{{ t('diagram.arcs.core') }}</text>
+      <text x="520" y="336" text-anchor="middle" class="hand-title">
+        {{ t('diagram.arcs.core') }}
+      </text>
 
-      <text x="258" y="96" text-anchor="middle" class="hand-note">{{ t('diagram.arcs.surface') }}</text>
+      <text x="258" y="96" text-anchor="middle" class="hand-note">
+        {{ t('diagram.arcs.surface') }}
+      </text>
 
-      <text x="694" y="566" text-anchor="middle" class="hand-note">{{ t('diagram.arcs.ports') }}</text>
+      <text x="694" y="566" text-anchor="middle" class="hand-note">
+        {{ t('diagram.arcs.ports') }}
+      </text>
     </svg>
   </div>
 </template>

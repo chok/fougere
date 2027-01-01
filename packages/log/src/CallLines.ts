@@ -1,4 +1,9 @@
-import { CARRIES_LINE, FougereError, type AppMiddleware, type Logger } from '@fougere/core';
+import {
+  CARRIES_LINE,
+  FougereError,
+  type AppMiddleware,
+  type Logger,
+} from '@fougere/core';
 
 type Context = Parameters<AppMiddleware>[0];
 
@@ -12,7 +17,10 @@ class CallLine {
 
   private readonly log: Logger;
 
-  constructor({ frond, handler, address, operation, invocation }: Context, logger: Logger) {
+  constructor(
+    { frond, handler, address, operation, invocation }: Context,
+    logger: Logger,
+  ) {
     this.log = frond ? logger.child(frond) : logger;
     this.name = `${handler ?? address}.${operation}`;
     this.caller = invocation?.caller ? ` ← ${invocation.caller}` : '';
@@ -28,8 +36,12 @@ class CallLine {
 
   failed(thrown: unknown): void {
     const error = FougereError.from(thrown);
-    if (error.isRefusal()) this.log.info(`${this.name} refused ${error.code}: ${error.message} ${this.cost} #${error.trackingId}`);
-    else this.log.error(`${this.name} ${this.cost} #${error.trackingId} ${error.message}`);
+    if (error.isRefusal())
+      this.log.info(
+        `${this.name} refused ${error.code}: ${error.message} ${this.cost} #${error.trackingId}`,
+      );
+    else
+      this.log.error(`${this.name} ${this.cost} #${error.trackingId} ${error.message}`);
   }
 
   private get cost(): string {

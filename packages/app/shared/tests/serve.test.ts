@@ -26,43 +26,71 @@ const facade = {
 };
 
 /** What `Crud` declares for the three ops acting on one row — the path reads it. */
-const byId = [{ name: 'id', source: { kind: 'param', name: 'id', identifies: 'Post' }, optional: false }];
+const byId = [
+  {
+    name: 'id',
+    source: { kind: 'param', name: 'id', identifies: 'Post' },
+    optional: false,
+  },
+];
 const bindings: Record<string, unknown> = { findById: byId, update: byId, delete: byId };
 
-function appOf(protocols: Record<string, object> = { rest: {} }, frondProtocols?: Record<string, object>) {
+function appOf(
+  protocols: Record<string, object> = { rest: {} },
+  frondProtocols?: Record<string, object>,
+) {
   return {
     protocols,
     mounts: [],
-    fronds: [{
-      name: 'blog',
-      protocols: frondProtocols,
-      entities: [{ name: 'post', entityClass: Post }],
-      handlers: [{ address: 'post', operations: new Map(), surface: undefined }],
-      presenters: [],
-    }],
+    fronds: [
+      {
+        name: 'blog',
+        protocols: frondProtocols,
+        entities: [{ name: 'post', entityClass: Post }],
+        handlers: [{ address: 'post', operations: new Map(), surface: undefined }],
+        presenters: [],
+      },
+    ],
     resolve: () => undefined as never,
     answer: answerAt,
     listens: () => false,
     facadeFor: (name: string) => (name === 'post' ? facade : undefined),
-    operationsFor: (name: string) => (name === 'post'
-      ? new Map(Object.keys(facade).map((op) => [
-        op,
-        { kind: op === 'list' || op === 'findById' ? 'query' : 'command', binding: bindings[op] },
-      ]))
-      : undefined),
+    operationsFor: (name: string) =>
+      name === 'post'
+        ? new Map(
+            Object.keys(facade).map((op) => [
+              op,
+              {
+                kind: op === 'list' || op === 'findById' ? 'query' : 'command',
+                binding: bindings[op],
+              },
+            ]),
+          )
+        : undefined,
   } as never;
 }
 
 const app = appOf();
-const asked = (method: string, path: string) => new Request(`http://localhost${path}`, { method });
-const request = (method: string, path: string) => answer(app, asked(method, `/api/${path}`), { state: {} });
-const graphqlOf = (protocols: Record<string, object>, document?: object) => answer(appOf(protocols), new Request('http://localhost/graphql', {
-  method: 'POST',
-  ...(document && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(document) }),
-}), { state: {} });
+const asked = (method: string, path: string) =>
+  new Request(`http://localhost${path}`, { method });
+const request = (method: string, path: string) =>
+  answer(app, asked(method, `/api/${path}`), { state: {} });
+const graphqlOf = (protocols: Record<string, object>, document?: object) =>
+  answer(
+    appOf(protocols),
+    new Request('http://localhost/graphql', {
+      method: 'POST',
+      ...(document && {
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(document),
+      }),
+    }),
+    { state: {} },
+  );
 
 describe('the audience a page names', () => {
-  const surfaceOf = (path: string) => new PageEnvelope(new Request(`http://localhost${path}`)).surface;
+  const surfaceOf = (path: string) =>
+    new PageEnvelope(new Request(`http://localhost${path}`)).surface;
 
   it('names no audience on the bare facade', () => {
     expect(surfaceOf('/_fougere/call')).toBeUndefined();
@@ -79,7 +107,8 @@ describe('the audience a page names', () => {
   });
 
   it('takes the route itself, never one whose name begins the same', () => {
-    const isAddressed = (path: string) => new PageEnvelope(new Request(`http://localhost${path}`)).isAddressed();
+    const isAddressed = (path: string) =>
+      new PageEnvelope(new Request(`http://localhost${path}`)).isAddressed();
 
     expect(isAddressed('/_fougere/call')).toBe(true);
     expect(isAddressed('/_fougere/callback')).toBe(false);
@@ -97,24 +126,34 @@ describe('a route with no prefix and no frond segment', () => {
 describe('the app decides which protocols it serves', () => {
   it('serves nothing when the app names no protocol — the route file is not the decision', async () => {
     const closed = appOf({});
-    expect(await answer(closed, asked('GET', '/api/blog/posts'), { state: {} })).toBeUndefined();
+    expect(
+      await answer(closed, asked('GET', '/api/blog/posts'), { state: {} }),
+    ).toBeUndefined();
   });
 
   it('serves nothing when it declares another adapter but not rest', async () => {
     const closed = appOf({ graphql: {} });
-    expect(await answer(closed, asked('GET', '/api/blog/posts'), { state: {} })).toBeUndefined();
+    expect(
+      await answer(closed, asked('GET', '/api/blog/posts'), { state: {} }),
+    ).toBeUndefined();
   });
 
   it('declines rather than refuses, so the host keeps routing the request', async () => {
     // `undefined`, never a 404: the app that mounted the facade may serve `/api/...` itself,
     // and an undeclared adapter must not take that path away from it.
-    expect(await answer(appOf({}), asked('DELETE', '/api/blog/posts'), { state: {} })).toBeUndefined();
+    expect(
+      await answer(appOf({}), asked('DELETE', '/api/blog/posts'), { state: {} }),
+    ).toBeUndefined();
   });
 
   it('consults the table once declared — the same request, a different answer', async () => {
     // Undeclared: the facade never looks. Declared: it looks, and refuses the verb.
-    expect(await answer(appOf({}), asked('DELETE', '/api/blog/posts'), { state: {} })).toBeUndefined();
-    expect((await answer(appOf(), asked('DELETE', '/api/blog/posts'), { state: {} }))?.status).toBe(405);
+    expect(
+      await answer(appOf({}), asked('DELETE', '/api/blog/posts'), { state: {} }),
+    ).toBeUndefined();
+    expect(
+      (await answer(appOf(), asked('DELETE', '/api/blog/posts'), { state: {} }))?.status,
+    ).toBe(405);
   });
 });
 
@@ -154,12 +193,26 @@ describe('the GraphQL facade obeys the same declaration', () => {
 
 describe('the call envelope a page knocks on', () => {
   it('refuses `args` — a page sends a request, and a peer hands over the arguments', async () => {
-    const answered = await answer(app, new Request('http://localhost/_fougere/call', {
-      method: 'POST',
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'post.update', params: { args: ['1', { title: 'x' }, { id: 'admin' }] } }),
-    }), { state: {} });
-    const body = await answered!.json() as { error: { data: { code: string; message: string } } };
+    const answered = await answer(
+      app,
+      new Request('http://localhost/_fougere/call', {
+        method: 'POST',
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'post.update',
+          params: { args: ['1', { title: 'x' }, { id: 'admin' }] },
+        }),
+      }),
+      { state: {} },
+    );
+    const body = (await answered!.json()) as {
+      error: { data: { code: string; message: string } };
+    };
 
-    expect(body.error.data).toMatchObject({ code: 'BAD_REQUEST', message: expect.stringMatching(/not `args` \(only fronds send `args`\)/) });
+    expect(body.error.data).toMatchObject({
+      code: 'BAD_REQUEST',
+      message: expect.stringMatching(/not `args` \(only fronds send `args`\)/),
+    });
   });
 });

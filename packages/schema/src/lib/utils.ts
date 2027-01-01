@@ -22,4 +22,3 @@ export const isArrayOf = <T>(
   values: readonly unknown[],
   is: (value: unknown) => value is T,
 ): values is readonly T[] => values.every(is);
-

@@ -24,11 +24,18 @@ export class SchemaConstraints<TFields extends Fields = Fields> {
     });
   }
 
-  private static withoutDuplicates<TFields extends Fields>(groups: FieldGroups<TFields> = []): FieldGroups<TFields> {
+  private static withoutDuplicates<TFields extends Fields>(
+    groups: FieldGroups<TFields> = [],
+  ): FieldGroups<TFields> {
     return [...new Map(groups.map((group) => [JSON.stringify(group), group])).values()];
   }
 
-  private static renameGroups(groups: FieldGroups<Fields>, newName: (field: string) => string | undefined): string[][] {
-    return groups.map((group) => group.map(newName)).filter((group): group is string[] => group.every((field) => field !== undefined));
+  private static renameGroups(
+    groups: FieldGroups<Fields>,
+    newName: (field: string) => string | undefined,
+  ): string[][] {
+    return groups
+      .map((group) => group.map(newName))
+      .filter((group): group is string[] => group.every((field) => field !== undefined));
   }
 }

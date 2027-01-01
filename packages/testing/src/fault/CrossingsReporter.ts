@@ -15,7 +15,9 @@ export class CrossingsReporter {
   onTestRunEnd(): void {
     const neverBroken = this.crossings.neverBroken();
     if (neverBroken.length === 0) return;
-    console.log(`\nCalls to another process no test broke (give one a fault: faults: { '${neverBroken[0]}': down() }):`);
+    console.log(
+      `\nCalls to another process no test broke (give one a fault: faults: { '${neverBroken[0]}': down() }):`,
+    );
     for (const operation of neverBroken) console.log(`  ${operation}`);
   }
 }

@@ -12,15 +12,30 @@ import { Refusals } from '../src/operation/Refusals.js';
 import { ScanContext } from '../src/source/ScanContext.js';
 import { emitAppOptions, scanProject } from '../src/index.js';
 
-const handler = join(import.meta.dirname, 'fixtures-refusals/fronds/shop/handlers/OrderHandler.ts');
-const codesOf = (errors: readonly DeclaredError[] | undefined) => errors?.map(({ code }) => code);
+const handler = join(
+  import.meta.dirname,
+  'fixtures-refusals/fronds/shop/handlers/OrderHandler.ts',
+);
+const codesOf = (errors: readonly DeclaredError[] | undefined) =>
+  errors?.map(({ code }) => code);
 const walked = async () => {
   const context = new ScanContext(join(import.meta.dirname, 'fixtures-refusals'));
   const scanned = context.classIn(handler);
   const refusals = Refusals.in(scanned.program);
 
-  return new Map(await Promise.all(scanned.ownMethods().map(async (method) =>
-    [method.name.getText(), codesOf(await refusals.thrownBy(method, context.errorClasses))] as const)));
+  return new Map(
+    await Promise.all(
+      scanned
+        .ownMethods()
+        .map(
+          async (method) =>
+            [
+              method.name.getText(),
+              codesOf(await refusals.thrownBy(method, context.errorClasses)),
+            ] as const,
+        ),
+    ),
+  );
 };
 
 describe('the walk', () => {
@@ -52,17 +67,26 @@ describe('the walk', () => {
    */
   it('crosses a port to every realization and wrapper standing behind it', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
-    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, {
+      diagnostics: [],
+    });
 
-    expect(codesOf(operations.find((op) => op.name === 'pay')!.errors)).toEqual(['FORBIDDEN', 'UNPROCESSABLE_ENTITY']);
+    expect(codesOf(operations.find((op) => op.name === 'pay')!.errors)).toEqual([
+      'FORBIDDEN',
+      'UNPROCESSABLE_ENTITY',
+    ]);
   }, 30_000);
 
   /** A refusal of the frond it calls reaches its own caller, so it is promised there too. */
   it('crosses the facade of another frond', async () => {
     const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals'));
-    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, { diagnostics: [] });
+    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, {
+      diagnostics: [],
+    });
 
-    expect(codesOf(operations.find((op) => op.name === 'add')!.errors)).toEqual(['NOT_FOUND']);
+    expect(codesOf(operations.find((op) => op.name === 'add')!.errors)).toEqual([
+      'NOT_FOUND',
+    ]);
   }, 30_000);
 
   it('says nothing of an operation that reaches no refusal', async () => {
@@ -76,11 +100,21 @@ describe('the walk', () => {
 
   /** The errors are the method's, and two classes may share a name: `PostHandler` in two fronds, or on two surfaces. */
   it('gives each of two classes of one name its own', async () => {
-    const { fronds } = await scanProject(join(import.meta.dirname, 'fixtures-refusals-same-name'));
-    const errorsIn = (name: string) => fronds.find((frond) => frond.name === name)!.handlers
-      .map(({ surface, operations }) => [surface, codesOf(operations.get('publish')!.errors)]);
+    const { fronds } = await scanProject(
+      join(import.meta.dirname, 'fixtures-refusals-same-name'),
+    );
+    const errorsIn = (name: string) =>
+      fronds
+        .find((frond) => frond.name === name)!
+        .handlers.map(({ surface, operations }) => [
+          surface,
+          codesOf(operations.get('publish')!.errors),
+        ]);
 
-    expect(errorsIn('blog')).toEqual([[undefined, ['CONFLICT']], ['public', ['GONE']]]);
+    expect(errorsIn('blog')).toEqual([
+      [undefined, ['CONFLICT']],
+      ['public', ['GONE']],
+    ]);
     expect(errorsIn('shop')).toEqual([[undefined, ['NOT_FOUND']]]);
   }, 30_000);
 });
@@ -91,15 +125,25 @@ describe('an error of the project', () => {
   it('is imported by its class, in the file the app starts from', async () => {
     const written = emitAppOptions(await scanProject(join(root, 'exported')));
 
-    expect(written).toMatch(/import \{ SoldOutError as (_\d+_SoldOutError) \} from '@fronds\/hall\/SoldOutError\.js';[\s\S]*errors: \[ConflictError, \1\]/);
-    expect(written).toMatch(/import \{[^}]*\bConflictError\b[^}]*\} from '@fougere\/core';/);
+    expect(written).toMatch(
+      /import \{ SoldOutError as (_\d+_SoldOutError) \} from '@fronds\/hall\/SoldOutError\.js';[\s\S]*errors: \[ConflictError, \1\]/,
+    );
+    expect(written).toMatch(
+      /import \{[^}]*\bConflictError\b[^}]*\} from '@fougere\/core';/,
+    );
   }, 30_000);
 
   it('is refused by its name when its file does not export it', async () => {
     const scan = await scanProject(join(root, 'hidden'));
 
-    expect(scan.diagnostics.filter(({ code }) => code === 'error-not-exported')).toMatchObject([
-      { severity: 'blocking', subject: 'SoldOutError', filePath: join(root, 'hidden/fronds/hall/handlers/ShowHandler.ts') },
+    expect(
+      scan.diagnostics.filter(({ code }) => code === 'error-not-exported'),
+    ).toMatchObject([
+      {
+        severity: 'blocking',
+        subject: 'SoldOutError',
+        filePath: join(root, 'hidden/fronds/hall/handlers/ShowHandler.ts'),
+      },
     ]);
     expect(() => emitAppOptions(scan)).toThrow(/export class SoldOutError/);
   }, 30_000);

@@ -23,36 +23,58 @@ const facade = {
 };
 
 /** What `Crud` declares for the three ops acting on one row — the path reads it. */
-const byId = [{ name: 'id', source: { kind: 'param', name: 'id', identifies: 'Post' }, optional: false }];
+const byId = [
+  {
+    name: 'id',
+    source: { kind: 'param', name: 'id', identifies: 'Post' },
+    optional: false,
+  },
+];
 const body = { name: 'input', source: { kind: 'input' }, optional: false };
-const bindings: Record<string, unknown> = { findById: byId, update: [...byId, body], delete: byId };
+const bindings: Record<string, unknown> = {
+  findById: byId,
+  update: [...byId, body],
+  delete: byId,
+};
 
 // The scan registers an entity under its lowercase-first name (`lowerFirst`,
 // scanner.ts:385) — which is what makes the served path `/blog/posts`, as documented.
-function appOf(options: { exposed?: boolean; overrides?: Record<string, { kind?: 'query' | 'command' }> } = {}) {
+function appOf(
+  options: {
+    exposed?: boolean;
+    overrides?: Record<string, { kind?: 'query' | 'command' }>;
+  } = {},
+) {
   return {
-    fronds: [{
-      name: 'blog',
-      entities: [
-        { name: 'post', entityClass: Post, exposed: options.exposed },
-        { name: 'secret', entityClass: Secret, exposed: false },
-      ],
-      handlers: [{ address: 'post', operations: new Map(), surface: undefined }],
-      presenters: [],
-    }],
+    fronds: [
+      {
+        name: 'blog',
+        entities: [
+          { name: 'post', entityClass: Post, exposed: options.exposed },
+          { name: 'secret', entityClass: Secret, exposed: false },
+        ],
+        handlers: [{ address: 'post', operations: new Map(), surface: undefined }],
+        presenters: [],
+      },
+    ],
     resolve: () => undefined as never,
-    facadeFor: (name: string) => (name === 'post' || name === 'secret' ? facade : undefined),
-    operationsFor: (name: string) => (name === 'post' || name === 'secret'
-      ? new Map(Object.keys(facade).map((op) => [
-        op,
-        {
-          kind: options.overrides?.[op]?.kind
-            ?? (op === 'list' || op === 'findById' ? 'query' : 'command'),
-          binding: bindings[op],
-          ...(op === 'update' ? { input: Post.partial() } : {}),
-        },
-      ]))
-      : undefined),
+    facadeFor: (name: string) =>
+      name === 'post' || name === 'secret' ? facade : undefined,
+    operationsFor: (name: string) =>
+      name === 'post' || name === 'secret'
+        ? new Map(
+            Object.keys(facade).map((op) => [
+              op,
+              {
+                kind:
+                  options.overrides?.[op]?.kind ??
+                  (op === 'list' || op === 'findById' ? 'query' : 'command'),
+                binding: bindings[op],
+                ...(op === 'update' ? { input: Post.partial() } : {}),
+              },
+            ]),
+          )
+        : undefined,
   } as never;
 }
 
@@ -78,14 +100,29 @@ describe('the verb decides, not the operation name', () => {
   it('does not read a verb-less collection request as a create', () => {
     // `DELETE /posts` used to mean `create` — the fallback of a rule that only knew GET.
     expect(match('DELETE', 'blog/posts')).toMatchObject({ kind: 'method-not-allowed' });
-    expect(match('POST', 'blog/posts')).toMatchObject({ kind: 'match', route: { operationName: 'create' } });
-    expect(match('GET', 'blog/posts')).toMatchObject({ kind: 'match', route: { operationName: 'list' } });
+    expect(match('POST', 'blog/posts')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'create' },
+    });
+    expect(match('GET', 'blog/posts')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'list' },
+    });
   });
 
   it('still routes the ordinary CRUD verbs on a row', () => {
-    expect(match('GET', 'blog/posts/abc')).toMatchObject({ kind: 'match', route: { operationName: 'findById' } });
-    expect(match('PATCH', 'blog/posts/abc')).toMatchObject({ kind: 'match', route: { operationName: 'update' } });
-    expect(match('DELETE', 'blog/posts/abc')).toMatchObject({ kind: 'match', route: { operationName: 'delete' } });
+    expect(match('GET', 'blog/posts/abc')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'findById' },
+    });
+    expect(match('PATCH', 'blog/posts/abc')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'update' },
+    });
+    expect(match('DELETE', 'blog/posts/abc')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'delete' },
+    });
   });
 
   it('captures the row id from the path', () => {
@@ -129,8 +166,10 @@ describe('frond.config.ts still decides an op kind', () => {
     // never through a second rule written here.
     const stated = RouteTable.for(appOf({ overrides: { bySlug: { kind: 'query' } } }));
 
-    expect(stated.match('GET', '/api/blog/posts/by-slug'))
-      .toMatchObject({ kind: 'match', route: { operationName: 'bySlug' } });
+    expect(stated.match('GET', '/api/blog/posts/by-slug')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'bySlug' },
+    });
   });
 
   it('leaves an unstated custom op on the safe side of the convention', () => {
@@ -141,8 +180,14 @@ describe('frond.config.ts still decides an op kind', () => {
 
 describe('the verbs this facade promised', () => {
   it('answers update on PATCH alone — it merges, so PUT, which replaces, is refused and the right verb named', () => {
-    expect(match('PATCH', 'blog/posts/abc')).toMatchObject({ kind: 'match', route: { operationName: 'update' } });
-    expect(match('PUT', 'blog/posts/abc')).toMatchObject({ kind: 'method-not-allowed', allow: expect.arrayContaining(['PATCH']) });
+    expect(match('PATCH', 'blog/posts/abc')).toMatchObject({
+      kind: 'match',
+      route: { operationName: 'update' },
+    });
+    expect(match('PUT', 'blog/posts/abc')).toMatchObject({
+      kind: 'method-not-allowed',
+      allow: expect.arrayContaining(['PATCH']),
+    });
   });
 
   it('does not let a verb reach a path the table never gave it', () => {
@@ -152,15 +197,32 @@ describe('the verbs this facade promised', () => {
 
 describe('two operations at one address', () => {
   it('refuse the boot, naming both and the line that parts them', () => {
-    const app = { protocols: { rest: {} }, fronds: [{ name: 'blog', handlers: [{ address: 'post' }], presenters: [] }], facadeFor: () => facade,
-      operationsFor: () => new Map([
-        ['list', { kind: 'query', binding: [{ name: 'tag', source: { kind: 'param', name: 'tag' }, optional: false }] }],
-        ['findById', { kind: 'query', binding: byId }],
-      ]) } as never;
+    const app = {
+      protocols: { rest: {} },
+      fronds: [{ name: 'blog', handlers: [{ address: 'post' }], presenters: [] }],
+      facadeFor: () => facade,
+      operationsFor: () =>
+        new Map([
+          [
+            'list',
+            {
+              kind: 'query',
+              binding: [
+                { name: 'tag', source: { kind: 'param', name: 'tag' }, optional: false },
+              ],
+            },
+          ],
+          ['findById', { kind: 'query', binding: byId }],
+        ]),
+    } as never;
     const [reason] = RouteTable.for(app).conflicts();
 
     expect(reason).toMatchObject({ code: 'rest-route-taken' });
-    expect(reason!.message).toContain('post.list and post.findById answer the same REST address');
-    expect(reason!.message).toContain("operations: { 'post.findById': { rest: { path: '/…' } } }");
+    expect(reason!.message).toContain(
+      'post.list and post.findById answer the same REST address',
+    );
+    expect(reason!.message).toContain(
+      "operations: { 'post.findById': { rest: { path: '/…' } } }",
+    );
   });
 });

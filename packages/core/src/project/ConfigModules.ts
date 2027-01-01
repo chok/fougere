@@ -9,11 +9,17 @@ import { ProjectFile } from '../ProjectFile.js';
 
 /** A module the config names, and the frond its export makes. */
 class ConfigModule {
-  private static readonly UNREACHABLE = new Set(['ERR_MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED']);
+  private static readonly UNREACHABLE = new Set([
+    'ERR_MODULE_NOT_FOUND',
+    'ERR_PACKAGE_PATH_NOT_EXPORTED',
+  ]);
 
   private readonly entry: ConfigEntry;
 
-  constructor(private readonly module: NamedModule, private readonly loader: ModuleLoader) {
+  constructor(
+    private readonly module: NamedModule,
+    private readonly loader: ModuleLoader,
+  ) {
     this.entry = new ConfigEntry(`fronds.${module.path}`);
   }
 
@@ -22,12 +28,17 @@ class ConfigModule {
     const made = this.factoryIn(await this.load())(value);
     if (isExtension(made)) this.refuseExtension();
 
-    return new FrondKey(key).isPackage() ? { ...(made as FrondDescriptor), name: key } : made as FrondDescriptor;
+    return new FrondKey(key).isPackage()
+      ? { ...(made as FrondDescriptor), name: key }
+      : (made as FrondDescriptor);
   }
 
   /** The export named after the file or the package: `mail` of `@acme/mail`. */
   private get exportName(): string {
-    return this.module.key.split('/').at(-1)!.replace(/\.[cm]?[jt]s$/, '');
+    return this.module.key
+      .split('/')
+      .at(-1)!
+      .replace(/\.[cm]?[jt]s$/, '');
   }
 
   private async load(): Promise<Record<string, unknown>> {
@@ -35,11 +46,16 @@ class ConfigModule {
     try {
       return await this.loader(key);
     } catch (cause) {
-      if (!ConfigModule.UNREACHABLE.has((cause as { code?: string })?.code ?? '')) throw cause;
+      if (!ConfigModule.UNREACHABLE.has((cause as { code?: string })?.code ?? ''))
+        throw cause;
       const named = path === key ? `'${key}'` : `'${path}' extends '${key}'`;
 
-      return this.entry.refuse('module-not-found', `The entry ${named}, which this project cannot import. `
-        + 'Install the package that provides it, or check the spelling.', cause);
+      return this.entry.refuse(
+        'module-not-found',
+        `The entry ${named}, which this project cannot import. ` +
+          'Install the package that provides it, or check the spelling.',
+        cause,
+      );
     }
   }
 
@@ -50,19 +66,22 @@ class ConfigModule {
 
     return this.entry.refuse(
       'module-without-frond',
-      `'${this.module.key}' has no export named ${exportName} and no default export. `
-      + `It should export one: export const ${exportName} = …`,
+      `'${this.module.key}' has no export named ${exportName} and no default export. ` +
+        `It should export one: export const ${exportName} = …`,
     );
   }
 
   private refuseExtension(): never {
-    const { module: { key, value }, exportName } = this;
+    const {
+      module: { key, value },
+      exportName,
+    } = this;
     const argument = value === undefined ? '' : `'${value}'`;
 
     return this.entry.refuse(
       'extension-under-fronds',
-      `'${key}' is an extension, which a process carries, not a frond. `
-      + `Move it to platform: — import { ${exportName} } from '${key}', then platform: [${exportName}(${argument})].`,
+      `'${key}' is an extension, which a process carries, not a frond. ` +
+        `Move it to platform: — import { ${exportName} } from '${key}', then platform: [${exportName}(${argument})].`,
     );
   }
 }
@@ -71,13 +90,17 @@ class ConfigModule {
 export class ConfigModules {
   private readonly settings: FrondSettings;
 
-  constructor(entries: FrondEntries | undefined, private readonly loader: ModuleLoader = ProjectFile.loader) {
+  constructor(
+    entries: FrondEntries | undefined,
+    private readonly loader: ModuleLoader = ProjectFile.loader,
+  ) {
     this.settings = new FrondSettings(entries);
   }
 
   async fronds(): Promise<FrondDescriptor[]> {
     const fronds = this.built();
-    for (const module of this.settings.modules) fronds.push(await new ConfigModule(module, this.loader).frond());
+    for (const module of this.settings.modules)
+      fronds.push(await new ConfigModule(module, this.loader).frond());
 
     return fronds;
   }

@@ -10,7 +10,7 @@ export default class CartHandler {
 
   /** Whether the shelf can serve this cart. */
   async servable(): Promise<boolean> {
-    const onHand = await this.stockFacade.onHand() as number;
+    const onHand = (await this.stockFacade.onHand()) as number;
 
     return onHand > 0;
   }

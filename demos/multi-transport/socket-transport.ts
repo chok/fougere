@@ -16,8 +16,19 @@
  * and the failure vocabulary is yours to write.
  */
 import { createServer, connect, type Server, type Socket } from 'node:net';
-import { FougereError, Transports, type Transport, ServiceUnavailableError, GatewayTimeoutError } from '@fougere/core';
-import { frameCall, unframeResponse, handleRpc, type RpcResponse } from '@fougere/transport-http';
+import {
+  FougereError,
+  Transports,
+  type Transport,
+  ServiceUnavailableError,
+  GatewayTimeoutError,
+} from '@fougere/core';
+import {
+  frameCall,
+  unframeResponse,
+  handleRpc,
+  type RpcResponse,
+} from '@fougere/transport-http';
 
 /** One JSON value per line — the whole framing a stream protocol needs. */
 function lines(onLine: (raw: string) => void): (chunk: Buffer) => void {
@@ -35,19 +46,28 @@ function lines(onLine: (raw: string) => void): (chunk: Buffer) => void {
 }
 
 /** Receiving half. No `serve()`, no route, no port to guard — just a loop. */
-export function serveSocket(runner: Transport, port = 0): Promise<{ port: number; server: Server }> {
+export function serveSocket(
+  runner: Transport,
+  port = 0,
+): Promise<{ port: number; server: Server }> {
   const server = createServer((socket) => {
-    socket.on('data', lines(async (raw) => {
-      const response = await handleRpc(runner, JSON.parse(raw));
-      socket.write(`${JSON.stringify(response)}\n`);
-    }));
+    socket.on(
+      'data',
+      lines(async (raw) => {
+        const response = await handleRpc(runner, JSON.parse(raw));
+        socket.write(`${JSON.stringify(response)}\n`);
+      }),
+    );
     socket.on('error', () => socket.destroy());
   });
 
   return new Promise((resolve) => {
     server.listen(port, '127.0.0.1', () => {
       const address = server.address();
-      resolve({ port: typeof address === 'object' && address ? address.port : 0, server });
+      resolve({
+        port: typeof address === 'object' && address ? address.port : 0,
+        server,
+      });
     });
   });
 }
@@ -66,14 +86,20 @@ export function createSocketTransport(
   options: SocketTransportOptions = {},
 ): Transport & { close(): void } {
   const timeoutMs = options.timeoutMs ?? 10_000;
-  const pending = new Map<number, (outcome: { response?: RpcResponse; error?: FougereError }) => void>();
+  const pending = new Map<
+    number,
+    (outcome: { response?: RpcResponse; error?: FougereError }) => void
+  >();
   let nextId = 1;
 
   const socket: Socket = connect(port, '127.0.0.1');
-  socket.on('data', lines((raw) => {
-    const response = JSON.parse(raw) as RpcResponse;
-    pending.get(response.id as number)?.({ response });
-  }));
+  socket.on(
+    'data',
+    lines((raw) => {
+      const response = JSON.parse(raw) as RpcResponse;
+      pending.get(response.id as number)?.({ response });
+    }),
+  );
 
   // The half a happy path forgets: a dead socket must fail every call in
   // flight, or they hang forever. HTTP never needed this — it opened a new
@@ -89,17 +115,25 @@ export function createSocketTransport(
 
   const transport = (async (call, invocation) => {
     const id = nextId++;
-    const outcome = await new Promise<{ response?: RpcResponse; error?: FougereError }>((resolve) => {
-      const timer = setTimeout(() => {
-        pending.delete(id);
-        resolve({ error: new GatewayTimeoutError(
-          `${call.address}.${call.op} timed out after ${timeoutMs}ms`,
-          { address: call.address, operation: call.op },
-        ) });
-      }, timeoutMs);
-      pending.set(id, (settled) => { clearTimeout(timer); pending.delete(id); resolve(settled); });
-      socket.write(`${JSON.stringify(frameCall(call, invocation, id))}\n`);
-    });
+    const outcome = await new Promise<{ response?: RpcResponse; error?: FougereError }>(
+      (resolve) => {
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          resolve({
+            error: new GatewayTimeoutError(
+              `${call.address}.${call.op} timed out after ${timeoutMs}ms`,
+              { address: call.address, operation: call.op },
+            ),
+          });
+        }, timeoutMs);
+        pending.set(id, (settled) => {
+          clearTimeout(timer);
+          pending.delete(id);
+          resolve(settled);
+        });
+        socket.write(`${JSON.stringify(frameCall(call, invocation, id))}\n`);
+      },
+    );
 
     if (outcome.error) throw outcome.error;
 
@@ -111,4 +145,6 @@ export function createSocketTransport(
   return transport;
 }
 
-Transports.register('tcp', { open: (address) => createSocketTransport(Number(address.port)) });
+Transports.register('tcp', {
+  open: (address) => createSocketTransport(Number(address.port)),
+});

@@ -8,5 +8,7 @@ declare class ListRepository {
 export default class ListHandler {
   constructor(private listes: ListRepository) {}
 
-  async list() { return this.listes.list(); }
+  async list() {
+    return this.listes.list();
+  }
 }

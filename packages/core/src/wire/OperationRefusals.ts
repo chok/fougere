@@ -1,5 +1,11 @@
 import {
-  BadGatewayError, BadRequestError, GatewayTimeoutError, ServiceUnavailableError, ValidationFailedError, type ErrorCode, type ErrorKind,
+  BadGatewayError,
+  BadRequestError,
+  GatewayTimeoutError,
+  ServiceUnavailableError,
+  ValidationFailedError,
+  type ErrorCode,
+  type ErrorKind,
 } from '@fougere/error';
 import type { OperationKind } from './OperationKind.js';
 
@@ -43,6 +49,8 @@ export class OperationRefusals {
   static once(errors: Iterable<DeclaredError>): DeclaredError[] {
     const byCode = new Map([...errors].map((error) => [error.code, error] as const));
 
-    return [...byCode].sort(([one], [other]) => (one < other ? -1 : 1)).map(([, error]) => error);
+    return [...byCode]
+      .sort(([one], [other]) => (one < other ? -1 : 1))
+      .map(([, error]) => error);
   }
 }

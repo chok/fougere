@@ -1,7 +1,22 @@
 import { ValidationFailedError } from '@fougere/error';
-import { ANONYMOUS_SCHEMA_NAME, Boundary, EmbeddedFields, InputRefusal, Shapes, Visibility, type Field, type Fields, type SchemaView, type Shape } from '@fougere/schema';
+import {
+  ANONYMOUS_SCHEMA_NAME,
+  Boundary,
+  EmbeddedFields,
+  InputRefusal,
+  Shapes,
+  Visibility,
+  type Field,
+  type Fields,
+  type SchemaView,
+  type Shape,
+} from '@fougere/schema';
 import { Criterion } from '../storage/Criterion.js';
-import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, type ListOptions } from '../storage/ListOptions.js';
+import {
+  LIST_OPTION_KEYS,
+  LIST_OPTION_SHAPES,
+  type ListOptions,
+} from '../storage/ListOptions.js';
 import { anchorOf } from '../wire/anchorOf.js';
 
 type Options = Record<string, unknown>;
@@ -13,7 +28,12 @@ type ShapesByName = Record<string, Shape & { readOnly?: boolean; writeOnly?: boo
  */
 export class ListQuery {
   /** The types a criterion compares as one value. */
-  private static readonly COMPARED: ReadonlySet<string> = new Set(['string', 'integer', 'number', 'boolean']);
+  private static readonly COMPARED: ReadonlySet<string> = new Set([
+    'string',
+    'integer',
+    'number',
+    'boolean',
+  ]);
 
   /** The comparisons whose bound is a word of their own, never a value of the field. */
   private static readonly IN_WORDS: ReadonlySet<string> = new Set(['contains', 'isNull']);
@@ -30,9 +50,13 @@ export class ListQuery {
    * Ex: `?status=draft` over REST, `posts(status: draft)` over GraphQL.
    */
   get criteria(): Record<string, Shape> {
-    return Object.fromEntries(Object.entries(this.rowShapes)
-      .filter(([, shape]) => ListQuery.COMPARED.has(String(Shapes.withoutNull(shape)?.type)))
-      .map(([name, { readOnly: _written, ...shape }]) => [name, shape]));
+    return Object.fromEntries(
+      Object.entries(this.rowShapes)
+        .filter(([, shape]) =>
+          ListQuery.COMPARED.has(String(Shapes.withoutNull(shape)?.type)),
+        )
+        .map(([name, { readOnly: _written, ...shape }]) => [name, shape]),
+    );
   }
 
   /** The options it states, each text read as what its field or its option is. */
@@ -45,12 +69,16 @@ export class ListQuery {
       if (shape && typeof value !== 'object') where[key] = Shapes.fromText(shape, value);
       else options[key] = Shapes.fromText(LIST_OPTION_SHAPES[key], value);
     }
-    const stated = Object.entries(options.where ?? {})
-      .map(([name, value]) => [name, typeof value === 'string' ? Shapes.fromText(visibleShapes[name], value) : value]);
+    const stated = Object.entries(options.where ?? {}).map(([name, value]) => [
+      name,
+      typeof value === 'string' ? Shapes.fromText(visibleShapes[name], value) : value,
+    ]);
     const criteria: Options = { ...Object.fromEntries(stated), ...where };
     if (this.output) this.refuseHidden(criteria, options);
 
-    return Object.keys(criteria).length === 0 ? options : { ...options, where: this.decoded(criteria) };
+    return Object.keys(criteria).length === 0
+      ? options
+      : { ...options, where: this.decoded(criteria) };
   }
 
   /**
@@ -61,26 +89,40 @@ export class ListQuery {
     const { output, fields } = this;
     if (!output) return {};
     const visibleFields = new Visibility(fields).output;
-    const visible = ListQuery.shapesOf(Object.fromEntries(Object.entries(new Visibility(output.getFields()).output)
-      .filter(([name]) => !Object.hasOwn(fields, name) || Object.hasOwn(visibleFields, name))));
+    const visible = ListQuery.shapesOf(
+      Object.fromEntries(
+        Object.entries(new Visibility(output.getFields()).output).filter(
+          ([name]) => !Object.hasOwn(fields, name) || Object.hasOwn(visibleFields, name),
+        ),
+      ),
+    );
 
-    return output.name === ANONYMOUS_SCHEMA_NAME ? { ...this.nestedShapes(visible), ...visible } : visible;
+    return output.name === ANONYMOUS_SCHEMA_NAME
+      ? { ...this.nestedShapes(visible), ...visible }
+      : visible;
   }
 
   /** Those of the rows themselves, and not of what stands around them. */
   private get rowShapes(): ShapesByName {
     const { output, fields } = this;
-    if (output?.name === ANONYMOUS_SCHEMA_NAME && !output.derivation) return this.nestedShapes(ListQuery.shapesOf(output.getFields()));
+    if (output?.name === ANONYMOUS_SCHEMA_NAME && !output.derivation)
+      return this.nestedShapes(ListQuery.shapesOf(output.getFields()));
 
-    return Object.fromEntries(Object.entries(this.visibleShapes).filter(([name]) => Object.hasOwn(fields, name)));
+    return Object.fromEntries(
+      Object.entries(this.visibleShapes).filter(([name]) => Object.hasOwn(fields, name)),
+    );
   }
 
   private static shapesOf(fields: Fields): ShapesByName {
-    return Object.fromEntries(Object.entries(fields).map(([name, { shape }]) => [name, shape]));
+    return Object.fromEntries(
+      Object.entries(fields).map(([name, { shape }]) => [name, shape]),
+    );
   }
 
   private nestedShapes(shapes: ShapesByName): ShapesByName {
-    return Object.fromEntries(Object.values(shapes).flatMap((shape) => this.propertiesOf(shape)));
+    return Object.fromEntries(
+      Object.values(shapes).flatMap((shape) => this.propertiesOf(shape)),
+    );
   }
 
   private propertiesOf(shape: Shape): [string, ShapesByName[string]][] {
@@ -98,11 +140,17 @@ export class ListQuery {
   }
 
   private decoded(criteria: Options): Options {
-    const inside = Object.values(this.output?.getFields() ?? {}).map(({ shape }) => EmbeddedFields.in(shape)?.entityFields ?? {});
+    const inside = Object.values(this.output?.getFields() ?? {}).map(
+      ({ shape }) => EmbeddedFields.in(shape)?.entityFields ?? {},
+    );
     const fields: Fields = Object.assign({}, ...inside, this.fields);
 
-    return Object.fromEntries(Object.entries(criteria)
-      .map(([name, value]) => [name, fields[name] ? this.decode(name, fields[name], value) : value]));
+    return Object.fromEntries(
+      Object.entries(criteria).map(([name, value]) => [
+        name,
+        fields[name] ? this.decode(name, fields[name], value) : value,
+      ]),
+    );
   }
 
   private decode(name: string, field: Field, value: unknown): unknown {
@@ -110,8 +158,12 @@ export class ListQuery {
     if (Array.isArray(value)) return value.map((one) => this.decode(name, field, one));
     const criterion = Criterion.in(field, value);
     if (criterion) {
-      return Object.fromEntries(Object.entries(criterion.comparison)
-        .map(([comparison, bound]) => [comparison, ListQuery.IN_WORDS.has(comparison) ? bound : this.decode(name, field, bound)]));
+      return Object.fromEntries(
+        Object.entries(criterion.comparison).map(([comparison, bound]) => [
+          comparison,
+          ListQuery.IN_WORDS.has(comparison) ? bound : this.decode(name, field, bound),
+        ]),
+      );
     }
     const verdict = new Boundary(field).decode(value);
 
@@ -119,6 +171,8 @@ export class ListQuery {
   }
 
   private refuse(name: string, message: string): never {
-    throw new ValidationFailedError(`${name}: ${message}`, { details: { errors: [{ path: [name], message }] } });
+    throw new ValidationFailedError(`${name}: ${message}`, {
+      details: { errors: [{ path: [name], message }] },
+    });
   }
 }

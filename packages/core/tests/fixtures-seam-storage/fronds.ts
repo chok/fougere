@@ -11,23 +11,43 @@ import CrateRepository from './fronds/warehouse/services/CrateRepository.js';
 export default [
   frond('shop', {
     entities: [Product],
-    providers: [{ ctor: Counting, deps: ['Storage'] }, { ctor: ProductRepository, deps: ['Storage<Product>'] }],
-    handlers: [{
-      ctor: ProductHandler,
-      deps: ['ProductRepository'],
-      operations: {
-        add: op({ args: [param('title')], cardinality: 'none', description: 'Write one row.' }),
-        list: op({ cardinality: 'none', description: 'Read them back — a gesture the wrapper says nothing about.' }),
+    providers: [
+      { ctor: Counting, deps: ['Storage'] },
+      { ctor: ProductRepository, deps: ['Storage<Product>'] },
+    ],
+    handlers: [
+      {
+        ctor: ProductHandler,
+        deps: ['ProductRepository'],
+        operations: {
+          add: op({
+            args: [param('title')],
+            cardinality: 'none',
+            description: 'Write one row.',
+          }),
+          list: op({
+            cardinality: 'none',
+            description: 'Read them back — a gesture the wrapper says nothing about.',
+          }),
+        },
       },
-    }],
+    ],
   }),
   frond('warehouse', {
     entities: [Crate],
     providers: [{ ctor: CrateRepository, deps: ['Storage<Crate>'] }],
-    handlers: [{
-      ctor: CrateHandler,
-      deps: ['CrateRepository'],
-      operations: { add: op({ args: [param('label')], cardinality: 'none', description: 'Store one crate.' }) },
-    }],
+    handlers: [
+      {
+        ctor: CrateHandler,
+        deps: ['CrateRepository'],
+        operations: {
+          add: op({
+            args: [param('label')],
+            cardinality: 'none',
+            description: 'Store one crate.',
+          }),
+        },
+      },
+    ],
   }),
 ];

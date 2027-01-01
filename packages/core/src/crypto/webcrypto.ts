@@ -14,7 +14,12 @@ interface WebSubtle {
     usages: string[],
   ): Promise<unknown>;
   sign(algorithm: { name: string }, key: unknown, data: Uint8Array): Promise<ArrayBuffer>;
-  verify(algorithm: { name: string }, key: unknown, signature: Uint8Array, data: Uint8Array): Promise<boolean>;
+  verify(
+    algorithm: { name: string },
+    key: unknown,
+    signature: Uint8Array,
+    data: Uint8Array,
+  ): Promise<boolean>;
 }
 
 const ED25519 = { name: 'Ed25519' } as const;
@@ -30,17 +35,26 @@ export const webCrypto: CryptoPort = {
   },
 
   async signerOf(privateKeyPem): Promise<Signer> {
-    const key = await subtle().importKey('pkcs8', derOf(privateKeyPem), ED25519, false, ['sign']);
+    const key = await subtle().importKey('pkcs8', derOf(privateKeyPem), ED25519, false, [
+      'sign',
+    ]);
 
-    return { async sign(data) { return new Uint8Array(await subtle().sign(ED25519, key, data)); } };
+    return {
+      async sign(data) {
+        return new Uint8Array(await subtle().sign(ED25519, key, data));
+      },
+    };
   },
 
   async verifierOf(key): Promise<Verifier> {
-    const imported = typeof key === 'string'
-      ? await subtle().importKey('spki', derOf(key), ED25519, false, ['verify'])
-      : await subtle().importKey('jwk', key, ED25519, false, ['verify']);
+    const imported =
+      typeof key === 'string'
+        ? await subtle().importKey('spki', derOf(key), ED25519, false, ['verify'])
+        : await subtle().importKey('jwk', key, ED25519, false, ['verify']);
 
-    return { verify: (data, signature) => subtle().verify(ED25519, imported, signature, data) };
+    return {
+      verify: (data, signature) => subtle().verify(ED25519, imported, signature, data),
+    };
   },
 
   async macOf(secret) {

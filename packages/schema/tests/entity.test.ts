@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { created, entity, many, number, oneOf, primary, ref, text } from '../src/index.js';
+import {
+  created,
+  entity,
+  many,
+  number,
+  oneOf,
+  primary,
+  ref,
+  text,
+} from '../src/index.js';
 
 class Customer extends entity({
   id: primary(),
@@ -28,7 +37,12 @@ describe('Entity', () => {
     it('extracts all fields from an entity', () => {
       const fields = Order.getFields();
       expect(Object.keys(fields)).toEqual([
-        'id', 'customerId', 'status', 'total', 'lines', 'createdAt',
+        'id',
+        'customerId',
+        'status',
+        'total',
+        'lines',
+        'createdAt',
       ]);
     });
 
@@ -36,10 +50,16 @@ describe('Entity', () => {
       const fields = Order.getFields();
       expect(fields.id.role?.primary).toBe(true);
       expect(fields.customerId.role?.relation?.kind).toBe('one');
-      expect(fields.status.shape).toMatchObject({ type: 'string', enum: ['pending', 'paid', 'shipped'] });
+      expect(fields.status.shape).toMatchObject({
+        type: 'string',
+        enum: ['pending', 'paid', 'shipped'],
+      });
       expect(fields.total.shape?.type).toBe('number');
       expect(fields.lines.role?.relation?.kind).toBe('many');
-      expect(fields.createdAt.shape).toMatchObject({ type: 'string', format: 'date-time' });
+      expect(fields.createdAt.shape).toMatchObject({
+        type: 'string',
+        format: 'date-time',
+      });
     });
 
     it('caches field extraction', () => {
@@ -69,7 +89,7 @@ describe('Entity', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.errors.length).toBeGreaterThan(0);
-        expect(result.errors.some(e => e.path[0] === 'name')).toBe(true);
+        expect(result.errors.some((e) => e.path[0] === 'name')).toBe(true);
       }
     });
 
@@ -81,7 +101,7 @@ describe('Entity', () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.errors.some(e => e.path[0] === 'name')).toBe(true);
+        expect(result.errors.some((e) => e.path[0] === 'name')).toBe(true);
       }
     });
 
@@ -112,7 +132,7 @@ describe('Entity', () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.errors.some(e => e.path[0] === 'total')).toBe(true);
+        expect(result.errors.some((e) => e.path[0] === 'total')).toBe(true);
       }
     });
 

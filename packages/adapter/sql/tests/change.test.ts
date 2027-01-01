@@ -21,9 +21,24 @@ const sources: [string, () => Promise<SqlSource>][] = [
   ['sqlite', async () => createSqliteSource({ path: ':memory:' })],
 ];
 
-const servers = { pg: process.env.FOUGERE_TEST_PG, mysql: process.env.FOUGERE_TEST_MYSQL, mssql: process.env.FOUGERE_TEST_MSSQL };
-for (const [name, url] of Object.entries(servers) as [keyof typeof servers, string | undefined][]) {
-  if (url) sources.push([name, async () => createKyselySource(dialects[name].open(url, process.env.FOUGERE_TEST_PG_APP), name)]);
+const servers = {
+  pg: process.env.FOUGERE_TEST_PG,
+  mysql: process.env.FOUGERE_TEST_MYSQL,
+  mssql: process.env.FOUGERE_TEST_MSSQL,
+};
+for (const [name, url] of Object.entries(servers) as [
+  keyof typeof servers,
+  string | undefined,
+][]) {
+  if (url)
+    sources.push([
+      name,
+      async () =>
+        createKyselySource(
+          dialects[name].open(url, process.env.FOUGERE_TEST_PG_APP),
+          name,
+        ),
+    ]);
 }
 
 const opened: SqlSource[] = [];
@@ -54,8 +69,13 @@ describe.each(sources)('a change that changes nothing on %s', (_, open) => {
   it('answers the row as it is, alone or over a set', async () => {
     const { storage } = await stocked(open, 3);
 
-    await expect(storage.update('widget', {})).resolves.toMatchObject({ sku: 'widget', units: 3 });
-    expect((await storage.updateByKeys(['widget'], () => ({}))).get('widget')).toMatchObject({ units: 3 });
+    await expect(storage.update('widget', {})).resolves.toMatchObject({
+      sku: 'widget',
+      units: 3,
+    });
+    expect(
+      (await storage.updateByKeys(['widget'], () => ({}))).get('widget'),
+    ).toMatchObject({ units: 3 });
     await expect(storage.update('absent', {})).rejects.toThrow(/No row/);
   });
 });
@@ -64,20 +84,33 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
   it('sells ten units to twenty buyers, ten times', async () => {
     const { storage } = await stocked(open, 10);
 
-    const replies = await Promise.allSettled(Array.from({ length: 20 }, () => storage.update('widget', sell)));
+    const replies = await Promise.allSettled(
+      Array.from({ length: 20 }, () => storage.update('widget', sell)),
+    );
 
     expect(replies.filter((reply) => reply.status === 'fulfilled')).toHaveLength(10);
-    expect(replies.filter((reply) => reply.status === 'rejected' && reply.reason.code === 'CONFLICT')).toHaveLength(10);
+    expect(
+      replies.filter(
+        (reply) => reply.status === 'rejected' && reply.reason.code === 'CONFLICT',
+      ),
+    ).toHaveLength(10);
     expect(await storage.findById('widget')).toEqual({ sku: 'widget', units: 0 });
   });
 
   it('holds the row inside a transaction the caller opened', async () => {
     const { source } = await stocked(open, 10);
 
-    await Promise.allSettled(Array.from({ length: 20 }, () =>
-      source.transacted(async (factory) => factory(Stock as never, 'Stock').update('widget', sell))));
+    await Promise.allSettled(
+      Array.from({ length: 20 }, () =>
+        source.transacted(async (factory) =>
+          factory(Stock as never, 'Stock').update('widget', sell),
+        ),
+      ),
+    );
 
-    expect(await source.storageFactory(Stock as never, 'Stock').findById('widget')).toEqual({ sku: 'widget', units: 0 });
+    expect(
+      await source.storageFactory(Stock as never, 'Stock').findById('widget'),
+    ).toEqual({ sku: 'widget', units: 0 });
   });
 
   it('answers CONFLICT, never an internal error, when two transactions take two rows in opposite orders', async () => {
@@ -88,16 +121,21 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
 
       return sell(current);
     };
-    const both = (first: string, second: string) => source.transacted(async (factory) => {
-      const rows = factory(Stock as never, 'Stock');
-      await rows.update(first, slow);
-      await rows.update(second, sell);
-    });
+    const both = (first: string, second: string) =>
+      source.transacted(async (factory) => {
+        const rows = factory(Stock as never, 'Stock');
+        await rows.update(first, slow);
+        await rows.update(second, sell);
+      });
 
-    const replies = await Promise.allSettled([both('widget', 'gadget'), both('gadget', 'widget')]);
+    const replies = await Promise.allSettled([
+      both('widget', 'gadget'),
+      both('gadget', 'widget'),
+    ]);
 
     for (const reply of replies) {
-      if (reply.status === 'rejected') expect(reply.reason).toMatchObject({ code: 'CONFLICT' });
+      if (reply.status === 'rejected')
+        expect(reply.reason).toMatchObject({ code: 'CONFLICT' });
     }
   });
 
@@ -107,40 +145,56 @@ describe.each(sources)('update(id, change) on %s', (_, open) => {
     const both = (keys: string[]) => storage.updateByKeys(keys, sell);
 
     const replies = await Promise.allSettled(
-      Array.from({ length: 20 }, (_, index) => both(index % 2 ? ['widget', 'gadget'] : ['gadget', 'widget'])),
+      Array.from({ length: 20 }, (_, index) =>
+        both(index % 2 ? ['widget', 'gadget'] : ['gadget', 'widget']),
+      ),
     );
 
     expect(replies.filter((reply) => reply.status === 'fulfilled')).toHaveLength(10);
-    expect(replies.every((reply) => reply.status === 'fulfilled' || reply.reason.message === 'Insufficient stock')).toBe(true);
-    expect(await storage.findByKeys(['widget', 'gadget'])).toEqual(new Map([
-      ['widget', { sku: 'widget', units: 0 }],
-      ['gadget', { sku: 'gadget', units: 0 }],
-    ]));
+    expect(
+      replies.every(
+        (reply) =>
+          reply.status === 'fulfilled' || reply.reason.message === 'Insufficient stock',
+      ),
+    ).toBe(true);
+    expect(await storage.findByKeys(['widget', 'gadget'])).toEqual(
+      new Map([
+        ['widget', { sku: 'widget', units: 0 }],
+        ['gadget', { sku: 'gadget', units: 0 }],
+      ]),
+    );
   });
 
   it('refuses the whole set when one key has no row, and writes none of it', async () => {
     const { storage } = await stocked(open, 10);
 
-    await expect(storage.updateByKeys(['widget', 'nothing'], sell)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(storage.updateByKeys(['widget', 'nothing'], sell)).rejects.toMatchObject(
+      { code: 'NOT_FOUND' },
+    );
     expect(await storage.findById('widget')).toEqual({ sku: 'widget', units: 10 });
   });
 
   it('lets a transaction change a row it already holds again, while others wait for it', async () => {
     const { source } = await stocked(open, 20);
-    const twice = () => source.transacted(async (factory) => {
-      const rows = factory(Stock as never, 'Stock');
-      await rows.update('widget', sell);
-      await rows.updateByKeys(['widget'], sell);
-    });
+    const twice = () =>
+      source.transacted(async (factory) => {
+        const rows = factory(Stock as never, 'Stock');
+        await rows.update('widget', sell);
+        await rows.updateByKeys(['widget'], sell);
+      });
 
     await Promise.all(Array.from({ length: 5 }, twice));
 
-    expect(await source.storageFactory(Stock as never, 'Stock').findById('widget')).toEqual({ sku: 'widget', units: 10 });
+    expect(
+      await source.storageFactory(Stock as never, 'Stock').findById('widget'),
+    ).toEqual({ sku: 'widget', units: 10 });
   });
 
   it('answers NOT_FOUND for a row that is not there', async () => {
     const { storage } = await stocked(open, 1);
 
-    await expect(storage.update('nothing', sell)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(storage.update('nothing', sell)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 });

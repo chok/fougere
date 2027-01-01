@@ -55,7 +55,10 @@ describe('the two ways to write one address', () => {
    * was never the subject anyway — it is read for its name and nothing else.
    */
   it('takes the address itself from a facade with no class to name it', () => {
-    expect(new FacadeOperation(facade('checkout'), 'pay').call).toEqual({ address: 'checkout', op: 'pay' });
+    expect(new FacadeOperation(facade('checkout'), 'pay').call).toEqual({
+      address: 'checkout',
+      op: 'pay',
+    });
   });
 
   it('answers the same thing either way for a facade that has both', () => {

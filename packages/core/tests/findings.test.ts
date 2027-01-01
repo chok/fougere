@@ -1,8 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Findings, Logger, type Diagnostic } from '../src/index.js';
 
-const warning: Diagnostic = { severity: 'warning', code: 'port-unbound', subject: 'ports.Payment', message: 'No class extends Payment.' };
-const blocking: Diagnostic = { severity: 'blocking', code: 'source-missing', message: 'No source holds it.' };
+const warning: Diagnostic = {
+  severity: 'warning',
+  code: 'port-unbound',
+  subject: 'ports.Payment',
+  message: 'No class extends Payment.',
+};
+const blocking: Diagnostic = {
+  severity: 'blocking',
+  code: 'source-missing',
+  message: 'No source holds it.',
+};
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -15,7 +24,9 @@ describe('Findings', () => {
     findings.settle();
 
     expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0]!.join(' ')).toContain('[port-unbound] ports.Payment: No class extends Payment.');
+    expect(warn.mock.calls[0]!.join(' ')).toContain(
+      '[port-unbound] ports.Payment: No class extends Payment.',
+    );
   });
 
   it('stops the boot on what is blocking, after the warnings are said', () => {

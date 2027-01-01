@@ -12,7 +12,11 @@ describe('useQuery', () => {
   beforeEach(() => {
     page.kept.clear();
     page.status = 200;
-    page.answers = { 'post.list': (sent: { query: { where: { title: string } } }) => [{ title: sent.query.where.title }] };
+    page.answers = {
+      'post.list': (sent: { query: { where: { title: string } } }) => [
+        { title: sent.query.where.title },
+      ],
+    };
   });
 
   it('keeps the rows of each search apart, two that began alike included', async () => {
@@ -35,11 +39,18 @@ describe('useQuery', () => {
   });
 
   it('answers the refusal the app wrote, and makes a row nobody finds a 404', async () => {
-    page.answers = { 'post.find': new NotFoundError("Post 'nope' not found", { trackingId: 'e042' }) };
+    page.answers = {
+      'post.find': new NotFoundError("Post 'nope' not found", { trackingId: 'e042' }),
+    };
     const { error, data } = await useQuery(posts, 'find');
 
     expect(error.value).toBeInstanceOf(NotFoundError);
-    expect(error.value).toMatchObject({ code: 'NOT_FOUND', message: "Post 'nope' not found", trackingId: 'e042', statusCode: 404 });
+    expect(error.value).toMatchObject({
+      code: 'NOT_FOUND',
+      message: "Post 'nope' not found",
+      trackingId: 'e042',
+      statusCode: 404,
+    });
     expect(data.value).toBeNull();
     expect(page.status).toBe(404);
   });

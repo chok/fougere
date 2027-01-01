@@ -6,7 +6,11 @@ import type { Env } from './Env.js';
 export class EnvStore implements Store {
   private readonly rows: () => Map<string, Values>;
 
-  constructor(readonly client: Env, entity: SchemaView, private readonly name: string) {
+  constructor(
+    readonly client: Env,
+    entity: SchemaView,
+    private readonly name: string,
+  ) {
     this.rows = client.rows(entity, name);
   }
 
@@ -31,6 +35,8 @@ export class EnvStore implements Store {
   }
 
   private refuse(key: string): never {
-    throw new Error(`source 'env' is read-only: ${this.name} '${key}' is changed in the environment (${this.client.variable(this.name, '*', key)}).`);
+    throw new Error(
+      `source 'env' is read-only: ${this.name} '${key}' is changed in the environment (${this.client.variable(this.name, '*', key)}).`,
+    );
   }
 }

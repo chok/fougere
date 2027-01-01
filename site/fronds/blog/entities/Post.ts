@@ -1,4 +1,14 @@
-import { entity, primary, text, created, oneOf, date, readOnly, optional, ref } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  created,
+  oneOf,
+  date,
+  readOnly,
+  optional,
+  ref,
+} from '@fougere/schema';
 import User from '@fronds/user/entities/User.js';
 
 export default class Post extends entity({

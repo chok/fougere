@@ -14,8 +14,13 @@ import { serve, createHttpTransport } from '@fougere/transport-http';
 import { createMemoryStorage } from '@fougere/adapter-memory';
 import { createSocketTransport, serveSocket } from './socket-transport.js';
 
-const inv = (over: Partial<InvocationContext> = {}): InvocationContext =>
-  ({ params: {}, query: {}, input: undefined, state: {}, ...over });
+const inv = (over: Partial<InvocationContext> = {}): InvocationContext => ({
+  params: {},
+  query: {},
+  input: undefined,
+  state: {},
+  ...over,
+});
 
 /** Run a call and keep whatever came out — a value or a typed failure. */
 async function outcomeOf(run: () => Promise<unknown>): Promise<string> {
@@ -28,7 +33,8 @@ async function outcomeOf(run: () => Promise<unknown>): Promise<string> {
 }
 
 function render(value: unknown): string {
-  if (Array.isArray(value)) return `${value.length} rows · ${value.map((r) => (r as { station: string }).station).join(', ')}`;
+  if (Array.isArray(value))
+    return `${value.length} rows · ${value.map((r) => (r as { station: string }).station).join(', ')}`;
   if (value && typeof value === 'object') {
     const row = value as { station?: string; celsius?: number };
 
@@ -47,7 +53,10 @@ async function main() {
   });
   ProjectFile.loader = (path) => jiti.import(path) as Promise<Record<string, unknown>>;
 
-  const app = await createApp({ ...(await appOptionsOf(import.meta.dirname)), storageFactory: createMemoryStorage });
+  const app = await createApp({
+    ...(await appOptionsOf(import.meta.dirname)),
+    storageFactory: createMemoryStorage,
+  });
 
   // Seed through the façade, so the validator sees the same rows a client would send.
   const local = createLocalRunner(app);
@@ -71,15 +80,23 @@ async function main() {
   const calls: [string, string, InvocationContext][] = [
     ['list()', 'list', inv()],
     ['create({ station: "" })', 'create', inv({ input: { station: '', celsius: 3 } })],
-    ['create({ celsius: 200 })', 'create', inv({ input: { station: 'dune', celsius: 200 } })],
+    [
+      'create({ celsius: 200 })',
+      'create',
+      inv({ input: { station: 'dune', celsius: 200 } }),
+    ],
     ['sendCalibration()', 'sendCalibration', inv()],
   ];
 
-  console.log('\n  \x1b[32m🌿 fougere\x1b[0m  multi-transport — one frond, three protocols\n');
+  console.log(
+    '\n  \x1b[32m🌿 fougere\x1b[0m  multi-transport — one frond, three protocols\n',
+  );
   for (const [label, op, invocation] of calls) {
     console.log(`  \x1b[1m${label}\x1b[0m`);
     for (const [name, transport] of paths) {
-      const out = await outcomeOf(() => transport({ address: 'reading', op }, invocation));
+      const out = await outcomeOf(() =>
+        transport({ address: 'reading', op }, invocation),
+      );
       console.log(`    \x1b[2m${name.padEnd(16)}\x1b[0m ${out}`);
     }
     console.log('');
@@ -96,8 +113,12 @@ async function main() {
 
   type Facade = Record<string, (...args: unknown[]) => Promise<unknown>>;
   const facade = consumer.resolve<Facade>('Facade<ReadingHandler>');
-  console.log('  \x1b[1mconsumer.resolve("Facade<ReadingHandler>").list()\x1b[0m  \x1b[2m— remotes: tcp://\x1b[0m');
-  console.log(`    \x1b[2m${'via remotes:'.padEnd(16)}\x1b[0m ${render(await facade.list!())}\n`);
+  console.log(
+    '  \x1b[1mconsumer.resolve("Facade<ReadingHandler>").list()\x1b[0m  \x1b[2m— remotes: tcp://\x1b[0m',
+  );
+  console.log(
+    `    \x1b[2m${'via remotes:'.padEnd(16)}\x1b[0m ${render(await facade.list!())}\n`,
+  );
 
   await consumer.dispose();
   await app.dispose();

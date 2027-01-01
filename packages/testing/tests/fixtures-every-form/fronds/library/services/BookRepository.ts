@@ -2,5 +2,7 @@ import { Repository } from '@fougere/core';
 import Book from '../entities/Book.js';
 
 export default class BookRepository extends Repository<Book> {
-  titled(title: string): Promise<Book | undefined> { return this.findBy({ title }); }
+  titled(title: string): Promise<Book | undefined> {
+    return this.findBy({ title });
+  }
 }

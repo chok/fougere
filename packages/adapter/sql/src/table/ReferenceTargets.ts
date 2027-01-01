@@ -1,5 +1,13 @@
 import { BootError, type SourceView } from '@fougere/core';
-import { FieldSet, Lifecycle, lowerFirst, Role, UUID_GENERATORS, type Field, type SchemaView } from '@fougere/schema';
+import {
+  FieldSet,
+  Lifecycle,
+  lowerFirst,
+  Role,
+  UUID_GENERATORS,
+  type Field,
+  type SchemaView,
+} from '@fougere/schema';
 import { SqlName } from '../SqlName.js';
 import { Column } from './Column.js';
 import type { ColumnReference } from './ColumnReference.js';
@@ -21,7 +29,8 @@ export class ReferenceTargets {
     inOtherSources?: SourceView['inOtherSources'],
   ) {
     this.entitiesHere = new Set(names.map(lowerFirst));
-    this.entitiesInOtherSources = inOtherSources && new Set(inOtherSources.map(lowerFirst));
+    this.entitiesInOtherSources =
+      inOtherSources && new Set(inOtherSources.map(lowerFirst));
   }
 
   /** The foreign key of a field, `undefined` when it has none here. */
@@ -37,7 +46,10 @@ export class ReferenceTargets {
     return {
       table,
       column: SqlName.column(name),
-      ...(key && key !== field && { key: new Column(name, key, this, target.getAdapters?.().sql?.[name]) }),
+      ...(key &&
+        key !== field && {
+          key: new Column(name, key, this, target.getAdapters?.().sql?.[name]),
+        }),
       ...(role.relation?.onDelete && { onDelete: role.relation?.onDelete }),
     };
   }
@@ -61,8 +73,9 @@ export class ReferenceTargets {
       throw new BootError({
         code: 'reference-without-source',
         subject: `ref(${name || '?'})`,
-        message: `No source holds ${name || 'this entity'}. `
-          + 'Check that the entity exists and that `sources:` spells its name the same way.',
+        message:
+          `No source holds ${name || 'this entity'}. ` +
+          'Check that the entity exists and that `sources:` spells its name the same way.',
       });
     }
 

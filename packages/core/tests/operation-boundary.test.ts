@@ -22,7 +22,9 @@ const recording: AppMiddleware = async (_context, next) => {
   return result;
 };
 
-beforeEach(() => { trace.length = 0; });
+beforeEach(() => {
+  trace.length = 0;
+});
 
 describe('an operation crosses its boundary in one order', () => {
   it('runs the handler and the presenter inside the middleware', async () => {
@@ -38,7 +40,11 @@ describe('an operation crosses its boundary in one order', () => {
     // `internal` survives: the op declares no closed view, and an open one adds without cutting.
     // `cost` does not: the view cuts it, AFTER the presenter derived `expensive` from it.
     expect(created).toEqual({
-      id: 'p1', name: 'Fern', internal: true, shouted: 'FERN', expensive: true,
+      id: 'p1',
+      name: 'Fern',
+      internal: true,
+      shouted: 'FERN',
+      expensive: true,
     });
     expect(trace).toEqual([
       'middleware:before',
@@ -53,10 +59,12 @@ describe('an operation crosses its boundary in one order', () => {
     mounted.use(recording);
     const run = createLocalRunner(mounted);
 
-    await expect(run(
-      { address: 'product', op: 'create' },
-      { ...Invocation.empty, input: { id: 'p1', name: 'Fern', unknown: true } },
-    )).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await expect(
+      run(
+        { address: 'product', op: 'create' },
+        { ...Invocation.empty, input: { id: 'p1', name: 'Fern', unknown: true } },
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
     // No `middleware:after`: the refusal travels back out through `next()`.
     expect(trace).toEqual(['middleware:before']);

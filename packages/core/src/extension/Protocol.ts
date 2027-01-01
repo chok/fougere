@@ -28,14 +28,22 @@ export interface ProtocolType<Options = any, Application = any> {
    *
    * Documented: [REST and GraphQL](https://fougere.dev/docs/serve/rest-graphql).
    */
-  answersAt?(operation: EffectiveOperation, options: Options, frond: FrondDescriptor): string | undefined;
+  answersAt?(
+    operation: EffectiveOperation,
+    options: Options,
+    frond: FrondDescriptor,
+  ): string | undefined;
   /**
    * The path every request of this protocol sits under.
    * Ex: `/api`.
    */
   mountedAt?(options: Options): string;
   /** What this protocol answers to the request, or `undefined` when the request is not its own. */
-  answer?(app: Application, request: Request, state: () => Promise<Record<string, unknown>>): Promise<Response | undefined>;
+  answer?(
+    app: Application,
+    request: Request,
+    state: () => Promise<Record<string, unknown>>,
+  ): Promise<Response | undefined>;
 }
 
 /** Which adapter serves a protocol; naming it in `protocols:` is what serves it. */

@@ -12,9 +12,13 @@ export default class BookingHandler {
   constructor(private mayBook: Emit<CanBook, Verdict>) {}
 
   /** Reserve a room, if nobody objects. */
-  async reserve(room: string): Promise<{ room: string; booked: boolean; said: string[] }> {
+  async reserve(
+    room: string,
+  ): Promise<{ room: string; booked: boolean; said: string[] }> {
     const verdicts = await this.mayBook({ room });
-    const said = verdicts.map((one) => `${one.from}: ${one.ok ? 'yes' : `no — ${one.because}`}`);
+    const said = verdicts.map(
+      (one) => `${one.from}: ${one.ok ? 'yes' : `no — ${one.because}`}`,
+    );
 
     // The law is the ANNOUNCER's, and it is written here rather than in the framework:
     // this one wants unanimity. Another would take a majority, or the first refusal.

@@ -1,5 +1,13 @@
 import { BadRequestError, FougereError } from '@fougere/error';
-import { dotted, FieldSet, FieldValueValidator, InputRefusal, InputValidator, type Fields, type Verdict } from '@fougere/schema';
+import {
+  dotted,
+  FieldSet,
+  FieldValueValidator,
+  InputRefusal,
+  InputValidator,
+  type Fields,
+  type Verdict,
+} from '@fougere/schema';
 import { Criterion } from '../storage/Criterion.js';
 import { ListOptionsCheck } from '../storage/ListOptionsCheck.js';
 import { StorageWrite } from '../storage/StorageWrite.js';
@@ -10,7 +18,10 @@ type Listing = { list?(...args: unknown[]): unknown };
 /** Judges storage writes and list options without narrowing the storage interface. */
 export class StorageGuard {
   /** What states a change; every other write states the whole row, as a SQL engine asks even of an upsert. */
-  private static readonly CHANGING: ReadonlySet<string> = new Set(['update', 'updateByKeys']);
+  private static readonly CHANGING: ReadonlySet<string> = new Set([
+    'update',
+    'updateByKeys',
+  ]);
 
   private readonly alreadyWarned = new Set<string>();
 
@@ -24,7 +35,8 @@ export class StorageGuard {
     if (!StorageWrite.isWritable(storage)) return storage;
 
     const guarded = StorageWrite.around(storage, (write) =>
-      write.reading((row, index) => this.validated(row, write.gesture, index)).land());
+      write.reading((row, index) => this.validated(row, write.gesture, index)).land(),
+    );
     this.guardList(guarded, storage);
 
     return guarded;
@@ -39,7 +51,8 @@ export class StorageGuard {
     guarded.list = async function (...args: unknown[]) {
       const options = args[0] as { where?: Record<string, unknown> } | undefined;
       check.judge(options);
-      if (options?.where) args[0] = { ...options, where: validation.criteria(options.where) };
+      if (options?.where)
+        args[0] = { ...options, where: validation.criteria(options.where) };
 
       return list.apply(this, args);
     };
@@ -47,9 +60,12 @@ export class StorageGuard {
 
   private rowAt(row: unknown, index: number): string {
     const primary = new FieldSet(this.fields).primary;
-    const key = primary === undefined ? undefined : (row as Record<string, unknown>)[primary];
+    const key =
+      primary === undefined ? undefined : (row as Record<string, unknown>)[primary];
 
-    return key === undefined ? `row ${index} of this page` : `row ${primary} ${JSON.stringify(key)}`;
+    return key === undefined
+      ? `row ${index} of this page`
+      : `row ${primary} ${JSON.stringify(key)}`;
   }
 
   private criteria(where: Record<string, unknown>): Record<string, unknown> {
@@ -66,7 +82,10 @@ export class StorageGuard {
     }
 
     if (errors.length > 0) {
-      throw new BadRequestError(`Invalid filter on ${this.entity}: ${errors.join(', ')}`, { details: { errors } });
+      throw new BadRequestError(
+        `Invalid filter on ${this.entity}: ${errors.join(', ')}`,
+        { details: { errors } },
+      );
     }
 
     return parsed;
@@ -81,7 +100,9 @@ export class StorageGuard {
       const unknown = criterion.unknownNames;
 
       return unknown.length
-        ? { message: `unknown comparison ${unknown.join(', ')} — one of ${Criterion.COMPARISONS.join(', ')}` }
+        ? {
+            message: `unknown comparison ${unknown.join(', ')} — one of ${Criterion.COMPARISONS.join(', ')}`,
+          }
         : { value: criterion.comparison };
     }
 
@@ -90,7 +111,11 @@ export class StorageGuard {
     const refused = each.find((one) => 'message' in one);
     if (refused) return refused;
 
-    return { value: Array.isArray(asked) ? each.map(StorageGuard.valueIn) : StorageGuard.valueIn(each[0]!) };
+    return {
+      value: Array.isArray(asked)
+        ? each.map(StorageGuard.valueIn)
+        : StorageGuard.valueIn(each[0]!),
+    };
   }
 
   private static valueIn(this: void, verdict: Verdict): unknown {
@@ -102,8 +127,8 @@ export class StorageGuard {
     if (!view || view[field] || this.alreadyWarned.has(field)) return;
     this.alreadyWarned.add(field);
     this.report.outOfView?.(
-      `${this.entity}.list() filtered on '${field}', which this facade does not hand back — `
-      + 'a filter on a hidden field answers questions about it one call at a time.',
+      `${this.entity}.list() filtered on '${field}', which this facade does not hand back — ` +
+        'a filter on a hidden field answers questions about it one call at a time.',
     );
   }
 
@@ -116,11 +141,19 @@ export class StorageGuard {
   private validated<T>(value: T, operation: string, index?: number): T {
     if (typeof value !== 'object' || value === null) return value;
 
-    const result = new InputValidator(this.fields, { byServer: true, patch: StorageGuard.CHANGING.has(operation) }).validate(value);
+    const result = new InputValidator(this.fields, {
+      byServer: true,
+      patch: StorageGuard.CHANGING.has(operation),
+    }).validate(value);
     if (result.success) return result.data as T;
 
     const where = index === undefined ? '' : `${this.rowAt(value, index)} — `;
-    const errors = result.errors.map(({ path, message }) => `${where}${dotted(path)}: ${message}`);
-    throw new FougereError(`${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`, { details: { errors } });
+    const errors = result.errors.map(
+      ({ path, message }) => `${where}${dotted(path)}: ${message}`,
+    );
+    throw new FougereError(
+      `${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`,
+      { details: { errors } },
+    );
   }
 }

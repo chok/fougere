@@ -3,7 +3,13 @@
  * process was running when it did.
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { createApp, createLocalRunner, frond, Logger, type AppMiddleware } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  frond,
+  Logger,
+  type AppMiddleware,
+} from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { ambient } from '../src/boot/ambient.js';
 import { ambient as degraded } from '../src/boot/ambient.none.js';
@@ -28,7 +34,10 @@ class AuthorHandler {
 }
 
 class PostHandler {
-  constructor(private pricing: Pricing, private authors: AuthorHandler) {}
+  constructor(
+    private pricing: Pricing,
+    private authors: AuthorHandler,
+  ) {}
 
   async publish(): Promise<{ id: string }> {
     this.pricing.recompute();
@@ -39,23 +48,39 @@ class PostHandler {
 
 const fronds = [
   frond('people', {
-    handlers: [{ ctor: AuthorHandler, deps: ['Logger'], operations: { findById: op({ cardinality: 'one', description: 'One author.' }) } }],
+    handlers: [
+      {
+        ctor: AuthorHandler,
+        deps: ['Logger'],
+        operations: { findById: op({ cardinality: 'one', description: 'One author.' }) },
+      },
+    ],
   }),
   frond('blog', {
     providers: [{ ctor: Pricing, deps: ['Logger'] }],
-    handlers: [{ ctor: PostHandler, deps: ['Pricing', 'Facade<AuthorHandler>'], operations: { publish: op({ cardinality: 'one', description: 'Publish.' }) } }],
+    handlers: [
+      {
+        ctor: PostHandler,
+        deps: ['Pricing', 'Facade<AuthorHandler>'],
+        operations: { publish: op({ cardinality: 'one', description: 'Publish.' }) },
+      },
+    ],
   }),
 ];
 
 /** Every line the console printed, as the text a terminal shows. */
 function printed(): string[] {
   const lines: string[] = [];
-  vi.spyOn(console, 'info').mockImplementation((...text: unknown[]) => { lines.push(text.join(' ')); });
+  vi.spyOn(console, 'info').mockImplementation((...text: unknown[]) => {
+    lines.push(text.join(' '));
+  });
 
   return lines;
 }
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('a line says who wrote it', () => {
   it('names the class that asked for the logger, under its frond', async () => {
@@ -64,8 +89,12 @@ describe('a line says who wrote it', () => {
 
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty);
 
-    expect(lines.find((line) => line.includes('price recomputed'))).toContain('[app:blog:Pricing]');
-    expect(lines.find((line) => line.includes('author read'))).toContain('[app:people:AuthorHandler]');
+    expect(lines.find((line) => line.includes('price recomputed'))).toContain(
+      '[app:blog:Pricing]',
+    );
+    expect(lines.find((line) => line.includes('author read'))).toContain(
+      '[app:people:AuthorHandler]',
+    );
   });
 });
 
@@ -74,7 +103,8 @@ describe('a line says what it was written during', () => {
     await using app = await createApp({ fronds });
     const around: (string | undefined)[] = [];
     const watching: AppMiddleware = (ctx, next) => {
-      if (ctx.address === 'author') around.push(ambient.slot<string>('operation').current());
+      if (ctx.address === 'author')
+        around.push(ambient.slot<string>('operation').current());
 
       return next();
     };
@@ -83,14 +113,20 @@ describe('a line says what it was written during', () => {
 
     await createLocalRunner(app)({ address: 'post', op: 'publish' }, Invocation.empty);
 
-    expect(lines.find((line) => line.includes('price recomputed'))).toContain('(blog:PostHandler.publish)');
-    expect(lines.find((line) => line.includes('author read'))).toContain('[app:people:AuthorHandler] (findById)');
+    expect(lines.find((line) => line.includes('price recomputed'))).toContain(
+      '(blog:PostHandler.publish)',
+    );
+    expect(lines.find((line) => line.includes('author read'))).toContain(
+      '[app:people:AuthorHandler] (findById)',
+    );
     expect(around).toEqual(['blog:PostHandler.publish']);
   });
 
   it('says nothing of it where the runtime has no async context', async () => {
-    await degraded.slot<string>('operation').within('blog:PostHandler.publish', async () => {
-      expect(degraded.slot<string>('operation').current()).toBeUndefined();
-    });
+    await degraded
+      .slot<string>('operation')
+      .within('blog:PostHandler.publish', async () => {
+        expect(degraded.slot<string>('operation').current()).toBeUndefined();
+      });
   });
 });

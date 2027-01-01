@@ -13,8 +13,9 @@ export class Choice {
   shape(): Shape | undefined {
     const [kind, ...others] = new Set(this.values.map((value) => typeof value));
 
-    return others.length === 0 && (kind === 'string' || kind === 'number' || kind === 'boolean')
-      ? { type: kind, enum: this.values } as Shape
+    return others.length === 0 &&
+      (kind === 'string' || kind === 'number' || kind === 'boolean')
+      ? ({ type: kind, enum: this.values } as Shape)
       : undefined;
   }
 

@@ -14,7 +14,9 @@ export interface DeclaredState {
 class StateRegistry extends Registry<StateKeeper> {
   /** The fronds the keepers `state:` names keep their rows in — each brought once, however many names share it. */
   frondsOf(declared: readonly DeclaredState[]): FrondDescriptor[] {
-    return [...new Set(declared.map((one) => one.keeper))].flatMap((keeper) => keeper.fronds ?? []);
+    return [...new Set(declared.map((one) => one.keeper))].flatMap(
+      (keeper) => keeper.fronds ?? [],
+    );
   }
 
   /** Every name `state:` declares — one way to keep each, registered, and told what its format admits. */
@@ -23,7 +25,10 @@ class StateRegistry extends Registry<StateKeeper> {
       const written = new ConfigEntry(`state.${name}`);
       const types = Object.keys(entry);
       if (types.length !== 1) {
-        written.refuse('state-keeper-not-one', `It names ${types.length} ways to keep it — name one: ${this.names.join(', ') || 'none, import @fougere/state-cookie'}.`);
+        written.refuse(
+          'state-keeper-not-one',
+          `It names ${types.length} ways to keep it — name one: ${this.names.join(', ') || 'none, import @fougere/state-cookie'}.`,
+        );
       }
       const [type] = types as [string];
       const keeper = written.named(this, type);
@@ -39,4 +44,7 @@ class StateRegistry extends Registry<StateKeeper> {
  * The ways a caller's state can be kept, by name.
  * Ex: `cookie`, from `@fougere/state-cookie`.
  */
-export const States = new StateRegistry('state keeper', 'import the package that keeps it, @fougere/state-cookie for `cookie`');
+export const States = new StateRegistry(
+  'state keeper',
+  'import the package that keeps it, @fougere/state-cookie for `cookie`',
+);

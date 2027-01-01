@@ -13,7 +13,8 @@ export class TypedFlags {
       if (name === undefined) continue;
 
       const next = tokens[index + 1];
-      const follows = attached === undefined && next !== undefined && !next.startsWith('--');
+      const follows =
+        attached === undefined && next !== undefined && !next.startsWith('--');
       if (follows) index++;
       this.add(name, attached ?? (follows ? next : true));
     }
@@ -28,7 +29,8 @@ export class TypedFlags {
 
   private add(name: string, value: string | true): void {
     const previous = this.values.get(name);
-    if (previous === undefined || previous === true || value === true) this.values.set(name, value);
+    if (previous === undefined || previous === true || value === true)
+      this.values.set(name, value);
     else this.values.set(name, [previous, value].flat());
   }
 }

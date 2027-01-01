@@ -26,7 +26,12 @@ export class Migration {
   /** Columns a step removed and another declaration of the table still holds, so nothing drops them. */
   readonly keptColumns: readonly { table: string; column: string }[];
 
-  constructor(step: SetDiff, private readonly tables: Tables, private readonly dialect: Dialect, { current, tableName = SqlName.table }: MigrationOptions = {}) {
+  constructor(
+    step: SetDiff,
+    private readonly tables: Tables,
+    private readonly dialect: Dialect,
+    { current, tableName = SqlName.table }: MigrationOptions = {},
+  ) {
     const changes: StepChange[] = [];
     const refusals: Refusal[] = [];
     const keptColumns: { table: string; column: string }[] = [];
@@ -35,14 +40,28 @@ export class Migration {
       const name = tableName(entity);
       const table = tables.find(name);
       if (!table) {
-        refusals.push({ entity, field: '*', reason: `no table '${name}' in this app — did the entity move?` });
+        refusals.push({
+          entity,
+          field: '*',
+          reason: `no table '${name}' in this app — did the entity move?`,
+        });
         continue;
       }
-      for (const decision of new EntityStep(entity, table, requestedChanges, dialect).decisions()) {
+      for (const decision of new EntityStep(
+        entity,
+        table,
+        requestedChanges,
+        dialect,
+      ).decisions()) {
         if (!decision) continue;
         if ('refusal' in decision) refusals.push(decision.refusal);
-        else if ('keptColumn' in decision) keptColumns.push({ table: name, column: decision.keptColumn });
-        else if (this.sqlOf(decision.change) !== undefined && !(current && this.isApplied(decision.change, current))) changes.push(decision.change);
+        else if ('keptColumn' in decision)
+          keptColumns.push({ table: name, column: decision.keptColumn });
+        else if (
+          this.sqlOf(decision.change) !== undefined &&
+          !(current && this.isApplied(decision.change, current))
+        )
+          changes.push(decision.change);
       }
     }
 
@@ -54,7 +73,9 @@ export class Migration {
   /** One statement per change, refused whole when one of them may not be decided here. */
   statements(): string[] {
     if (this.refusals.length > 0) {
-      const named = this.refusals.map((one) => `  ${one.entity}.${one.field} — ${one.reason}`).join('\n');
+      const named = this.refusals
+        .map((one) => `  ${one.entity}.${one.field} — ${one.reason}`)
+        .join('\n');
       throw new Error(`This migration step cannot run as it is:\n${named}`);
     }
 
@@ -65,9 +86,15 @@ export class Migration {
   private sqlOf(change: StepChange): string | undefined {
     const { dialect } = this;
     switch (change.kind) {
-      case 'renameColumn': return dialect.renameColumn(change.table, change.from, change.to);
-      case 'dropColumn': return dialect.compiler.schema.alterTable(change.table).dropColumn(change.column).compile().sql;
-      case 'widenColumn': return dialect.retypeColumn(change.table, this.findColumn(change));
+      case 'renameColumn':
+        return dialect.renameColumn(change.table, change.from, change.to);
+      case 'dropColumn':
+        return dialect.compiler.schema
+          .alterTable(change.table)
+          .dropColumn(change.column)
+          .compile().sql;
+      case 'widenColumn':
+        return dialect.retypeColumn(change.table, this.findColumn(change));
     }
   }
 
@@ -79,7 +106,9 @@ export class Migration {
   private isApplied(change: StepChange, current: DatabaseSchema): boolean {
     if (!current.has(change.table)) return true;
     if (change.kind === 'widenColumn') {
-      const currentColumn = current.column(change.table, change.column) ?? current.column(change.table, change.before);
+      const currentColumn =
+        current.column(change.table, change.column) ??
+        current.column(change.table, change.before);
 
       return !Migration.INTEGER.test(currentColumn?.type ?? '');
     }
@@ -87,7 +116,10 @@ export class Migration {
     if (change.kind === 'dropColumn') return !current.column(change.table, change.column);
     if (!current.column(change.table, change.from)) return true;
 
-    return this.isNameReused(change.table, change.from) && current.column(change.table, change.to) !== undefined;
+    return (
+      this.isNameReused(change.table, change.from) &&
+      current.column(change.table, change.to) !== undefined
+    );
   }
 
   /** Whether another field took the name a column had, so a column is still called so once it is renamed. */

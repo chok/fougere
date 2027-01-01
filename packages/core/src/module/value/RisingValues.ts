@@ -27,18 +27,30 @@ export class RisingValues implements Extension {
       const key = `frond:${frond.name}`;
       if (!container.has(key)) continue;
       const scope = container.resolve<Container>(key);
-      const entities = frond.entities.filter(({ name }) => this.values?.sourceOf(name) !== undefined);
-      for (const entity of entities) reasons.push(...await this.register(entity, frond, scope));
+      const entities = frond.entities.filter(
+        ({ name }) => this.values?.sourceOf(name) !== undefined,
+      );
+      for (const entity of entities)
+        reasons.push(...(await this.register(entity, frond, scope)));
     }
     if (reasons.length > 0) throw new BootError(reasons);
   }
 
-  private async register(entity: EntityEntry, frond: Frond, scope: Container): Promise<Reason[]> {
+  private async register(
+    entity: EntityEntry,
+    frond: Frond,
+    scope: Container,
+  ): Promise<Reason[]> {
     const { name, entityClass } = entity;
     const fields = entityClass.getFields();
-    const verdict = new InputValidator(fields).validate(await this.read(entity, scope) ?? {});
+    const verdict = new InputValidator(fields).validate(
+      (await this.read(entity, scope)) ?? {},
+    );
     if (verdict.success) {
-      scope.registerValue(upperFirst(name), new RowLifecycle(fields).create(verdict.data));
+      scope.registerValue(
+        upperFirst(name),
+        new RowLifecycle(fields).create(verdict.data),
+      );
 
       return [];
     }
@@ -53,9 +65,14 @@ export class RisingValues implements Extension {
   }
 
   /** What its source holds, through the wrappers the frond puts in front of `Env`. */
-  private read({ name, entityClass }: EntityEntry, scope: Container): Promise<Record<string, unknown> | undefined> {
+  private read(
+    { name, entityClass }: EntityEntry,
+    scope: Container,
+  ): Promise<Record<string, unknown> | undefined> {
     const key = Key.join('Env', entityClass.name);
 
-    return scope.has(key) ? scope.resolve<Env<Record<string, unknown>>>(key).read() : this.values!.read(name, entityClass);
+    return scope.has(key)
+      ? scope.resolve<Env<Record<string, unknown>>>(key).read()
+      : this.values!.read(name, entityClass);
   }
 }

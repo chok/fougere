@@ -53,8 +53,9 @@ const LOCKED = /(\.lock|-lock\.(yaml|json))$/;
  * git: an image builds from a checkout that holds no `.git`, and `git ls-files` stopped it there.
  */
 const trackedFiles = async (repository: string) =>
-  (await globby('demos/**', { cwd: repository, gitignore: true, dot: true }))
-    .filter((path) => !LOCKED.test(path) && !path.startsWith('demos/tutorial/'));
+  (await globby('demos/**', { cwd: repository, gitignore: true, dot: true })).filter(
+    (path) => !LOCKED.test(path) && !path.startsWith('demos/tutorial/'),
+  );
 
 /**
  * A sandbox installs from the registry, so `workspace:*` resolves to nothing there. The
@@ -69,10 +70,12 @@ const ASIDE = /^(package\.json|tsconfig.*\.json|CHANGELOG\.md|README\.md)$|\.loc
 const isCode = (path: string) => {
   const name = path.split('/').pop() ?? '';
 
-  return LANGUAGE[extname(path).slice(1)] !== undefined
-    && extname(path) !== '.md'
-    && !name.startsWith('.')
-    && !ASIDE.test(name);
+  return (
+    LANGUAGE[extname(path).slice(1)] !== undefined &&
+    extname(path) !== '.md' &&
+    !name.startsWith('.') &&
+    !ASIDE.test(name)
+  );
 };
 
 const shallowest = (one: string, other: string) =>
@@ -85,13 +88,15 @@ const shallowest = (one: string, other: string) =>
 const entryOf = (paths: string[]): string => {
   const code = paths.filter(isCode).sort(shallowest);
 
-  return code.find((path) => path === 'main.ts')
-    ?? code.find((path) => /(^|\/)entit(y|ies)\//.test(path))
-    ?? code.find((path) => /(^|\/)handlers?\//.test(path))
-    ?? code.find((path) => path.endsWith('app.vue'))
-    ?? code[0]
-    ?? paths[0]
-    ?? '';
+  return (
+    code.find((path) => path === 'main.ts') ??
+    code.find((path) => /(^|\/)entit(y|ies)\//.test(path)) ??
+    code.find((path) => /(^|\/)handlers?\//.test(path)) ??
+    code.find((path) => path.endsWith('app.vue')) ??
+    code[0] ??
+    paths[0] ??
+    ''
+  );
 };
 
 /** Long enough to survive a file that contains a fence of its own — a README does. */
@@ -118,7 +123,14 @@ const documentOf = ({ name, files, entry, runnable }: Demo) => {
     '---',
   ];
 
-  return [...head, '', `::code-tree{default-value=${JSON.stringify(entry)}}`, ...blocks, '::', ''].join('\n');
+  return [
+    ...head,
+    '',
+    `::code-tree{default-value=${JSON.stringify(entry)}}`,
+    ...blocks,
+    '::',
+    '',
+  ].join('\n');
 };
 
 const readDemos = async (repository: string, version: string): Promise<Demo[]> => {
@@ -137,7 +149,10 @@ const readDemos = async (repository: string, version: string): Promise<Demo[]> =
         paths.sort().map(async (path) => {
           const raw = await readFile(join(repository, 'demos', name, path), 'utf8');
 
-          return { path, content: path.endsWith('package.json') ? published(raw, version) : raw };
+          return {
+            path,
+            content: path.endsWith('package.json') ? published(raw, version) : raw,
+          };
         }),
       );
 
@@ -173,7 +188,9 @@ export default defineNuxtModule({
         await writeFile(join(pages, `${demo.name}.md`), documentOf(demo));
         await writeFile(
           join(sources, `${demo.name}.json`),
-          JSON.stringify(Object.fromEntries(demo.files.map(({ path, content }) => [path, content]))),
+          JSON.stringify(
+            Object.fromEntries(demo.files.map(({ path, content }) => [path, content])),
+          ),
         );
       }
 

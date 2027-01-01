@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { created, entity, Field, indexed, list, many, nullable, oneOf, optional, primary, ref, Role, Schema, text, unique, updated } from '../src/index.js';
+import {
+  created,
+  entity,
+  Field,
+  indexed,
+  list,
+  many,
+  nullable,
+  oneOf,
+  optional,
+  primary,
+  ref,
+  Role,
+  Schema,
+  text,
+  unique,
+  updated,
+} from '../src/index.js';
 import { FieldDeclarationValidator } from '../src/validator/FieldDeclarationValidator.js';
 
 /**
@@ -12,23 +29,46 @@ describe('the field facade', () => {
   it('refuses what is not a field, and names the key when it was given one', () => {
     expect(() => new Field({} as never)).toThrow(/shape: Every field states a shape/);
     expect(() => new Field({} as never, 'vide')).toThrow(/Field 'vide': shape:/);
-    expect(() => entity({ id: primary(), vide: {} as never })).toThrow(/Field 'vide': shape:/);
+    expect(() => entity({ id: primary(), vide: {} as never })).toThrow(
+      /Field 'vide': shape:/,
+    );
   });
 
   it('validates every axis against its own vocabulary, and names the one that failed', () => {
     const shape = { type: 'string' } as const;
     const refused: readonly (readonly [object, string])[] = [
       [{ shape, lifecycle: 'nawak' }, 'lifecycle: Expected object, got string.'],
-      [{ shape, lifecycle: { create: 'nawak' } }, 'lifecycle.create: Unknown value. It takes "now", "optional".'],
-      [{ shape, lifecycle: { update: 'nawak' } }, 'lifecycle.update: Unknown value. It takes "now", "forbidden".'],
-      [{ shape, lifecycle: { create: { nawak: 1 } } }, 'lifecycle.create.nawak: Unknown key. It takes "value", "generate".'],
-      [{ shape, lifecycle: { craete: 'now' } }, 'lifecycle.craete: Unknown key. It takes "create", "update".'],
+      [
+        { shape, lifecycle: { create: 'nawak' } },
+        'lifecycle.create: Unknown value. It takes "now", "optional".',
+      ],
+      [
+        { shape, lifecycle: { update: 'nawak' } },
+        'lifecycle.update: Unknown value. It takes "now", "forbidden".',
+      ],
+      [
+        { shape, lifecycle: { create: { nawak: 1 } } },
+        'lifecycle.create.nawak: Unknown key. It takes "value", "generate".',
+      ],
+      [
+        { shape, lifecycle: { craete: 'now' } },
+        'lifecycle.craete: Unknown key. It takes "create", "update".',
+      ],
       [{ shape, role: 'nawak' }, 'role: Expected object, got string.'],
-      [{ shape, role: { relation: { kind: 'nawak', to: () => ({}) } } }, 'role.relation.kind: Unknown value. It takes "one", "many".'],
+      [
+        { shape, role: { relation: { kind: 'nawak', to: () => ({}) } } },
+        'role.relation.kind: Unknown value. It takes "one", "many".',
+      ],
       [{ shape, role: { relation: { kind: 'one' } } }, 'role.relation: "to" is missing'],
-      [{ shape, role: { relation: { kind: 'one', to: 'Post' } } }, 'role.relation.to: Expected a function returning the target entity'],
+      [
+        { shape, role: { relation: { kind: 'one', to: 'Post' } } },
+        'role.relation.to: Expected a function returning the target entity',
+      ],
       [{ shape, role: { unique: 'yes' } }, 'role.unique: Expected boolean, got string.'],
-      [{ shape, boundary: { in: { nawak: 'x' } } }, 'boundary.in.nawak: Unknown key. It takes "decode".'],
+      [
+        { shape, boundary: { in: { nawak: 'x' } } },
+        'boundary.in.nawak: Unknown key. It takes "decode".',
+      ],
     ];
     for (const [init, message] of refused) {
       expect(() => new Field(init as never)).toThrow(message);
@@ -45,12 +85,30 @@ describe('the field facade', () => {
     const refused: readonly (readonly [object, string])[] = [
       [{ shape: 'nawak' }, 'shape: Expected object, got string.'],
       [{ shape: { minLength: 1 } }, 'shape: A field states the type of its shape'],
-      [{ shape: { type: 'nawak' } }, 'shape.type: Unknown value. It takes "string", "number", "integer", "boolean", "array", "object".'],
-      [{ shape: { type: 'string', minLenght: 1 } }, 'shape.minLenght: Unknown key. It takes "$anchor",'],
-      [{ shape: { type: 'string', minLength: 'trois' } }, 'shape.minLength: Expected integer, got string.'],
-      [{ shape: { type: 'string', description: 42 } }, 'shape.description: Expected string, got number.'],
-      [{ shape: { type: 'string', enum: 'draft' } }, 'shape.enum: Expected array, got string.'],
-      [{ shape: { type: 'array', items: { type: 'string', minLenght: 1 } } }, 'shape.items.minLenght: Unknown key. It takes "$anchor",'],
+      [
+        { shape: { type: 'nawak' } },
+        'shape.type: Unknown value. It takes "string", "number", "integer", "boolean", "array", "object".',
+      ],
+      [
+        { shape: { type: 'string', minLenght: 1 } },
+        'shape.minLenght: Unknown key. It takes "$anchor",',
+      ],
+      [
+        { shape: { type: 'string', minLength: 'trois' } },
+        'shape.minLength: Expected integer, got string.',
+      ],
+      [
+        { shape: { type: 'string', description: 42 } },
+        'shape.description: Expected string, got number.',
+      ],
+      [
+        { shape: { type: 'string', enum: 'draft' } },
+        'shape.enum: Expected array, got string.',
+      ],
+      [
+        { shape: { type: 'array', items: { type: 'string', minLenght: 1 } } },
+        'shape.items.minLenght: Unknown key. It takes "$anchor",',
+      ],
     ];
     for (const [init, message] of refused) {
       expect(() => new Field(init as never)).toThrow(message);
@@ -65,23 +123,34 @@ describe('the field facade', () => {
     const admitted: readonly object[] = [
       { type: 'number', exclusiveMinimum: 0, multipleOf: 0.5 },
       { type: 'string', const: 'a' },
-      { $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'string', title: 'Title' },
+      {
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        type: 'string',
+        title: 'Title',
+      },
       { type: 'string', anyOf: [{ minLength: 1 }, { pattern: '^a' }] },
     ];
-    for (const shape of admitted) expect(() => new Field({ shape } as never)).not.toThrow();
+    for (const shape of admitted)
+      expect(() => new Field({ shape } as never)).not.toThrow();
 
     const refused: readonly (readonly [object, string])[] = [
       [{ type: 'string', $dynamicRef: '#x' }, 'shape.$dynamicRef: Unknown key'],
-      [{ $schema: 'http://json-schema.org/draft-07/schema#', type: 'string' }, 'shape.$schema: Unknown value. It takes "https://json-schema.org/draft/2020-12/schema"'],
+      [
+        { $schema: 'http://json-schema.org/draft-07/schema#', type: 'string' },
+        'shape.$schema: Unknown value. It takes "https://json-schema.org/draft/2020-12/schema"',
+      ],
       [{ type: 'string', default: 'x' }, 'shape.default: Unknown key'],
       [{ type: 'string', readOnly: true }, 'shape.readOnly: Unknown key'],
     ];
-    for (const [shape, message] of refused) expect(() => new Field({ shape } as never)).toThrow(message);
+    for (const [shape, message] of refused)
+      expect(() => new Field({ shape } as never)).toThrow(message);
   });
 
   it('lets a rule word take a field written as a declaration', () => {
     expect(unique({ shape: { type: 'string' } } as Field).role).toEqual({ unique: true });
-    expect(() => unique({ shape: { type: 'string', minLenght: 1 } } as never)).toThrow('shape.minLenght');
+    expect(() => unique({ shape: { type: 'string', minLenght: 1 } } as never)).toThrow(
+      'shape.minLenght',
+    );
   });
 
   // The facade judges the FORM of a generator, never the name: `Generators.register` may
@@ -94,24 +163,41 @@ describe('the field facade', () => {
       [() => 'x', 'lifecycle.create.generate: Expected a JSON value — got function'],
     ];
     for (const [generate, message] of refused) {
-      expect(() => new Field({ shape, lifecycle: { create: { generate } } } as never)).toThrow(message);
+      expect(
+        () => new Field({ shape, lifecycle: { create: { generate } } } as never),
+      ).toThrow(message);
     }
 
-    expect(() => new Field({ shape, lifecycle: { create: { generate: 'ulid' } } } as never)).not.toThrow();
+    expect(
+      () => new Field({ shape, lifecycle: { create: { generate: 'ulid' } } } as never),
+    ).not.toThrow();
   });
 
   it('refuses a default its own shape does not admit, named like any refusal', () => {
-    const declaration = { shape: { type: 'string', maxLength: 3 }, lifecycle: { create: { value: 'hello' } } } as const;
+    const declaration = {
+      shape: { type: 'string', maxLength: 3 },
+      lifecycle: { create: { value: 'hello' } },
+    } as const;
 
     expect(new FieldDeclarationValidator(declaration).verdict.success).toBe(false);
-    expect(() => new Field(declaration, 'code')).toThrow(/Field 'code': the default "hello" is not valid/);
+    expect(() => new Field(declaration, 'code')).toThrow(
+      /Field 'code': the default "hello" is not valid/,
+    );
   });
 
   it('reports every fault at once, not the first', () => {
-    const verdict = new FieldDeclarationValidator({ shape: 42, lifecycle: { update: 'nawak' }, nawak: 7 }).verdict;
+    const verdict = new FieldDeclarationValidator({
+      shape: 42,
+      lifecycle: { update: 'nawak' },
+      nawak: 7,
+    }).verdict;
     expect(verdict.success).toBe(false);
     if (!verdict.success) {
-      expect(verdict.errors.map((e) => e.path)).toEqual([['nawak'], ['shape'], ['lifecycle', 'update']]);
+      expect(verdict.errors.map((e) => e.path)).toEqual([
+        ['nawak'],
+        ['shape'],
+        ['lifecycle', 'update'],
+      ]);
     }
   });
 
@@ -134,19 +220,24 @@ describe('the field facade', () => {
   });
 
   it('accepts everything the vocabulary builds', () => {
-    expect(() => entity({
-      id: primary(),
-      title: text({ default: 'x' }),
-      note: optional(text()),
-      at: created(),
-      seen: updated(),
-      tags: list(text()),
-      status: oneOf('draft', 'live', { default: 'draft' }),
-    })).not.toThrow();
+    expect(() =>
+      entity({
+        id: primary(),
+        title: text({ default: 'x' }),
+        note: optional(text()),
+        at: created(),
+        seen: updated(),
+        tags: list(text()),
+        status: oneOf('draft', 'live', { default: 'draft' }),
+      }),
+    ).not.toThrow();
   });
 
   it('takes a plain role — the object a config or another language writes', () => {
-    const f = new Field({ shape: { type: 'string' }, role: { unique: true } } as never, 'slug');
+    const f = new Field(
+      { shape: { type: 'string' }, role: { unique: true } } as never,
+      'slug',
+    );
     expect(new Role(f).unique).toBe(true);
   });
 
@@ -170,7 +261,9 @@ describe('the field facade', () => {
   it('refuses a card carrying __proto__, and pollutes nothing on its way out', () => {
     // `Object.assign(this, init)` would copy through [[Set]], firing the `__proto__`
     // setter: the field would lose `with` and gain whatever the sender put there.
-    const hostile = JSON.parse('{"shape":{"type":"string"},"__proto__":{"polluted":true}}');
+    const hostile = JSON.parse(
+      '{"shape":{"type":"string"},"__proto__":{"polluted":true}}',
+    );
 
     expect(() => new Field(hostile)).toThrow('__proto__: Unknown key');
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
@@ -178,7 +271,10 @@ describe('the field facade', () => {
 
   it('a field built from the vocabulary is the same thing', () => {
     expect(text()).toBeInstanceOf(Field);
-    expect(text({ description: 'x' }).shape).toEqual({ type: 'string', description: 'x' });
+    expect(text({ description: 'x' }).shape).toEqual({
+      type: 'string',
+      description: 'x',
+    });
   });
 });
 

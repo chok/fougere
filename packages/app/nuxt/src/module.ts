@@ -19,7 +19,10 @@ export default defineNuxtModule<FougereModuleOptions>({
   meta: { name: '@fougere/nuxt', configKey: 'fougere' },
 
   async setup(options, nuxt) {
-    const project = await NuxtProject.around(nuxt.options.rootDir, new ModuleOptions(options));
+    const project = await NuxtProject.around(
+      nuxt.options.rootDir,
+      new ModuleOptions(options),
+    );
     process.env.FOUGERE_ROOT = project.root;
 
     new ServerOutput().configure(project.config);

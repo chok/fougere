@@ -21,10 +21,27 @@ const entry = [
 ];
 
 const demo = {
-  entry: [...entry, '*.ts', 'src/**/*.ts', 'tests/**/*.ts', 'apps/**/*.{ts,tsx,vue,svelte}', 'cases/**/*.ts', 'server/**/*.ts'],
+  entry: [
+    ...entry,
+    '*.ts',
+    'src/**/*.ts',
+    'tests/**/*.ts',
+    'apps/**/*.{ts,tsx,vue,svelte}',
+    'cases/**/*.ts',
+    'server/**/*.ts',
+  ],
   // Reached by what they serve, never imported here: a driver, a loader, a key of `fronds:` (a string),
   // a Worker's own scheme, and what a host's tooling reads or brings.
-  ignoreDependencies: ['better-sqlite3', 'jiti', '@fougere/log', 'cloudflare', /^nitropack/, /^@iconify-json\//, /^@types\//, /tailwindcss/],
+  ignoreDependencies: [
+    'better-sqlite3',
+    'jiti',
+    '@fougere/log',
+    'cloudflare',
+    /^nitropack/,
+    /^@iconify-json\//,
+    /^@types\//,
+    /tailwindcss/,
+  ],
 };
 
 const config: KnipConfig = {
@@ -40,7 +57,14 @@ const config: KnipConfig = {
    * What remains is what knip validates from declarations, which is sound whatever
    * loads the file — and it is the half that bears on publishing.
    */
-  include: ['dependencies', 'devDependencies', 'unlisted', 'exports', 'types', 'duplicates'],
+  include: [
+    'dependencies',
+    'devDependencies',
+    'unlisted',
+    'exports',
+    'types',
+    'duplicates',
+  ],
   workspaces: {
     '.': { entry },
     // Both depths, like `pnpm-workspace.yaml` — a package sits at the root of

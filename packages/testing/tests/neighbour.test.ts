@@ -8,13 +8,21 @@ const checkout = { address: 'cart', op: 'checkout' };
 
 describe('a frond tested alone, its neighbours answered from their card', () => {
   it('boots without them', async () => {
-    await using app = await testApp({ root, fronds: ['cart'], stub: { 'price.total': 4242 } });
+    await using app = await testApp({
+      root,
+      fronds: ['cart'],
+      stub: { 'price.total': 4242 },
+    });
 
     expect(app.fronds.map((frond) => frond.name)).toEqual(['cart']);
   });
 
   it('answers what the test fixed, and samples what the card describes', async () => {
-    await using app = await testApp({ root, fronds: ['cart'], stub: { 'price.total': 4242 } });
+    await using app = await testApp({
+      root,
+      fronds: ['cart'],
+      stub: { 'price.total': 4242 },
+    });
 
     const answer = await createLocalRunner(app)(checkout, Invocation.empty);
 
@@ -24,13 +32,21 @@ describe('a frond tested alone, its neighbours answered from their card', () => 
   it('names the operation whose answer the card does not describe', async () => {
     await using app = await testApp({ root, fronds: ['cart'] });
 
-    await expect(createLocalRunner(app)(checkout, Invocation.empty))
-      .rejects.toThrow(/'price\.total' answers a value its card does not describe/);
+    await expect(createLocalRunner(app)(checkout, Invocation.empty)).rejects.toThrow(
+      /'price\.total' answers a value its card does not describe/,
+    );
   });
 
   it('takes several answers in one list', async () => {
-    await using app = await testApp({ root, fronds: ['cart'], stub: [{ 'price.total': 1 }, { 'product.list': [] }] });
+    await using app = await testApp({
+      root,
+      fronds: ['cart'],
+      stub: [{ 'price.total': 1 }, { 'product.list': [] }],
+    });
 
-    expect(await createLocalRunner(app)(checkout, Invocation.empty)).toEqual({ items: 0, cents: 1 });
+    expect(await createLocalRunner(app)(checkout, Invocation.empty)).toEqual({
+      items: 0,
+      cents: 1,
+    });
   });
 });

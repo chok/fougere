@@ -16,7 +16,10 @@ const serverOnly = ['/blog/new', '/blog/edit', '/blog/drafts', '/login', '/regis
  * redirect, so each old address is prerendered too, as the page that sends the reader on.
  */
 const moved = Object.fromEntries(
-  Object.entries(redirects.pages).map(([from, to]) => [from, { redirect: { to, statusCode: 301 } }]),
+  Object.entries(redirects.pages).map(([from, to]) => [
+    from,
+    { redirect: { to, statusCode: 301 } },
+  ]),
 );
 
 export default defineNuxtConfig({
@@ -25,12 +28,25 @@ export default defineNuxtConfig({
   experimental: { sharedPrerenderData: false },
   // `./modules/demo` is named rather than left to the modules/ scan: it writes into
   // content/ and must run before @nuxt/content reads it.
-  modules: ['./modules/demo', './modules/tutorial', './modules/reference', './modules/managers', '@nuxt/ui', '@nuxt/content', '@nuxtjs/i18n', '@fougere/nuxt'],
+  modules: [
+    './modules/demo',
+    './modules/tutorial',
+    './modules/reference',
+    './modules/managers',
+    '@nuxt/ui',
+    '@nuxt/content',
+    '@nuxtjs/i18n',
+    '@fougere/nuxt',
+  ],
   css: ['~/assets/css/main.css'],
   fonts: {
     families: [
       { name: 'Fraunces', weights: [400], styles: ['normal', 'italic'] },
-      { name: 'IBM Plex Sans', weights: [400, 500, 600, 700], styles: ['normal', 'italic'] },
+      {
+        name: 'IBM Plex Sans',
+        weights: [400, 500, 600, 700],
+        styles: ['normal', 'italic'],
+      },
       { name: 'IBM Plex Mono', weights: [400], styles: ['normal'] },
       { name: 'Architects Daughter', weights: [400], styles: ['normal'] },
     ],
@@ -113,7 +129,17 @@ export default defineNuxtConfig({
         highlight: {
           theme: { default: pastel },
           langs: [
-            ...new Set(['ts', 'vue', 'bash', 'json', 'jsonc', 'dockerfile', 'yaml', 'html', ...DEMO_LANGUAGES]),
+            ...new Set([
+              'ts',
+              'vue',
+              'bash',
+              'json',
+              'jsonc',
+              'dockerfile',
+              'yaml',
+              'html',
+              ...DEMO_LANGUAGES,
+            ]),
           ],
         },
       },

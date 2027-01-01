@@ -31,18 +31,26 @@ import path from 'node:path';
 
 /** A demo this runner cannot start, and why the absence is the demo's shape, not a gap. */
 const STATED = new Map([
-  ['emit-fleet',
+  [
+    'emit-fleet',
     'A hub and its nodes: `hub` and `node` are two commands that only say something ' +
-    'together, and one of them alone says nothing. This runner reads a single command.'],
-  ['emit-multirepo',
+      'together, and one of them alone says nothing. This runner reads a single command.',
+  ],
+  [
+    'emit-multirepo',
     'Two repositories and a carrier between them. The demo IS the pair, and neither half ' +
-    'is a process this file could start.'],
-  ['rust-frond',
+      'is a process this file could start.',
+  ],
+  [
+    'rust-frond',
     'The far side is not TypeScript: `frond` needs cargo. What the demo proves — that the ' +
-    'validator stays ours across the wire — is not reachable by starting a node process.'],
-  ['tutorial',
+      'validator stays ours across the wire — is not reachable by starting a node process.',
+  ],
+  [
+    'tutorial',
     'Nine projects, one per step, read by the site rather than started. What each step says ' +
-    'it does is what `pnpm -C demos/tutorial test` checks.'],
+      'it does is what `pnpm -C demos/tutorial test` checks.',
+  ],
 ]);
 
 const BUDGET_MS = 20_000;
@@ -66,7 +74,14 @@ function demosOf(directory: string): string[] {
 
   const inADemo = (file: string) => file.split('/').length > 2;
 
-  return [...new Set(tracked.split('\n').filter(inADemo).map((file) => file.split('/')[1]!))].sort();
+  return [
+    ...new Set(
+      tracked
+        .split('\n')
+        .filter(inADemo)
+        .map((file) => file.split('/')[1]!),
+    ),
+  ].sort();
 }
 
 function scriptOf(demo: string, name: string): string | undefined {
@@ -83,7 +98,10 @@ function scriptOf(demo: string, name: string): string | undefined {
 function migrated(demo: string): string | undefined {
   if (!scriptOf(demo, 'migrate')) return undefined;
   try {
-    execFileSync('pnpm', ['-C', path.join('demos', demo), 'migrate'], { encoding: 'utf8', stdio: 'pipe' });
+    execFileSync('pnpm', ['-C', path.join('demos', demo), 'migrate'], {
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
 
     return undefined;
   } catch (error) {
@@ -99,7 +117,10 @@ function scriptsOf(demo: string): string[] {
   if (!existsSync(manifest)) return [];
   const scripts = Object.keys(JSON.parse(readFileSync(manifest, 'utf8')).scripts ?? {});
 
-  return [...scripts.filter((name) => name === 'dev'), ...scripts.filter((name) => name.startsWith('dev:')).sort()];
+  return [
+    ...scripts.filter((name) => name === 'dev'),
+    ...scripts.filter((name) => name.startsWith('dev:')).sort(),
+  ];
 }
 
 function start(demo: string, script: string): ChildProcess {
@@ -124,7 +145,10 @@ function plain(output: string): string {
 
 /** Where a service said it listens — the addresses it printed, on this machine. */
 function originsIn(output: string): string[] {
-  const printed = plain(output).match(/https?:\/\/(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]):\d+/g) ?? [];
+  const printed =
+    plain(output).match(
+      /https?:\/\/(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\]):\d+/g,
+    ) ?? [];
 
   return [...new Set(printed.map((url) => new URL(url).origin))];
 }
@@ -139,14 +163,30 @@ async function asked(output: string): Promise<string[]> {
   for (const origin of originsIn(output)) {
     const published = await fetch(`${origin}/api/openapi.json`).catch(() => undefined);
     // A dev server answers its page for any path it does not know, and that page is no document.
-    if (!published?.ok || !published.headers.get('content-type')?.includes('json')) continue;
-    const document = await published.json().catch(() => ({})) as { paths?: Record<string, { get?: { parameters?: { in: string; required?: boolean }[] } }> };
+    if (!published?.ok || !published.headers.get('content-type')?.includes('json'))
+      continue;
+    const document = (await published.json().catch(() => ({}))) as {
+      paths?: Record<
+        string,
+        { get?: { parameters?: { in: string; required?: boolean }[] } }
+      >;
+    };
 
     for (const [route, operations] of Object.entries(document.paths ?? {})) {
-      if (!operations.get || route.includes('{') || operations.get.parameters?.some((one) => one.required)) continue;
-      const answered = await fetch(origin + route).catch((error: Error) => ({ status: 0, statusText: error.message }));
+      if (
+        !operations.get ||
+        route.includes('{') ||
+        operations.get.parameters?.some((one) => one.required)
+      )
+        continue;
+      const answered = await fetch(origin + route).catch((error: Error) => ({
+        status: 0,
+        statusText: error.message,
+      }));
       if (answered.status === 0 || answered.status === 404 || answered.status >= 500) {
-        refusals.push(`GET ${origin}${route} → ${answered.status || answered.statusText}`);
+        refusals.push(
+          `GET ${origin}${route} → ${answered.status || answered.statusText}`,
+        );
       }
     }
   }
@@ -158,14 +198,24 @@ function run(demo: string, script: string): Promise<Verdict> {
   const child = start(demo, script);
   let output = '';
 
-  child.stdout!.on('data', (chunk) => { output += chunk; });
-  child.stderr!.on('data', (chunk) => { output += chunk; });
+  child.stdout!.on('data', (chunk) => {
+    output += chunk;
+  });
+  child.stderr!.on('data', (chunk) => {
+    output += chunk;
+  });
 
   return new Promise<Verdict>((resolve) => {
     const budget = setTimeout(async () => {
-      const refusals = await asked(output).catch((error: Error) => [`asking it failed: ${error.message}`]);
+      const refusals = await asked(output).catch((error: Error) => [
+        `asking it failed: ${error.message}`,
+      ]);
       release(child);
-      resolve({ shape: 'service', ok: refusals.length === 0, output: [output, ...refusals].join('\n') });
+      resolve({
+        shape: 'service',
+        ok: refusals.length === 0,
+        output: [output, ...refusals].join('\n'),
+      });
     }, BUDGET_MS);
 
     child.on('exit', (code) => {
@@ -181,7 +231,9 @@ const tail = (output: string) =>
 
 // `pnpm smoke nuxt-blog` runs the demos named, every one with none.
 const named = process.argv.slice(2);
-const demos = demosOf(demosDirectory).filter((demo) => named.length === 0 || named.includes(demo));
+const demos = demosOf(demosDirectory).filter(
+  (demo) => named.length === 0 || named.includes(demo),
+);
 const failures: [string, string][] = [];
 const stated: [string, string][] = [];
 
@@ -207,15 +259,20 @@ for (const demo of demos) {
 
     if (verdict.ok) console.log(`ok   (${verdict.shape})`);
     else {
-      console.log(verdict.shape === 'service' ? 'FAIL (asked)' : `FAIL (exit ${verdict.code})`);
+      console.log(
+        verdict.shape === 'service' ? 'FAIL (asked)' : `FAIL (exit ${verdict.code})`,
+      );
       failures.push([named, tail(verdict.output).join('\n    ')]);
     }
   }
 }
 
-console.log(`\n${demos.length - stated.length - failures.length} started, ${failures.length} failed, ${stated.length} stated`);
+console.log(
+  `\n${demos.length - stated.length - failures.length} started, ${failures.length} failed, ${stated.length} stated`,
+);
 
-for (const [demo, reason] of stated) console.log(`  stated  ${demo} — ${reason.split('.')[0]}.`);
+for (const [demo, reason] of stated)
+  console.log(`  stated  ${demo} — ${reason.split('.')[0]}.`);
 
 for (const [demo, why] of failures) console.log(`\n  ${demo}\n    ${why}`);
 

@@ -7,13 +7,22 @@ import RetryingCardPayment from './fronds/billing/services/RetryingCardPayment.j
 import StripePayment from './fronds/billing/services/StripePayment.js';
 
 /** The billing frond over the providers a case declares — the chain is what varies. */
-export const billing = (providers: Declared[]) => [frond('billing', {
-  providers,
-  handlers: [{
-    ctor: CheckoutHandler,
-    deps: ['Payment', 'CardPayment'],
-    operations: { pay: op({ cardinality: 'one', description: 'Charge the cart through each port.' }) },
-  }],
-})];
+export const billing = (providers: Declared[]) => [
+  frond('billing', {
+    providers,
+    handlers: [
+      {
+        ctor: CheckoutHandler,
+        deps: ['Payment', 'CardPayment'],
+        operations: {
+          pay: op({
+            cardinality: 'one',
+            description: 'Charge the cart through each port.',
+          }),
+        },
+      },
+    ],
+  }),
+];
 
 export { CardPayment, Payment, RetryingCardPayment, StripePayment };

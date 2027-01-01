@@ -16,11 +16,16 @@ import type { AppEvents, EntityRows, Module, ModuleType } from './Module.js';
 export class Modules {
   private modules: readonly Module[] = [];
 
-  constructor(private readonly types: readonly ModuleType[], private readonly options: CreateAppOptions) {}
+  constructor(
+    private readonly types: readonly ModuleType[],
+    private readonly options: CreateAppOptions,
+  ) {}
 
   /** What these fronds ask for and none of them takes care of. */
   missingModules(fronds: Fronds): Reason[] {
-    return new Needs(fronds, this.options).missingFrom(new Set(this.types.map((type) => type.keeps)));
+    return new Needs(fronds, this.options).missingFrom(
+      new Set(this.types.map((type) => type.keeps)),
+    );
   }
 
   fronds(): FrondDescriptor[] {
@@ -46,11 +51,15 @@ export class Modules {
   }
 
   presents(installed: InstalledFrond, address: string): Presentation | undefined {
-    return this.modules.map((module) => module.presents(installed, address)).find((presentation) => presentation !== undefined);
+    return this.modules
+      .map((module) => module.presents(installed, address))
+      .find((presentation) => presentation !== undefined);
   }
 
   atDoor(): DoorKeeping | undefined {
-    return this.modules.map((module) => module.atDoor()).find((keeping) => keeping !== undefined);
+    return this.modules
+      .map((module) => module.atDoor())
+      .find((keeping) => keeping !== undefined);
   }
 
   /** The first listed stands outermost. */
@@ -71,7 +80,9 @@ export class Modules {
   }
 
   events(): AppEvents | undefined {
-    return this.modules.map((module) => module.events()).find((events) => events !== undefined);
+    return this.modules
+      .map((module) => module.events())
+      .find((events) => events !== undefined);
   }
 
   async risen(): Promise<void> {

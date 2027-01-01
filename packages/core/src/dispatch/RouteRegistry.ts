@@ -35,10 +35,12 @@ export class RouteRegistry {
     const exact = this.byAddress.get(address.key());
     if (exact || address.surface === undefined) return exact;
 
-    const shared = this.byAddress.get(new RouteAddress({
-      address: address.address,
-      operation: address.operation,
-    }).key());
+    const shared = this.byAddress.get(
+      new RouteAddress({
+        address: address.address,
+        operation: address.operation,
+      }).key(),
+    );
 
     return shared?.kind === 'system' ? shared : undefined;
   }
@@ -63,13 +65,19 @@ export class RouteRegistry {
   servedAt({ address: { address, surface } }: Call, policy?: RoutePolicy): string[] {
     return this.routes()
       .filter((route) => !policy || policy.accepts(route))
-      .filter((route) => route.address.address === address && (route.kind === 'system' || route.address.surface === surface))
+      .filter(
+        (route) =>
+          route.address.address === address &&
+          (route.kind === 'system' || route.address.surface === surface),
+      )
       .map((route) => route.address.operation);
   }
 
   operationNames(address: string, surface?: string): string[] {
     return this.routes()
-      .filter((route) => route.address.address === address && route.address.surface === surface)
+      .filter(
+        (route) => route.address.address === address && route.address.surface === surface,
+      )
       .map((route) => route.address.operation);
   }
 }

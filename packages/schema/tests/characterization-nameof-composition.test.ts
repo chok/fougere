@@ -48,7 +48,9 @@ describe('what is here, composed', () => {
   });
 
   it('composes rename, omit, and pick in the reverse order', () => {
-    const derived = Post.rename({ a: 'alpha', c: 'gamma' }).omit('b').pick('alpha', 'gamma');
+    const derived = Post.rename({ a: 'alpha', c: 'gamma' })
+      .omit('b')
+      .pick('alpha', 'gamma');
 
     expect(derived.derivation?.nameOf).toEqual({
       a: 'alpha',

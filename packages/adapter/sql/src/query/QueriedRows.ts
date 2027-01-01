@@ -11,7 +11,10 @@ export class QueriedRows {
   private readonly codecs: ReadonlyMap<string, ValueCodec>;
 
   /** `sql` is quoted by a refusal, when it is known. */
-  constructor(private readonly schema: SchemaView, private readonly sql = '') {
+  constructor(
+    private readonly schema: SchemaView,
+    private readonly sql = '',
+  ) {
     this.names = Object.keys(schema.getFields());
     this.codecs = ValueCodec.byField(new Table('x', schema).columns);
   }
@@ -20,7 +23,9 @@ export class QueriedRows {
   read(rows: readonly Values[]): Values[] {
     if (rows[0]) this.refuseMissing(rows[0]);
 
-    return rows.map((row) => Object.fromEntries(this.names.map((name) => [name, this.valueIn(row, name)])));
+    return rows.map((row) =>
+      Object.fromEntries(this.names.map((name) => [name, this.valueIn(row, name)])),
+    );
   }
 
   private valueIn(row: Values, name: string): unknown {
@@ -31,11 +36,16 @@ export class QueriedRows {
   }
 
   private refuseMissing(row: Values): void {
-    const missing = this.names.filter((name) => !(SqlName.column(name) in row) && !(name in row));
+    const missing = this.names.filter(
+      (name) => !(SqlName.column(name) in row) && !(name in row),
+    );
     if (missing.length === 0) return;
 
-    const quoted = (names: readonly string[]) => names.map((name) => `\`${name}\``).join(', ');
-    throw new Error(`${this.schema.name ?? 'the shape'} expects ${quoted(missing)}, and the query returns ${quoted(Object.keys(row))}. `
-      + `Rename the column with \`as\`, or remove the field.${this.sql ? `\n${this.sql.trim()}` : ''}`);
+    const quoted = (names: readonly string[]) =>
+      names.map((name) => `\`${name}\``).join(', ');
+    throw new Error(
+      `${this.schema.name ?? 'the shape'} expects ${quoted(missing)}, and the query returns ${quoted(Object.keys(row))}. ` +
+        `Rename the column with \`as\`, or remove the field.${this.sql ? `\n${this.sql.trim()}` : ''}`,
+    );
   }
 }

@@ -15,14 +15,23 @@ export class Tables {
     this.byName = new Map(all.map((table) => [table.name, table]));
   }
 
-  static fromView({ entities, inOtherSources }: SourceView, tableName: (entity: string) => string = SqlName.table): Tables {
+  static fromView(
+    { entities, inOtherSources }: SourceView,
+    tableName: (entity: string) => string = SqlName.table,
+  ): Tables {
     const entitiesByName = new Map<string, readonly [string, SchemaView]>();
     for (const [name, entity] of entities) {
       const isTable = !entity.derivation || entity.anchored;
-      if (isTable && !entitiesByName.has(lowerFirst(name))) entitiesByName.set(lowerFirst(name), [tableName(name), entity]);
+      if (isTable && !entitiesByName.has(lowerFirst(name)))
+        entitiesByName.set(lowerFirst(name), [tableName(name), entity]);
     }
     const tables = [...entitiesByName.values()];
-    const targets = new ReferenceTargets(tableName, new Map(tables.map(([name, entity]) => [entity, name])), [...entitiesByName.keys()], inOtherSources);
+    const targets = new ReferenceTargets(
+      tableName,
+      new Map(tables.map(([name, entity]) => [entity, name])),
+      [...entitiesByName.keys()],
+      inOtherSources,
+    );
 
     return new Tables(tables.map(([name, entity]) => new Table(name, entity, targets)));
   }

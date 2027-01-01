@@ -1,4 +1,10 @@
-import { Field, type Default, type DefaultOptions, type FieldOptions, type ValueOf } from '../../field/Field.js';
+import {
+  Field,
+  type Default,
+  type DefaultOptions,
+  type FieldOptions,
+  type ValueOf,
+} from '../../field/Field.js';
 import { SchemaError } from '../../SchemaError.js';
 
 export interface ListOptions<T = unknown> extends FieldOptions<T[]> {
@@ -6,8 +12,14 @@ export interface ListOptions<T = unknown> extends FieldOptions<T[]> {
   max?: number;
 }
 
-export function list<F extends Field>(field: F, opts: ListOptions<ValueOf<F>> & DefaultOptions<ValueOf<F>[]>): Field<ValueOf<F>[]> & Default;
-export function list<F extends Field>(field: F, opts?: ListOptions<ValueOf<F>>): Field<ValueOf<F>[]>;
+export function list<F extends Field>(
+  field: F,
+  opts: ListOptions<ValueOf<F>> & DefaultOptions<ValueOf<F>[]>,
+): Field<ValueOf<F>[]> & Default;
+export function list<F extends Field>(
+  field: F,
+  opts?: ListOptions<ValueOf<F>>,
+): Field<ValueOf<F>[]>;
 
 /**
  * A list of values of one kind.

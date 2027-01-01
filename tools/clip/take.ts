@@ -2,7 +2,8 @@ import { chromium, type FrameLocator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 
 export const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-export const tmux = (...args: string[]) => execFileSync('tmux', ['-L', 'clip', ...args], { encoding: 'utf8' });
+export const tmux = (...args: string[]) =>
+  execFileSync('tmux', ['-L', 'clip', ...args], { encoding: 'utf8' });
 
 /** What every pane shows, so a scenario that stops says where. */
 function stuck(message: string) {
@@ -35,7 +36,11 @@ export async function take() {
    * A video starts when its page opens, so each clock is read right after one. A `scale` under 1
    * films a larger window into the same frame, the way a browser zoomed out shows more.
    */
-  async function film(name: string, height: number, scale = 1): Promise<{ page: Page; opened: number }> {
+  async function film(
+    name: string,
+    height: number,
+    scale = 1,
+  ): Promise<{ page: Page; opened: number }> {
     const context = await browser.newContext({
       viewport: { width: Math.round(width / scale), height: Math.round(height / scale) },
       colorScheme: 'dark',
@@ -48,7 +53,9 @@ export async function take() {
 
   const terminal = await film('terminal', 720);
   await terminal.page.goto('http://localhost:7681');
-  const { page, opened } = wide ? await film('page', 720, 0.85) : await film('page', 440, 0.65);
+  const { page, opened } = wide
+    ? await film('page', 720, 0.85)
+    : await film('page', 440, 0.65);
   await page.goto(new URL('browser.html', import.meta.url).href);
   await pause(1500);
   const app: FrameLocator = page.frameLocator('iframe');
@@ -81,7 +88,9 @@ export async function take() {
       await pause(800);
     },
     async visit(address: string) {
-      await page.getByRole('textbox', { name: 'Address' }).pressSequentially(address, { delay: 70 });
+      await page
+        .getByRole('textbox', { name: 'Address' })
+        .pressSequentially(address, { delay: 70 });
       await page.keyboard.press('Enter');
       await pause(1500);
     },
@@ -90,7 +99,10 @@ export async function take() {
         await page.getByRole('button', { name: 'Reload' }).click();
         await pause(2500);
         if (!until || (await app.locator('body').innerHTML()).includes(until)) return;
-        if (attempt === 4) throw stuck(`The page never showed '${until}':\n${await app.locator('body').innerText()}`);
+        if (attempt === 4)
+          throw stuck(
+            `The page never showed '${until}':\n${await app.locator('body').innerText()}`,
+          );
       }
     },
     async write(fields: Record<string, string>) {

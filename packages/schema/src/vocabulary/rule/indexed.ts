@@ -9,6 +9,9 @@ export interface Indexed {
  * Searched often: the database keeps an index.
  * Ex: `indexed(text())`.
  */
-export const indexed: <F extends Field>(field: F) => F & Indexed = rule('indexed', () => ({
-  role: { index: true },
-}));
+export const indexed: <F extends Field>(field: F) => F & Indexed = rule(
+  'indexed',
+  () => ({
+    role: { index: true },
+  }),
+);

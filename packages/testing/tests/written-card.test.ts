@@ -12,25 +12,39 @@ const post = {
   'x-fougere-vendor': 'fougere',
 };
 const card = {
-  fronds: [{
-    name: 'blog',
-    entities: [{ name: 'post', schema: post }],
-    facades: [{
-      name: 'post',
-      ops: [
-        { name: 'find', kind: 'query', params: [], cardinality: 'one', output: post, errors: [{ code: 'NOT_FOUND', kind: 'NOT_FOUND' }] },
-        { name: 'count', kind: 'query', params: [] },
+  fronds: [
+    {
+      name: 'blog',
+      entities: [{ name: 'post', schema: post }],
+      facades: [
+        {
+          name: 'post',
+          ops: [
+            {
+              name: 'find',
+              kind: 'query',
+              params: [],
+              cardinality: 'one',
+              output: post,
+              errors: [{ code: 'NOT_FOUND', kind: 'NOT_FOUND' }],
+            },
+            { name: 'count', kind: 'query', params: [] },
+          ],
+        },
       ],
-    }],
-    events: [],
-  }],
+      events: [],
+    },
+  ],
 };
 
 describe('a card written before any code', () => {
   it('answers what it describes, with no frond behind it', async () => {
     await using app = await testApp({ root, card });
 
-    const found = await createAppRunner(app)({ address: 'post', op: 'find' }, Invocation.empty) as { id: string; title: string };
+    const found = (await createAppRunner(app)(
+      { address: 'post', op: 'find' },
+      Invocation.empty,
+    )) as { id: string; title: string };
 
     expect(app.fronds).toEqual([]);
     expect(typeof found.id).toBe('string');
@@ -40,12 +54,23 @@ describe('a card written before any code', () => {
   it('asks the test for what it does not describe', async () => {
     await using app = await testApp({ root, card, stub: { 'post.count': 3 } });
 
-    expect(await createAppRunner(app)({ address: 'post', op: 'count' }, Invocation.empty)).toBe(3);
+    expect(
+      await createAppRunner(app)({ address: 'post', op: 'count' }, Invocation.empty),
+    ).toBe(3);
   });
 
   it('is judged before anything answers from it', async () => {
-    const broken = { fronds: [{ ...card.fronds[0], facades: [{ name: 'post', ops: [{ name: 'find', params: [] }] }] }] };
+    const broken = {
+      fronds: [
+        {
+          ...card.fronds[0],
+          facades: [{ name: 'post', ops: [{ name: 'find', params: [] }] }],
+        },
+      ],
+    };
 
-    await expect(testApp({ root, card: broken })).rejects.toThrow(/The card handed to testApp.*ops\.'find'.*"kind"/s);
+    await expect(testApp({ root, card: broken })).rejects.toThrow(
+      /The card handed to testApp.*ops\.'find'.*"kind"/s,
+    );
   });
 });

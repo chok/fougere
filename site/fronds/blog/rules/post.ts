@@ -7,7 +7,11 @@ import User from '@fronds/user/entities/User.js';
 // nothing, which makes them words of the frond rather than a service — and keeps them out of
 // the handler, where only public methods become operations.
 
-export async function requireOwn(posts: PostRepository, id: string, author: User): Promise<Post> {
+export async function requireOwn(
+  posts: PostRepository,
+  id: string,
+  author: User,
+): Promise<Post> {
   const post = await posts.findById(id);
   if (!post) {
     throw new NotFoundError(`Post '${id}' not found`);
@@ -19,7 +23,11 @@ export async function requireOwn(posts: PostRepository, id: string, author: User
   return post;
 }
 
-export async function requireFreeSlug(posts: PostRepository, slug: string, ownId: string | undefined): Promise<void> {
+export async function requireFreeSlug(
+  posts: PostRepository,
+  slug: string,
+  ownId: string | undefined,
+): Promise<void> {
   const clash = await posts.findBySlug(slug);
   if (clash && clash.id !== ownId) {
     throw new ConflictError(`Slug '${slug}' is already taken`);

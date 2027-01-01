@@ -1,4 +1,10 @@
-import { frond, LogLine, type App, type Extension, type InvocationContext } from '@fougere/core';
+import {
+  frond,
+  LogLine,
+  type App,
+  type Extension,
+  type InvocationContext,
+} from '@fougere/core';
 import KeepHandler from './KeepHandler.js';
 import { Recording } from './Recording.js';
 
@@ -23,18 +29,28 @@ export function calls({ max, panel }: CallsOptions = {}): Extension {
   return {
     name: 'calls',
 
-    fronds: [frond('calls', {
-      handlers: [{
-        ctor: KeepHandler,
-        deps: ['Recording'],
-        operations: {
-          record: {
-            input: LogLine,
-            binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }],
+    fronds: [
+      frond('calls', {
+        handlers: [
+          {
+            ctor: KeepHandler,
+            deps: ['Recording'],
+            operations: {
+              record: {
+                input: LogLine,
+                binding: [
+                  {
+                    name: 'line',
+                    optional: false,
+                    source: { kind: 'event', eventName: 'logLine' },
+                  },
+                ],
+              },
+            },
           },
-        },
-      }],
-    })],
+        ],
+      }),
+    ],
 
     async up(app: App) {
       const recording = new Recording(app, max);
@@ -46,7 +62,11 @@ export function calls({ max, panel }: CallsOptions = {}): Extension {
         return recording.page(Number(since) || 0, run);
       });
 
-      const closePanel = panel ? await (await import('./panel/PanelServer.js')).PanelServer.open(app, recording, panel === true ? 0 : panel) : undefined;
+      const closePanel = panel
+        ? await (
+            await import('./panel/PanelServer.js')
+          ).PanelServer.open(app, recording, panel === true ? 0 : panel)
+        : undefined;
       releases.set(app, async () => {
         recording.stop();
         await closePanel?.();

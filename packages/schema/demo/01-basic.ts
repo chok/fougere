@@ -17,7 +17,9 @@ class Product extends entity({
 console.log('--- Fields ---');
 const fields = Product.getFields();
 for (const [name, field] of Object.entries(fields)) {
-  const kind = Shapes.withoutNull(field.shape)?.type ?? (field.role?.relation ? `relation:${field.role.relation.kind}` : 'unknown');
+  const kind =
+    Shapes.withoutNull(field.shape)?.type ??
+    (field.role?.relation ? `relation:${field.role.relation.kind}` : 'unknown');
   console.log(`  ${name}: ${kind}${Shapes.isNullable(field.shape) ? ' (nullable)' : ''}`);
 }
 
@@ -36,9 +38,9 @@ console.log(valid);
 console.log('\n--- Validation (invalide) ---');
 const invalid = Product.validate({
   id: 'prod-002',
-  name: '',         // trop court (min: 1)
-  price: -10,       // négatif (min: 0)
-  stock: 3.5,       // pas entier (integer: true)
+  name: '', // trop court (min: 1)
+  price: -10, // négatif (min: 0)
+  stock: 3.5, // pas entier (integer: true)
 });
 console.log(invalid);
 

@@ -15,8 +15,12 @@ import { createHttpTransport } from '@fougere/transport-http';
 
 const SEARCH = `http://127.0.0.1:${process.env.PORT ?? 4210}`;
 
-const inv = (params: Record<string, string>): InvocationContext =>
-  ({ params, query: {}, input: undefined, state: {} });
+const inv = (params: Record<string, string>): InvocationContext => ({
+  params,
+  query: {},
+  input: undefined,
+  state: {},
+});
 
 /** Dispatch is not delivery — the emitter returns before its listeners are done. */
 const settle = () => new Promise((r) => setTimeout(r, 300));
@@ -57,9 +61,14 @@ async function main() {
   console.log(await publish(split, 'p2', 'A frond is a leaf that repeats itself'));
   await settle();
 
-  console.log('\n\x1b[2m  Same emitter, two topologies. The event found its listener both times.\x1b[0m\n');
+  console.log(
+    '\n\x1b[2m  Same emitter, two topologies. The event found its listener both times.\x1b[0m\n',
+  );
   await together[Symbol.asyncDispose]?.();
   await split[Symbol.asyncDispose]?.();
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -22,7 +22,8 @@ export class DevDoors {
 
   private async answer(request: Request): Promise<Response | undefined> {
     const web = await import('@fougere/app/web');
-    if (new URL(request.url).pathname.startsWith(DevDoors.CALLS)) return web.fougere(request);
+    if (new URL(request.url).pathname.startsWith(DevDoors.CALLS))
+      return web.fougere(request);
 
     return this.isAlone ? web.answered(request) : web.mountedPage(request);
   }

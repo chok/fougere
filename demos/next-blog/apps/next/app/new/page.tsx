@@ -48,9 +48,10 @@ export default function NewPostPage() {
       </form>
 
       <p style={{ color: '#999', marginTop: '2rem' }}>
-        The form shows {form.fields.length} of the entity's six fields. <code>id</code> and{' '}
-        <code>createdAt</code> are filled by the lifecycle axis, <code>status</code> and{' '}
-        <code>publishedAt</code> are <code>readOnly</code> — none of the four is a client's to supply.
+        The form shows {form.fields.length} of the entity's six fields. <code>id</code>{' '}
+        and <code>createdAt</code> are filled by the lifecycle axis, <code>status</code>{' '}
+        and <code>publishedAt</code> are <code>readOnly</code> — none of the four is a
+        client's to supply.
       </p>
     </main>
   );

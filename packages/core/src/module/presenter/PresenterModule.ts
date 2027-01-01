@@ -13,27 +13,54 @@ export class PresenterModule extends Module {
   override prepare(installed: InstalledFrond): void {
     const { presenters } = installed.frond;
 
-    for (const presenter of presenters) installed.registerClass(presenter.ctor.name, presenter);
-    installed.sayRegistered('presenter', presenters.map((presenter) => presenter.entityName));
+    for (const presenter of presenters)
+      installed.registerClass(presenter.ctor.name, presenter);
+    installed.sayRegistered(
+      'presenter',
+      presenters.map((presenter) => presenter.entityName),
+    );
   }
 
   /** Each entity's chain in the app's container, resolved on first access. */
   override provide({ frond, scope }: InstalledFrond): void {
     const { container, findings } = this.assembly;
 
-    for (const presenter of frond.presenters) findings.push(...new PresentedFields(frond, presenter).refusals);
-    for (const { name } of frond.entities.filter((entity) => frond.presenters.some((presenter) => presenter.entityName === entity.name))) {
+    for (const presenter of frond.presenters)
+      findings.push(...new PresentedFields(frond, presenter).refusals);
+    for (const { name } of frond.entities.filter((entity) =>
+      frond.presenters.some((presenter) => presenter.entityName === entity.name),
+    )) {
       const key = Key.present(name);
       let presenter: Record<PropertyKey, unknown> | undefined;
-      container.registerValue(key, new Proxy({}, {
-        get: (_, member) => (presenter ??= scope.resolve<Record<PropertyKey, unknown>>(key))[member],
-      }));
+      container.registerValue(
+        key,
+        new Proxy(
+          {},
+          {
+            get: (_, member) =>
+              (presenter ??= scope.resolve<Record<PropertyKey, unknown>>(key))[member],
+          },
+        ),
+      );
     }
   }
 
-  override presents({ frond, scope }: InstalledFrond, address: string): Presentation | undefined {
-    const presenter = frond.presenters.findLast(({ entityName }) => entityName === address);
+  override presents(
+    { frond, scope }: InstalledFrond,
+    address: string,
+  ): Presentation | undefined {
+    const presenter = frond.presenters.findLast(
+      ({ entityName }) => entityName === address,
+    );
 
-    return presenter && new PresenterChain(address, new PresentedFields(frond, presenter).all, scope, this.assembly.hiding);
+    return (
+      presenter &&
+      new PresenterChain(
+        address,
+        new PresentedFields(frond, presenter).all,
+        scope,
+        this.assembly.hiding,
+      )
+    );
   }
 }

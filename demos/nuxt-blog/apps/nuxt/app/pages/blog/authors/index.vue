@@ -24,21 +24,37 @@ const { items: authors, loading: pending } = await useQuery(authorFacade, 'list'
       <table v-else class="w-full">
         <thead>
           <tr class="border-b border-default">
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Name</th>
-            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">Email</th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Name
+            </th>
+            <th class="text-left py-3 px-4 text-xs font-semibold uppercase text-muted">
+              Email
+            </th>
             <th class="py-3 px-4 w-20"></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="author in authors" :key="author.id" class="border-b border-default hover:bg-elevated/50 transition-colors">
+          <tr
+            v-for="author in authors"
+            :key="author.id"
+            class="border-b border-default hover:bg-elevated/50 transition-colors"
+          >
             <td class="py-3 px-4">
-              <NuxtLink :to="`/blog/authors/${author.id}`" class="font-medium text-highlighted hover:text-primary">
+              <NuxtLink
+                :to="`/blog/authors/${author.id}`"
+                class="font-medium text-highlighted hover:text-primary"
+              >
                 {{ author.name }}
               </NuxtLink>
             </td>
             <td class="py-3 px-4 text-muted">{{ author.email }}</td>
             <td class="py-3 px-4">
-              <UButton :to="`/blog/authors/${author.id}/edit`" variant="ghost" icon="i-lucide-pencil" size="xs" />
+              <UButton
+                :to="`/blog/authors/${author.id}/edit`"
+                variant="ghost"
+                icon="i-lucide-pencil"
+                size="xs"
+              />
             </td>
           </tr>
         </tbody>

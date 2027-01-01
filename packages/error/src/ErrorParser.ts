@@ -83,7 +83,9 @@ export class ErrorParser {
     const { details } = this.raw;
     if (details === undefined || details === null) return undefined;
 
-    return typeof details === 'object' && !Array.isArray(details) ? { ...details } : { received: details };
+    return typeof details === 'object' && !Array.isArray(details)
+      ? { ...details }
+      : { received: details };
   }
 
   private text(name: keyof FougereError): string | undefined {

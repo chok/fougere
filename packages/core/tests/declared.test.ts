@@ -78,10 +78,19 @@ describe('the edges', () => {
     const handler = commande.handlers[0]!;
 
     const declared = TopologyDeclaration.read({
-      fronds: fronds.map((frond) => (frond.name !== 'commande' ? frond : {
-        ...frond,
-        handlers: [{ ...handler, deps: ['Repository<Commande>', 'Logger', 'Facade<CommandeHandler>'] }],
-      })),
+      fronds: fronds.map((frond) =>
+        frond.name !== 'commande'
+          ? frond
+          : {
+              ...frond,
+              handlers: [
+                {
+                  ...handler,
+                  deps: ['Repository<Commande>', 'Logger', 'Facade<CommandeHandler>'],
+                },
+              ],
+            },
+      ),
       remotes: {},
     });
 
@@ -101,7 +110,9 @@ describe('the edges', () => {
   it('reads a crossing off an announcement, which no dependency names', async () => {
     const declared = TopologyDeclaration.read({ fronds: announced, remotes: {} });
 
-    expect(declared.edges).toEqual([{ from: 'blog', to: 'index', events: ['postPublished'] }]);
+    expect(declared.edges).toEqual([
+      { from: 'blog', to: 'index', events: ['postPublished'] },
+    ]);
   });
 
   /** A delivery inside the announcer's own frond crosses nothing, and `ArchiveHandler` is one. */
@@ -131,22 +142,32 @@ describe('what an op reaches', () => {
    */
   it('counts a hop when the frond it reaches answers from another process', async () => {
     const fronds = crossFrond;
-    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, { remotes: { stock: 'http://127.0.0.1:4100' } });
+    const { operations } = EffectiveOperationModel.fromDescriptors(fronds, {
+      remotes: { stock: 'http://127.0.0.1:4100' },
+    });
     const servable = operations.find((op) => op.name === 'servable')!;
 
-    expect(servable.reach).toEqual({ fronds: [{ frond: 'stock', placement: 'remote' }], hops: 1 });
+    expect(servable.reach).toEqual({
+      fronds: [{ frond: 'stock', placement: 'remote' }],
+      hops: 1,
+    });
   });
 
   it('counts none when everything it reaches runs here', async () => {
     const { operations } = EffectiveOperationModel.fromDescriptors(crossFrond, {});
     const servable = operations.find((op) => op.name === 'servable')!;
 
-    expect(servable.reach).toEqual({ fronds: [{ frond: 'stock', placement: 'local' }], hops: 0 });
+    expect(servable.reach).toEqual({
+      fronds: [{ frond: 'stock', placement: 'local' }],
+      hops: 0,
+    });
   });
 
   /** Answering from elsewhere is not reaching elsewhere — `placement` already says the first. */
   it('says nothing of the op that is itself remote but reaches nobody', async () => {
-    const { operations } = EffectiveOperationModel.fromDescriptors(crossFrond, { remotes: { stock: 'http://127.0.0.1:4100' } });
+    const { operations } = EffectiveOperationModel.fromDescriptors(crossFrond, {
+      remotes: { stock: 'http://127.0.0.1:4100' },
+    });
     const onHand = operations.find((op) => op.name === 'onHand')!;
 
     expect(onHand.placement).toBe('remote');

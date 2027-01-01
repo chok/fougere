@@ -7,5 +7,10 @@ import { useAdmin } from './AdminContext.js';
 export function PageTitle({ resource }: { resource: AdminResource }): ReactElement {
   const { model } = useAdmin();
 
-  return <span>{model.byFrond().length > 1 ? `${FieldLabel.words(resource.frond)} / ` : ''}{resource.plural}</span>;
+  return (
+    <span>
+      {model.byFrond().length > 1 ? `${FieldLabel.words(resource.frond)} / ` : ''}
+      {resource.plural}
+    </span>
+  );
 }

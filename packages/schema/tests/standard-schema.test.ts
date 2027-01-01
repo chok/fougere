@@ -16,7 +16,8 @@ type MaybeAsync<T> = StandardSchemaV1.Result<T> | Promise<StandardSchemaV1.Resul
 // compiler right where the test claims to check it.
 function ok<T>(result: MaybeAsync<T>): T {
   if (result instanceof Promise) throw new Error('expected a sync result');
-  if (result.issues) throw new Error(`expected success, got: ${result.issues[0]?.message}`);
+  if (result.issues)
+    throw new Error(`expected success, got: ${result.issues[0]?.message}`);
 
   return result.value;
 }
@@ -38,21 +39,29 @@ describe('Standard Schema v1', () => {
     });
 
     it('validates successfully — absent defaulted field is validated legal, not filled', () => {
-      const value = ok(Post['~standard'].validate({ id: 'abc', title: 'Hello', views: 10 }));
+      const value = ok(
+        Post['~standard'].validate({ id: 'abc', title: 'Hello', views: 10 }),
+      );
       expect(value).toMatchObject({ id: 'abc', title: 'Hello', views: 10 });
       expect('draft' in value).toBe(false); // storage realises the default
     });
 
     it('returns issues on failure', () => {
-      const issues = issuesOf(Post['~standard'].validate({ id: 'abc', title: '', views: -1 }));
+      const issues = issuesOf(
+        Post['~standard'].validate({ id: 'abc', title: '', views: -1 }),
+      );
       expect(issues.length).toBeGreaterThan(0);
       expect(issues[0]).toHaveProperty('message');
     });
 
     it('returns path segments on field errors', () => {
-      const issues = issuesOf(Post['~standard'].validate({ id: 'abc', title: '', views: 0 }));
+      const issues = issuesOf(
+        Post['~standard'].validate({ id: 'abc', title: '', views: 0 }),
+      );
       const titleIssue = issues.find((i) =>
-        i.path?.some((p) => (typeof p === 'object' && 'key' in p ? p.key : p) === 'title'),
+        i.path?.some(
+          (p) => (typeof p === 'object' && 'key' in p ? p.key : p) === 'title',
+        ),
       );
       expect(titleIssue).toBeDefined();
     });

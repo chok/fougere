@@ -19,23 +19,29 @@ class PostHandler extends Crud<Post> {}
 
 const rows = [{ id: '1', title: 'hello', input: 'world' }];
 
-const storageFactory = () => ({
-  list: async () => ({ items: rows, total: rows.length }),
-  findById: async (id: string) => rows.find((r) => r.id === id),
-}) as never;
+const storageFactory = () =>
+  ({
+    list: async () => ({ items: rows, total: rows.length }),
+    findById: async (id: string) => rows.find((r) => r.id === id),
+  }) as never;
 
 // `fronds:` and no `scan:` — the app states what it hosts and nothing reads a disk.
-const appOf = () => createApp({
-  storageFactory,
-  fronds: [frond('blog', { entities: [Post], handlers: [crud(PostHandler, Post)] })],
-});
+const appOf = () =>
+  createApp({
+    storageFactory,
+    fronds: [frond('blog', { entities: [Post], handlers: [crud(PostHandler, Post)] })],
+  });
 
 describe('a frond the app states', () => {
   it('boots and answers, with no scan behind it', async () => {
     await using app = await appOf();
 
-    const page = await app.dispatch(new Call(
-      new RouteAddress({ address: 'post', operation: 'list' }), Invocation.empty));
+    const page = await app.dispatch(
+      new Call(
+        new RouteAddress({ address: 'post', operation: 'list' }),
+        Invocation.empty,
+      ),
+    );
 
     expect(page).toMatchObject({ items: [{ id: '1', title: 'hello' }] });
   });
@@ -43,9 +49,14 @@ describe('a frond the app states', () => {
   it('serves the five operations a Crud handler inherits', async () => {
     await using app = await appOf();
 
-    const one = await app.dispatch(new Call(
-      new RouteAddress({ address: 'post', operation: 'findById' }),
-      { params: { id: '1' }, query: {}, input: {}, state: {} }));
+    const one = await app.dispatch(
+      new Call(new RouteAddress({ address: 'post', operation: 'findById' }), {
+        params: { id: '1' },
+        query: {},
+        input: {},
+        state: {},
+      }),
+    );
 
     expect(one).toMatchObject({ id: '1' });
   });
@@ -63,7 +74,9 @@ describe('a frond the app states', () => {
 
   it('asks for `deps` only where a constructor names a frame or a port', () => {
     class Payment {}
-    class Checkout { constructor(public payment: Payment) {} }
+    class Checkout {
+      constructor(public payment: Payment) {}
+    }
 
     const bare = frond('shop', { handlers: [Checkout] });
     const asking = frond('shop', { handlers: [{ ctor: Checkout, deps: ['Payment'] }] });
@@ -75,9 +88,18 @@ describe('a frond the app states', () => {
   });
 
   it('comes out of a boot as it went in, so a second boot reads the statement and not the first answer', async () => {
-    const family = [frond('ledger'), frond('shop', { entities: [Post], handlers: [crud(PostHandler, Post)] })];
+    const family = [
+      frond('ledger'),
+      frond('shop', { entities: [Post], handlers: [crud(PostHandler, Post)] }),
+    ];
 
-    await (await createApp({ storageFactory, fronds: family, under: { shop: { extends: 'ledger' } } })).dispose();
+    await (
+      await createApp({
+        storageFactory,
+        fronds: family,
+        under: { shop: { extends: 'ledger' } },
+      })
+    ).dispose();
     await using second = await createApp({ storageFactory, fronds: family });
 
     expect(family[1]!.extends).toBeUndefined();

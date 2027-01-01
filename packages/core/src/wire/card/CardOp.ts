@@ -4,7 +4,10 @@ import type { CardParam } from './CardParam.js';
 import type { OperationKind } from '../OperationKind.js';
 
 /** One operation, as a caller from another process meets it. */
-export interface CardOp extends Pick<OperationContract, 'description' | 'cardinality' | 'errors'> {
+export interface CardOp extends Pick<
+  OperationContract,
+  'description' | 'cardinality' | 'errors'
+> {
   name: string;
   /** JSON Schema of what it accepts, when the contract names a view. */
   input?: SchemaDescriptor;

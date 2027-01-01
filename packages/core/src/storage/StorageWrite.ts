@@ -8,15 +8,28 @@ type Gestures = Record<string, Gesture | undefined>;
 
 /** Where each gesture that writes takes what it writes; a deletion writes nothing. */
 const WRITES: Readonly<Record<string, number | undefined>> = {
-  create: 0, createAll: 0, upsert: 0, upsertAll: 0, update: 1, updateByKeys: 1, delete: undefined,
+  create: 0,
+  createAll: 0,
+  upsert: 0,
+  upsertAll: 0,
+  update: 1,
+  updateByKeys: 1,
+  delete: undefined,
 };
 
 /** One write on its way to a storage: what it states, and how it lands. */
 export class StorageWrite {
-  private constructor(readonly gesture: string, readonly args: readonly unknown[], private readonly gestures: Gestures) {}
+  private constructor(
+    readonly gesture: string,
+    readonly args: readonly unknown[],
+    private readonly gestures: Gestures,
+  ) {}
 
   /** The storage, each of its writes handed to `pass` first; a read goes through untouched. */
-  static around<T extends object>(storage: T, pass: (write: StorageWrite) => Promise<unknown>): T {
+  static around<T extends object>(
+    storage: T,
+    pass: (write: StorageWrite) => Promise<unknown>,
+  ): T {
     const passing = Object.create(storage) as Gestures;
     for (const gesture of Object.keys(WRITES)) {
       const method = (storage as Gestures)[gesture];
@@ -53,9 +66,14 @@ export class StorageWrite {
   reading(read: (row: Row, index?: number) => Row): StorageWrite {
     const { writeValues } = this;
     if (writeValues === undefined) return this;
-    if (typeof writeValues === 'function') return this.withValues(async (current) => read(await writeValues(current)));
+    if (typeof writeValues === 'function')
+      return this.withValues(async (current) => read(await writeValues(current)));
 
-    return this.withValues(Array.isArray(writeValues) ? writeValues.map((row, index) => read(row, index)) : read(writeValues as Row));
+    return this.withValues(
+      Array.isArray(writeValues)
+        ? writeValues.map((row, index) => read(row, index))
+        : read(writeValues as Row),
+    );
   }
 
   /** The same write, a computed row handed to `check` once it is known. */
@@ -78,10 +96,14 @@ export class StorageWrite {
   private get writeValues(): Stated {
     const position = WRITES[this.gesture];
 
-    return position === undefined ? undefined : this.args[position] as Stated;
+    return position === undefined ? undefined : (this.args[position] as Stated);
   }
 
   private withValues(writeValues: Stated): StorageWrite {
-    return new StorageWrite(this.gesture, this.args.with(WRITES[this.gesture]!, writeValues), this.gestures);
+    return new StorageWrite(
+      this.gesture,
+      this.args.with(WRITES[this.gesture]!, writeValues),
+      this.gestures,
+    );
   }
 }

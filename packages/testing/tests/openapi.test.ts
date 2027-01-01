@@ -10,10 +10,16 @@ import { answered } from './web.js';
 import { ConflictError, createApp, frond, type App } from '@fougere/core';
 import { testApp } from '../src/index.js';
 
-const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press'] });
+const app = await testApp({
+  root: join(import.meta.dirname, 'fixtures'),
+  fronds: ['press'],
+});
 afterAll(() => app.dispose());
 
-const publishing = (openapi: object) => (Object.create(app, { protocols: { value: { ...app.protocols, rest: { openapi } } } }) as App);
+const publishing = (openapi: object) =>
+  Object.create(app, {
+    protocols: { value: { ...app.protocols, rest: { openapi } } },
+  }) as App;
 
 describe('the OpenAPI document', () => {
   const document = openApiOf(app);
@@ -23,14 +29,43 @@ describe('the OpenAPI document', () => {
   it('names each route as the door serves it, under its op', () => {
     expect(Object.keys(collection).sort()).toEqual(['get', 'post']);
     expect(Object.keys(row).sort()).toEqual(['delete', 'get', 'patch']);
-    expect(row.get).toMatchObject({ operationId: 'article.findById', tags: ['press'], parameters: [{ name: 'id', in: 'path', required: true }] });
+    expect(row.get).toMatchObject({
+      operationId: 'article.findById',
+      tags: ['press'],
+      parameters: [{ name: 'id', in: 'path', required: true }],
+    });
   });
 
   it('lists what a list reads off its query string: its options, and the fields it filters by', () => {
-    const named = new Map((collection.get!.parameters as { name: string; in: string; required: boolean; schema: object }[]).map((one) => [one.name, one]));
+    const named = new Map(
+      (
+        collection.get!.parameters as {
+          name: string;
+          in: string;
+          required: boolean;
+          schema: object;
+        }[]
+      ).map((one) => [one.name, one]),
+    );
 
-    expect([...named.keys()]).toEqual(expect.arrayContaining(['limit', 'offset', 'after', 'orderBy', 'count', 'title', 'status', 'views']));
-    expect(named.get('limit')).toEqual({ name: 'limit', in: 'query', required: false, schema: { type: 'integer' } });
+    expect([...named.keys()]).toEqual(
+      expect.arrayContaining([
+        'limit',
+        'offset',
+        'after',
+        'orderBy',
+        'count',
+        'title',
+        'status',
+        'views',
+      ]),
+    );
+    expect(named.get('limit')).toEqual({
+      name: 'limit',
+      in: 'query',
+      required: false,
+      schema: { type: 'integer' },
+    });
     expect(named.get('order')!.schema).toMatchObject({ enum: ['asc', 'desc'] });
     expect(named.get('status')!.schema).toMatchObject({ enum: ['draft', 'published'] });
     expect(named.has('where') || named.has('select')).toBe(false);
@@ -39,14 +74,28 @@ describe('the OpenAPI document', () => {
   it('says the status the door answers, and the body it answers with', () => {
     expect(Object.keys(collection.post!.responses as object)).toContain('201');
     expect(Object.keys(row.delete!.responses as object)).toContain('204');
-    expect(Object.keys(document.paths['/api/press/articles/{id}/remind']!.post!.responses as object)).toContain('204');
-    expect((collection.post!.requestBody as { content: Record<string, { schema: unknown }> }).content['application/json']!.schema)
-      .toEqual({ $ref: '#/components/schemas/Article' });
+    expect(
+      Object.keys(
+        document.paths['/api/press/articles/{id}/remind']!.post!.responses as object,
+      ),
+    ).toContain('204');
+    expect(
+      (collection.post!.requestBody as { content: Record<string, { schema: unknown }> })
+        .content['application/json']!.schema,
+    ).toEqual({ $ref: '#/components/schemas/Article' });
   });
 
   it('lists what the op can refuse, at the status a refusal is answered with', () => {
-    type Refused = { content: { 'application/json': { schema: { allOf: [unknown, { properties: { code: { enum: string[] } } }] }; example: { code: string } } } };
-    const codesOf = (response: Refused | undefined) => response?.content['application/json'].schema.allOf[1].properties.code.enum;
+    type Refused = {
+      content: {
+        'application/json': {
+          schema: { allOf: [unknown, { properties: { code: { enum: string[] } } }] };
+          example: { code: string };
+        };
+      };
+    };
+    const codesOf = (response: Refused | undefined) =>
+      response?.content['application/json'].schema.allOf[1].properties.code.enum;
     const responses = row.get!.responses as Record<string, Refused>;
     const created = collection.post!.responses as Record<string, Refused>;
 
@@ -59,15 +108,28 @@ describe('the OpenAPI document', () => {
   });
 
   it('describes a refusal by the names it is answered under', () => {
-    const { ErrorRecord: refusal } = document.components.schemas as Record<string, { properties: object }>;
+    const { ErrorRecord: refusal } = document.components.schemas as Record<
+      string,
+      { properties: object }
+    >;
 
-    expect(Object.keys(refusal!.properties)).toEqual(expect.arrayContaining(Object.keys(new ConflictError('taken').toJSON())));
+    expect(Object.keys(refusal!.properties)).toEqual(
+      expect.arrayContaining(Object.keys(new ConflictError('taken').toJSON())),
+    );
   });
 
   it('writes a schema once, as the card writes it, and says who writes each field', () => {
-    const { Article: article, ArticleUpdateInput: patch } = document.components.schemas as Record<string, { properties: Record<string, { readOnly?: boolean }>; required?: string[] }>;
+    const { Article: article, ArticleUpdateInput: patch } = document.components
+      .schemas as Record<
+      string,
+      { properties: Record<string, { readOnly?: boolean }>; required?: string[] }
+    >;
 
-    expect(article).toMatchObject({ title: 'Article', type: 'object', properties: { id: { readOnly: true }, createdAt: { readOnly: true } } });
+    expect(article).toMatchObject({
+      title: 'Article',
+      type: 'object',
+      properties: { id: { readOnly: true }, createdAt: { readOnly: true } },
+    });
     expect(patch!.required).toBeUndefined();
     expect(Object.keys(patch!.properties)).not.toContain('id');
   });
@@ -75,10 +137,18 @@ describe('the OpenAPI document', () => {
 
 describe('an answer no entity describes', () => {
   class ClockHandler {
-    async getZone() { return 'UTC'; }
-    async getHours() { return [1, 2]; }
-    async getParts() { return { hour: 3 }; }
-    async findAlarm() { return undefined; }
+    async getZone() {
+      return 'UTC';
+    }
+    async getHours() {
+      return [1, 2];
+    }
+    async getParts() {
+      return { hour: 3 };
+    }
+    async findAlarm() {
+      return undefined;
+    }
     async reset() {}
   }
   const none = { params: {} };
@@ -89,19 +159,36 @@ describe('an answer no entity describes', () => {
     ['get-parts', 'GET', '200', {}],
     ['find-alarm', 'GET', '200', { type: ['string', 'null'] }],
     ['reset', 'POST', '204', undefined],
-  ])('%s is published at the status the door answers', async (op, method, status, schema) => {
-    await using clock = await createApp({
-      protocols: { rest: {} },
-      fronds: [frond('time', { handlers: [{ ctor: ClockHandler, operations: {
-        getZone: { ...none, output: 'string' }, getHours: { ...none, output: ['number'] }, getParts: { ...none, output: { raw: '{ hour: number }' } }, findAlarm: { ...none, output: { type: 'string', optional: true } }, reset: none,
-      } }] })],
-    });
-    const path = `/api/time/clocks/${op}`;
-    const published = openApiOf(clock).paths[path]![method.toLowerCase()]!.responses as Record<string, { content?: Record<string, { schema: unknown }> }>;
+  ])(
+    '%s is published at the status the door answers',
+    async (op, method, status, schema) => {
+      await using clock = await createApp({
+        protocols: { rest: {} },
+        fronds: [
+          frond('time', {
+            handlers: [
+              {
+                ctor: ClockHandler,
+                operations: {
+                  getZone: { ...none, output: 'string' },
+                  getHours: { ...none, output: ['number'] },
+                  getParts: { ...none, output: { raw: '{ hour: number }' } },
+                  findAlarm: { ...none, output: { type: 'string', optional: true } },
+                  reset: none,
+                },
+              },
+            ],
+          }),
+        ],
+      });
+      const path = `/api/time/clocks/${op}`;
+      const published = openApiOf(clock).paths[path]![method.toLowerCase()]!
+        .responses as Record<string, { content?: Record<string, { schema: unknown }> }>;
 
-    expect(published[status]?.content?.['application/json']?.schema).toEqual(schema);
-    expect(String((await answered(clock, method, path))?.status)).toBe(status);
-  });
+      expect(published[status]?.content?.['application/json']?.schema).toEqual(schema);
+      expect(String((await answered(clock, method, path))?.status)).toBe(status);
+    },
+  );
 });
 
 describe('what REST publishes', () => {
@@ -118,11 +205,18 @@ describe('what REST publishes', () => {
   });
 
   it('reads the document with Swagger UI by default, every file pinned by its hash', async () => {
-    const page = await answered(publishing({ ui: true }), 'GET', '/api/docs') as { body: string };
+    const page = (await answered(publishing({ ui: true }), 'GET', '/api/docs')) as {
+      body: string;
+    };
 
-    expect(page).toMatchObject({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+    expect(page).toMatchObject({
+      status: 200,
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
     expect(page.body).toContain('SwaggerUIBundle({ url: "/api/openapi.json"');
-    expect(page.body).toMatch(/<link rel="stylesheet" href="[^"]+swagger-ui\.css" integrity="sha384-/);
+    expect(page.body).toMatch(
+      /<link rel="stylesheet" href="[^"]+swagger-ui\.css" integrity="sha384-/,
+    );
     expect(page.body.match(/integrity="sha384-/g)).toHaveLength(2);
   });
 

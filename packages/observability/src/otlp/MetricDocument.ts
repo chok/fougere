@@ -34,32 +34,90 @@ export class MetricDocument {
   }
 
   static fromSnapshot(resource: Resource, snapshot: MetricsSnapshot): object {
-    return Otlp.document('Metrics', resource, { metrics: new MetricDocument(snapshot).metrics() });
+    return Otlp.document('Metrics', resource, {
+      metrics: new MetricDocument(snapshot).metrics(),
+    });
   }
 
   /** Those that have a point: Prometheus answers 500 to an empty one, and drops the rest with it. */
   private metrics(): Metric[] {
     const { series, edges, topology, active } = this.snapshot;
-    const crossed = edges.map((edge) => ({ ...edge, attributes: { 'fougere.from': edge.from, 'fougere.to': edge.to } }));
+    const crossed = edges.map((edge) => ({
+      ...edge,
+      attributes: { 'fougere.from': edge.from, 'fougere.to': edge.to },
+    }));
 
     return [
-      this.histogram('fougere.operation.duration', 'How long an operation took, by op and by verdict.', series, ({ duration }) => duration),
-      this.histogram('fougere.operation.self', 'How long an operation took on its own, with what it waited for taken out.', series, ({ self }) => self),
-      this.sum('fougere.operation.statements', 'Statements run under an operation. Against its count, statements per call.', '{statement}',
-        series.filter(({ statements }) => statements > 0).map((one) => ({ attributes: MetricDocument.attributesOf(one), value: one.statements }))),
-      this.gauge('fougere.operations.active', 'Operations running right now — the saturation signal.', '{call}', [{ attributes: {}, value: active }]),
-      this.gauge('fougere.fronds', 'Fronds this process discovered, and whether they run here.', '{frond}',
-        topology.map(({ frond, placement }) => ({ attributes: { 'fougere.frond': frond, 'fougere.placement': placement }, value: 1 }))),
-      this.sum('fougere.calls', 'One frond calling another — the edges of the service graph.', '{call}',
-        crossed.map(({ attributes, count }) => ({ attributes, value: count }))),
-      this.sum('fougere.calls.failed', 'Edges that failed; a refusal is an answer, and is not one.', '{call}',
-        crossed.map(({ attributes, errors }) => ({ attributes, value: errors }))),
-      this.gauge('fougere.frond.facades', 'How many facades a frond serves — its surface, as scanned.', '{facade}',
-        topology.map(({ frond, facades }) => ({ attributes: { 'fougere.frond': frond }, value: facades }))),
-    ].filter(({ histogram, sum, gauge }) => (histogram ?? sum ?? gauge)!.dataPoints.length > 0);
+      this.histogram(
+        'fougere.operation.duration',
+        'How long an operation took, by op and by verdict.',
+        series,
+        ({ duration }) => duration,
+      ),
+      this.histogram(
+        'fougere.operation.self',
+        'How long an operation took on its own, with what it waited for taken out.',
+        series,
+        ({ self }) => self,
+      ),
+      this.sum(
+        'fougere.operation.statements',
+        'Statements run under an operation. Against its count, statements per call.',
+        '{statement}',
+        series
+          .filter(({ statements }) => statements > 0)
+          .map((one) => ({
+            attributes: MetricDocument.attributesOf(one),
+            value: one.statements,
+          })),
+      ),
+      this.gauge(
+        'fougere.operations.active',
+        'Operations running right now — the saturation signal.',
+        '{call}',
+        [{ attributes: {}, value: active }],
+      ),
+      this.gauge(
+        'fougere.fronds',
+        'Fronds this process discovered, and whether they run here.',
+        '{frond}',
+        topology.map(({ frond, placement }) => ({
+          attributes: { 'fougere.frond': frond, 'fougere.placement': placement },
+          value: 1,
+        })),
+      ),
+      this.sum(
+        'fougere.calls',
+        'One frond calling another — the edges of the service graph.',
+        '{call}',
+        crossed.map(({ attributes, count }) => ({ attributes, value: count })),
+      ),
+      this.sum(
+        'fougere.calls.failed',
+        'Edges that failed; a refusal is an answer, and is not one.',
+        '{call}',
+        crossed.map(({ attributes, errors }) => ({ attributes, value: errors })),
+      ),
+      this.gauge(
+        'fougere.frond.facades',
+        'How many facades a frond serves — its surface, as scanned.',
+        '{facade}',
+        topology.map(({ frond, facades }) => ({
+          attributes: { 'fougere.frond': frond },
+          value: facades,
+        })),
+      ),
+    ].filter(
+      ({ histogram, sum, gauge }) => (histogram ?? sum ?? gauge)!.dataPoints.length > 0,
+    );
   }
 
-  private histogram(name: string, description: string, series: readonly OperationSeries[], read: (one: OperationSeries) => Histogram): Metric {
+  private histogram(
+    name: string,
+    description: string,
+    series: readonly OperationSeries[],
+    read: (one: OperationSeries) => Histogram,
+  ): Metric {
     const dataPoints = series.map((one) => {
       const { count, sum, buckets, bounds } = read(one);
 
@@ -74,23 +132,57 @@ export class MetricDocument {
       };
     });
 
-    return { name, description, unit: 's', histogram: { aggregationTemporality: MetricDocument.CUMULATIVE, dataPoints } };
+    return {
+      name,
+      description,
+      unit: 's',
+      histogram: { aggregationTemporality: MetricDocument.CUMULATIVE, dataPoints },
+    };
   }
 
-  private sum(name: string, description: string, unit: string, points: readonly { attributes: Attributes; value: number }[]): Metric {
-    const dataPoints = points.map(({ attributes, value }) =>
-      ({ attributes: Otlp.attributes(attributes), startTimeUnixNano: this.since, timeUnixNano: this.now, asInt: String(value) }));
+  private sum(
+    name: string,
+    description: string,
+    unit: string,
+    points: readonly { attributes: Attributes; value: number }[],
+  ): Metric {
+    const dataPoints = points.map(({ attributes, value }) => ({
+      attributes: Otlp.attributes(attributes),
+      startTimeUnixNano: this.since,
+      timeUnixNano: this.now,
+      asInt: String(value),
+    }));
 
-    return { name, description, unit, sum: { aggregationTemporality: MetricDocument.CUMULATIVE, isMonotonic: true, dataPoints } };
+    return {
+      name,
+      description,
+      unit,
+      sum: {
+        aggregationTemporality: MetricDocument.CUMULATIVE,
+        isMonotonic: true,
+        dataPoints,
+      },
+    };
   }
 
-  private gauge(name: string, description: string, unit: string, points: readonly { attributes: Attributes; value: number }[]): Metric {
-    const dataPoints = points.map(({ attributes, value }) => ({ attributes: Otlp.attributes(attributes), timeUnixNano: this.now, asInt: String(value) }));
+  private gauge(
+    name: string,
+    description: string,
+    unit: string,
+    points: readonly { attributes: Attributes; value: number }[],
+  ): Metric {
+    const dataPoints = points.map(({ attributes, value }) => ({
+      attributes: Otlp.attributes(attributes),
+      timeUnixNano: this.now,
+      asInt: String(value),
+    }));
 
     return { name, description, unit, gauge: { dataPoints } };
   }
 
-  private static attributesOf({ dimensions: { frond, address, operation, crossing, outcome, error } }: OperationSeries): Attributes {
+  private static attributesOf({
+    dimensions: { frond, address, operation, crossing, outcome, error },
+  }: OperationSeries): Attributes {
     return {
       'fougere.frond': frond,
       'fougere.address': address,

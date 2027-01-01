@@ -27,12 +27,18 @@ describe('@expose', () => {
     @expose
     class AuthHandler {
       @expose
-      login() { return true; }
+      login() {
+        return true;
+      }
 
       @expose
-      logout() { return true; }
+      logout() {
+        return true;
+      }
 
-      internal() { return false; }
+      internal() {
+        return false;
+      }
     }
 
     it('class is exposed', () => {
@@ -50,12 +56,18 @@ describe('@expose', () => {
   describe('method decorator only', () => {
     class OrderService {
       @expose
-      list() { return []; }
+      list() {
+        return [];
+      }
 
       @expose
-      findById(_id: string) { return null; }
+      findById(_id: string) {
+        return null;
+      }
 
-      recalculate() { return 0; }
+      recalculate() {
+        return 0;
+      }
     }
 
     it('collects exposed method names', () => {
@@ -72,7 +84,9 @@ describe('@expose', () => {
 
   describe('class without any @expose methods', () => {
     class Plain {
-      doStuff() { return 1; }
+      doStuff() {
+        return 1;
+      }
     }
 
     it('returns empty set', () => {

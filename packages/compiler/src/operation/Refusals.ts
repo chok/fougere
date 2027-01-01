@@ -22,7 +22,8 @@ export class Refusals {
   private constructor(program: ts.Program) {
     this.checker = program.getTypeChecker();
     for (const file of program.getSourceFiles()) {
-      if (!file.isDeclarationFile && !file.fileName.includes('node_modules')) this.visit(file);
+      if (!file.isDeclarationFile && !file.fileName.includes('node_modules'))
+        this.visit(file);
     }
     for (const [holder, errors] of this.thrown) this.propagate(holder, errors);
   }
@@ -37,7 +38,7 @@ export class Refusals {
 
   /** The classes of what it refuses, each once, sorted by code. */
   async thrownBy(method: ts.Node, classes: ErrorClasses): Promise<DeclaredError[]> {
-    const symbols = [...this.errorsByMethod.get(this.declarationOf(method)) ?? []];
+    const symbols = [...(this.errorsByMethod.get(this.declarationOf(method)) ?? [])];
     const errors = await Promise.all(symbols.map((symbol) => classes.classFor(symbol)));
 
     return OperationRefusals.once(errors.filter((error) => error !== undefined));
@@ -45,9 +46,11 @@ export class Refusals {
 
   private visit(node: ts.Node): void {
     if (ts.isNewExpression(node)) {
-      for (const error of this.errorsIn(node)) this.add(this.thrown, this.holderOf(node), error);
+      for (const error of this.errorsIn(node))
+        this.add(this.thrown, this.holderOf(node), error);
     } else if (ts.isMethodDeclaration(node)) {
-      for (const base of this.overriddenBy(node)) this.add(this.callers, this.declarationOf(node), base);
+      for (const base of this.overriddenBy(node))
+        this.add(this.callers, this.declarationOf(node), base);
     } else if (ts.isCallExpression(node)) {
       const callee = this.calleeOf(node);
       if (callee) this.add(this.callers, callee, this.holderOf(node));
@@ -56,8 +59,13 @@ export class Refusals {
     ts.forEachChild(node, (child) => this.visit(child));
   }
 
-  private add<Value>(map: Map<ts.Node, Set<Value>>, node: ts.Node | undefined, value: Value | undefined): void {
-    if (node && value !== undefined) map.set(node, (map.get(node) ?? new Set<Value>()).add(value));
+  private add<Value>(
+    map: Map<ts.Node, Set<Value>>,
+    node: ts.Node | undefined,
+    value: Value | undefined,
+  ): void {
+    if (node && value !== undefined)
+      map.set(node, (map.get(node) ?? new Set<Value>()).add(value));
   }
 
   /** Gives the errors of a method to everyone who reaches it. */
@@ -71,7 +79,10 @@ export class Refusals {
 
   /** The method or the function a node sits in. */
   private holderOf(node: ts.Node): ts.Node | undefined {
-    const holder = ts.findAncestor(node, (one) => ts.isMethodDeclaration(one) || ts.isFunctionDeclaration(one));
+    const holder = ts.findAncestor(
+      node,
+      (one) => ts.isMethodDeclaration(one) || ts.isFunctionDeclaration(one),
+    );
 
     return holder && this.declarationOf(holder);
   }
@@ -87,28 +98,49 @@ export class Refusals {
   private errorsIn(node: ts.NewExpression): ts.Symbol[] {
     const created = this.checker.getTypeAtLocation(node);
 
-    return (created.isUnion() ? created.types : [created]).filter((type) => this.isPublicError(type)).map((type) => type.symbol);
+    return (created.isUnion() ? created.types : [created])
+      .filter((type) => this.isPublicError(type))
+      .map((type) => type.symbol);
   }
 
   private isPublicError(type: ts.Type): boolean {
-    return type.symbol?.name === 'PublicError' || (type.getBaseTypes() ?? []).some((base) => this.isPublicError(base));
+    return (
+      type.symbol?.name === 'PublicError' ||
+      (type.getBaseTypes() ?? []).some((base) => this.isPublicError(base))
+    );
   }
 
   private overriddenBy(method: ts.MethodDeclaration): ts.Node[] {
     const owner = method.parent;
-    const declaration = ts.isClassDeclaration(owner) && owner.name && this.checker.getSymbolAtLocation(owner.name);
+    const declaration =
+      ts.isClassDeclaration(owner) &&
+      owner.name &&
+      this.checker.getSymbolAtLocation(owner.name);
     if (!declaration) return [];
 
-    return this.checker.getBaseTypes(this.checker.getDeclaredTypeOfSymbol(declaration) as ts.InterfaceType)
-      .flatMap((base) => base.getProperty(method.name.getText())?.declarations?.[0] ?? []);
+    return this.checker
+      .getBaseTypes(this.checker.getDeclaredTypeOfSymbol(declaration) as ts.InterfaceType)
+      .flatMap(
+        (base) => base.getProperty(method.name.getText())?.declarations?.[0] ?? [],
+      );
   }
 
   private calleeOf({ expression }: ts.CallExpression): ts.Node | undefined {
-    const found = this.checker.getSymbolAtLocation(expression)
-      ?? (ts.isPropertyAccessExpression(expression) ? this.checker.getSymbolAtLocation(expression.name) : undefined);
-    const symbol = found && found.flags & ts.SymbolFlags.Alias ? this.checker.getAliasedSymbol(found) : found;
+    const found =
+      this.checker.getSymbolAtLocation(expression) ??
+      (ts.isPropertyAccessExpression(expression)
+        ? this.checker.getSymbolAtLocation(expression.name)
+        : undefined);
+    const symbol =
+      found && found.flags & ts.SymbolFlags.Alias
+        ? this.checker.getAliasedSymbol(found)
+        : found;
     const declaration = symbol?.declarations?.[0];
-    const isCallable = declaration && (ts.isMethodDeclaration(declaration) || ts.isMethodSignature(declaration) || ts.isFunctionDeclaration(declaration));
+    const isCallable =
+      declaration &&
+      (ts.isMethodDeclaration(declaration) ||
+        ts.isMethodSignature(declaration) ||
+        ts.isFunctionDeclaration(declaration));
 
     return isCallable ? declaration : undefined;
   }

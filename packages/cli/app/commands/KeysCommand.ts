@@ -8,7 +8,11 @@ export default class KeysCommand extends Command {
 
     this.ui.line(`FOUGERE_ROOT_KEY=${key}`);
     this.ui.aside(`For every process that answers: public, safe in an image.`);
-    this.ui.aside(isNew ? `The private half is in ${RootKey.FILE}, kept out of git.` : `Read from ${RootKey.FILE}: the grants issued so far stay good.`);
+    this.ui.aside(
+      isNew
+        ? `The private half is in ${RootKey.FILE}, kept out of git.`
+        : `Read from ${RootKey.FILE}: the grants issued so far stay good.`,
+    );
     this.ui.aside('Next: fougere grant <frond>, for each frond that calls.');
   }
 }

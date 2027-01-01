@@ -11,7 +11,10 @@ export class ProjectSources {
 
   private static readonly ROOT_FILE = /^(fougere\.config|fronds)\.m?[jt]s$/;
 
-  constructor(private readonly root: string, private readonly conventions: Conventions = Conventions.default) {}
+  constructor(
+    private readonly root: string,
+    private readonly conventions: Conventions = Conventions.default,
+  ) {}
 
   /** Calls `onChange` once per change of a frond or of the config, until what it answers is called; keeps no process alive by itself. */
   watch(onChange: () => void): () => void {
@@ -22,8 +25,12 @@ export class ProjectSources {
     };
 
     const watchers = [
-      ...this.directories.map((directory) => watch(directory, { recursive: true }, settle)),
-      watch(this.root, (_event, name) => { if (name && ProjectSources.ROOT_FILE.test(name)) settle(); }),
+      ...this.directories.map((directory) =>
+        watch(directory, { recursive: true }, settle),
+      ),
+      watch(this.root, (_event, name) => {
+        if (name && ProjectSources.ROOT_FILE.test(name)) settle();
+      }),
     ];
     for (const watcher of watchers) watcher.unref();
 
@@ -39,11 +46,14 @@ export class ProjectSources {
     const project = realpathSync(this.root) + sep;
     const installed = `${sep}node_modules${sep}`;
     for (const path of Object.keys(cache)) {
-      if (path.startsWith(project) && !path.slice(project.length - 1).includes(installed)) delete cache[path];
+      if (path.startsWith(project) && !path.slice(project.length - 1).includes(installed))
+        delete cache[path];
     }
   }
 
   private get directories(): string[] {
-    return [this.conventions.fronds, REMOTES].map((name) => resolve(this.root, name)).filter((directory) => existsSync(directory));
+    return [this.conventions.fronds, REMOTES]
+      .map((name) => resolve(this.root, name))
+      .filter((directory) => existsSync(directory));
   }
 }

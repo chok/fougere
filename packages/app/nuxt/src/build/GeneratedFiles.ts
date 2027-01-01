@@ -9,7 +9,10 @@ import { BootFile } from './BootFile.js';
 
 /** What the module writes for the app: its fronds, the facades a page imports, the names an editor offers, and its boot. */
 export class GeneratedFiles {
-  constructor(private readonly project: NuxtProject, private readonly runtime: (path: string) => string) {}
+  constructor(
+    private readonly project: NuxtProject,
+    private readonly runtime: (path: string) => string,
+  ) {}
 
   writeIn(nuxt: Nuxt): void {
     this.writeNames();
@@ -28,7 +31,10 @@ export class GeneratedFiles {
     const outFile = join(buildDir, filename);
     const remotes = new Topology(this.project.config).addresses();
 
-    return this.write(filename, FacadeModule.fromScan(this.project.fronds.scan, { outFile, remotes }).text);
+    return this.write(
+      filename,
+      FacadeModule.fromScan(this.project.fronds.scan, { outFile, remotes }).text,
+    );
   }
 
   private writeFronds(): string {
@@ -38,7 +44,18 @@ export class GeneratedFiles {
   private writeBoot(fronds: string): string {
     const { root, app, config, configFile, overrides } = this.project;
 
-    return this.write('fougere-boot.ts', new BootFile({ boot: this.runtime('server/NitroBoot'), root, app, fronds, config, configFile, overrides }).text);
+    return this.write(
+      'fougere-boot.ts',
+      new BootFile({
+        boot: this.runtime('server/NitroBoot'),
+        root,
+        app,
+        fronds,
+        config,
+        configFile,
+        overrides,
+      }).text,
+    );
   }
 
   private write(filename: string, text: string): string {

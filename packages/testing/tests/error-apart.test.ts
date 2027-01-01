@@ -6,18 +6,28 @@ import { testApp } from '../src/index.js';
 
 const root = join(import.meta.dirname, 'fixtures-error-apart');
 
-describe.each([['one process', false], ['two processes', true]])('in %s', (_name, split) => {
+describe.each([
+  ['one process', false],
+  ['two processes', true],
+])('in %s', (_name, split) => {
   it('is an instance of its class for the frond that calls', async () => {
     await using app = await testApp({ root, split });
 
-    expect(await app.call('cart.buy', { params: { show: 'Hamlet' } })).toBe('waiting list: {"waiting":12}, SOLD_OUT, Hamlet is sold out');
+    expect(await app.call('cart.buy', { params: { show: 'Hamlet' } })).toBe(
+      'waiting list: {"waiting":12}, SOLD_OUT, Hamlet is sold out',
+    );
   });
 
   it('is not one of it when another was thrown', async () => {
     await using app = await testApp({ root, split });
-    const refused = await app.call('cart.buy', { params: { show: 'Macbeth' } }).catch((error: unknown) => error);
+    const refused = await app
+      .call('cart.buy', { params: { show: 'Macbeth' } })
+      .catch((error: unknown) => error);
 
     expect(refused).toBeInstanceOf(ConflictError);
-    expect(refused).toMatchObject({ code: 'CONFLICT', message: 'The box office is closed' });
+    expect(refused).toMatchObject({
+      code: 'CONFLICT',
+      message: 'The box office is closed',
+    });
   });
 });

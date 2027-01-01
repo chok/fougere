@@ -23,7 +23,9 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const cliPackage = path.join(root, 'packages/cli');
-const { bin } = JSON.parse(readFileSync(path.join(cliPackage, 'package.json'), 'utf8')) as { bin: { fougere: string } };
+const { bin } = JSON.parse(
+  readFileSync(path.join(cliPackage, 'package.json'), 'utf8'),
+) as { bin: { fougere: string } };
 const cli = path.join(cliPackage, bin.fougere);
 
 interface Finding {
@@ -36,10 +38,13 @@ interface Finding {
 
 /** A project is a directory stating a config — the same file the boot reads. */
 function projects(): string[] {
-  const found = ['site'].filter((one) => existsSync(path.join(root, one, 'fougere.config.ts')));
+  const found = ['site'].filter((one) =>
+    existsSync(path.join(root, one, 'fougere.config.ts')),
+  );
   for (const entry of readdirSync(path.join(root, 'demos'), { withFileTypes: true })) {
     const at = path.join('demos', entry.name);
-    if (entry.isDirectory() && existsSync(path.join(root, at, 'fougere.config.ts'))) found.push(at);
+    if (entry.isDirectory() && existsSync(path.join(root, at, 'fougere.config.ts')))
+      found.push(at);
   }
 
   return found;
@@ -50,21 +55,30 @@ let read = 0;
 for (const project of projects()) {
   let report: { findings: Finding[] };
   try {
-    const out = execFileSync('node', [cli, 'check', '--json'], { cwd: path.join(root, project), encoding: 'utf8' });
+    const out = execFileSync('node', [cli, 'check', '--json'], {
+      cwd: path.join(root, project),
+      encoding: 'utf8',
+    });
     report = JSON.parse(out) as { findings: Finding[] };
   } catch (error) {
-    console.error(`${project}: check could not run — ${(error as Error).message.split('\n')[0]}`);
+    console.error(
+      `${project}: check could not run — ${(error as Error).message.split('\n')[0]}`,
+    );
     failed += 1;
     continue;
   }
 
   for (const finding of report.findings) {
     const where = finding.filePath ? path.relative(root, finding.filePath) : project;
-    console.error(`${finding.severity} ${where}: ${finding.code}${finding.subject ? ` (${finding.subject})` : ''}\n  ${finding.message}`);
+    console.error(
+      `${finding.severity} ${where}: ${finding.code}${finding.subject ? ` (${finding.subject})` : ''}\n  ${finding.message}`,
+    );
     read += 1;
     if (finding.severity === 'blocking') failed += 1;
   }
 }
 
-console.log(`frond-check: ${projects().length} project(s), ${read} finding(s), ${failed} blocking`);
+console.log(
+  `frond-check: ${projects().length} project(s), ${read} finding(s), ${failed} blocking`,
+);
 process.exit(failed === 0 ? 0 : 1);

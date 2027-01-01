@@ -8,7 +8,10 @@ import { RpcDoor } from './RpcDoor.js';
 export class PageDoor extends RpcDoor {
   readonly carries?: string;
 
-  constructor(runner: Transport, private readonly options: PageDoorOptions) {
+  constructor(
+    runner: Transport,
+    private readonly options: PageDoorOptions,
+  ) {
     super(runner);
     if (options.carrier !== undefined) this.carries = 'http';
   }
@@ -33,6 +36,10 @@ export class PageDoor extends RpcDoor {
       );
     }
 
-    return { address, op, invocation: { params, query, input, state: this.options.state, trace } };
+    return {
+      address,
+      op,
+      invocation: { params, query, input, state: this.options.state, trace },
+    };
   }
 }

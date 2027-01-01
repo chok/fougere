@@ -12,14 +12,19 @@ function localStore(name: string): Store {
     client: localStorage,
     get: async (key) => read(key),
     has: async (key) => localStorage.getItem(prefix + key) !== null,
-    set: async (key, values) => { localStorage.setItem(prefix + key, JSON.stringify(values)); },
+    set: async (key, values) => {
+      localStorage.setItem(prefix + key, JSON.stringify(values));
+    },
     delete: async (key) => {
       const had = localStorage.getItem(prefix + key) !== null;
       localStorage.removeItem(prefix + key);
 
       return had;
     },
-    all: async () => Object.keys(localStorage).filter((key) => key.startsWith(prefix)).map((key) => read(key.slice(prefix.length))!),
+    all: async () =>
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => read(key.slice(prefix.length))!),
   };
 }
 

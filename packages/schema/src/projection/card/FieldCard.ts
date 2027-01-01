@@ -15,7 +15,10 @@ import { CardError } from './CardError.js';
 import type { FieldDescriptor } from './FieldDescriptor.js';
 
 export class FieldCard {
-  constructor(private readonly name: string, readonly descriptor: FieldDescriptor) {}
+  constructor(
+    private readonly name: string,
+    readonly descriptor: FieldDescriptor,
+  ) {}
 
   static fromField(name: string, field: Field): FieldCard {
     const extension: Record<string, unknown> = {};
@@ -32,13 +35,17 @@ export class FieldCard {
   }
 
   addGroup(kind: ConstraintKind, group: readonly string[]): void {
-    const extension = (this.descriptor['x-fougere'] ??= {}) as { role?: Partial<Record<ConstraintKind, string[][]>> };
-    const role = extension.role ??= {};
+    const extension = (this.descriptor['x-fougere'] ??= {}) as {
+      role?: Partial<Record<ConstraintKind, string[][]>>;
+    };
+    const role = (extension.role ??= {});
     (role[kind] ??= []).push([...group]);
   }
 
   groupsOf(kind: ConstraintKind): string[][] {
-    return (this.descriptor['x-fougere']?.role?.[kind] ?? []).filter((group) => group.length > 1).map((group) => [...group]);
+    return (this.descriptor['x-fougere']?.role?.[kind] ?? [])
+      .filter((group) => group.length > 1)
+      .map((group) => [...group]);
   }
 
   toField(resolve?: Resolver): Field {
@@ -50,7 +57,10 @@ export class FieldCard {
 
   private shape(): Field['shape'] {
     const shape = FieldCard.shapeIn(this.descriptor);
-    if (!shape) throw new SchemaError(`Field '${this.name}' has no type in the description received from the other process.`);
+    if (!shape)
+      throw new SchemaError(
+        `Field '${this.name}' has no type in the description received from the other process.`,
+      );
 
     return shape;
   }
@@ -68,8 +78,14 @@ export class FieldCard {
   }
 
   private refuseInvalidAxis({ format }: CardForm, axis: string, value: unknown): void {
-    const refusal = JsonSchemaValidator.for(format.schema as JsonSchema).refusalOf(value, [axis]);
-    if (refusal) throw new SchemaError(`Field '${this.name}': ${dotted(refusal.path)}: ${refusal.message}`);
+    const refusal = JsonSchemaValidator.for(format.schema as JsonSchema).refusalOf(
+      value,
+      [axis],
+    );
+    if (refusal)
+      throw new SchemaError(
+        `Field '${this.name}': ${dotted(refusal.path)}: ${refusal.message}`,
+      );
   }
 
   private refuseInvalidPatterns(shape: Field['shape']): void {
@@ -85,14 +101,22 @@ export class FieldCard {
     }
   }
 
-  private static shapeIn({ 'x-fougere': _extension, ...property }: FieldDescriptor): Field['shape'] | undefined {
+  private static shapeIn({
+    'x-fougere': _extension,
+    ...property
+  }: FieldDescriptor): Field['shape'] | undefined {
     if (!Shapes.typesOf(property).some((type) => type !== 'null')) return undefined;
     const { items } = property;
 
-    return FieldCard.withoutUndefined({ ...property, ...(isObject(items) && { items: FieldCard.shapeIn(items) }) }) as Field['shape'];
+    return FieldCard.withoutUndefined({
+      ...property,
+      ...(isObject(items) && { items: FieldCard.shapeIn(items) }),
+    }) as Field['shape'];
   }
 
   private static withoutUndefined(shape: object): object {
-    return Object.fromEntries(Object.entries(shape).filter(([, value]) => value !== undefined));
+    return Object.fromEntries(
+      Object.entries(shape).filter(([, value]) => value !== undefined),
+    );
   }
 }

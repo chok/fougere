@@ -18,6 +18,8 @@ describe('ListPage', () => {
   });
 
   it('answers no cursor for a list sorted by a field, whose last key says nothing of what follows', () => {
-    expect(new ListPage({ limit: 2, orderBy: 'title' }, 'id').answer(rows, whole).endCursor).toBeUndefined();
+    expect(
+      new ListPage({ limit: 2, orderBy: 'title' }, 'id').answer(rows, whole).endCursor,
+    ).toBeUndefined();
   });
 });

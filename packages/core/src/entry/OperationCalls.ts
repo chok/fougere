@@ -30,7 +30,9 @@ export class OperationCalls {
 
   /** As a door calls them: each takes the invocation it received. */
   byInvocation(): Record<string, Operation> {
-    return this.each((name) => (invocation?: Partial<InvocationContext>) => this.send(name, invocation));
+    return this.each(
+      (name) => (invocation?: Partial<InvocationContext>) => this.send(name, invocation),
+    );
   }
 
   private each(operation: (name: string) => Operation): Record<string, Operation> {
@@ -39,10 +41,17 @@ export class OperationCalls {
       : OperationCalls.askedByName(operation);
   }
 
-  private async send(operation: string, invocation?: Partial<InvocationContext>): Promise<unknown> {
+  private async send(
+    operation: string,
+    invocation?: Partial<InvocationContext>,
+  ): Promise<unknown> {
     const { address, surface } = this;
     refuseInTransaction(`${address}.${operation} is called`);
-    const route = new RouteAddress({ address, operation, ...(surface !== undefined ? { surface } : {}) });
+    const route = new RouteAddress({
+      address,
+      operation,
+      ...(surface !== undefined ? { surface } : {}),
+    });
     const answer = await this.dispatcher.dispatch(new Call(route, invocation));
 
     return this.received ? this.received(operation, answer) : answer;
@@ -60,20 +69,31 @@ export class OperationCalls {
     }
   }
 
-  private static askedByName(operation: (name: string) => Operation): Record<string, Operation> {
+  private static askedByName(
+    operation: (name: string) => Operation,
+  ): Record<string, Operation> {
     const isOperationName = (name: string | symbol): name is string =>
-      typeof name === 'string'
-      && name !== 'then'
-      && name !== 'toJSON'
-      && !Object.hasOwn(Object.prototype, name);
+      typeof name === 'string' &&
+      name !== 'then' &&
+      name !== 'toJSON' &&
+      !Object.hasOwn(Object.prototype, name);
 
-    return new Proxy({}, {
-      get: (_target, name) => (isOperationName(name) ? operation(name) : undefined),
-      has: (_target, name) => isOperationName(name),
-      getOwnPropertyDescriptor: (_target, name) => (isOperationName(name)
-        ? { value: operation(name), writable: false, enumerable: true, configurable: true }
-        : undefined),
-    });
+    return new Proxy(
+      {},
+      {
+        get: (_target, name) => (isOperationName(name) ? operation(name) : undefined),
+        has: (_target, name) => isOperationName(name),
+        getOwnPropertyDescriptor: (_target, name) =>
+          isOperationName(name)
+            ? {
+                value: operation(name),
+                writable: false,
+                enumerable: true,
+                configurable: true,
+              }
+            : undefined,
+      },
+    );
   }
 
   private static withoutTrailingAbsence(args: unknown[]): unknown[] {

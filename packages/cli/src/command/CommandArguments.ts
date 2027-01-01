@@ -1,4 +1,11 @@
-import { type Field, type Fields, Lifecycle, Schema, Shapes, type ShapeType } from '@fougere/schema';
+import {
+  type Field,
+  type Fields,
+  Lifecycle,
+  Schema,
+  Shapes,
+  type ShapeType,
+} from '@fougere/schema';
 import type { ArgDef, ArgsDef } from 'citty';
 import { CallFields } from '@fougere/core';
 import { kebabOf } from '@fougere/core/contract';
@@ -6,35 +13,65 @@ import { kebabOf } from '@fougere/core/contract';
 /** The fields of an entity as a command line gives them: one word by position, the others by flag. */
 export class CommandArguments {
   /** What a flag cannot be given a default for. */
-  private static readonly WITHOUT_DEFAULT: ReadonlySet<ShapeType | undefined> = new Set<ShapeType | undefined>(['boolean', 'object', 'array', undefined]);
+  private static readonly WITHOUT_DEFAULT: ReadonlySet<ShapeType | undefined> = new Set<
+    ShapeType | undefined
+  >(['boolean', 'object', 'array', undefined]);
 
   readonly definitions: ArgsDef;
 
   /** The name of the field each flag stands for. */
   private readonly fieldOf: ReadonlyMap<string, string>;
 
-  constructor(private readonly fields: Fields, positional?: readonly string[]) {
+  constructor(
+    private readonly fields: Fields,
+    positional?: readonly string[],
+  ) {
     const written = Object.entries(CallFields.writtenIn(Schema.fromFields({ fields })));
-    const byPosition = positional ?? written.filter(([name, field]) => this.canBePositional(name, field)).slice(0, 1).map(([name]) => name);
+    const byPosition =
+      positional ??
+      written
+        .filter(([name, field]) => this.canBePositional(name, field))
+        .slice(0, 1)
+        .map(([name]) => name);
 
     this.fieldOf = new Map(Object.keys(fields).map((name) => [kebabOf(name), name]));
-    this.definitions = Object.fromEntries(written.map(([name, field]) => [kebabOf(name), this.define(field, byPosition.includes(name))]));
+    this.definitions = Object.fromEntries(
+      written.map(([name, field]) => [
+        kebabOf(name),
+        this.define(field, byPosition.includes(name)),
+      ]),
+    );
   }
 
   /** How the command is written, less what may be left out. */
   usage(command: string): string {
-    const required = Object.entries(this.definitions).filter(([, { required: isRequired }]) => isRequired);
+    const required = Object.entries(this.definitions).filter(
+      ([, { required: isRequired }]) => isRequired,
+    );
 
-    return ['Usage: fougere', command, ...required.map(([name, { type }]) => (type === 'positional' ? `<${name}>` : `--${name} …`))].join(' ');
+    return [
+      'Usage: fougere',
+      command,
+      ...required.map(([name, { type }]) =>
+        type === 'positional' ? `<${name}>` : `--${name} …`,
+      ),
+    ].join(' ');
   }
 
   isMissing(typed: Record<string, unknown>): boolean {
-    return Object.entries(this.definitions).some(([name, { required: isRequired }]) => isRequired && (typed[name] ?? '') === '');
+    return Object.entries(this.definitions).some(
+      ([name, { required: isRequired }]) => isRequired && (typed[name] ?? '') === '',
+    );
   }
 
   /** The definitions with nothing required, for a parser whose refusal names no usage. */
   lenient(): ArgsDef {
-    return Object.fromEntries(Object.entries(this.definitions).map(([name, definition]) => [name, { ...definition, required: false }]));
+    return Object.fromEntries(
+      Object.entries(this.definitions).map(([name, definition]) => [
+        name,
+        { ...definition, required: false },
+      ]),
+    );
   }
 
   positionals(): string[] {
@@ -47,27 +84,39 @@ export class CommandArguments {
 
   /** What was typed, each text read as its field says. */
   read(typed: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(typed)
-      .filter(([flag]) => flag !== '_' && flag !== '--')
-      .map(([flag, value]) => {
-        const name = this.fieldOf.get(flag) ?? flag;
+    return Object.fromEntries(
+      Object.entries(typed)
+        .filter(([flag]) => flag !== '_' && flag !== '--')
+        .map(([flag, value]) => {
+          const name = this.fieldOf.get(flag) ?? flag;
 
-        return [name, Shapes.fromText(this.fields[name]?.shape, value)];
-      }));
+          return [name, Shapes.fromText(this.fields[name]?.shape, value)];
+        }),
+    );
   }
 
   private namesOf(isWanted: (type: ArgDef['type']) => boolean): string[] {
-    return Object.entries(this.definitions).filter(([, { type }]) => isWanted(type)).map(([name]) => name);
+    return Object.entries(this.definitions)
+      .filter(([, { type }]) => isWanted(type))
+      .map(([name]) => name);
   }
 
   private canBePositional(name: string, field: Field): boolean {
     const type = Shapes.typeOf(field.shape);
 
-    return name !== 'force' && CallFields.isRequired(field) && !this.optionsOf(field) && type !== 'boolean' && type !== 'date';
+    return (
+      name !== 'force' &&
+      CallFields.isRequired(field) &&
+      !this.optionsOf(field) &&
+      type !== 'boolean' &&
+      type !== 'date'
+    );
   }
 
   private optionsOf(field: Field): string[] | undefined {
-    const values = Shapes.withoutNull(field.shape)?.enum?.filter((value) => value !== null).map(String);
+    const values = Shapes.withoutNull(field.shape)
+      ?.enum?.filter((value) => value !== null)
+      .map(String);
 
     return values?.length ? values : undefined;
   }
@@ -75,12 +124,28 @@ export class CommandArguments {
   private define(field: Field, isPositional: boolean): ArgDef {
     const type = Shapes.typeOf(field.shape);
     const value = new Lifecycle(field).create?.value;
-    const common = { description: field.shape?.description, required: CallFields.isRequired(field) };
-    if (type === 'boolean') return { ...common, type, ...(value === undefined ? {} : { default: value as boolean }) };
+    const common = {
+      description: field.shape?.description,
+      required: CallFields.isRequired(field),
+    };
+    if (type === 'boolean')
+      return {
+        ...common,
+        type,
+        ...(value === undefined ? {} : { default: value as boolean }),
+      };
 
-    const withDefault = { ...common, ...(value === undefined || CommandArguments.WITHOUT_DEFAULT.has(type) ? {} : { default: String(value) }) };
+    const withDefault = {
+      ...common,
+      ...(value === undefined || CommandArguments.WITHOUT_DEFAULT.has(type)
+        ? {}
+        : { default: String(value) }),
+    };
     const options = this.optionsOf(field);
-    if (options) return isPositional ? { ...withDefault, type: 'positional', valueHint: options.join('|') } : { ...withDefault, type: 'enum', options };
+    if (options)
+      return isPositional
+        ? { ...withDefault, type: 'positional', valueHint: options.join('|') }
+        : { ...withDefault, type: 'enum', options };
 
     return { ...withDefault, type: isPositional ? 'positional' : 'string' };
   }

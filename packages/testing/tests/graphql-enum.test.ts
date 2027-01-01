@@ -4,33 +4,47 @@ import '@fougere/adapter-graphql';
 import { answered } from './web.js';
 import { testApp } from '../src/index.js';
 
-const app = await testApp({ root: join(import.meta.dirname, 'fixtures'), fronds: ['press', 'shop'] });
+const app = await testApp({
+  root: join(import.meta.dirname, 'fixtures'),
+  fronds: ['press', 'shop'],
+});
 afterAll(() => app.dispose());
 
 const statusTypeOf = async (name: string) => {
   const query = `{ __type(name: "${name}") { fields { name type { name ofType { name } } } inputFields { name type { name ofType { name } } } } }`;
-  const { data } = (await answered(app, 'POST', '/graphql', { body: { query } }))!.body as any;
-  const field = [...(data.__type.fields ?? []), ...(data.__type.inputFields ?? [])].find((one: any) => one.name === 'status');
+  const { data } = (await answered(app, 'POST', '/graphql', { body: { query } }))!
+    .body as any;
+  const field = [...(data.__type.fields ?? []), ...(data.__type.inputFields ?? [])].find(
+    (one: any) => one.name === 'status',
+  );
 
   return field.type.name ?? field.type.ofType.name;
 };
 
 describe('the enum of a status field', () => {
   it('is the same type in the input that writes it and the type that reads it', async () => {
-    expect(await statusTypeOf('CreatePressArticleInput')).toBe(await statusTypeOf('PressArticle'));
+    expect(await statusTypeOf('CreatePressArticleInput')).toBe(
+      await statusTypeOf('PressArticle'),
+    );
   });
 
-  it.each(['Create', 'Update'])('uses the product enum for %s through the catalog handler', async (operation) => {
-    expect(await statusTypeOf('ShopProduct')).toBe('ShopProductStatus');
-    expect(await statusTypeOf(`${operation}ShopCatalogInput`)).toBe('ShopProductStatus');
-  });
+  it.each(['Create', 'Update'])(
+    'uses the product enum for %s through the catalog handler',
+    async (operation) => {
+      expect(await statusTypeOf('ShopProduct')).toBe('ShopProductStatus');
+      expect(await statusTypeOf(`${operation}ShopCatalogInput`)).toBe(
+        'ShopProductStatus',
+      );
+    },
+  );
 
   it('uses the article enum from the frond that declares the review input', async () => {
     expect(await statusTypeOf('ReviewShopCatalogInput')).toBe('PressArticleStatus');
   });
 
   it('names an anonymous input enum after the operation and its handler', async () => {
-    expect(await statusTypeOf('PreviewShopCatalogInput')).toBe('PreviewShopCatalogStatus');
+    expect(await statusTypeOf('PreviewShopCatalogInput')).toBe(
+      'PreviewShopCatalogStatus',
+    );
   });
 });
-

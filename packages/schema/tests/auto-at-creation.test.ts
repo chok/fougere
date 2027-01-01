@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { bool, created, date, entity, immutable, json, list, many, number, oneOf, optional, primary, ref, text, updated } from '../src/index.js';
+import {
+  bool,
+  created,
+  date,
+  entity,
+  immutable,
+  json,
+  list,
+  many,
+  number,
+  oneOf,
+  optional,
+  primary,
+  ref,
+  text,
+  updated,
+} from '../src/index.js';
 
 /**
  * ONE statement of "absence is legal here", and it lives on the lifecycle:
@@ -19,7 +35,11 @@ import { bool, created, date, entity, immutable, json, list, many, number, oneOf
 class Target extends entity({ id: primary() }) {}
 
 /** Every word, paired with whether it should answer a create rule. */
-const words: readonly (readonly [string, { lifecycle?: { create?: unknown } }, boolean])[] = [
+const words: readonly (readonly [
+  string,
+  { lifecycle?: { create?: unknown } },
+  boolean,
+])[] = [
   // no rule — the caller must supply a value
   ['text()', text(), false],
   ['text({min})', text({ min: 1 }), false],
@@ -51,18 +71,19 @@ describe('auto-at-creation', () => {
 
   it('a create rule is what makes an absent value legal, whatever its form', () => {
     class Post extends entity({
-      id: primary(),                          // { generate }
-      at: created(),                          // 'now'
+      id: primary(), // { generate }
+      at: created(), // 'now'
       title: text({ default: 'sans titre' }), // { value }
-      note: optional(text()),                 // 'optional'
-      body: text(),                           // no rule
+      note: optional(text()), // 'optional'
+      body: text(), // no rule
     }) {}
 
     expect(Post.validate({ body: 'b' }).success).toBe(true);
 
     const missing = Post.validate({});
     expect(missing.success).toBe(false);
-    if (!missing.success) expect(missing.errors).toEqual([{ path: ['body'], message: 'Required' }]);
+    if (!missing.success)
+      expect(missing.errors).toEqual([{ path: ['body'], message: 'Required' }]);
   });
 
   it('a promoted primary keeps its own rule — `primary(field)` generates nothing', () => {

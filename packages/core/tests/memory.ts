@@ -1,4 +1,9 @@
-import { storageOver, type StorageFactory, type Store, type Values } from '../src/index.js';
+import {
+  storageOver,
+  type StorageFactory,
+  type Store,
+  type Values,
+} from '../src/index.js';
 
 export function mapStore(): Store {
   const map = new Map<string, Values>();
@@ -7,7 +12,9 @@ export function mapStore(): Store {
     client: map,
     get: async (key) => map.get(key),
     has: async (key) => map.has(key),
-    set: async (key, values) => { map.set(key, values); },
+    set: async (key, values) => {
+      map.set(key, values);
+    },
     delete: async (key) => map.delete(key),
     all: async () => [...map.values()],
   };

@@ -14,17 +14,25 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createApp, createLocalRunner, frond, Invocation, LogThreshold, type Logger } from '@fougere/core';
+import {
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+  LogThreshold,
+  type Logger,
+} from '@fougere/core';
 import { logFrond } from '../src/index.js';
 
 const here = import.meta.dirname;
 
 /** Stated, the way a consumer takes it on — beside an app that scans its own fronds. */
 const statement = await scannedAppOptions(join(here, 'fixtures-app'));
-const app = (path: string) => createApp({
-  ...statement,
-  fronds: [logFrond(path), ...statement.fronds],
-});
+const app = (path: string) =>
+  createApp({
+    ...statement,
+    fronds: [logFrond(path), ...statement.fronds],
+  });
 
 /**
  * Dispatch is not delivery: the writer returns before a destination finishes.
@@ -41,11 +49,18 @@ const settle = async (arrived?: () => boolean, ms = 5_000): Promise<void> => {
   } while (arrived && !arrived() && Date.now() < deadline);
 };
 const audited = () =>
-  ((globalThis as Record<string, unknown>).__audited ?? []) as { message: string; at: Date }[];
+  ((globalThis as Record<string, unknown>).__audited ?? []) as {
+    message: string;
+    at: Date;
+  }[];
 
-const lines = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n') : [])
-  .filter(Boolean)
-  .map((line) => JSON.parse(line) as { level: string; name: string; message: string; at: string });
+const lines = (path: string) =>
+  (existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n') : [])
+    .filter(Boolean)
+    .map(
+      (line) =>
+        JSON.parse(line) as { level: string; name: string; message: string; at: string },
+    );
 
 const said = (path: string) => lines(path).map((line) => line.message);
 const somewhere = () => join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl');
@@ -62,7 +77,10 @@ describe('a line the frond announces', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     await using built = await app(file);
 
-    await createLocalRunner(built)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '7' } });
+    await createLocalRunner(built)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '7' } },
+    );
     await settle(() => said(file).includes('order 7 created'));
 
     expect(said(file)).toContain('order 7 created');
@@ -75,7 +93,10 @@ describe('a line the frond announces', () => {
 
     // `OrderHandler` announces through `Emit<LogLine>`: the destination has it and the
     // console does not, because nothing asked for the console.
-    await createLocalRunner(built)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '1' } });
+    await createLocalRunner(built)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '1' } },
+    );
     // `Logger` is the shortcut, and printing is part of what it IS — skipping the console
     // once a destination existed made a devtools ring silence the operator's terminal:
     // 306 per-operation lines in `demos/observability` became 2.
@@ -94,7 +115,10 @@ describe('a line the frond announces', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     await using built = await app(file);
 
-    await createLocalRunner(built)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '9' } });
+    await createLocalRunner(built)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '9' } },
+    );
     await settle(() => said(file).includes('order 9 created') && audited().length > 0);
 
     // Declared nowhere: `AuditHandler.record` accepts `Event<LogLine>`, and that IS the
@@ -139,7 +163,10 @@ describe('a line the frond announces', () => {
 
     // `OrderHandler` writes `level`, `name`, `message` and nothing else — `at: created()`
     // is realized by the announcement, which is what makes `Emit<T>` partial.
-    await createLocalRunner(built)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '3' } });
+    await createLocalRunner(built)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '3' } },
+    );
     await settle(() => audited().length > 0);
 
     expect(audited()[0]?.at).toBeInstanceOf(Date);
@@ -152,9 +179,19 @@ describe('a line the frond announces', () => {
     await using first = await app(file);
     await using other = await app(second);
 
-    await createLocalRunner(first)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: 'a' } });
-    await createLocalRunner(other)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: 'b' } });
-    await settle(() => said(file).includes('order a created') && said(second).includes('order b created'));
+    await createLocalRunner(first)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: 'a' } },
+    );
+    await createLocalRunner(other)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: 'b' } },
+    );
+    await settle(
+      () =>
+        said(file).includes('order a created') &&
+        said(second).includes('order b created'),
+    );
 
     // A hold kept per PROCESS sent the second app's lines to the first app's facade, and
     // only the first of three printed — measured on `demos/observability`.
@@ -172,9 +209,12 @@ describe('a line the frond announces', () => {
     // An event is validated strictly, and announcing is DISPATCH: the refusal is reported,
     // never handed back to the writer. The sink this replaced handed a destination whatever
     // the writer passed, so a collector downstream discovered the shape in another process.
-    await built.container.resolve<(line: unknown) => Promise<void>>('Emit<LogLine>')(
-      { level: 'chatty', name: 'shop', message: 'x', args: [] },
-    );
+    await built.container.resolve<(line: unknown) => Promise<void>>('Emit<LogLine>')({
+      level: 'chatty',
+      name: 'shop',
+      message: 'x',
+      args: [],
+    });
     await settle(() => refused.mock.calls.length > 0);
 
     expect(said(file)).not.toContain('x');
@@ -187,7 +227,9 @@ describe('a line the frond announces', () => {
     const collected: { at?: Date }[] = [];
 
     class Only {
-      async record(line: { at?: Date }): Promise<void> { collected.push(line); }
+      async record(line: { at?: Date }): Promise<void> {
+        collected.push(line);
+      }
     }
 
     // The line is core's, so its SHAPE is core's: a destination brought by an extension
@@ -195,20 +237,32 @@ describe('a line the frond announces', () => {
     // stamped — the handler was handed `undefined` and threw.
     await using built = await createApp({
       fronds: [frond('shop', {})],
-      extensions: [{
-        name: 'only',
-        fronds: [frond('only', {
-          handlers: [{
-            ctor: Only,
-            deps: [],
-            operations: {
-              record: {
-                binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }],
-              },
-            },
-          }],
-        })],
-      }],
+      extensions: [
+        {
+          name: 'only',
+          fronds: [
+            frond('only', {
+              handlers: [
+                {
+                  ctor: Only,
+                  deps: [],
+                  operations: {
+                    record: {
+                      binding: [
+                        {
+                          name: 'line',
+                          optional: false,
+                          source: { kind: 'event', eventName: 'logLine' },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            }),
+          ],
+        },
+      ],
     });
 
     built.container.resolve<Logger>('Logger').info('stamped by the announcement');
@@ -227,7 +281,9 @@ describe('a line the frond announces', () => {
     // and every boot line of an app with no destination was said twice.
     await expect(createApp({})).rejects.toThrow();
 
-    const once = printed.mock.calls.filter((call) => call.join(' ').includes('builtins registered'));
+    const once = printed.mock.calls.filter((call) =>
+      call.join(' ').includes('builtins registered'),
+    );
     expect(once).toHaveLength(1);
     LogThreshold.level = 'info';
     vi.restoreAllMocks();
@@ -236,11 +292,17 @@ describe('a line the frond announces', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const kept: { message: string }[] = [];
 
-    class Ring { record(line: { message: string }): void { kept.push(line); } }
+    class Ring {
+      record(line: { message: string }): void {
+        kept.push(line);
+      }
+    }
 
     class KeepHandler {
       constructor(private ring: Ring) {}
-      async record(line: { message: string }): Promise<void> { this.ring.record(line); }
+      async record(line: { message: string }): Promise<void> {
+        this.ring.record(line);
+      }
     }
 
     // An extension registers what its own destination asks for, and `up` runs after every
@@ -249,21 +311,35 @@ describe('a line the frond announces', () => {
     // `demos/observability`, where `@fougere/calls` registers its two rings in `up`.
     await using built = await createApp({
       fronds: [frond('shop', {})],
-      extensions: [{
-        name: 'keeping',
-        fronds: [frond('keeping', {
-          handlers: [{
-            ctor: KeepHandler,
-            deps: ['Ring'],
-            operations: {
-              record: {
-                binding: [{ name: 'line', optional: false, source: { kind: 'event', eventName: 'logLine' } }],
-              },
-            },
-          }],
-        })],
-        up(app) { app.container.registerValue('Ring', new Ring()); },
-      }],
+      extensions: [
+        {
+          name: 'keeping',
+          fronds: [
+            frond('keeping', {
+              handlers: [
+                {
+                  ctor: KeepHandler,
+                  deps: ['Ring'],
+                  operations: {
+                    record: {
+                      binding: [
+                        {
+                          name: 'line',
+                          optional: false,
+                          source: { kind: 'event', eventName: 'logLine' },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            }),
+          ],
+          up(app) {
+            app.container.registerValue('Ring', new Ring());
+          },
+        },
+      ],
     });
     void built;
     await settle(() => kept.some((line) => /^read \d+ frond/.test(line.message)));

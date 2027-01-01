@@ -10,7 +10,11 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createLocalRunner, type App } from '@fougere/core';
-import { serve, createHttpTransport, type RunningReceiver } from '@fougere/transport-http';
+import {
+  serve,
+  createHttpTransport,
+  type RunningReceiver,
+} from '@fougere/transport-http';
 import { testApp, sampleInput } from '@fougere/testing';
 import Product from '../fronds/catalog/entities/Product.js';
 
@@ -35,10 +39,15 @@ afterAll(async () => {
 
 describe('une app derrière sa porte', () => {
   it('accepte une ligne semée par le fil', async () => {
-    const created = await call(
+    const created = (await call(
       { address: 'product', op: 'create' },
-      { params: {}, query: {}, input: sampleInput(Product, { sku: 'WIRE-1' }), state: {} },
-    ) as { sku: string; id: string };
+      {
+        params: {},
+        query: {},
+        input: sampleInput(Product, { sku: 'WIRE-1' }),
+        state: {},
+      },
+    )) as { sku: string; id: string };
 
     expect(created.sku).toBe('WIRE-1');
     expect(created.id).toBeTruthy();
@@ -47,9 +56,11 @@ describe('une app derrière sa porte', () => {
   it('refuse par le fil ce que le juge refuse en mémoire', async () => {
     const bad = { ...sampleInput(Product, { sku: 'WIRE-2' }), cents: -1 };
 
-    await expect(call(
-      { address: 'product', op: 'create' },
-      { params: {}, query: {}, input: bad, state: {} },
-    )).rejects.toThrow(/cents/);
+    await expect(
+      call(
+        { address: 'product', op: 'create' },
+        { params: {}, query: {}, input: bad, state: {} },
+      ),
+    ).rejects.toThrow(/cents/);
   });
 });

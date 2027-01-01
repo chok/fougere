@@ -18,28 +18,40 @@ import { JsonSchemaValidator } from './JsonSchemaValidator.js';
 export class FieldValueValidator {
   private static readonly partial = new WeakMap<object, Shape>();
 
-  constructor(private readonly field: Field, private readonly options: ValidateOptions = { byServer: true }) {}
+  constructor(
+    private readonly field: Field,
+    private readonly options: ValidateOptions = { byServer: true },
+  ) {}
 
   parse(value: unknown): Verdict {
     const verdict = this.validate(value);
 
     if ('message' in verdict || value === null) return verdict;
 
-    return this.options.byServer ? Boundary.readDates(this.field.shape, value) : new Boundary(this.field).decode(value);
+    return this.options.byServer
+      ? Boundary.readDates(this.field.shape, value)
+      : new Boundary(this.field).decode(value);
   }
 
   validate(value: unknown): Verdict {
     const refusal = this.refusalOfShape(value);
 
-    return this.refusalInside(value, this.options.isRefused || refusal !== undefined) ?? refusal ?? this.refusalOfFormat(value) ?? { value };
+    return (
+      this.refusalInside(value, this.options.isRefused || refusal !== undefined) ??
+      refusal ??
+      this.refusalOfFormat(value) ?? { value }
+    );
   }
 
   private refusalOfShape(value: unknown): Verdict | undefined {
     const { shape } = this.field;
     if (Number.isNaN(value)) return { message: 'Expected a number' };
-    if (value instanceof Date && Shapes.typeOf(shape) === 'date') return Number.isNaN(value.getTime()) ? { message: 'Invalid date' } : undefined;
+    if (value instanceof Date && Shapes.typeOf(shape) === 'date')
+      return Number.isNaN(value.getTime()) ? { message: 'Invalid date' } : undefined;
     if (this.options.isPart) return undefined;
-    const refusal = JsonSchemaValidator.for(FieldValueValidator.withoutRequired(shape) as JsonSchema).refusalOf(FieldValueValidator.withoutDates(shape, value), []);
+    const refusal = JsonSchemaValidator.for(
+      FieldValueValidator.withoutRequired(shape) as JsonSchema,
+    ).refusalOf(FieldValueValidator.withoutDates(shape, value), []);
 
     return refusal && (refusal.path.length > 0 ? refusal : { message: refusal.message });
   }
@@ -49,8 +61,17 @@ export class FieldValueValidator {
     if (!embedded?.holds(value)) return undefined;
     const row = embedded.toRow(value);
     const fields = embedded.fieldsOf(row);
-    const judged = isRefused && embedded.isClosed ? row : Object.fromEntries(Object.entries(row).filter(([key]) => Object.hasOwn(fields, key)));
-    const result = new InputValidator(fields, { ...this.options, isPart: true, isRefused }).validate(judged);
+    const judged =
+      isRefused && embedded.isClosed
+        ? row
+        : Object.fromEntries(
+            Object.entries(row).filter(([key]) => Object.hasOwn(fields, key)),
+          );
+    const result = new InputValidator(fields, {
+      ...this.options,
+      isPart: true,
+      isRefused,
+    }).validate(judged);
 
     return result.success ? embedded.givenTwice(row) : result.errors[0];
   }
@@ -60,22 +81,37 @@ export class FieldValueValidator {
     const base = Shapes.withoutNull(this.field.shape);
     const name = base?.type === 'string' ? base.format : undefined;
     if (name === undefined) return undefined;
-    const accepts = this.options.isPart ? StringFormats.find(name) : FieldValueValidator.customFormatOf(name);
+    const accepts = this.options.isPart
+      ? StringFormats.find(name)
+      : FieldValueValidator.customFormatOf(name);
 
-    return accepts && !accepts(value) ? { message: `String does not match format "${name}".` } : undefined;
+    return accepts && !accepts(value)
+      ? { message: `String does not match format "${name}".` }
+      : undefined;
   }
 
   private static withoutRequired(shape: Shape): Shape {
     const known = this.partial.get(shape);
     if (known) return known;
-    const inside = (one: unknown): unknown => (isObject(one) ? FieldValueValidator.withoutRequired(one as unknown as Shape) : one);
+    const inside = (one: unknown): unknown =>
+      isObject(one) ? FieldValueValidator.withoutRequired(one as unknown as Shape) : one;
     const partial = {
       ...shape,
-      ...(shape.required && { required: shape.required.filter((name) => !Object.hasOwn(shape.properties ?? {}, name)) }),
-      ...(shape.properties && { properties: Object.fromEntries(Object.entries(shape.properties).map(([name, one]) => [name, inside(one)])) }),
+      ...(shape.required && {
+        required: shape.required.filter(
+          (name) => !Object.hasOwn(shape.properties ?? {}, name),
+        ),
+      }),
+      ...(shape.properties && {
+        properties: Object.fromEntries(
+          Object.entries(shape.properties).map(([name, one]) => [name, inside(one)]),
+        ),
+      }),
       ...(shape.items && { items: inside(shape.items) }),
       ...(shape.prefixItems && { prefixItems: shape.prefixItems.map(inside) }),
-      ...(isObject(shape.additionalProperties) && { additionalProperties: inside(shape.additionalProperties) }),
+      ...(isObject(shape.additionalProperties) && {
+        additionalProperties: inside(shape.additionalProperties),
+      }),
     } as Shape;
     this.partial.set(shape, partial);
 
@@ -83,13 +119,23 @@ export class FieldValueValidator {
   }
 
   private static withoutDates(shape: Shape | undefined, value: unknown): unknown {
-    if (Shapes.typeOf(shape) === 'date') return value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : value;
+    if (Shapes.typeOf(shape) === 'date')
+      return value instanceof Date && !Number.isNaN(value.getTime())
+        ? value.toISOString()
+        : value;
     const embedded = EmbeddedFields.in(shape);
     if (!embedded?.holds(value)) return value;
     const row = embedded.toRow(value);
     const fields = embedded.fieldsOf(row);
 
-    return embedded.toValue(Object.fromEntries(Object.entries(row).map(([key, member]) => [key, FieldValueValidator.withoutDates(fields[key]?.shape, member)])));
+    return embedded.toValue(
+      Object.fromEntries(
+        Object.entries(row).map(([key, member]) => [
+          key,
+          FieldValueValidator.withoutDates(fields[key]?.shape, member),
+        ]),
+      ),
+    );
   }
 
   static answers(name: string): boolean {

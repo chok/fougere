@@ -11,7 +11,9 @@ describe('a card says what a frond stores apart from what it answers', () => {
 
     // `ledger` is stored, and no operation takes or answers it: its shape stays home.
     expect(bank!.entities.map((entity) => entity.name)).toEqual(['account']);
-    const withdraw = bank!.facades.find((facade) => facade.name === 'account')!.ops.find((op) => op.name === 'withdraw')!;
+    const withdraw = bank!.facades
+      .find((facade) => facade.name === 'account')!
+      .ops.find((op) => op.name === 'withdraw')!;
     expect(withdraw.output?.title).toBe('account');
   });
 });

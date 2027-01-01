@@ -8,7 +8,10 @@ await pause(1500);
 await clip.type('l');
 await pause(1000);
 await clip.visit('localhost:3100/posts');
-await clip.write({ Title: 'Ferns are older than dinosaurs', Body: 'They were here first.' });
+await clip.write({
+  Title: 'Ferns are older than dinosaurs',
+  Body: 'They were here first.',
+});
 
 await clip.split('config');
 await clip.run('vim +/fronds fougere.config.ts');
@@ -26,7 +29,10 @@ await clip.run('fougere serve blog');
 await clip.shown('Ctrl-C to stop');
 await pause(1200);
 await clip.reload();
-await clip.write({ Title: 'Ferns grow without seeds', Body: 'Spores, carried by the wind.' });
+await clip.write({
+  Title: 'Ferns grow without seeds',
+  Body: 'Spores, carried by the wind.',
+});
 await clip.app.getByRole('button', { name: 'Publish' }).first().hover();
 await pause(600);
 await clip.app.getByRole('button', { name: 'Publish' }).first().click();

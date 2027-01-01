@@ -36,7 +36,14 @@ export class RelationModule extends Module {
   }
 
   override rows({ name, schema }: EntityRows, inner: Storage): Storage {
-    const known = this.guards.get(schema) ?? new RelationGuard(name, this.relations.checksOf(name, schema), this.relations, this.holdingOf(name));
+    const known =
+      this.guards.get(schema) ??
+      new RelationGuard(
+        name,
+        this.relations.checksOf(name, schema),
+        this.relations,
+        this.holdingOf(name),
+      );
     this.guards.set(schema, known);
 
     return known.guard(inner);
@@ -48,7 +55,11 @@ export class RelationModule extends Module {
 
     findings.push(
       ...stored.flatMap((entity) => Relations.unwritableNulls(entity)),
-      ...this.relations.uncheckedReferences(stored.flatMap(({ name, entityClass }) => this.relations.checksOf(name, entityClass).filter(({ isKept }) => !isKept?.()))),
+      ...this.relations.uncheckedReferences(
+        stored.flatMap(({ name, entityClass }) =>
+          this.relations.checksOf(name, entityClass).filter(({ isKept }) => !isKept?.()),
+        ),
+      ),
       ...this.relations.referencesWithoutPeer(fronds.flatMap((frond) => frond.entities)),
     );
   }
@@ -58,7 +69,9 @@ export class RelationModule extends Module {
     const { container, membership } = this.assembly;
 
     container.registerValue('Releasing', this.relations);
-    new RelationReadings(this.relations, (entity) => membership.storageFor(entity)).serve(app);
+    new RelationReadings(this.relations, (entity) => membership.storageFor(entity)).serve(
+      app,
+    );
   }
 
   /** The tables are what they will be, and no transaction holds the connection yet. */
@@ -73,7 +86,9 @@ export class RelationModule extends Module {
     const { fronds, modules, options } = this.assembly;
     if (!options.storageFactory) return [];
 
-    return fronds.filter((frond) => !frond.isRemote()).flatMap((frond) => frond.entities)
+    return fronds
+      .filter((frond) => !frond.isRemote())
+      .flatMap((frond) => frond.entities)
       .filter(({ name }) => !modules.holds(name));
   }
 
@@ -84,12 +99,22 @@ export class RelationModule extends Module {
     const lock = source === undefined ? undefined : rowHosts.lockIn(source);
     if (!lock) return undefined;
 
-    return (targets, write) => lock.whileReferencing(targets, async (factory, leaving) => {
-      if (leaving.length > 0) {
-        throw new ValidationFailedError(`${entity} names rows being deleted: ${leaving.join(', ')}`, { details: { leaving } });
-      }
+    return (targets, write) =>
+      lock.whileReferencing(targets, async (factory, leaving) => {
+        if (leaving.length > 0) {
+          throw new ValidationFailedError(
+            `${entity} names rows being deleted: ${leaving.join(', ')}`,
+            { details: { leaving } },
+          );
+        }
 
-      return binding.within({ rowsOf: (name, schema) => (rowHosts.sourceOf(name) === source ? factory(schema, name) : undefined) }, write);
-    });
+        return binding.within(
+          {
+            rowsOf: (name, schema) =>
+              rowHosts.sourceOf(name) === source ? factory(schema, name) : undefined,
+          },
+          write,
+        );
+      });
   }
 }

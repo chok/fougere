@@ -7,8 +7,11 @@ export default class ReaderHandler {
 
   /** Is the stamp a `Date` on this side too? */
   async findStamp(): Promise<{ date: boolean; text: string }> {
-    const entry = await this.entryFacade.findLast() as { at: unknown };
+    const entry = (await this.entryFacade.findLast()) as { at: unknown };
 
-    return { date: entry.at instanceof Date, text: Object.prototype.toString.call(entry.at) };
+    return {
+      date: entry.at instanceof Date,
+      text: Object.prototype.toString.call(entry.at),
+    };
   }
 }

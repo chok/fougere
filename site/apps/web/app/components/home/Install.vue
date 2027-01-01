@@ -9,25 +9,35 @@ const names = PackageManager.names;
 const tab = useState<string>(KEY, () => '0');
 const chosen = computed({
   get: () => names[Number(tab.value)] ?? 'npm',
-  set: (name: PackageManager['name']) => { tab.value = String(names.indexOf(name)); },
+  set: (name: PackageManager['name']) => {
+    tab.value = String(names.indexOf(name));
+  },
 });
 // The list opens on the light page, the chosen one sits on the dark line: pnpm's mark has a version for each.
 const markOn = (surface: 'light' | 'dark', name: string) =>
   `i-vscode-icons-file-type-${surface === 'light' && name === 'pnpm' ? 'light-pnpm' : name}`;
-const items = names.map((name) => ({ label: name, value: name, icon: markOn('light', name) }));
+const items = names.map((name) => ({
+  label: name,
+  value: name,
+  icon: markOn('light', name),
+}));
 const command = computed(() => new PackageManager(chosen.value).create());
 const copied = ref(false);
 
 onMounted(() => {
   try {
     tab.value = localStorage.getItem(KEY) ?? tab.value;
-  } catch { /* storage refused: the choice lasts the visit */ }
+  } catch {
+    /* storage refused: the choice lasts the visit */
+  }
 });
 
 watch(tab, (index) => {
   try {
     localStorage.setItem(KEY, index);
-  } catch { /* storage refused: the choice lasts the visit */ }
+  } catch {
+    /* storage refused: the choice lasts the visit */
+  }
 });
 
 async function copy() {
@@ -48,9 +58,17 @@ async function copy() {
       class="manager"
       :ui="{ base: 'text-[var(--code-ink)]', content: 'min-w-44' }"
     />
-    <button type="button" class="line" :aria-label="copied ? 'Copied' : `Copy ${command}`" @click="copy">
+    <button
+      type="button"
+      class="line"
+      :aria-label="copied ? 'Copied' : `Copy ${command}`"
+      @click="copy"
+    >
       <code>{{ command }}</code>
-      <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" class="size-4 shrink-0" />
+      <UIcon
+        :name="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+        class="size-4 shrink-0"
+      />
     </button>
   </div>
 </template>
@@ -89,7 +107,9 @@ async function copy() {
   cursor: pointer;
   text-align: left;
   border-radius: 0 var(--radius-card) var(--radius-card) 0;
-  transition: color 0.2s, background 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 
 .line:hover {

@@ -1,4 +1,16 @@
-import { created, date, entity, optional, primary, ref, text, unique, updated, type Entity, type SchemaView } from '@fougere/schema';
+import {
+  created,
+  date,
+  entity,
+  optional,
+  primary,
+  ref,
+  text,
+  unique,
+  updated,
+  type Entity,
+  type SchemaView,
+} from '@fougere/schema';
 
 /** The sessions of the user an app names, and of no other. */
 export function sessionOf(User: Entity): SchemaView {

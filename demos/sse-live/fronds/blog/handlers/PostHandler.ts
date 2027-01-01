@@ -11,7 +11,10 @@ import type { Primary } from '@fougere/schema';
  * live facade is a consumer of this file, never a variant of it.
  */
 export default class PostHandler {
-  constructor(private posts: Repository<Post>, private changed: Emit<PostChanged>) {}
+  constructor(
+    private posts: Repository<Post>,
+    private changed: Emit<PostChanged>,
+  ) {}
 
   /**
    * What this caller may read — published posts, plus their own drafts.
@@ -22,7 +25,9 @@ export default class PostHandler {
   async list(user?: User): Promise<Post[]> {
     const all = await this.posts.list();
 
-    return all.filter((post) => post.status === 'published' || post.author === user?.name);
+    return all.filter(
+      (post) => post.status === 'published' || post.author === user?.name,
+    );
   }
 
   /**
@@ -32,8 +37,17 @@ export default class PostHandler {
    * binding plan, rather than their position, determines the operation's input contract.
    */
   async createDraft(input: PostDraft, user: User): Promise<Post> {
-    const post = await this.posts.create({ ...input, author: user.name, status: 'draft' });
-    await this.changed({ id: post.id, author: post.author, status: post.status, at: new Date() });
+    const post = await this.posts.create({
+      ...input,
+      author: user.name,
+      status: 'draft',
+    });
+    await this.changed({
+      id: post.id,
+      author: post.author,
+      status: post.status,
+      at: new Date(),
+    });
 
     return post;
   }
@@ -41,7 +55,12 @@ export default class PostHandler {
   /** Send it out, and say so. */
   async publish(id: Primary<Post>): Promise<Post> {
     const post = await this.posts.update(id, { status: 'published' });
-    await this.changed({ id: post.id, author: post.author, status: post.status, at: new Date() });
+    await this.changed({
+      id: post.id,
+      author: post.author,
+      status: post.status,
+      at: new Date(),
+    });
 
     return post;
   }

@@ -10,7 +10,11 @@ export class EntityAddress {
 
   private readonly operations: Operations;
 
-  constructor(readonly app: App, readonly entity: SchemaView, readonly surface?: string) {
+  constructor(
+    readonly app: App,
+    readonly entity: SchemaView,
+    readonly surface?: string,
+  ) {
     this.name = lowerFirst(entity.name ?? '');
     this.operations = app.operationsFor(this.name, surface) ?? new Map();
   }
@@ -25,7 +29,9 @@ export class EntityAddress {
 
   /** The parameter of an operation that names a row; `id` for one that says none. */
   rowParameter(operation: string): string {
-    const bound = this.contractOf(operation)?.binding?.find(({ source }) => source.kind === 'param' && source.identifies !== undefined);
+    const bound = this.contractOf(operation)?.binding?.find(
+      ({ source }) => source.kind === 'param' && source.identifies !== undefined,
+    );
 
     return bound?.name ?? 'id';
   }
@@ -39,8 +45,13 @@ export class EntityAddress {
 
   /** Whether an operation refuses for a reason of its own, past the validation the call already passed. */
   declines(operation: string, error: unknown): error is FougereError {
-    if (!(error instanceof FougereError) || error.code === 'VALIDATION_FAILED') return false;
+    if (!(error instanceof FougereError) || error.code === 'VALIDATION_FAILED')
+      return false;
 
-    return this.contractOf(operation)?.errors?.some((declared) => declared.code === error.code) ?? false;
+    return (
+      this.contractOf(operation)?.errors?.some(
+        (declared) => declared.code === error.code,
+      ) ?? false
+    );
   }
 }

@@ -5,7 +5,12 @@ export class FieldLabel {
 
   /** Ex: `deliverAt` is `Deliver at`. */
   static words(name: string): string {
-    const words = name.replace(/([a-z0-9])([A-Z])/g, (_, end: string, start: string) => `${end} ${start.toLowerCase()}`).replace(/[-_]+/g, ' ');
+    const words = name
+      .replace(
+        /([a-z0-9])([A-Z])/g,
+        (_, end: string, start: string) => `${end} ${start.toLowerCase()}`,
+      )
+      .replace(/[-_]+/g, ' ');
 
     return words.charAt(0).toUpperCase() + words.slice(1);
   }

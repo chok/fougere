@@ -5,12 +5,18 @@ import type { FougereConfig } from './FougereConfig.js';
 
 /** A `fougere.config.ts`, of a project or of one of its apps. */
 export class ConfigFile {
-  private static readonly NAMES = ['fougere.config.ts', 'fougere.config.js', 'fougere.config.mjs'];
+  private static readonly NAMES = [
+    'fougere.config.ts',
+    'fougere.config.js',
+    'fougere.config.mjs',
+  ];
 
   private constructor(readonly path: string) {}
 
   static in(directory: string): ConfigFile | undefined {
-    const path = ConfigFile.NAMES.map((name) => resolve(directory, name)).find((candidate) => existsSync(candidate));
+    const path = ConfigFile.NAMES.map((name) => resolve(directory, name)).find(
+      (candidate) => existsSync(candidate),
+    );
 
     return path === undefined ? undefined : new ConfigFile(path);
   }

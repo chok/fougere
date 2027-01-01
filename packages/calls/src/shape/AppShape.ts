@@ -28,13 +28,24 @@ export interface ShapeReport {
 
 /** The app as its fronds: which reaches which, by its code and by the calls counted, and what moving one would change. */
 export class AppShape {
-  constructor(private readonly app: App, private readonly crossings: FrondCrossings) {}
+  constructor(
+    private readonly app: App,
+    private readonly crossings: FrondCrossings,
+  ) {}
 
   report(): ShapeReport {
     const declared = TopologyDeclaration.read(this.app);
     const counted = this.crossings.between();
-    const links = new Map([...declared.edges, ...counted].map(({ from, to }) => [`${from} ${to}`, { from, to }]));
-    const drawing = new ShapeDrawing(declared.fronds.map(({ frond }) => frond), [...links.values()]);
+    const links = new Map(
+      [...declared.edges, ...counted].map(({ from, to }) => [
+        `${from} ${to}`,
+        { from, to },
+      ]),
+    );
+    const drawing = new ShapeDrawing(
+      declared.fronds.map(({ frond }) => frond),
+      [...links.values()],
+    );
 
     return {
       width: drawing.width,
@@ -46,10 +57,21 @@ export class AppShape {
         separation: new Separation(this.app, this.crossings, box.name).report(),
       })),
       links: drawing.lines.map((line) => {
-        const { calls = 0, refused = 0 } = counted.find(({ from, to }) => from === line.from && to === line.to) ?? {};
-        const events = declared.edges.find(({ from, to }) => from === line.from && to === line.to)?.events ?? [];
+        const { calls = 0, refused = 0 } =
+          counted.find(({ from, to }) => from === line.from && to === line.to) ?? {};
+        const events =
+          declared.edges.find(({ from, to }) => from === line.from && to === line.to)
+            ?.events ?? [];
 
-        return { ...line, calls, refused, events, isRemote: [line.from, line.to].some((frond) => this.app.remotes[frond] !== undefined) };
+        return {
+          ...line,
+          calls,
+          refused,
+          events,
+          isRemote: [line.from, line.to].some(
+            (frond) => this.app.remotes[frond] !== undefined,
+          ),
+        };
       }),
     };
   }
@@ -57,6 +79,9 @@ export class AppShape {
   private operationsOf(name: string): number {
     const handlers = this.app.fronds.find((frond) => frond.name === name)?.handlers ?? [];
 
-    return handlers.reduce((sum, { address }) => sum + (this.app.operationsFor(address)?.size ?? 0), 0);
+    return handlers.reduce(
+      (sum, { address }) => sum + (this.app.operationsFor(address)?.size ?? 0),
+      0,
+    );
   }
 }

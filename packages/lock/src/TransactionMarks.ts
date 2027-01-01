@@ -17,16 +17,29 @@ export class TransactionMarks implements TargetLock {
 
   private readonly marks: MarkRows;
 
-  constructor(private readonly inTransaction: InTransaction, factory: StorageFactory) {
+  constructor(
+    private readonly inTransaction: InTransaction,
+    factory: StorageFactory,
+  ) {
     this.marks = new MarkRows(factory);
   }
 
-  whileReferencing<R>(targets: readonly string[], write: (rows: StorageFactory, leaving: readonly string[]) => Promise<R>): Promise<R> {
+  whileReferencing<R>(
+    targets: readonly string[],
+    write: (rows: StorageFactory, leaving: readonly string[]) => Promise<R>,
+  ): Promise<R> {
     return this.locking(targets, (state) => state, write);
   }
 
-  whileDeleting<R>(targets: readonly string[], read: (rows: StorageFactory) => Promise<R>): Promise<R> {
-    return this.locking(targets, () => 'gone', (rows) => read(rows));
+  whileDeleting<R>(
+    targets: readonly string[],
+    read: (rows: StorageFactory) => Promise<R>,
+  ): Promise<R> {
+    return this.locking(
+      targets,
+      () => 'gone',
+      (rows) => read(rows),
+    );
   }
 
   forget(targets: readonly string[]): Promise<void> {
@@ -42,18 +55,30 @@ export class TransactionMarks implements TargetLock {
     for (let attempt = 1; ; attempt++) {
       await this.marks.place(targets);
       try {
-        return await this.inTransaction(async (rows) => work(rows, await this.lock(new MarkRows(rows), targets, next)));
+        return await this.inTransaction(async (rows) =>
+          work(rows, await this.lock(new MarkRows(rows), targets, next)),
+        );
       } catch (stopped) {
-        if (!(stopped instanceof MarkForgotten) || attempt === TransactionMarks.MAX_PLACINGS) throw stopped;
+        if (
+          !(stopped instanceof MarkForgotten) ||
+          attempt === TransactionMarks.MAX_PLACINGS
+        )
+          throw stopped;
       }
     }
   }
 
   /** In one order for everyone, so two transactions sharing targets queue; answers the targets already leaving. */
-  private async lock(marks: MarkRows, targets: readonly string[], next: (state: MarkState) => MarkState): Promise<string[]> {
+  private async lock(
+    marks: MarkRows,
+    targets: readonly string[],
+    next: (state: MarkState) => MarkState,
+  ): Promise<string[]> {
     const leaving: string[] = [];
     for (const target of targets.toSorted()) {
-      const was = await marks.change(target, next).catch((refusal: unknown) => this.refuseForgotten(refusal));
+      const was = await marks
+        .change(target, next)
+        .catch((refusal: unknown) => this.refuseForgotten(refusal));
       if (was === 'gone') leaving.push(target);
     }
 

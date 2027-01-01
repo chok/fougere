@@ -59,16 +59,24 @@ export class InputValidator {
   private mayBeStored(input: Record<string, unknown>): boolean {
     if (!this.options.patch || !this.options.isPart) return this.options.patch ?? false;
 
-    return Object.entries(this.fields).some(([name, field]) => new Role(field).primary && input[name] !== undefined);
+    return Object.entries(this.fields).some(
+      ([name, field]) => new Role(field).primary && input[name] !== undefined,
+    );
   }
 
   private admit(field: Field, value: unknown, mayBeStored: boolean): Verdict | undefined {
-    if (value === undefined) return mayBeStored || !this.requires(field) ? undefined : { message: InputRefusal.required };
+    if (value === undefined)
+      return mayBeStored || !this.requires(field)
+        ? undefined
+        : { message: InputRefusal.required };
 
-    if (!this.options.byServer && new Boundary(field).in === 'closed') return { message: InputRefusal.readOnly };
-    if (new Role(field).relation?.kind === 'many') return { message: InputRefusal.readOnly };
+    if (!this.options.byServer && new Boundary(field).in === 'closed')
+      return { message: InputRefusal.readOnly };
+    if (new Role(field).relation?.kind === 'many')
+      return { message: InputRefusal.readOnly };
     const { patch, byServer, isPart } = this.options;
-    if (patch && !byServer && !isPart && new Lifecycle(field).update === 'forbidden') return { message: InputRefusal.immutable };
+    if (patch && !byServer && !isPart && new Lifecycle(field).update === 'forbidden')
+      return { message: InputRefusal.immutable };
 
     const validator = new FieldValueValidator(field, this.options);
 

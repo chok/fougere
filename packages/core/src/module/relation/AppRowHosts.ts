@@ -19,7 +19,12 @@ interface HostedRows {
   fronds: Fronds;
   options: SourceRouting & { remotes?: Record<string, string> };
   /** The other processes, absent when every frond runs here. */
-  remotes: { transportAt(url: string): Transport; router: { route(address: string): Promise<{ transport: Transport }> } } | undefined;
+  remotes:
+    | {
+        transportAt(url: string): Transport;
+        router: { route(address: string): Promise<{ transport: Transport }> };
+      }
+    | undefined;
   entityByName: ReadonlyMap<string, SchemaView>;
   frondOf: ReadonlyMap<string, string>;
   storageOf: (entity: string, field?: string) => Storage | undefined;
@@ -45,10 +50,14 @@ export class AppRowHosts implements RowHosts {
 
   constructor(private readonly app: HostedRows) {
     const extensionFronds = app.fronds.filter((frond) => frond.fromExtension);
-    this.carryingRelease = new Set(extensionFronds.flatMap((frond) => frond.entities.map((entity) => entity.name)));
+    this.carryingRelease = new Set(
+      extensionFronds.flatMap((frond) => frond.entities.map((entity) => entity.name)),
+    );
     const { remotes, options } = app;
     const urls = remotes ? new Set(Object.values(options.remotes ?? {})) : [];
-    this.peers = new Map([...urls].map((url) => [url, new RemotePeer(() => remotes!.transportAt(url))]));
+    this.peers = new Map(
+      [...urls].map((url) => [url, new RemotePeer(() => remotes!.transportAt(url))]),
+    );
   }
 
   hostedHere(entity: string): boolean {
@@ -75,7 +84,9 @@ export class AppRowHosts implements RowHosts {
    */
   async readReferences(): Promise<void> {
     if (!this.reading && binding.current()) return;
-    await (this.reading ??= this.readEach().catch(() => { this.reading = undefined; }));
+    await (this.reading ??= this.readEach().catch(() => {
+      this.reading = undefined;
+    }));
   }
 
   keepsReference(entity: string, field: string, onDelete: OnDelete): boolean {
@@ -86,10 +97,17 @@ export class AppRowHosts implements RowHosts {
 
   private async readEach(): Promise<void> {
     const { references } = this.app.options;
-    const sources = new Set([...this.entities().keys()].map((name) => this.sourceOf(name)).filter((source) => source !== undefined));
+    const sources = new Set(
+      [...this.entities().keys()]
+        .map((name) => this.sourceOf(name))
+        .filter((source) => source !== undefined),
+    );
     if (!references) return;
     for (const source of sources) {
-      const kept = await references(source, new SourceTables(this.app.fronds).view((name) => this.sourceOf(name) === source));
+      const kept = await references(
+        source,
+        new SourceTables(this.app.fronds).view((name) => this.sourceOf(name) === source),
+      );
       if (kept) this.kept.set(source, kept);
     }
   }
@@ -103,28 +121,39 @@ export class AppRowHosts implements RowHosts {
   }
 
   relations(): Graph {
-    return this.graph ??= new RelationGraph(this.app.entityByName);
+    return (this.graph ??= new RelationGraph(this.app.entityByName));
   }
 
   async peersNaming(entity: string): Promise<readonly Peer[]> {
-    const naming = await Promise.all([...this.peers].map(async ([url, peer]) => (await this.isNamedAt(url, peer, entity) ? peer : undefined)));
+    const naming = await Promise.all(
+      [...this.peers].map(async ([url, peer]) =>
+        (await this.isNamedAt(url, peer, entity)) ? peer : undefined,
+      ),
+    );
 
     return naming.filter((peer) => peer !== undefined);
   }
 
   /** Read off the code of the fronds the process serves, and asked of it when one is not in this project. */
   private isNamedAt(url: string, peer: Peer, entity: string): boolean | Promise<boolean> {
-    const labels = Object.entries(this.app.options.remotes ?? {}).filter(([, at]) => at === url).map(([label]) => label);
+    const labels = Object.entries(this.app.options.remotes ?? {})
+      .filter(([, at]) => at === url)
+      .map(([label]) => label);
     const fronds = labels.map((label) => this.app.fronds.named(label));
     if (!fronds.every((frond) => frond !== undefined)) return peer.names(entity);
 
-    return this.relations().edgesTo(entity).some(({ from }) => fronds.some((frond) => frond.entity(from)));
+    return this.relations()
+      .edgesTo(entity)
+      .some(({ from }) => fronds.some((frond) => frond.entity(from)));
   }
 
   peerOf(entity: string): Peer | undefined {
     const { remotes } = this.app;
 
-    return remotes && new RemotePeer(async () => (await remotes.router.route(entity)).transport);
+    return (
+      remotes &&
+      new RemotePeer(async () => (await remotes.router.route(entity)).transport)
+    );
   }
 
   journal(entity: string): Journal | undefined {

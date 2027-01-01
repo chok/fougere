@@ -21,7 +21,8 @@ export class FrondFacades {
 
     for (const handler of defaults) this.registerFacade(handler, this.installed.scope);
     this.sayUnhandledEntities(defaults);
-    for (const handler of surfaces) this.registerFacade(handler, this.surfaceScope(handler));
+    for (const handler of surfaces)
+      this.registerFacade(handler, this.surfaceScope(handler));
     this.saySurfaces(surfaces);
   }
 
@@ -30,13 +31,20 @@ export class FrondFacades {
     const key = Key.facade(handler.address, handler.surface);
     const facade = this.createFacade(key, handler, scope);
 
-    container.registerValue(Key.contracts(handler.address, handler.surface), facade.contracts);
+    container.registerValue(
+      Key.contracts(handler.address, handler.surface),
+      facade.contracts,
+    );
     membership.register(key, facade.effectiveOperations);
     this.registerRoutes(facade, handler);
     this.registerCalls(key, facade, handler);
   }
 
-  private createFacade(key: string, handler: HandlerEntry, scope: Container): HandlerFacade {
+  private createFacade(
+    key: string,
+    handler: HandlerEntry,
+    scope: Container,
+  ): HandlerFacade {
     const { frond, assembly, ownLoggers } = this.installed;
 
     return new HandlerFacade(handler, scope, {
@@ -44,7 +52,9 @@ export class FrondFacades {
       frond: frond.name,
       handlers: frond.handlers,
       operations: assembly.operationModel.forHandler(handler),
-      entities: (name) => frond.entity(lowerFirst(name))?.entityClass ?? assembly.entityByName.get(lowerFirst(name)),
+      entities: (name) =>
+        frond.entity(lowerFirst(name))?.entityClass ??
+        assembly.entityByName.get(lowerFirst(name)),
       presentation: assembly.modules.presents(this.installed, handler.address),
       middlewares: () => assembly.dispatch.middlewaresOf(handler.address),
       hiding: assembly.hiding,
@@ -55,25 +65,46 @@ export class FrondFacades {
   }
 
   private registerRoutes(facade: HandlerFacade, handler: HandlerEntry): void {
-    const { frond, assembly: { dispatch } } = this.installed;
+    const {
+      frond,
+      assembly: { dispatch },
+    } = this.installed;
 
     for (const name of facade.contracts.keys()) {
       for (const surface of frond.surfacesOf(handler)) {
-        const address = new RouteAddress({ address: handler.address, operation: name, ...(surface === undefined ? {} : { surface }) });
-        dispatch.routes.register(new OperationRoute('local', address, (call) => facade.execute(name, call.invocation)));
+        const address = new RouteAddress({
+          address: handler.address,
+          operation: name,
+          ...(surface === undefined ? {} : { surface }),
+        });
+        dispatch.routes.register(
+          new OperationRoute('local', address, (call) =>
+            facade.execute(name, call.invocation),
+          ),
+        );
       }
     }
   }
 
   /** The operations as code calls them, under the key a `Facade<PostHandler>` asks for. */
-  private registerCalls(key: string, facade: HandlerFacade, { address, surface }: HandlerEntry): void {
+  private registerCalls(
+    key: string,
+    facade: HandlerFacade,
+    { address, surface }: HandlerEntry,
+  ): void {
     const { container, dispatch } = this.installed.assembly;
     const names = dispatch.routes.operationNames(address, surface);
-    const calls = new OperationCalls(surface ? dispatch.localDispatcher : dispatch.dispatcher, address, names, surface, (name, answer) => {
-      const contract = facade.effectiveOperations.get(name);
+    const calls = new OperationCalls(
+      surface ? dispatch.localDispatcher : dispatch.dispatcher,
+      address,
+      names,
+      surface,
+      (name, answer) => {
+        const contract = facade.effectiveOperations.get(name);
 
-      return OutputView.decode(contract, answer);
-    }).byArguments();
+        return OutputView.decode(contract, answer);
+      },
+    ).byArguments();
 
     container.registerValue(key, calls);
     this.sayFacade(key, address);
@@ -89,18 +120,27 @@ export class FrondFacades {
   }
 
   private sayFacade(key: string, address: string): void {
-    const { frond, log, assembly: { container } } = this.installed;
+    const {
+      frond,
+      log,
+      assembly: { container },
+    } = this.installed;
     const operations = Object.keys(container.resolve(key)).join(', ');
 
-    log.debug(`${key} [${operations}]`
-      + (frond.entity(address) ? '' : ' — no entity of that name: no storage, no projection, no presenter'));
+    log.debug(
+      `${key} [${operations}]` +
+        (frond.entity(address)
+          ? ''
+          : ' — no entity of that name: no storage, no projection, no presenter'),
+    );
   }
 
   private sayUnhandledEntities(handlers: readonly HandlerEntry[]): void {
     const handled = new Set(handlers.map((handler) => handler.address));
 
     for (const { name } of this.installed.frond.entities) {
-      if (!handled.has(name)) this.installed.log.debug(`${name} — entity only, no handler: exposes nothing`);
+      if (!handled.has(name))
+        this.installed.log.debug(`${name} — entity only, no handler: exposes nothing`);
     }
   }
 
@@ -109,11 +149,18 @@ export class FrondFacades {
     const surfaces = [...new Set(handlers.map((handler) => handler.surface))].sort();
 
     for (const surface of surfaces) {
-      const served = handlers.filter((handler) => handler.surface === surface).map((handler) => handler.address).sort();
-      const absent = frond.entities.map((entity) => entity.name).filter((name) => !served.includes(name));
+      const served = handlers
+        .filter((handler) => handler.surface === surface)
+        .map((handler) => handler.address)
+        .sort();
+      const absent = frond.entities
+        .map((entity) => entity.name)
+        .filter((name) => !served.includes(name));
 
-      log.info(`surface '${surface}' — ${served.length} entit${served.length === 1 ? 'y' : 'ies'}: ${served.join(', ')}`
-        + (absent.length > 0 ? ` (not served: ${absent.join(', ')})` : ''));
+      log.info(
+        `surface '${surface}' — ${served.length} entit${served.length === 1 ? 'y' : 'ies'}: ${served.join(', ')}` +
+          (absent.length > 0 ? ` (not served: ${absent.join(', ')})` : ''),
+      );
     }
   }
 }

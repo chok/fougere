@@ -8,11 +8,26 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { entity, primary, ref, text, type SchemaView } from '@fougere/schema';
-import { crud, Crud, createApp, createLocalRunner, frond, Invocation, storageOver, type App, type Storage, type Store } from '@fougere/core';
+import {
+  crud,
+  Crud,
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+  storageOver,
+  type App,
+  type Storage,
+  type Store,
+} from '@fougere/core';
 import { workflow } from '../src/index.js';
 
 class User extends entity({ id: primary(text()), name: text() }) {}
-class Post extends entity({ id: primary(text()), title: text(), authorId: ref(User, { onDelete: 'cascade' }) }) {}
+class Post extends entity({
+  id: primary(text()),
+  title: text(),
+  authorId: ref(User, { onDelete: 'cascade' }),
+}) {}
 class UserHandler extends Crud<User> {}
 class PostHandler extends Crud<Post> {}
 
@@ -22,7 +37,9 @@ const store = (): Store => {
   return {
     get: async (key) => kept.get(key),
     has: async (key) => kept.has(key),
-    set: async (key, values) => { kept.set(key, values); },
+    set: async (key, values) => {
+      kept.set(key, values);
+    },
     delete: async (key) => kept.delete(key),
     all: async () => [...kept.values()],
     client: kept,
@@ -32,11 +49,17 @@ const store = (): Store => {
 /** One set of rows, so a second app picks up exactly what the first left behind. */
 const rows = new Map<string, Store>();
 
-interface World { app: App; users: Storage; posts: Storage; runs: Storage }
+interface World {
+  app: App;
+  users: Storage;
+  posts: Storage;
+  runs: Storage;
+}
 
 async function booting(breakAt?: (name: string, id: string) => boolean): Promise<World> {
-  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const)
-    .map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
+  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation(() => undefined),
+  );
 
   const base = storageOver((_schema: SchemaView, name: string) => {
     const made = rows.get(name) ?? store();
@@ -72,7 +95,8 @@ async function booting(breakAt?: (name: string, id: string) => boolean): Promise
   return { app, users: of('user'), posts: of('post'), runs: of('run') };
 }
 
-const ids = async (storage: Storage) => (await storage.list()).map((row: any) => row.id).sort();
+const ids = async (storage: Storage) =>
+  (await storage.list()).map((row: any) => row.id).sort();
 
 describe('a release that was interrupted', () => {
   it('leaves a row saying so, and a sweep finishes it', async () => {
@@ -87,7 +111,12 @@ describe('a release that was interrupted', () => {
     expect(await ids(first.posts)).toEqual(['p2']);
     expect(await ids(first.users)).toEqual(['ada']);
     const run = (await first.runs.list())[0] as any;
-    expect(run).toMatchObject({ id: 'user:ada', entity: 'user', key: 'ada', status: 'running' });
+    expect(run).toMatchObject({
+      id: 'user:ada',
+      entity: 'user',
+      key: 'ada',
+      status: 'running',
+    });
     await first.app.dispose();
 
     // The process comes back, the lease has expired, and the sweep redoes the whole release.
@@ -96,9 +125,10 @@ describe('a release that was interrupted', () => {
     await second.runs.update('user:ada', { leaseUntil: 0 });
     expect(expired.status).toBe('running');
 
-    const swept = await createLocalRunner(second.app)(
-      { address: 'run', op: 'sweep' }, Invocation.empty,
-    ) as { resumed: string[] };
+    const swept = (await createLocalRunner(second.app)(
+      { address: 'run', op: 'sweep' },
+      Invocation.empty,
+    )) as { resumed: string[] };
     expect(swept.resumed).toEqual(['user:ada']);
     expect(await ids(second.posts)).toEqual([]);
     await second.app.dispose();
@@ -116,9 +146,10 @@ describe('a release that was interrupted', () => {
     expect(await ids(world.users)).toEqual(['ada']);
     expect(await world.runs.findById('user:ada')).toMatchObject({ status: 'running' });
 
-    const swept = await createLocalRunner(world.app)(
-      { address: 'run', op: 'sweep' }, Invocation.empty,
-    ) as { resumed: string[] };
+    const swept = (await createLocalRunner(world.app)(
+      { address: 'run', op: 'sweep' },
+      Invocation.empty,
+    )) as { resumed: string[] };
     expect(swept.resumed).toEqual(['user:ada']);
     expect(await ids(world.users)).toEqual([]);
     expect(await world.runs.findById('user:ada')).toMatchObject({ status: 'done' });
@@ -131,7 +162,12 @@ describe('a release that was interrupted', () => {
     await world.users.create({ id: 'ada', name: 'Ada' });
     await world.posts.create({ id: 'p1', title: 'One', authorId: 'ada' });
     await world.runs.create({
-      id: 'user:ada', entity: 'user', key: 'ada', status: 'running', leaseOwner: 'elsewhere', leaseUntil: Date.now() + 60_000,
+      id: 'user:ada',
+      entity: 'user',
+      key: 'ada',
+      status: 'running',
+      leaseOwner: 'elsewhere',
+      leaseUntil: Date.now() + 60_000,
     });
 
     await expect(world.users.delete('ada')).rejects.toMatchObject({ code: 'LOCKED' });

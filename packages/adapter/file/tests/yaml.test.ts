@@ -24,8 +24,14 @@ describe('rows in YAML', () => {
   it('reads a row written by hand, dates included', async () => {
     const path = directory();
     mkdirSync(join(path, 'snapshot'));
-    writeFileSync(join(path, 'snapshot', 'books.yaml'), 'id: books\nlabel: Books\nsize: 3\ntakenAt: 2026-10-25T10:00:00.000Z\n');
-    writeFileSync(join(path, 'snapshot', 'users.yml'), 'id: users\nlabel: Users\nsize: 1\ntakenAt: 2026-10-25T10:00:00.000Z\n');
+    writeFileSync(
+      join(path, 'snapshot', 'books.yaml'),
+      'id: books\nlabel: Books\nsize: 3\ntakenAt: 2026-10-25T10:00:00.000Z\n',
+    );
+    writeFileSync(
+      join(path, 'snapshot', 'users.yml'),
+      'id: users\nlabel: Users\nsize: 1\ntakenAt: 2026-10-25T10:00:00.000Z\n',
+    );
     const rows = createFileSource({ path }).storageFactory(Snapshot as never, 'snapshot');
 
     const books = await rows.findById('books');
@@ -37,14 +43,30 @@ describe('rows in YAML', () => {
   it('writes a new row in the format the source names, and rewrites a row in its own', async () => {
     const path = directory();
     mkdirSync(join(path, 'snapshot'));
-    writeFileSync(join(path, 'snapshot', 'old.json'), JSON.stringify({ id: 'old', label: 'Old', size: 1, takenAt: '2026-10-25T10:00:00.000Z' }));
-    const rows = createFileSource({ path, format: 'yaml' }).storageFactory(Snapshot as never, 'snapshot');
+    writeFileSync(
+      join(path, 'snapshot', 'old.json'),
+      JSON.stringify({
+        id: 'old',
+        label: 'Old',
+        size: 1,
+        takenAt: '2026-10-25T10:00:00.000Z',
+      }),
+    );
+    const rows = createFileSource({ path, format: 'yaml' }).storageFactory(
+      Snapshot as never,
+      'snapshot',
+    );
 
     await rows.create({ id: 'new', label: 'New', size: 2 });
     await rows.update('old', { label: 'Older' });
 
-    expect((await readdir(join(path, 'snapshot'))).sort()).toEqual(['new.yaml', 'old.json']);
-    expect(await readFile(join(path, 'snapshot', 'new.yaml'), 'utf8')).toContain('label: New');
+    expect((await readdir(join(path, 'snapshot'))).sort()).toEqual([
+      'new.yaml',
+      'old.json',
+    ]);
+    expect(await readFile(join(path, 'snapshot', 'new.yaml'), 'utf8')).toContain(
+      'label: New',
+    );
     expect(await rows.findById('old')).toMatchObject({ label: 'Older' });
   });
 
@@ -55,11 +77,17 @@ describe('rows in YAML', () => {
     writeFileSync(join(path, 'snapshot', 's1.yaml'), 'id: s1\n');
     const rows = createFileSource({ path }).storageFactory(Snapshot as never, 'snapshot');
 
-    await expect(rows.findById('s1')).rejects.toThrow(/'s1' is written twice — .*s1\.json and .*s1\.yaml/);
+    await expect(rows.findById('s1')).rejects.toThrow(
+      /'s1' is written twice — .*s1\.json and .*s1\.yaml/,
+    );
   });
 
   it('refuses a format the source cannot write', () => {
-    expect(() => Sources.open({ type: 'file', path: directory(), format: 'toml' } as never, 'sources.conf'))
-      .toThrow(/json.*yaml/);
+    expect(() =>
+      Sources.open(
+        { type: 'file', path: directory(), format: 'toml' } as never,
+        'sources.conf',
+      ),
+    ).toThrow(/json.*yaml/);
   });
 });

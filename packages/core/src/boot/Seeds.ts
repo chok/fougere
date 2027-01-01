@@ -20,7 +20,10 @@ export class Seeds {
 
   /** Those of these fronds, a `ref()` target before its referrer. */
   static in(fronds: FrondDescriptor[]): Seeds {
-    const byEntity = Map.groupBy(fronds.flatMap((frond) => frond.seeds), ({ entityName }) => entityName);
+    const byEntity = Map.groupBy(
+      fronds.flatMap((frond) => frond.seeds),
+      ({ entityName }) => entityName,
+    );
     const relations = new RelationGraph(Fronds.list(fronds).schemas());
     const waiting = new Graph();
     for (const entity of byEntity.keys()) waiting.add(entity);
@@ -30,7 +33,10 @@ export class Seeds {
       }
     }
 
-    return new Seeds(waiting.order().flatMap((entity) => byEntity.get(entity) ?? []), waiting.cycles());
+    return new Seeds(
+      waiting.order().flatMap((entity) => byEntity.get(entity) ?? []),
+      waiting.cycles(),
+    );
   }
 
   /** Written in the order given, an entity that has rows being left as it is. */
@@ -48,9 +54,14 @@ export class Seeds {
         report(`  ${entityName}: skipped (${existing} exist)`);
         continue;
       }
-      const records = typeof data === 'function' ? await data(<T>(name: string) => app.resolve<T>(name + 'Handler')) : data;
+      const records =
+        typeof data === 'function'
+          ? await data(<T>(name: string) => app.resolve<T>(name + 'Handler'))
+          : data;
       const planted = await rows.plant(records);
-      report(`  ${entityName}: ${planted ? `${records.length} records` : 'skipped (another process planted it)'}`);
+      report(
+        `  ${entityName}: ${planted ? `${records.length} records` : 'skipped (another process planted it)'}`,
+      );
     }
   }
 }

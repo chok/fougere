@@ -19,22 +19,46 @@ export class DispatchTransition {
   }
 
   static received(call: Call, request?: DoorRequest, parent?: Call): DispatchTransition {
-    return new DispatchTransition('received', call, undefined, undefined, request, parent);
+    return new DispatchTransition(
+      'received',
+      call,
+      undefined,
+      undefined,
+      request,
+      parent,
+    );
   }
 
-  static resolved(call: Call, routeKind: RouteKind, request?: DoorRequest): DispatchTransition {
+  static resolved(
+    call: Call,
+    routeKind: RouteKind,
+    request?: DoorRequest,
+  ): DispatchTransition {
     return new DispatchTransition('resolved', call, routeKind, undefined, request);
   }
 
-  static completed(call: Call, routeKind: RouteKind, request?: DoorRequest): DispatchTransition {
+  static completed(
+    call: Call,
+    routeKind: RouteKind,
+    request?: DoorRequest,
+  ): DispatchTransition {
     return new DispatchTransition('completed', call, routeKind, undefined, request);
   }
 
-  static failed(call: Call, error: unknown, routeKind?: RouteKind, request?: DoorRequest): DispatchTransition {
+  static failed(
+    call: Call,
+    error: unknown,
+    routeKind?: RouteKind,
+    request?: DoorRequest,
+  ): DispatchTransition {
     return new DispatchTransition('failed', call, routeKind, error, request);
   }
 
-  static settled(call: Call, routeKind?: RouteKind, request?: DoorRequest): DispatchTransition {
+  static settled(
+    call: Call,
+    routeKind?: RouteKind,
+    request?: DoorRequest,
+  ): DispatchTransition {
     return new DispatchTransition('settled', call, routeKind, undefined, request);
   }
 }

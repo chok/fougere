@@ -12,10 +12,17 @@ export class LocalDoor implements CallDoor {
   async call(op: string, sent?: DoorInput): Promise<unknown> {
     const { app, name, surface } = this.address;
 
-    return createLocalRunner(app, surface)({ address: name, op }, this.invocation(op, sent));
+    return createLocalRunner(app, surface)(
+      { address: name, op },
+      this.invocation(op, sent),
+    );
   }
 
   protected invocation(op: string, { id, input }: DoorInput = {}): InvocationContext {
-    return { ...Invocation.empty, ...(id === undefined ? {} : { params: { [this.address.rowParameter(op)]: id } }), ...(input === undefined ? {} : { input }) };
+    return {
+      ...Invocation.empty,
+      ...(id === undefined ? {} : { params: { [this.address.rowParameter(op)]: id } }),
+      ...(input === undefined ? {} : { input }),
+    };
   }
 }

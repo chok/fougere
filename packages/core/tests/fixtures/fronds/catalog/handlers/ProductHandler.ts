@@ -22,8 +22,12 @@ declare class ProductRepository {
 export default class ProductHandler {
   constructor(private products: ProductRepository) {}
 
-  async list() { return this.products.list(); }
-  async findById(id: string) { return this.products.findById(id); }
+  async list() {
+    return this.products.list();
+  }
+  async findById(id: string) {
+    return this.products.findById(id);
+  }
 
   /** Find products by name. Matches on a prefix, never on the description. */
   async search(_input: SearchInput): Promise<SearchOutput[]> {

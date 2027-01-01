@@ -11,19 +11,35 @@ describe('what a signed-in call carries', () => {
     expect(auth.extensions?.map((entry) => entry.name)).toEqual(['auth']);
   });
 
-
   it('declares the user and the session, and the session without its token', () => {
     expect(Object.keys(state ?? {})).toEqual(['user', 'session']);
     const session = Shapes.withoutNull(state!.session!.shape);
-    expect(session?.type === 'object' && Object.keys(session.properties ?? {})).not.toContain('token');
+    expect(
+      session?.type === 'object' && Object.keys(session.properties ?? {}),
+    ).not.toContain('token');
   });
 
   it('rebuilds the dates a session crossed a process with', () => {
     const judged = new InputValidator(state!, { byServer: true }).validate({
-      user: { id: 'u1', name: 'Ada', email: 'ada@example.com', emailVerified: true, createdAt: '2026-09-23T00:00:00.000Z', updatedAt: '2026-09-23T00:00:00.000Z' },
-      session: { id: 's1', userId: 'u1', expiresAt: '2026-10-23T00:00:00.000Z', createdAt: '2026-09-23T00:00:00.000Z', updatedAt: '2026-09-23T00:00:00.000Z' },
+      user: {
+        id: 'u1',
+        name: 'Ada',
+        email: 'ada@example.com',
+        emailVerified: true,
+        createdAt: '2026-09-23T00:00:00.000Z',
+        updatedAt: '2026-09-23T00:00:00.000Z',
+      },
+      session: {
+        id: 's1',
+        userId: 'u1',
+        expiresAt: '2026-10-23T00:00:00.000Z',
+        createdAt: '2026-09-23T00:00:00.000Z',
+        updatedAt: '2026-09-23T00:00:00.000Z',
+      },
     });
 
-    expect(judged.success && (judged.data.session as { expiresAt: unknown }).expiresAt).toBeInstanceOf(Date);
+    expect(
+      judged.success && (judged.data.session as { expiresAt: unknown }).expiresAt,
+    ).toBeInstanceOf(Date);
   });
 });

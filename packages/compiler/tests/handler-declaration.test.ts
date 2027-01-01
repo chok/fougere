@@ -19,7 +19,10 @@ function frondOf(root: string, ...files: string[]) {
 
   return {
     name: 'catalog',
-    handlers: files.map((name) => ({ name, filePath: join(root, 'handlers', `${name}.ts`) })),
+    handlers: files.map((name) => ({
+      name,
+      filePath: join(root, 'handlers', `${name}.ts`),
+    })),
   };
 }
 
@@ -28,22 +31,29 @@ describe('what a handler declares besides itself', () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-declares-'));
     try {
       const frond = frondOf(root, 'QuietHandler');
-      writeFileSync(frond.handlers[0].filePath, [
-        `import { ldenOf } from '../Quiet.js';`,
-        `const AGREED_WITHIN = 3;`,
-        `export default class QuietHandler {`,
-        `  assess(metres: number): Assessment {`,
-        `    return { lden: round(ldenOf('rail', metres)), agreed: AGREED_WITHIN };`,
-        `  }`,
-        `}`,
-        `export interface Assessment { lden: number; agreed: number }`,
-        `const round = (n: number): number => Math.round(n * 10) / 10;`,
-        ``,
-      ].join('\n'));
+      writeFileSync(
+        frond.handlers[0].filePath,
+        [
+          `import { ldenOf } from '../Quiet.js';`,
+          `const AGREED_WITHIN = 3;`,
+          `export default class QuietHandler {`,
+          `  assess(metres: number): Assessment {`,
+          `    return { lden: round(ldenOf('rail', metres)), agreed: AGREED_WITHIN };`,
+          `  }`,
+          `}`,
+          `export interface Assessment { lden: number; agreed: number }`,
+          `const round = (n: number): number => Math.round(n * 10) / 10;`,
+          ``,
+        ].join('\n'),
+      );
 
       const found = await handlerDeclarations([frond], Conventions.default);
 
-      expect(found.map((one) => one.subject)).toEqual(['AGREED_WITHIN', 'Assessment', 'round']);
+      expect(found.map((one) => one.subject)).toEqual([
+        'AGREED_WITHIN',
+        'Assessment',
+        'round',
+      ]);
       expect(found.map((one) => one.kind)).toEqual(['value', 'shape', 'value']);
       expect(found[0].handler).toBe('QuietHandler');
       expect(found[0].frond).toBe('catalog');
@@ -61,11 +71,14 @@ describe('what a handler declares besides itself', () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-declares-'));
     try {
       const frond = frondOf(root, 'QuietHandler');
-      writeFileSync(frond.handlers[0].filePath, [
-        `const AGREED_WITHIN = 3;`,
-        `export default class QuietHandler { agreed() { return AGREED_WITHIN; } }`,
-        ``,
-      ].join('\n'));
+      writeFileSync(
+        frond.handlers[0].filePath,
+        [
+          `const AGREED_WITHIN = 3;`,
+          `export default class QuietHandler { agreed() { return AGREED_WITHIN; } }`,
+          ``,
+        ].join('\n'),
+      );
 
       const conventions = new Conventions({ dirs: { rules: 'lois' } });
       const found = await handlerDeclarations([frond], conventions);
@@ -81,13 +94,16 @@ describe('what a handler declares besides itself', () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-declares-'));
     try {
       const frond = frondOf(root, 'ListingHandler');
-      writeFileSync(frond.handlers[0].filePath, [
-        `import { Crud } from '@fougere/core';`,
-        `import Listing from '../entities/Listing.js';`,
-        ``,
-        `export default class ListingHandler extends Crud<Listing> {}`,
-        ``,
-      ].join('\n'));
+      writeFileSync(
+        frond.handlers[0].filePath,
+        [
+          `import { Crud } from '@fougere/core';`,
+          `import Listing from '../entities/Listing.js';`,
+          ``,
+          `export default class ListingHandler extends Crud<Listing> {}`,
+          ``,
+        ].join('\n'),
+      );
 
       expect(await handlerDeclarations([frond], Conventions.default)).toEqual([]);
     } finally {
@@ -99,17 +115,20 @@ describe('what a handler declares besides itself', () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-declares-'));
     try {
       const frond = frondOf(root, 'SearchHandler');
-      writeFileSync(frond.handlers[0].filePath, [
-        `// const SEEN = 3;`,
-        `/** A word list would go in the frond's module: const SAYS = []; */`,
-        `export default class SearchHandler {`,
-        `  find(term: string) {`,
-        `    const cleaned = term.trim();`,
-        `    return cleaned;`,
-        `  }`,
-        `}`,
-        ``,
-      ].join('\n'));
+      writeFileSync(
+        frond.handlers[0].filePath,
+        [
+          `// const SEEN = 3;`,
+          `/** A word list would go in the frond's module: const SAYS = []; */`,
+          `export default class SearchHandler {`,
+          `  find(term: string) {`,
+          `    const cleaned = term.trim();`,
+          `    return cleaned;`,
+          `  }`,
+          `}`,
+          ``,
+        ].join('\n'),
+      );
 
       expect(await handlerDeclarations([frond], Conventions.default)).toEqual([]);
     } finally {
@@ -120,7 +139,9 @@ describe('what a handler declares besides itself', () => {
   it('reports a file it cannot read as nothing, the way an absent handler is nothing', async () => {
     const root = mkdtempSync(join(tmpdir(), 'fougere-declares-'));
     try {
-      expect(await handlerDeclarations([frondOf(root, 'GoneHandler')], Conventions.default)).toEqual([]);
+      expect(
+        await handlerDeclarations([frondOf(root, 'GoneHandler')], Conventions.default),
+      ).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

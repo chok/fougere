@@ -19,6 +19,10 @@ export interface Statement {
 
 export class StatementRing extends Ring<Statement> {
   record(statement: Omit<Statement, 'seq' | 'call'>, call?: number): void {
-    this.add({ ...statement, at: performance.timeOrigin + performance.now(), ...(call !== undefined && { call }) });
+    this.add({
+      ...statement,
+      at: performance.timeOrigin + performance.now(),
+      ...(call !== undefined && { call }),
+    });
   }
 }

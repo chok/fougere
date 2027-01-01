@@ -42,17 +42,40 @@ export class AppDispatch {
     const { routes, inFlight } = this;
     const servedHere = new LocalRoutePolicy((surface) => fronds.servedNames(surface));
 
-    this.lifecycle = new DispatchLifecycle([], (error, transition) => {
-      const subject = transition instanceof DoorTransition ? transition.request.door : transition.call.address.toString();
-      log.error(`[dispatch-observer] ${transition.stage} ${subject}`, error);
-    }, request.current);
-    this.dispatcher = new Dispatcher(routes, inFlight, this.lifecycle, undefined, journal);
-    this.localDispatcher = new Dispatcher(routes, inFlight, this.lifecycle, servedHere, journal);
+    this.lifecycle = new DispatchLifecycle(
+      [],
+      (error, transition) => {
+        const subject =
+          transition instanceof DoorTransition
+            ? transition.request.door
+            : transition.call.address.toString();
+        log.error(`[dispatch-observer] ${transition.stage} ${subject}`, error);
+      },
+      request.current,
+    );
+    this.dispatcher = new Dispatcher(
+      routes,
+      inFlight,
+      this.lifecycle,
+      undefined,
+      journal,
+    );
+    this.localDispatcher = new Dispatcher(
+      routes,
+      inFlight,
+      this.lifecycle,
+      servedHere,
+      journal,
+    );
   }
 
   /** Read at each call and never at boot, so a late registration still applies. */
   middlewaresOf(address: string): AppMiddleware[] {
-    return [...this.contexts, ...this.middlewares, ...(this.middlewaresByAddress.get(address) ?? [])];
+    return [
+      ...this.contexts,
+      ...this.middlewares,
+      ...(this.middlewaresByAddress.get(address) ?? []),
+    ];
   }
 
   /** Opens a context around every call, outside every middleware. */
@@ -63,7 +86,11 @@ export class AppDispatch {
   /** Takes a middleware on — around every address when none is named. */
   use(middleware: AppMiddleware, address?: string): void {
     if (address === undefined) this.middlewares.push(middleware);
-    else this.middlewaresByAddress.set(address, [...(this.middlewaresByAddress.get(address) ?? []), middleware]);
+    else
+      this.middlewaresByAddress.set(address, [
+        ...(this.middlewaresByAddress.get(address) ?? []),
+        middleware,
+      ]);
   }
 
   /** Serves an `rpc` operation to the other processes alone. */

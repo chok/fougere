@@ -7,5 +7,7 @@ type NodeRepository = Storage<Node>;
 export default class NodeHandler {
   constructor(private nodes: NodeRepository) {}
 
-  async all() { return this.nodes.list(); }
+  async all() {
+    return this.nodes.list();
+  }
 }

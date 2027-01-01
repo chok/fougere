@@ -1,16 +1,28 @@
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { createPeerRunner, Call, RouteAddress, createApp, createLocalRunner, type CallPage, type StorageFactory } from '@fougere/core';
+import {
+  createPeerRunner,
+  Call,
+  RouteAddress,
+  createApp,
+  createLocalRunner,
+  type CallPage,
+  type StorageFactory,
+} from '@fougere/core';
 import { scannedAppOptions } from '@fougere/compiler';
 import { serve } from '@fougere/transport-http';
 import { createHttpTransport } from '@fougere/transport-http/client';
 import { calls } from '../src/index.js';
 
 const fixtures = join(import.meta.dirname, 'fixtures');
-const storageFactory: StorageFactory = () => ({
-  list: vi.fn(async () => [{ id: '1', label: 'a first order' }]),
-  findById: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(),
-}) as never;
+const storageFactory: StorageFactory = () =>
+  ({
+    list: vi.fn(async () => [{ id: '1', label: 'a first order' }]),
+    findById: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  }) as never;
 
 /**
  * The reader is another process, so this is the only test that proves the whole facade: the
@@ -27,22 +39,30 @@ describe('over the wire', () => {
     const facade = await serve(createLocalRunner(app), { port: 0 });
 
     try {
-      await app.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'list' })));
+      await app.dispatch(
+        new Call(new RouteAddress({ address: 'order', operation: 'list' })),
+      );
 
       const read = createHttpTransport(`http://127.0.0.1:${facade.port}`);
-      const page = await read(
+      const page = (await read(
         { address: 'rpc', op: 'calls' },
         { params: {}, query: {}, input: { since: 0 }, state: {} },
-      ) as CallPage;
+      )) as CallPage;
 
       expect(page.calls).toHaveLength(1);
-      expect(page.calls[0]).toMatchObject({ frond: 'shop', address: 'order', operation: 'list', route: 'local', status: 'ok' });
+      expect(page.calls[0]).toMatchObject({
+        frond: 'shop',
+        address: 'order',
+        operation: 'list',
+        route: 'local',
+        status: 'ok',
+      });
 
       // Reading is itself a call, and it must not appear in what it reads.
-      const second = await read(
+      const second = (await read(
         { address: 'rpc', op: 'calls' },
         { params: {}, query: {}, input: { since: page.cursor }, state: {} },
-      ) as CallPage;
+      )) as CallPage;
       expect(second.calls).toHaveLength(0);
     } finally {
       await facade.close();
@@ -69,22 +89,30 @@ describe('two apps against one hosted frond', () => {
 
     try {
       // Two consumers, each with its own ring, both reaching the same hosted frond.
-      const consumers = await Promise.all([1, 2].map(async () => await createApp({
-        ...(await scannedAppOptions(fixtures)),
-        storageFactory,
-        remotes: { shop: at },
-        remoteTransport: (url) => createHttpTransport(url),
-        extensions: [calls()],
-      })));
+      const consumers = await Promise.all(
+        [1, 2].map(
+          async () =>
+            await createApp({
+              ...(await scannedAppOptions(fixtures)),
+              storageFactory,
+              remotes: { shop: at },
+              remoteTransport: (url) => createHttpTransport(url),
+              extensions: [calls()],
+            }),
+        ),
+      );
 
       for (const consumer of consumers) {
-        await consumer.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'list' })));
+        await consumer.dispatch(
+          new Call(new RouteAddress({ address: 'order', operation: 'list' })),
+        );
       }
 
-      const read = (app: (typeof consumers)[number]) => createPeerRunner(app)(
-        { address: 'rpc', op: 'calls' },
-        { params: {}, query: {}, input: { since: 0 }, state: {} },
-      ) as Promise<CallPage>;
+      const read = (app: (typeof consumers)[number]) =>
+        createPeerRunner(app)(
+          { address: 'rpc', op: 'calls' },
+          { params: {}, query: {}, input: { since: 0 }, state: {} },
+        ) as Promise<CallPage>;
 
       // Each consumer's own ring holds ONE call — its own.
       for (const consumer of consumers) {

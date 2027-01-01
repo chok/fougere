@@ -2,7 +2,11 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import type { IdentityCard } from '@fougere/core';
 import { FacadeModule, OperationType } from '@fougere/core/node';
-import { ANONYMOUS_SCHEMA_NAME, upperFirst, type SchemaDescriptor } from '@fougere/schema';
+import {
+  ANONYMOUS_SCHEMA_NAME,
+  upperFirst,
+  type SchemaDescriptor,
+} from '@fougere/schema';
 import { EntityTypes } from '../typescript/EntityTypes.js';
 import { FacadeTypes } from '../typescript/FacadeTypes.js';
 import { isIdentifier } from '../typescript/syntax.js';
@@ -31,16 +35,27 @@ export class SyncedFrond {
   static classOf(name: string): string {
     HostCard.assertName('entity', name);
     const className = name.split('-').filter(Boolean).map(upperFirst).join('');
-    if (!isIdentifier(className)) throw new Error(`Entity name '${name}' cannot be represented as a TypeScript identifier`);
+    if (!isIdentifier(className))
+      throw new Error(
+        `Entity name '${name}' cannot be represented as a TypeScript identifier`,
+      );
 
     return className;
   }
 
   /** Writes the frond as the card says it, and takes out what an earlier sync wrote and the host no longer serves. */
-  write({ entities, facades, events }: CardFrond): { entities: string[]; removed: string[] } {
+  write({ entities, facades, events }: CardFrond): {
+    entities: string[];
+    removed: string[];
+  } {
     for (const { name, schema } of entities) this.addRow(name, schema);
-    for (const facade of facades) this.addHandler(facade, Object.fromEntries(entities.map(({ name }) => [name, SyncedFrond.classOf(name)])));
-    for (const { name, schema } of events ?? []) if (schema !== undefined) this.addRow(name, schema);
+    for (const facade of facades)
+      this.addHandler(
+        facade,
+        Object.fromEntries(entities.map(({ name }) => [name, SyncedFrond.classOf(name)])),
+      );
+    for (const { name, schema } of events ?? [])
+      if (schema !== undefined) this.addRow(name, schema);
     this.files.set('facade.ts', this.facade(facades));
     this.files.set('index.ts', this.index());
 
@@ -49,7 +64,12 @@ export class SyncedFrond {
       writeFileSync(join(this.directory, path), text);
     }
 
-    return { entities: [...this.classes.keys()], removed: [this.directories.entities, this.directories.handlers].flatMap((one) => this.prune(one)) };
+    return {
+      entities: [...this.classes.keys()],
+      removed: [this.directories.entities, this.directories.handlers].flatMap((one) =>
+        this.prune(one),
+      ),
+    };
   }
 
   private get header(): string {
@@ -69,15 +89,18 @@ export class SyncedFrond {
     if (written.isRow) throw new Error(`Remote declares duplicate entity '${className}'`);
     written.isRow = true;
 
-    this.files.set(`${this.directories.entities}/${className}.ts`, [
-      `import { Card } from '@fougere/schema';`,
-      '',
-      this.header,
-      new EntityTypes(schema).render({ name: className }),
-      '',
-      `export default ${className};`,
-      '',
-    ].join('\n'));
+    this.files.set(
+      `${this.directories.entities}/${className}.ts`,
+      [
+        `import { Card } from '@fougere/schema';`,
+        '',
+        this.header,
+        new EntityTypes(schema).render({ name: className }),
+        '',
+        `export default ${className};`,
+        '',
+      ].join('\n'),
+    );
   }
 
   private addHandler({ name, ops }: CardFacade, rows: Record<string, string>): void {
@@ -85,24 +108,41 @@ export class SyncedFrond {
     written.isHandler = true;
     const answered = new Set(ops.flatMap((op) => rows[op.output?.title ?? ''] ?? []));
     const imports = [
-      ...(ops.some((op) => op.params.some((param) => param.from === 'query')) ? [`import type { ListOptions } from '@fougere/core';`] : []),
-      ...[...answered].map((row) => `import type { ${row} } from '../${this.directories.entities}/${row}.js';`),
+      ...(ops.some((op) => op.params.some((param) => param.from === 'query'))
+        ? [`import type { ListOptions } from '@fougere/core';`]
+        : []),
+      ...[...answered].map(
+        (row) =>
+          `import type { ${row} } from '../${this.directories.entities}/${row}.js';`,
+      ),
     ];
 
-    this.files.set(`${this.directories.handlers}/${className}Handler.ts`, [
-      ...imports,
-      ...(imports.length > 0 ? [''] : []),
-      this.header,
-      new FacadeTypes(ops).render({ name: `${className}Handler`, rows }),
-      '',
-    ].join('\n'));
+    this.files.set(
+      `${this.directories.handlers}/${className}Handler.ts`,
+      [
+        ...imports,
+        ...(imports.length > 0 ? [''] : []),
+        this.header,
+        new FacadeTypes(ops).render({ name: `${className}Handler`, rows }),
+        '',
+      ].join('\n'),
+    );
   }
 
   private facade(facades: readonly CardFacade[]): string {
     const served = facades.map(({ name, ops }) => ({
       at: name,
       handler: `import('./${this.directories.handlers}/${SyncedFrond.classOf(name)}Handler.js').${SyncedFrond.classOf(name)}Handler`,
-      ops: ops.map((op) => new OperationType({ ...op, remote: true, parameters: op.params, takesEntity: op.input?.title !== undefined && op.input.title !== ANONYMOUS_SCHEMA_NAME })),
+      ops: ops.map(
+        (op) =>
+          new OperationType({
+            ...op,
+            remote: true,
+            parameters: op.params,
+            takesEntity:
+              op.input?.title !== undefined && op.input.title !== ANONYMOUS_SCHEMA_NAME,
+          }),
+      ),
     }));
 
     return new FacadeModule(served, [this.header]).text;
@@ -110,8 +150,16 @@ export class SyncedFrond {
 
   private index(): string {
     const lines = [...this.classes].flatMap(([className, { isRow, isHandler }]) => [
-      ...(isRow ? [`export { default as ${className} } from './${this.directories.entities}/${className}.js';`] : []),
-      ...(isHandler ? [`export type { ${className}Handler } from './${this.directories.handlers}/${className}Handler.js';`] : []),
+      ...(isRow
+        ? [
+            `export { default as ${className} } from './${this.directories.entities}/${className}.js';`,
+          ]
+        : []),
+      ...(isHandler
+        ? [
+            `export type { ${className}Handler } from './${this.directories.handlers}/${className}Handler.js';`,
+          ]
+        : []),
     ]);
 
     return `${lines.join('\n')}\n`;
@@ -120,8 +168,13 @@ export class SyncedFrond {
   /** Only what a sync wrote goes: a file a person put there stays. */
   private prune(directory: string): string[] {
     mkdirSync(join(this.directory, directory), { recursive: true });
-    const stale = readdirSync(join(this.directory, directory))
-      .filter((name) => !this.files.has(`${directory}/${name}`) && readFileSync(join(this.directory, directory, name), 'utf8').includes(SyncedFrond.HEADER));
+    const stale = readdirSync(join(this.directory, directory)).filter(
+      (name) =>
+        !this.files.has(`${directory}/${name}`) &&
+        readFileSync(join(this.directory, directory, name), 'utf8').includes(
+          SyncedFrond.HEADER,
+        ),
+    );
     for (const name of stale) rmSync(join(this.directory, directory, name));
 
     return stale;

@@ -15,14 +15,24 @@ export class FlagTable {
   constructor(private readonly flags: readonly Flag[]) {}
 
   lines(): string[] {
-    const [name, type] = [this.widthOf((flag) => flag.name), this.widthOf((flag) => flag.type)];
+    const [name, type] = [
+      this.widthOf((flag) => flag.name),
+      this.widthOf((flag) => flag.type),
+    ];
 
     return this.flags.map((flag) =>
-      `  ${pc.cyan(flag.name.padEnd(name))}  ${pc.dim(flag.type.padEnd(type))}  ${this.helpOf(flag)}`.trimEnd());
+      `  ${pc.cyan(flag.name.padEnd(name))}  ${pc.dim(flag.type.padEnd(type))}  ${this.helpOf(flag)}`.trimEnd(),
+    );
   }
 
   private helpOf({ isRequired, description, default: value }: Flag): string {
-    return [isRequired ? 'required' : '', description, value === undefined ? '' : pc.dim(`${value} by default`)].filter(Boolean).join(' — ');
+    return [
+      isRequired ? 'required' : '',
+      description,
+      value === undefined ? '' : pc.dim(`${value} by default`),
+    ]
+      .filter(Boolean)
+      .join(' — ');
   }
 
   private widthOf(read: (flag: Flag) => string): number {

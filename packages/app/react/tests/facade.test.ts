@@ -15,7 +15,10 @@ interface PostHandler {
   findById(id?: string): Promise<{ id: string; slug: string } | undefined>;
   publish(): Promise<{ id: string; slug: string }>;
   delete(): Promise<boolean>;
-  update(id: string, change: { title?: string; publishAt?: Date }): Promise<{ id: string }>;
+  update(
+    id: string,
+    change: { title?: string; publishAt?: Date },
+  ): Promise<{ id: string }>;
 }
 
 interface AuthorHandler {
@@ -63,7 +66,9 @@ export function pinned(): void {
   // @ts-expect-error — `publsh` is not an operation of PostHandler.
   useQuery(posts, 'publsh');
 
-  useQuery(posts, 'list', { query: { limit: 5, orderBy: 'title', where: { title: { contains: 'oak' } } } });
+  useQuery(posts, 'list', {
+    query: { limit: 5, orderBy: 'title', where: { title: { contains: 'oak' } } },
+  });
   // @ts-expect-error — a post has no `titel` to filter by.
   useQuery(posts, 'list', { query: { where: { titel: 'oak' } } });
   // @ts-expect-error — nor to order by.
@@ -72,9 +77,15 @@ export function pinned(): void {
   useQuery(posts, 'findById', { params: { ide: 'a' } });
   // @ts-expect-error — a page that reads by updating would write each time it is shown.
   useQuery(posts, 'update', { params: { id: 'a' }, input: {} });
-  void useCommand(posts, 'update').execute({ params: { id: 'a' }, input: { publishAt: '2027-01-03T11:00:00Z' } });
-  // @ts-expect-error — a change names the fields of the row.
-  void useCommand(posts, 'update').execute({ params: { id: 'a' }, input: { titel: 'b' } });
+  void useCommand(posts, 'update').execute({
+    params: { id: 'a' },
+    input: { publishAt: '2027-01-03T11:00:00Z' },
+  });
+  void useCommand(posts, 'update').execute({
+    params: { id: 'a' },
+    // @ts-expect-error — a change names the fields of the row.
+    input: { titel: 'b' },
+  });
 
   // @ts-expect-error — no facade of this app answers at 'ledger'.
   facade('ledger');
@@ -94,9 +105,12 @@ export function pinned(): void {
  */
 function reasonFor(code: 'CONFLICT' | 'FORBIDDEN'): string {
   switch (code) {
-    case 'CONFLICT': return 'Already published.';
-    case 'FORBIDDEN': return 'Only the author can publish it.';
-    default: return assertNever(code);
+    case 'CONFLICT':
+      return 'Already published.';
+    case 'FORBIDDEN':
+      return 'Only the author can publish it.';
+    default:
+      return assertNever(code);
   }
 }
 

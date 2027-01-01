@@ -24,4 +24,7 @@ declare module '@fougere/core' {
   }
 }
 
-Sources.register('file', { format: FILE, open: ({ path, format }) => new FileSource({ path, format }) });
+Sources.register('file', {
+  format: FILE,
+  open: ({ path, format }) => new FileSource({ path, format }),
+});

@@ -4,7 +4,10 @@ import type { ServedOperation } from './ServedOperation.js';
 
 /** One call of an operation in the process that answers it, from the invocation it is handed to what its caller reads back. */
 export class Execution {
-  constructor(private readonly operation: ServedOperation, private readonly invocation: InvocationContext) {}
+  constructor(
+    private readonly operation: ServedOperation,
+    private readonly invocation: InvocationContext,
+  ) {}
 
   /** Runs the call as the operation a log line written inside it names. */
   run(): Promise<unknown> {
@@ -23,12 +26,15 @@ export class Execution {
   }
 
   private validate(): InvocationContext {
-    return this.isWrittenByCode() ? this.invocation : this.operation.input.judge(this.invocation);
+    return this.isWrittenByCode()
+      ? this.invocation
+      : this.operation.input.judge(this.invocation);
   }
 
   private bind(invocation: InvocationContext): Promise<unknown[]> | unknown[] {
     const { args, contract } = this.operation;
-    if (this.isWrittenByCode()) return args.given(contract.binding, contract.input, invocation);
+    if (this.isWrittenByCode())
+      return args.given(contract.binding, contract.input, invocation);
 
     return args.resolve(contract.binding, invocation, contract.output);
   }
@@ -37,12 +43,19 @@ export class Execution {
     const answer = await this.operation.call(args);
     this.operation.output.judge(answer);
 
-    return this.operation.contract.cardinality === 'page' && Array.isArray(answer) ? Page.from(answer) : answer;
+    return this.operation.contract.cardinality === 'page' && Array.isArray(answer)
+      ? Page.from(answer)
+      : answer;
   }
 
   /** Adds what the handler left out, such as the fields of a `Present<Post>`; code calling a facade does not ask for them. */
   private complete(answer: unknown, invocation: InvocationContext): unknown {
-    const { facade: { presentation }, args, contract, output } = this.operation;
+    const {
+      facade: { presentation },
+      args,
+      contract,
+      output,
+    } = this.operation;
     if (!presentation || output.closed || this.isWrittenByCode()) return answer;
 
     return presentation.present(answer, invocation, args, contract);

@@ -44,7 +44,8 @@ export class RemoteIndex {
         this.routes.set(facade.name, this.routeTo(facade, frond.name, process.transport));
         this.addListeners(facade);
       }
-      for (const entity of frond.entities) this.schemas.set(entity.name, Card.fromDescriptor(entity.schema).toSchema());
+      for (const entity of frond.entities)
+        this.schemas.set(entity.name, Card.fromDescriptor(entity.schema).toSchema());
     }
   }
 
@@ -52,8 +53,18 @@ export class RemoteIndex {
     return {
       frond,
       transport,
-      outputs: new Map(ops.flatMap(({ name, output, cardinality }) =>
-        (output ? [[name, { output: Card.fromDescriptor(output).toSchema(), cardinality }] as const] : []))),
+      outputs: new Map(
+        ops.flatMap(({ name, output, cardinality }) =>
+          output
+            ? [
+                [
+                  name,
+                  { output: Card.fromDescriptor(output).toSchema(), cardinality },
+                ] as const,
+              ]
+            : [],
+        ),
+      ),
       listening: new Set(ops.filter((op) => op.listens).map((op) => op.name)),
       kinds: new Map(ops.map((op) => [op.name, op.kind])),
     };
@@ -61,7 +72,11 @@ export class RemoteIndex {
 
   private addListeners({ name: address, ops }: CardFacade): void {
     for (const { listens, name: op } of ops) {
-      if (listens) this.listeners.set(listens, [...(this.listeners.get(listens) ?? []), { address, op }]);
+      if (listens)
+        this.listeners.set(listens, [
+          ...(this.listeners.get(listens) ?? []),
+          { address, op },
+        ]);
     }
   }
 
@@ -70,8 +85,8 @@ export class RemoteIndex {
     const first = this.servedBy.get(address);
     if (first && first !== process) {
       throw new FougereError(
-        `[claim] Two remotes serve '${address}': '${first}' and '${process}'. `
-        + 'Place only one of them in `processes:`, or rename the handler in one of them.',
+        `[claim] Two remotes serve '${address}': '${first}' and '${process}'. ` +
+          'Place only one of them in `processes:`, or rename the handler in one of them.',
         { address },
       );
     }

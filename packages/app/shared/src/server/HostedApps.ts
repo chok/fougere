@@ -14,7 +14,8 @@ export class HostedApps {
   /** The app served now; in development, a change of its sources boots it again. */
   booted(): Promise<App> {
     const { project } = this.current;
-    if (project && process.env.NODE_ENV === 'development') this.restarts ??= new Restarts(project, () => this.reload());
+    if (project && process.env.NODE_ENV === 'development')
+      this.restarts ??= new Restarts(project, () => this.reload());
 
     return this.current.booted();
   }
@@ -40,7 +41,9 @@ export class HostedApps {
   async release(timeoutMs?: number): Promise<void> {
     await this.restarts?.stop();
     this.restarts = undefined;
-    const started = [...this.replaced.splice(0), this.current].filter((app) => app.hasStarted());
+    const started = [...this.replaced.splice(0), this.current].filter((app) =>
+      app.hasStarted(),
+    );
     for (const app of started) await app.release(timeoutMs);
   }
 

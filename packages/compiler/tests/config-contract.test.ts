@@ -15,7 +15,13 @@ import type { InvocationContext, StorageFactory } from '@fougere/core';
 const root = join(import.meta.dirname, 'fixtures-config-contract');
 
 function noteStorage() {
-  const row = { id: 'note-1', title: 'Titre', body: 'Le corps', ownerId: 'u1', createdAt: 'now' };
+  const row = {
+    id: 'note-1',
+    title: 'Titre',
+    body: 'Le corps',
+    ownerId: 'u1',
+    createdAt: 'now',
+  };
   const storage = {
     list: vi.fn(async () => [row]),
     findById: vi.fn(async () => row),
@@ -37,14 +43,22 @@ async function boot() {
   return { app, run: createLocalRunner(app) };
 }
 
-const call = (over: Partial<InvocationContext> = {}): InvocationContext =>
-  ({ params: {}, query: {}, input: undefined, state: {}, ...over });
+const call = (over: Partial<InvocationContext> = {}): InvocationContext => ({
+  params: {},
+  query: {},
+  input: undefined,
+  state: {},
+  ...over,
+});
 
 describe('config states a contract the scan could not derive', () => {
   it('names the validator for an input the scan could only see as an object', async () => {
     const { app, run } = await boot();
 
-    const ok = await run({ address: 'note', op: 'retitle' }, call({ input: { title: 'Neuf' } }));
+    const ok = await run(
+      { address: 'note', op: 'retitle' },
+      call({ input: { title: 'Neuf' } }),
+    );
     expect((ok as Record<string, unknown>).title).toBe('Neuf');
 
     await app.dispose();
@@ -54,11 +68,16 @@ describe('config states a contract the scan could not derive', () => {
     const { app, run } = await boot();
 
     // `title` is `text({ min: 1 })`, and `input` is not in the declared view.
-    await expect(run({ address: 'note', op: 'retitle' }, call({ input: { title: '' } })))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await expect(
+      run({ address: 'note', op: 'retitle' }, call({ input: { title: '' } })),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 
-    await expect(run({ address: 'note', op: 'retitle' }, call({ input: { title: 'Ok', input: 'intrus' } })))
-      .rejects.toThrow(/Unknown field/);
+    await expect(
+      run(
+        { address: 'note', op: 'retitle' },
+        call({ input: { title: 'Ok', input: 'intrus' } }),
+      ),
+    ).rejects.toThrow(/Unknown field/);
 
     await app.dispose();
   });
@@ -71,7 +90,10 @@ describe('config declares an op the scan never saw', () => {
     const facade = app.resolve<Record<string, unknown>>('Facade<NoteHandler>');
     expect(Object.keys(facade)).toContain('archive');
 
-    const out = await run({ address: 'note', op: 'archive' }, call({ params: { id: 'note-9' } }));
+    const out = await run(
+      { address: 'note', op: 'archive' },
+      call({ params: { id: 'note-9' } }),
+    );
     expect(out).toEqual({ id: 'note-9', archived: true });
 
     await app.dispose();
@@ -80,8 +102,10 @@ describe('config declares an op the scan never saw', () => {
   it('binds its arguments from the stated plan, not from a guess on the name', async () => {
     const { app, run } = await boot();
 
-    await expect(run({ address: 'note', op: 'archive' }, call()))
-      .rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: 'id: Required' });
+    await expect(run({ address: 'note', op: 'archive' }, call())).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      message: 'id: Required',
+    });
 
     await app.dispose();
   });
@@ -91,10 +115,12 @@ describe('an op nobody declared stays unreachable', () => {
   it('config adds ops, it does not open the whole prototype', async () => {
     const { app, run } = await boot();
 
-    await expect(run({ address: 'note', op: 'constructor' }, call()))
-      .rejects.toBeInstanceOf(FougereError);
-    await expect(run({ address: 'note', op: 'toString' }, call()))
-      .rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      run({ address: 'note', op: 'constructor' }, call()),
+    ).rejects.toBeInstanceOf(FougereError);
+    await expect(run({ address: 'note', op: 'toString' }, call())).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
 
     await app.dispose();
   });

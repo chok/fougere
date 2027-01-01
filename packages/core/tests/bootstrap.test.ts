@@ -1,12 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createApp, createLocalRunner, frond, Invocation, Repository } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+  Repository,
+} from '../src/index.js';
 import fronds from './fixtures/fronds.js';
 import { op } from './contract.js';
 import TrapHandler from './fixtures-ctor-trap/fronds/shop/handlers/ItemHandler.js';
 import TrapItem from './fixtures-ctor-trap/fronds/shop/entities/Item.js';
 import type { Container } from '@fougere/container';
 import type { StorageFactory, Storage } from '../src/index.js';
-
 
 /**
  * A stand-in for the per-entity storage. `output()` was the missing one — every copy of
@@ -115,8 +120,9 @@ describe('createApp + storageFactory', () => {
   });
 
   it('refuses the boot when no storageFactory leaves a handler without its repository', async () => {
-    await expect(createApp({ fronds }))
-      .rejects.toThrow(/ProductHandler asks for Repository<Product>/);
+    await expect(createApp({ fronds })).rejects.toThrow(
+      /ProductHandler asks for Repository<Product>/,
+    );
   });
 });
 
@@ -139,7 +145,9 @@ describe('handler facades', () => {
     await using app = await createApp({ fronds, storageFactory });
 
     // ProductHandler has static operations = ['list', 'findById']
-    const productHandler = app.resolve<Record<string, Function>>('Facade<ProductHandler>');
+    const productHandler = app.resolve<Record<string, Function>>(
+      'Facade<ProductHandler>',
+    );
     expect(productHandler.list).toBeDefined();
     expect(productHandler.findById).toBeDefined();
     expect(productHandler.create).toBeUndefined();
@@ -183,7 +191,9 @@ describe('handler facades', () => {
     await using app = await createApp({ fronds, storageFactory });
 
     // Product has a custom ProductService → handler is instantiated with service as delegate
-    const productHandler = app.resolve<Record<string, Function>>('Facade<ProductHandler>');
+    const productHandler = app.resolve<Record<string, Function>>(
+      'Facade<ProductHandler>',
+    );
     expect(productHandler.list).toBeDefined();
     expect(productHandler.findById).toBeDefined();
   });
@@ -196,20 +206,42 @@ describe('handler facades', () => {
 describe('a handler that extends Repository and declares a constructor', () => {
   it('is handed the rows and its own dependencies, in the order its constructor names them', async () => {
     await using app = await createApp({
-      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: TrapHandler, deps: ['Storage<Item>', 'Logger'], operations: { list: op({ output: TrapItem, cardinality: 'page' }) } }] })],
+      fronds: [
+        frond('shop', {
+          entities: [TrapItem],
+          handlers: [
+            {
+              ctor: TrapHandler,
+              deps: ['Storage<Item>', 'Logger'],
+              operations: { list: op({ output: TrapItem, cardinality: 'page' }) },
+            },
+          ],
+        }),
+      ],
       storageFactory: () => fakeStorage({ list: vi.fn(async () => [{ id: '1' }]) }),
     });
 
-    expect(await createLocalRunner(app)({ address: 'item', op: 'list' }, Invocation.empty)).toEqual({ items: [{ id: '1' }] });
+    expect(
+      await createLocalRunner(app)({ address: 'item', op: 'list' }, Invocation.empty),
+    ).toEqual({ items: [{ id: '1' }] });
   });
 
   it('is refused when its constructor asks for no storage, naming the line to write', async () => {
     class ItemHandler extends Repository<TrapItem> {}
     const boot = createApp({
-      fronds: [frond('shop', { entities: [TrapItem], handlers: [{ ctor: ItemHandler, deps: [] }] })],
+      fronds: [
+        frond('shop', {
+          entities: [TrapItem],
+          handlers: [{ ctor: ItemHandler, deps: [] }],
+        }),
+      ],
       storageFactory: () => fakeStorage(),
     });
-    await expect(boot).rejects.toThrow(/ItemHandler extends Repository, and its constructor asks for no storage/);
-    await expect(boot).rejects.toThrow(/\{ ctor: ItemHandler, deps: \['Storage<Item>'\] \}/);
+    await expect(boot).rejects.toThrow(
+      /ItemHandler extends Repository, and its constructor asks for no storage/,
+    );
+    await expect(boot).rejects.toThrow(
+      /\{ ctor: ItemHandler, deps: \['Storage<Item>'\] \}/,
+    );
   });
 });

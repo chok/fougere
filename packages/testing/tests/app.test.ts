@@ -18,10 +18,13 @@ describe('testApp', () => {
     await using app = await testApp({ root });
     const run = createLocalRunner(app);
 
-    const created = await run({ address: 'article', op: 'create' }, {
-      ...Invocation.empty,
-      input: { title: 'A title', body: 'A body', status: 'draft', views: 0 },
-    }) as { id: string; title: string };
+    const created = (await run(
+      { address: 'article', op: 'create' },
+      {
+        ...Invocation.empty,
+        input: { title: 'A title', body: 'A body', status: 'draft', views: 0 },
+      },
+    )) as { id: string; title: string };
 
     expect(created.id).toBeTruthy();
     expect(created.title).toBe('A title');
@@ -31,13 +34,18 @@ describe('testApp', () => {
     await using app = await testApp({ root });
     const run = createLocalRunner(app);
 
-    await run({ address: 'article', op: 'create' }, {
-      ...Invocation.empty,
-      input: { title: 'Kept', body: 'A body', status: 'draft', views: 0 },
-    });
-    const listed = await run({ address: 'article', op: 'list' }, Invocation.empty) as { items?: unknown[] } | unknown[];
+    await run(
+      { address: 'article', op: 'create' },
+      {
+        ...Invocation.empty,
+        input: { title: 'Kept', body: 'A body', status: 'draft', views: 0 },
+      },
+    );
+    const listed = (await run({ address: 'article', op: 'list' }, Invocation.empty)) as
+      | { items?: unknown[] }
+      | unknown[];
 
-    const rows = Array.isArray(listed) ? listed : listed.items ?? [];
+    const rows = Array.isArray(listed) ? listed : (listed.items ?? []);
     expect(rows).toHaveLength(1);
   });
 
@@ -46,14 +54,20 @@ describe('testApp', () => {
     await run(first);
     await using second = await testApp({ root });
 
-    const listed = await createLocalRunner(second)({ address: 'article', op: 'list' }, Invocation.empty) as { items?: unknown[] } | unknown[];
+    const listed = (await createLocalRunner(second)(
+      { address: 'article', op: 'list' },
+      Invocation.empty,
+    )) as { items?: unknown[] } | unknown[];
 
-    const rows = Array.isArray(listed) ? listed : listed.items ?? [];
+    const rows = Array.isArray(listed) ? listed : (listed.items ?? []);
     expect(rows).toHaveLength(0);
   });
 
   it('boots as the app the topology describes, the frond elsewhere not running', async () => {
-    await using app = await testApp({ root: join(import.meta.dirname, 'fixtures-topology'), topology: true });
+    await using app = await testApp({
+      root: join(import.meta.dirname, 'fixtures-topology'),
+      topology: true,
+    });
 
     expect(app.remotes).toEqual({ billing: 'http://127.0.0.1:1' });
     await run(app);
@@ -61,8 +75,11 @@ describe('testApp', () => {
 });
 
 async function run(app: Awaited<ReturnType<typeof testApp>>) {
-  await createLocalRunner(app)({ address: 'article', op: 'create' }, {
-    ...Invocation.empty,
-    input: { title: 'Leaked?', body: 'A body', status: 'draft', views: 0 },
-  });
+  await createLocalRunner(app)(
+    { address: 'article', op: 'create' },
+    {
+      ...Invocation.empty,
+      input: { title: 'Leaked?', body: 'A body', status: 'draft', views: 0 },
+    },
+  );
 }

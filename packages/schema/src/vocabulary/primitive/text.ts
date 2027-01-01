@@ -1,4 +1,9 @@
-import { Field, type Default, type DefaultOptions, type FieldOptions } from '../../field/Field.js';
+import {
+  Field,
+  type Default,
+  type DefaultOptions,
+  type FieldOptions,
+} from '../../field/Field.js';
 import type { StringFormat } from '../../axis/shape/StringFormat.js';
 
 export interface TextOptions extends FieldOptions<string> {

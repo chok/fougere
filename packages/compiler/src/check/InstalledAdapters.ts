@@ -16,12 +16,16 @@ export class InstalledAdapters {
   async names(): Promise<string[]> {
     const { dependencies, devDependencies } = await this.manifest();
 
-    return Object.keys({ ...dependencies, ...devDependencies }).flatMap((name) => InstalledAdapters.PACKAGE.exec(name)?.[1] ?? []);
+    return Object.keys({ ...dependencies, ...devDependencies }).flatMap(
+      (name) => InstalledAdapters.PACKAGE.exec(name)?.[1] ?? [],
+    );
   }
 
   private async manifest(): Promise<Manifest> {
     try {
-      return JSON.parse(await readFile(join(this.root, 'package.json'), 'utf8')) as Manifest;
+      return JSON.parse(
+        await readFile(join(this.root, 'package.json'), 'utf8'),
+      ) as Manifest;
     } catch {
       return {};
     }

@@ -29,11 +29,41 @@ export interface Partner {
 export async function startPartner(): Promise<Partner> {
   const now = new Date();
   const books: Book[] = [
-    { isbn: '9780262510875', title: 'Structure and Interpretation', author: 'Abelson', priceCents: 5400, changedAt: now },
-    { isbn: '9780201835953', title: 'The Mythical Man-Month', author: 'Brooks', priceCents: 3200, changedAt: now },
-    { isbn: '9780132350884', title: 'Clean Code', author: 'Martin', priceCents: 3900, changedAt: now },
-    { isbn: '9781617294945', title: 'Grokking Algorithms', author: 'Bhargava', priceCents: 2900, changedAt: now },
-    { isbn: '9780134757599', title: 'Refactoring', author: 'Fowler', priceCents: 4700, changedAt: now },
+    {
+      isbn: '9780262510875',
+      title: 'Structure and Interpretation',
+      author: 'Abelson',
+      priceCents: 5400,
+      changedAt: now,
+    },
+    {
+      isbn: '9780201835953',
+      title: 'The Mythical Man-Month',
+      author: 'Brooks',
+      priceCents: 3200,
+      changedAt: now,
+    },
+    {
+      isbn: '9780132350884',
+      title: 'Clean Code',
+      author: 'Martin',
+      priceCents: 3900,
+      changedAt: now,
+    },
+    {
+      isbn: '9781617294945',
+      title: 'Grokking Algorithms',
+      author: 'Bhargava',
+      priceCents: 2900,
+      changedAt: now,
+    },
+    {
+      isbn: '9780134757599',
+      title: 'Refactoring',
+      author: 'Fowler',
+      priceCents: 4700,
+      changedAt: now,
+    },
   ];
 
   const server = createServer((req, res) => {
@@ -47,10 +77,12 @@ export async function startPartner(): Promise<Partner> {
     const next = (page + 1) * PAGE_SIZE < matching.length ? page + 1 : null;
 
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({
-      items: slice.map(({ changedAt: _, ...card }) => card),
-      next,
-    }));
+    res.end(
+      JSON.stringify({
+        items: slice.map(({ changedAt: _, ...card }) => card),
+        next,
+      }),
+    );
   });
 
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

@@ -27,8 +27,11 @@ export class TopologyDeclaration {
     const local = this.fronds
       .filter((frond) => frond.handlers.length > 0 && !frond.isRemote())
       .map((frond) => ({ frond: frond.name, placement: 'local' as const }));
-    const remote = Object.entries(this.declaring.remotes)
-      .map(([frond, address]) => ({ frond, placement: 'remote' as const, at: TopologyDeclaration.hostOf(address) }));
+    const remote = Object.entries(this.declaring.remotes).map(([frond, address]) => ({
+      frond,
+      placement: 'remote' as const,
+      at: TopologyDeclaration.hostOf(address),
+    }));
 
     return [...local, ...remote];
   }
@@ -39,12 +42,20 @@ export class TopologyDeclaration {
     for (const frond of this.fronds) {
       const announced = [...frond.announcedEvents(), ...frond.awaitedEvents()];
       const called = frond.handlers.flatMap((handler) => frond.reachedBy(handler.deps));
-      const hearing = this.fronds.filter((one) => announced.some((event) => one.heardEvents().includes(event)));
+      const hearing = this.fronds.filter((one) =>
+        announced.some((event) => one.heardEvents().includes(event)),
+      );
 
       for (const other of [...called, ...hearing]) {
         if (other.name === frond.name) continue;
-        const events = [...new Set(announced.filter((event) => other.heardEvents().includes(event)))].sort();
-        edges.set(`${frond.name} ${other.name}`, { from: frond.name, to: other.name, ...(events.length > 0 && { events }) });
+        const events = [
+          ...new Set(announced.filter((event) => other.heardEvents().includes(event))),
+        ].sort();
+        edges.set(`${frond.name} ${other.name}`, {
+          from: frond.name,
+          to: other.name,
+          ...(events.length > 0 && { events }),
+        });
       }
     }
 

@@ -8,14 +8,21 @@ import Order from '../entities/Order.js';
  * `main.ts`, and nothing here changes if it goes somewhere else.
  */
 export default class OrderHandler extends Crud<Order> {
-  constructor(repo: Repository<Order>, private log: Emit<LogLine>) {
+  constructor(
+    repo: Repository<Order>,
+    private log: Emit<LogLine>,
+  ) {
     super(repo);
   }
 
   /** Place an order. */
   override async create(input: Order): Promise<Order> {
     const row = await super.create(input);
-    await this.log({ level: 'info', name: 'shop', message: `order ${row.id} for ${row.sku}` });
+    await this.log({
+      level: 'info',
+      name: 'shop',
+      message: `order ${row.id} for ${row.sku}`,
+    });
 
     return row;
   }

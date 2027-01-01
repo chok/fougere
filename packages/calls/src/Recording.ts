@@ -1,4 +1,13 @@
-import { CARRIES_LINE, DispatchTransition, runningCall, Sources, type App, type Call, type CallPage, type LogRecord } from '@fougere/core';
+import {
+  CARRIES_LINE,
+  DispatchTransition,
+  runningCall,
+  Sources,
+  type App,
+  type Call,
+  type CallPage,
+  type LogRecord,
+} from '@fougere/core';
 import { CallRing } from './ring/CallRing.js';
 import { LineRing } from './ring/LineRing.js';
 import { StatementRing } from './ring/StatementRing.js';
@@ -16,15 +25,24 @@ export class Recording {
 
   private readonly releases: (() => void)[] = [];
 
-  constructor(private readonly app: App, max?: number) {
+  constructor(
+    private readonly app: App,
+    max?: number,
+  ) {
     this.calls = new CallRing(app, max);
     this.crossings = new FrondCrossings(app);
   }
 
   async start(): Promise<void> {
-    this.releases.push(this.app.observe((transition) => {
-      if (transition instanceof DispatchTransition && !CARRIES_LINE.has(transition.call.address.address)) this.dispatch(transition);
-    }));
+    this.releases.push(
+      this.app.observe((transition) => {
+        if (
+          transition instanceof DispatchTransition &&
+          !CARRIES_LINE.has(transition.call.address.address)
+        )
+          this.dispatch(transition);
+      }),
+    );
     await this.readStatements();
   }
 
@@ -45,11 +63,21 @@ export class Recording {
   }
 
   /** `log()` says in the terminal that a call began and ended, which the call says here. */
-  private isAboutCall({ message }: LogRecord, { address: { address, operation, surface } }: Call): boolean {
-    const implementation = this.app.operationsFor(address, surface)?.get(operation)?.implementation;
+  private isAboutCall(
+    { message }: LogRecord,
+    { address: { address, operation, surface } }: Call,
+  ): boolean {
+    const implementation = this.app
+      .operationsFor(address, surface)
+      ?.get(operation)?.implementation;
     const name = `${implementation?.className}.${implementation?.method}`;
 
-    return message === name || message.startsWith(`${name} (`) || message.startsWith(`${name} refused `) || message.startsWith(`${name} ←`);
+    return (
+      message === name ||
+      message.startsWith(`${name} (`) ||
+      message.startsWith(`${name} refused `) ||
+      message.startsWith(`${name} ←`)
+    );
   }
 
   private dispatch(transition: DispatchTransition): void {
@@ -66,12 +94,14 @@ export class Recording {
     const sql = await import('@fougere/adapter-sql').catch(() => undefined);
     if (!sql) return;
 
-    this.releases.push(sql.onQuery((statement) => {
-      const call = runningCall.current();
-      const id = this.calls.idOf(call);
-      if (call !== undefined && id === undefined) return;
-      this.calls.addStatement(call);
-      this.statements.record(statement, id);
-    }));
+    this.releases.push(
+      sql.onQuery((statement) => {
+        const call = runningCall.current();
+        const id = this.calls.idOf(call);
+        if (call !== undefined && id === undefined) return;
+        this.calls.addStatement(call);
+        this.statements.record(statement, id);
+      }),
+    );
   }
 }

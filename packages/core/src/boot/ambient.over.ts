@@ -16,7 +16,10 @@ export function ambientOver(AsyncLocalStorage: AsyncContext): Ambient {
       if (existing) return existing as Slot<T>;
 
       const storage = new AsyncLocalStorage<T>();
-      const slot: Slot<T> = { current: () => storage.getStore(), within: (value, fn) => storage.run(value, fn) };
+      const slot: Slot<T> = {
+        current: () => storage.getStore(),
+        within: (value, fn) => storage.run(value, fn),
+      };
       slots.set(name, slot);
 
       return slot;

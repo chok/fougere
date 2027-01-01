@@ -1,4 +1,10 @@
-import { Repository, Page, NotFoundError, ForbiddenError, ConflictError } from '@fougere/core';
+import {
+  Repository,
+  Page,
+  NotFoundError,
+  ForbiddenError,
+  ConflictError,
+} from '@fougere/core';
 import Post from '../entities/Post.js';
 import User from '@fronds/user/entities/User.js';
 import type { Primary } from '@fougere/schema';

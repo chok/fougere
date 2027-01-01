@@ -12,7 +12,13 @@ import { createServer, connect, type Server } from 'node:net';
 import { join } from 'node:path';
 import { createApp, createAppRunner, createLocalRunner } from '@fougere/core';
 import type { App, Transport } from '@fougere/core';
-import { serve, createHttpTransport, handleRpc, frameCall, unframeResponse } from '@fougere/transport-http';
+import {
+  serve,
+  createHttpTransport,
+  handleRpc,
+  frameCall,
+  unframeResponse,
+} from '@fougere/transport-http';
 import type { RunningReceiver, RpcResponse } from '@fougere/transport-http';
 import type { FinishedSpan, SpanSink } from '../src/index.js';
 import { Tracer } from '../src/tracing.js';
@@ -27,7 +33,9 @@ function serveSocket(runner: Transport): Promise<{ port: number; server: Server 
   // answer still has somewhere to go.
   const server = createServer({ allowHalfOpen: true }, (socket) => {
     let raw = '';
-    socket.on('data', (chunk) => { raw += chunk.toString('utf8'); });
+    socket.on('data', (chunk) => {
+      raw += chunk.toString('utf8');
+    });
     socket.on('end', async () => {
       socket.end(JSON.stringify(await handleRpc(runner, JSON.parse(raw))));
     });
@@ -36,7 +44,10 @@ function serveSocket(runner: Transport): Promise<{ port: number; server: Server 
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       const address = server.address();
-      resolve({ port: typeof address === 'object' && address ? address.port : 0, server });
+      resolve({
+        port: typeof address === 'object' && address ? address.port : 0,
+        server,
+      });
     });
   });
 }
@@ -46,11 +57,16 @@ function socketTransport(port: number): Transport {
     new Promise((resolve, reject) => {
       const socket = connect(port, '127.0.0.1');
       let raw = '';
-      socket.on('data', (chunk) => { raw += chunk.toString('utf8'); });
+      socket.on('data', (chunk) => {
+        raw += chunk.toString('utf8');
+      });
       socket.on('error', reject);
       socket.on('end', () => {
-        try { resolve(unframeResponse(JSON.parse(raw) as RpcResponse, call)); }
-        catch (err) { reject(err); }
+        try {
+          resolve(unframeResponse(JSON.parse(raw) as RpcResponse, call));
+        } catch (err) {
+          reject(err);
+        }
       });
       socket.write(JSON.stringify(frameCall(call, invocation, 1)));
       socket.end();
@@ -77,11 +93,16 @@ function collect(): void {
 
 /** The caller's span and the receiver's, told apart by which one has no parent. */
 function halves(): [FinishedSpan, FinishedSpan] {
-  return spans[0]!.parentId === undefined ? [spans[0]!, spans[1]!] : [spans[1]!, spans[0]!];
+  return spans[0]!.parentId === undefined
+    ? [spans[0]!, spans[1]!]
+    : [spans[1]!, spans[0]!];
 }
 
 beforeAll(async () => {
-  host = await createApp({ ...(await scannedAppOptions(fixturesDir)), storageFactory: createStorageFactory() });
+  host = await createApp({
+    ...(await scannedAppOptions(fixturesDir)),
+    storageFactory: createStorageFactory(),
+  });
   host.use(new Tracer(takers).middleware);
   const runner = createLocalRunner(host);
 
@@ -103,7 +124,6 @@ beforeAll(async () => {
   overSocket.use(new Tracer(takers).middleware);
 }, 30_000);
 
-
 afterAll(async () => {
   socket?.server.close();
   await receiver?.close();
@@ -112,7 +132,9 @@ afterAll(async () => {
   await host?.dispose();
 });
 
-afterEach(() => { takers.length = 0; });
+afterEach(() => {
+  takers.length = 0;
+});
 
 describe('a span per operation', () => {
   it('opens none when nobody listens', async () => {
@@ -124,7 +146,9 @@ describe('a span per operation', () => {
   it('names the op, its duration and its verdict', async () => {
     collect();
     await host.resolve<Facade>('Facade<ProductHandler>').list!();
-    await expect(host.resolve<Facade>('Facade<ProductHandler>').reserve!()).rejects.toThrow();
+    await expect(
+      host.resolve<Facade>('Facade<ProductHandler>').reserve!(),
+    ).rejects.toThrow();
 
     expect(spans.map((s) => [s.address, s.operation, s.error])).toEqual([
       ['product', 'list', undefined],
@@ -172,7 +196,9 @@ describe('across a wire — any wire', () => {
 
   it('carries the trace even when the call is refused', async () => {
     collect();
-    await expect(overHttp.resolve<Facade>('Facade<ProductHandler>').reserve!()).rejects.toThrow();
+    await expect(
+      overHttp.resolve<Facade>('Facade<ProductHandler>').reserve!(),
+    ).rejects.toThrow();
 
     expect(new Set(spans.map((s) => s.traceId)).size).toBe(1);
     expect(spans.every((s) => s.error === 'CONFLICT')).toBe(true);
@@ -182,7 +208,16 @@ describe('across a wire — any wire', () => {
     collect();
     // A trace arrives with a call, so a door sends it: code holds no invocation to carry one.
     await expect(
-      createAppRunner(overHttp)({ address: 'product', op: 'list' }, { params: {}, query: {}, input: undefined, state: {}, trace: 'not-a-traceparent' }),
+      createAppRunner(overHttp)(
+        { address: 'product', op: 'list' },
+        {
+          params: {},
+          query: {},
+          input: undefined,
+          state: {},
+          trace: 'not-a-traceparent',
+        },
+      ),
     ).resolves.toBeDefined();
 
     // The bad value is dropped, not inherited: two spans, still one trace, opened here.

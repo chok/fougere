@@ -14,7 +14,7 @@ module.exports = {
     {
       name: 'browser-surface-reaches-a-host',
       comment:
-        "`@fougere/core/contract` is the surface a browser loads. Reaching a node builtin " +
+        '`@fougere/core/contract` is the surface a browser loads. Reaching a node builtin ' +
         'or the TypeScript compiler puts 23 MB and a host API behind an import a page makes.',
       severity: 'error',
       from: { path: '^packages/core/src/contract\\.ts$' },
@@ -40,7 +40,8 @@ module.exports = {
     },
     {
       name: 'container-depends-on-something',
-      comment: '`@fougere/container` is type-based DI: it imports `@fougere/error`, which its own error extends, and nothing else.',
+      comment:
+        '`@fougere/container` is type-based DI: it imports `@fougere/error`, which its own error extends, and nothing else.',
       severity: 'error',
       from: { path: '^packages/container/src/' },
       to: { pathNot: '^packages/(container/src|error)/' },
@@ -56,28 +57,32 @@ module.exports = {
     },
     {
       name: 'schema-reaches-a-fougere-package',
-      comment: '`@fougere/schema` is the root of the domain — everything derives from it, and it derives from nothing but `@fougere/registry`, where its own registries come from, and `@fougere/error`, which its own error extends.',
+      comment:
+        '`@fougere/schema` is the root of the domain — everything derives from it, and it derives from nothing but `@fougere/registry`, where its own registries come from, and `@fougere/error`, which its own error extends.',
       severity: 'error',
       from: { path: '^packages/schema/src/' },
       to: { path: '^packages/(?!schema/|registry/|error/)' },
     },
     {
       name: 'registry-depends-on-something',
-      comment: '`@fougere/registry` sits under schema, so it imports `@fougere/error` and nothing else — a registry is a Map with a rule.',
+      comment:
+        '`@fougere/registry` sits under schema, so it imports `@fougere/error` and nothing else — a registry is a Map with a rule.',
       severity: 'error',
       from: { path: '^packages/registry/src/' },
       to: { pathNot: '^packages/(registry/src|error)/' },
     },
     {
       name: 'error-depends-on-something',
-      comment: '`@fougere/error` sits under every other package, so it imports nothing at all.',
+      comment:
+        '`@fougere/error` sits under every other package, so it imports nothing at all.',
       severity: 'error',
       from: { path: '^packages/error/src/' },
       to: { pathNot: '^packages/error/src/' },
     },
     {
       name: 'graph-depends-on-something',
-      comment: '`@fougere/graph` sits beside the registry and the container, so it imports nothing at all — nodes, edges, and four questions.',
+      comment:
+        '`@fougere/graph` sits beside the registry and the container, so it imports nothing at all — nodes, edges, and four questions.',
       severity: 'error',
       from: { path: '^packages/graph/src/' },
       to: { pathNot: '^packages/graph/src/' },

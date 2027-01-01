@@ -27,11 +27,18 @@ States.register('cookie', {
   read: (carrier, names) => {
     const cookies = Cookie.readIn((carrier as HttpCarrier).request.get('cookie'));
 
-    return new Map(names.flatMap(({ name }) => (cookies.has(name) ? [[name, cookies.get(name)!] as const] : [])));
+    return new Map(
+      names.flatMap(({ name }) =>
+        cookies.has(name) ? [[name, cookies.get(name)!] as const] : [],
+      ),
+    );
   },
   write: (carrier, written) => {
     for (const { name, token, options } of written) {
-      (carrier as HttpCarrier).response.append('set-cookie', new Cookie(name, options as CookieOptions).written(token));
+      (carrier as HttpCarrier).response.append(
+        'set-cookie',
+        new Cookie(name, options as CookieOptions).written(token),
+      );
     }
   },
 });

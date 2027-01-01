@@ -15,7 +15,10 @@ export type { FougereViteOptions };
  * Ex: `plugins: [fougere(), react()]`.
  */
 export function fougere(options: FougereViteOptions = {}): Plugin {
-  const projectOf = (app: string) => new HostedProject(options.root ? resolve(app, options.root) : Project.around(app).root);
+  const projectOf = (app: string) =>
+    new HostedProject(
+      options.root ? resolve(app, options.root) : Project.around(app).root,
+    );
   let project = projectOf(process.cwd());
 
   return {

@@ -12,7 +12,10 @@ export interface Skippable {
 export class CreatedRows {
   private readonly samples: SampleRows;
 
-  constructor(private readonly address: EntityAddress, private readonly options: CheckOptions = {}) {
+  constructor(
+    private readonly address: EntityAddress,
+    private readonly options: CheckOptions = {},
+  ) {
     this.samples = new SampleRows(address.entity, options.given, options);
   }
 
@@ -29,28 +32,44 @@ export class CreatedRows {
   async create(context: Skippable, body = this.body()): Promise<unknown> {
     const { app, name, surface } = this.address;
 
-    return this.orSkip(context, () => createLocalRunner(app, surface)({ address: name, op: 'create' }, { ...Invocation.empty, input: body }));
+    return this.orSkip(context, () =>
+      createLocalRunner(app, surface)(
+        { address: name, op: 'create' },
+        { ...Invocation.empty, input: body },
+      ),
+    );
   }
 
   async row(context: Skippable): Promise<Record<string, unknown>> {
     const answer = await this.create(context);
 
-    return typeof answer === 'object' && answer !== null ? answer as Record<string, unknown> : context.skip(`${this.address.name}.create answers no row`);
+    return typeof answer === 'object' && answer !== null
+      ? (answer as Record<string, unknown>)
+      : context.skip(`${this.address.name}.create answers no row`);
   }
 
   /** Runs a creation, and skips the test when it is declined for a reason only `given` can answer. */
-  async orSkip<Answer>(context: Skippable, create: () => Promise<Answer>): Promise<Answer> {
+  async orSkip<Answer>(
+    context: Skippable,
+    create: () => Promise<Answer>,
+  ): Promise<Answer> {
     try {
       return await create();
     } catch (error) {
       if (!this.address.declines('create', error) && !this.isTaken(error)) throw error;
 
-      return context.skip(`${this.address.name}.create declined a generated row (${error.code}): state it with given`);
+      return context.skip(
+        `${this.address.name}.create declined a generated row (${error.code}): state it with given`,
+      );
     }
   }
 
   /** `given` fixes a unique field, so a second row cannot be made. */
   private isTaken(error: unknown): error is FougereError {
-    return error instanceof FougereError && error.code === 'CONFLICT' && Object.keys(this.options.given ?? {}).some((name) => this.distinct.has(name));
+    return (
+      error instanceof FougereError &&
+      error.code === 'CONFLICT' &&
+      Object.keys(this.options.given ?? {}).some((name) => this.distinct.has(name))
+    );
   }
 }

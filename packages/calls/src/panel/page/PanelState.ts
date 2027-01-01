@@ -32,7 +32,8 @@ export class PanelState {
 
   addCall(call: CallRecord): void {
     this.calls.set(call.id, call);
-    if (this.calls.size > PanelState.MAX_CALLS) this.calls.delete(this.calls.keys().next().value!);
+    if (this.calls.size > PanelState.MAX_CALLS)
+      this.calls.delete(this.calls.keys().next().value!);
   }
 
   addLine(line: Line): void {
@@ -45,7 +46,9 @@ export class PanelState {
 
   /** The calls somebody made from outside, the last one first. */
   roots(): CallRecord[] {
-    return [...this.calls.values()].filter(({ parent }) => parent === undefined).reverse();
+    return [...this.calls.values()]
+      .filter(({ parent }) => parent === undefined)
+      .reverse();
   }
 
   childrenOf(id: number): CallRecord[] {
@@ -53,6 +56,8 @@ export class PanelState {
   }
 
   operation({ address, operation }: CallRecord): ServedOperation | undefined {
-    return this.served.flatMap(({ operations }) => operations).find(({ name }) => name === `${address}.${operation}`);
+    return this.served
+      .flatMap(({ operations }) => operations)
+      .find(({ name }) => name === `${address}.${operation}`);
   }
 }

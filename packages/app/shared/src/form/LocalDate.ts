@@ -7,11 +7,14 @@ export class LocalDate {
 
   /** The text a control shows for this value; seconds are written when there are some, so saving a row unchanged changes nothing. */
   static textOf(value: unknown): unknown {
-    if (value === undefined || value === null || value === '' || LocalDate.isText(value)) return value;
+    if (value === undefined || value === null || value === '' || LocalDate.isText(value))
+      return value;
     const date = new Date(value as string | Date);
     if (Number.isNaN(date.getTime())) return value;
 
-    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, -1);
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, -1);
 
     return local.replace(/(:00)?\.000$/, '');
   }

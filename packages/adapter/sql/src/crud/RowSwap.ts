@@ -8,11 +8,20 @@ type Row = Record<string, unknown>;
 export class RowSwap {
   private static readonly ATTEMPTS = 10;
 
-  constructor(private readonly rows: RowMapping, private readonly key: PrimaryKey) {}
+  constructor(
+    private readonly rows: RowMapping,
+    private readonly key: PrimaryKey,
+  ) {}
 
-  async run(db: Kysely<any>, id: string, patchOf: (data: Row) => Promise<Row>): Promise<Row | 'missing' | 'contended'> {
+  async run(
+    db: Kysely<any>,
+    id: string,
+    patchOf: (data: Row) => Promise<Row>,
+  ): Promise<Row | 'missing' | 'contended'> {
     for (let attempt = 0; attempt < RowSwap.ATTEMPTS; attempt++) {
-      const row = await this.key.where(db.selectFrom(this.rows.table.name).selectAll() as any, id).executeTakeFirst() as Row | undefined;
+      const row = (await this.key
+        .where(db.selectFrom(this.rows.table.name).selectAll() as any, id)
+        .executeTakeFirst()) as Row | undefined;
       if (!row) return 'missing';
 
       const data = this.rows.fromRow(row);
@@ -26,9 +35,20 @@ export class RowSwap {
     return 'contended';
   }
 
-  private write(db: Kysely<any>, id: string, row: Row, patch: Row): Promise<Row | undefined> {
-    const update = this.key.where(db.updateTable(this.rows.table.name).set(patch) as any, id) as any;
-    const unchanged = Object.entries(row).reduce((query, [column, value]) => query.where(column, 'is', value), update);
+  private write(
+    db: Kysely<any>,
+    id: string,
+    row: Row,
+    patch: Row,
+  ): Promise<Row | undefined> {
+    const update = this.key.where(
+      db.updateTable(this.rows.table.name).set(patch) as any,
+      id,
+    ) as any;
+    const unchanged = Object.entries(row).reduce(
+      (query, [column, value]) => query.where(column, 'is', value),
+      update,
+    );
 
     return unchanged.returningAll().executeTakeFirst() as Promise<Row | undefined>;
   }

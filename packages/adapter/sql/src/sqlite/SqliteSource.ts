@@ -15,5 +15,11 @@ export function createSqliteSource(opts: SqliteSourceOptions = {}): SqliteSource
   sqlite.pragma('journal_mode = WAL');
   sqlite.pragma('foreign_keys = ON');
 
-  return { ...createKyselySource(new SqliteDialect({ database: sqlite }), 'sqlite', { ...opts, name: opts.name ?? path }), sqlite };
+  return {
+    ...createKyselySource(new SqliteDialect({ database: sqlite }), 'sqlite', {
+      ...opts,
+      name: opts.name ?? path,
+    }),
+    sqlite,
+  };
 }

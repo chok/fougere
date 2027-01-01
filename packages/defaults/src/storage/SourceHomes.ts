@@ -22,7 +22,10 @@ export class SourceHomes {
   constructor(placed: Placed) {
     this.refuseRowsAndValues(placed);
     this.fallback = this.fallbackOf(placed);
-    this.sources = this.fallback === undefined || placed[this.fallback] ? placed : { ...placed, [this.fallback]: { source: createMemorySource() } };
+    this.sources =
+      this.fallback === undefined || placed[this.fallback]
+        ? placed
+        : { ...placed, [this.fallback]: { source: createMemorySource() } };
     this.rows = this.homesOf('rows');
     this.values = this.homesOf('values');
   }
@@ -53,14 +56,18 @@ export class SourceHomes {
 
   /** The writable source listing no rows, one that lists only values giving way to another; memory when none lists any. */
   private fallbackOf(placed: Placed): string | undefined {
-    const entries = Object.entries(placed).filter(([, { rows, readOnly }]) => rows === undefined && !readOnly);
+    const entries = Object.entries(placed).filter(
+      ([, { rows, readOnly }]) => rows === undefined && !readOnly,
+    );
     const withoutValues = entries.filter(([, { values }]) => values === undefined);
-    const unlisted = (withoutValues.length > 0 ? withoutValues : entries).map(([name]) => name);
+    const unlisted = (withoutValues.length > 0 ? withoutValues : entries).map(
+      ([name]) => name,
+    );
     if (unlisted.length > 1) {
       new ConfigEntry('sources').refuse(
         'source-default-ambiguous',
-        `${unlisted.map((name) => `'${name}'`).join(' and ')} list no rows, so Fougere cannot tell which one `
-        + 'holds the rest. Give all but one of them a rows: list.',
+        `${unlisted.map((name) => `'${name}'`).join(' and ')} list no rows, so Fougere cannot tell which one ` +
+          'holds the rest. Give all but one of them a rows: list.',
       );
     }
     if (unlisted.length === 1) return unlisted[0];
@@ -102,16 +109,21 @@ export class SourceHomes {
   }
 
   private refuseRowsAndValues(placed: Placed): void {
-    const listing = (list: 'rows' | 'values') => Object.entries(placed).flatMap(([name, placement]) => (placement[list] ?? []).map((entity) => ({ name, entity })));
-    const values = new Map(listing('values').map(({ name, entity }) => [lowerFirst(entity), name]));
+    const listing = (list: 'rows' | 'values') =>
+      Object.entries(placed).flatMap(([name, placement]) =>
+        (placement[list] ?? []).map((entity) => ({ name, entity })),
+      );
+    const values = new Map(
+      listing('values').map(({ name, entity }) => [lowerFirst(entity), name]),
+    );
     for (const { name, entity } of listing('rows')) {
       const other = values.get(lowerFirst(entity));
       if (other === undefined) continue;
 
       new ConfigEntry(`sources.${name}`).refuse(
         'entity-rows-and-value',
-        `'${entity}' is listed in the rows: of '${name}' and the values: of '${other}'. `
-        + 'An entity is rows or one value, not both — keep it in one list.',
+        `'${entity}' is listed in the rows: of '${name}' and the values: of '${other}'. ` +
+          'An entity is rows or one value, not both — keep it in one list.',
       );
     }
   }

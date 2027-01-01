@@ -21,7 +21,12 @@ const orders: FacadeName<OrderHandler, 'order'> = { address: 'order' };
 /** Never called: what it holds is the compiler's answer, which `typecheck` reads. */
 export function pinned(title: string): void {
   void useQuery(orders, 'list', () => ({
-    query: { limit: 20, orderBy: 'paidAt', order: 'desc', where: title ? { title: { contains: title } } : {} },
+    query: {
+      limit: 20,
+      orderBy: 'paidAt',
+      order: 'desc',
+      where: title ? { title: { contains: title } } : {},
+    },
   }));
   void useCommand(orders, 'delete').execute({ params: { id: 'a' } });
 

@@ -14,7 +14,11 @@ export class BodyLimit {
   /** Set by `applyConfig` from `maxBodyBytes:`. */
   static set bytes(bytes: number) {
     if (!Number.isInteger(bytes) || bytes <= 0) {
-      throw new BootError({ code: 'config-invalid', subject: 'maxBodyBytes', message: `maxBodyBytes must be a positive whole number of bytes, got ${String(bytes)}.` });
+      throw new BootError({
+        code: 'config-invalid',
+        subject: 'maxBodyBytes',
+        message: `maxBodyBytes must be a positive whole number of bytes, got ${String(bytes)}.`,
+      });
     }
     BodyLimit.current = bytes;
   }

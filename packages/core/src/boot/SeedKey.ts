@@ -6,8 +6,13 @@ export class SeedKey {
 
   private readonly generator: string | undefined;
 
-  constructor(private readonly entity: string, schema: SchemaView | undefined) {
-    const keys = Object.entries(schema?.getFields() ?? {}).filter(([, field]) => new Role(field).primary);
+  constructor(
+    private readonly entity: string,
+    schema: SchemaView | undefined,
+  ) {
+    const keys = Object.entries(schema?.getFields() ?? {}).filter(
+      ([, field]) => new Role(field).primary,
+    );
     if (keys.length !== 1) return;
 
     const [name, field] = keys[0]!;
@@ -34,13 +39,19 @@ export class SeedKey {
   private uuid(place: number): string {
     const rank = place.toString(16).padStart(12, '0');
     const bytes = [...new TextEncoder().encode(this.entity)].slice(0, 6);
-    const name = bytes.map((byte) => byte.toString(16).padStart(2, '0')).join('').padStart(12, '0');
+    const name = bytes
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('')
+      .padStart(12, '0');
 
     return `${rank.slice(0, 8)}-${rank.slice(8)}-7000-8000-${name}`;
   }
 
   private cuid(place: number): string {
-    const name = this.entity.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 15);
+    const name = this.entity
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .slice(0, 15);
 
     return `s${place.toString(36).padStart(8, '0')}${name.padEnd(15, '0')}`;
   }

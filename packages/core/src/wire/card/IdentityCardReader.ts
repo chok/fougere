@@ -20,16 +20,37 @@ const op = Format.object()
   .key('input', Format.anything)
   .key('output', Format.anything)
   .key('cardinality', Format.tokens(CARDINALITIES))
-  .key('errors', Format.listOf(Format.object().key('code', Format.text).key('kind', Format.text).needs('code', 'kind').closed()))
+  .key(
+    'errors',
+    Format.listOf(
+      Format.object()
+        .key('code', Format.text)
+        .key('kind', Format.text)
+        .needs('code', 'kind')
+        .closed(),
+    ),
+  )
   .key('listens', Format.text)
   .key('params', Format.listOf(param))
   .key('kind', Format.tokens(OPERATION_KINDS))
   .needs('name', 'kind', 'params')
   .closed();
 
-const facade = Format.object().key('name', Format.text).key('ops', Format.listOf(op)).needs('name', 'ops').closed();
-const entity = Format.object().key('name', Format.text).key('schema', Format.anything).needs('name', 'schema').closed();
-const event = Format.object().key('name', Format.text).key('schema', Format.anything).needs('name').closed();
+const facade = Format.object()
+  .key('name', Format.text)
+  .key('ops', Format.listOf(op))
+  .needs('name', 'ops')
+  .closed();
+const entity = Format.object()
+  .key('name', Format.text)
+  .key('schema', Format.anything)
+  .needs('name', 'schema')
+  .closed();
+const event = Format.object()
+  .key('name', Format.text)
+  .key('schema', Format.anything)
+  .needs('name')
+  .closed();
 
 const frond = Format.object()
   .key('name', Format.text)
@@ -40,7 +61,11 @@ const frond = Format.object()
   .needs('name', 'entities', 'facades')
   .closed();
 
-const card = Format.object('card').key('x-fougere-card', Format.text).key('fronds', Format.listOf(frond)).needs('fronds').closed();
+const card = Format.object('card')
+  .key('x-fougere-card', Format.text)
+  .key('fronds', Format.listOf(frond))
+  .needs('fronds')
+  .closed();
 
 /** Reads the card another process answered: judged whole at this version's format or below, its unknown words set aside when newer. */
 export class IdentityCardReader {
@@ -59,18 +84,26 @@ export class IdentityCardReader {
   private card(): IdentityCard {
     const [major, minor] = this.format();
     const [readsMajor, readsMinor] = CARD_FORMAT.split('.').map(Number);
-    if (major !== readsMajor) this.refuse(`it is written in card format ${major}, and this version reads format ${readsMajor}`);
+    if (major !== readsMajor)
+      this.refuse(
+        `it is written in card format ${major}, and this version reads format ${readsMajor}`,
+      );
 
     const read = minor > readsMinor! ? this.withKnownWordsOnly() : this.answer;
     const refusal = IdentityCardReader.judge.refusalOf(read, []);
-    if (refusal) this.refuse(`${this.namedPath(read, refusal.path)}: ${refusal.message.replace(/\.$/, '')}`);
+    if (refusal)
+      this.refuse(
+        `${this.namedPath(read, refusal.path)}: ${refusal.message.replace(/\.$/, '')}`,
+      );
 
     return read as IdentityCard;
   }
 
   private format(): [number, number] {
     const format = (this.answer as IdentityCard | undefined)?.['x-fougere-card'];
-    const [major, minor] = (typeof format === 'string' ? format : CARD_FORMAT).split('.').map(Number);
+    const [major, minor] = (typeof format === 'string' ? format : CARD_FORMAT)
+      .split('.')
+      .map(Number);
 
     return [major ?? NaN, minor ?? 0];
   }
@@ -91,8 +124,17 @@ export class IdentityCardReader {
   }
 
   private knownWordsOf(written: CardOp): Partial<CardOp> {
-    const { cardinality, ...known } = this.keep(written,
-      ['name', 'description', 'input', 'output', 'cardinality', 'errors', 'listens', 'params', 'kind']);
+    const { cardinality, ...known } = this.keep(written, [
+      'name',
+      'description',
+      'input',
+      'output',
+      'cardinality',
+      'errors',
+      'listens',
+      'params',
+      'kind',
+    ]);
 
     return {
       ...known,
@@ -106,7 +148,9 @@ export class IdentityCardReader {
   }
 
   private keep<T extends object>(written: T, keys: readonly string[]): Partial<T> {
-    return Object.fromEntries(Object.entries(written ?? {}).filter(([key]) => keys.includes(key))) as Partial<T>;
+    return Object.fromEntries(
+      Object.entries(written ?? {}).filter(([key]) => keys.includes(key)),
+    ) as Partial<T>;
   }
 
   /** A path naming what it goes through, where the card gives a position. */
@@ -124,8 +168,8 @@ export class IdentityCardReader {
 
   private refuse(what: string): never {
     throw new FougereError(
-      `${this.source} answered an invalid description of itself: ${what}. `
-      + 'Check that this address serves a Fougere app of a compatible version.',
+      `${this.source} answered an invalid description of itself: ${what}. ` +
+        'Check that this address serves a Fougere app of a compatible version.',
     );
   }
 }

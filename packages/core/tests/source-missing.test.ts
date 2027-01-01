@@ -12,11 +12,12 @@ class Ride extends entity({ id: primary(), day: text() }) {}
 
 const storageFactory = () => ({}) as never;
 
-const booting = (sourceOf: (entityName: string) => string | undefined) => createApp({
-  storageFactory,
-  sourceOf,
-  fronds: [frond('rental', { entities: [Bike, Rider, Ride] })],
-});
+const booting = (sourceOf: (entityName: string) => string | undefined) =>
+  createApp({
+    storageFactory,
+    sourceOf,
+    fronds: [frond('rental', { entities: [Bike, Rider, Ride] })],
+  });
 
 describe('an entity no source holds', () => {
   it('refuses the boot, naming every one left out', async () => {
@@ -28,7 +29,9 @@ describe('an entity no source holds', () => {
   });
 
   it('says the line to write', async () => {
-    await expect(booting(() => undefined)).rejects.toThrow(/Add 'bike' to the rows: of one, or give one source no rows: list/);
+    await expect(booting(() => undefined)).rejects.toThrow(
+      /Add 'bike' to the rows: of one, or give one source no rows: list/,
+    );
   });
 
   it('boots when each one has a source', async () => {

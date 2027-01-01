@@ -33,13 +33,20 @@ export interface Door<Received, Decoded, Answer> {
 }
 
 /** Running one request through a door — `app.answer`, or `answerAt` for a host holding no app. */
-export type Answering = <Received, Decoded, Answer>(door: Door<Received, Decoded, Answer>, received: Received) => Promise<Answer>;
+export type Answering = <Received, Decoded, Answer>(
+  door: Door<Received, Decoded, Answer>,
+  received: Received,
+) => Promise<Answer>;
 
 /** A door middleware as the cycle runs it: the door it stands at, and its `around`. */
 export interface DoorAround {
   door: string;
   /** `refused` turns a failure into the door's answer — what a wrapper at the door is handed instead of a throw. */
-  around(received: unknown, next: () => Promise<unknown>, refused: (failure: unknown) => unknown): Promise<unknown>;
+  around(
+    received: unknown,
+    next: () => Promise<unknown>,
+    refused: (failure: unknown) => unknown,
+  ): Promise<unknown>;
 }
 
 /** What a caller keeps, for one request: read as it arrives, written before it is answered. */
@@ -50,7 +57,11 @@ export interface DoorState {
 
 /** What reads and writes what callers keep, `carrier` being where a door carries it. */
 export interface DoorKeeping {
-  stateOf(request: DoorRequest, carrier: unknown, carriedOver: string | undefined): DoorState;
+  stateOf(
+    request: DoorRequest,
+    carrier: unknown,
+    carriedOver: string | undefined,
+  ): DoorState;
 }
 
 /** What the cycle needs of the app: where a request is entered, who watches it, who stands around it. */
@@ -63,7 +74,10 @@ export interface DoorCycle {
   keeping?: DoorKeeping;
 }
 
-const UNWATCHED: DoorCycle = { enterRequest: (_request, fn) => fn(), lifecycle: { publish: () => {}, observed: () => false } };
+const UNWATCHED: DoorCycle = {
+  enterRequest: (_request, fn) => fn(),
+  lifecycle: { publish: () => {}, observed: () => false },
+};
 
 /** Answers one request through a door, for a host that holds no app; an app answers with `app.answer`. */
 export async function answerAt<Received, Decoded, Answer>(

@@ -28,7 +28,8 @@ export class SeedRows {
       try {
         await this.storage.createAll(batch);
       } catch (cause) {
-        if (index === 0 && this.isConflict(cause) && await this.existing() > 0) return false;
+        if (index === 0 && this.isConflict(cause) && (await this.existing()) > 0)
+          return false;
         throw this.failed(batch, cause);
       }
     }
@@ -41,7 +42,10 @@ export class SeedRows {
     return Object.values(this.schema?.getFields() ?? {}).some((field) => {
       const role = new Role(field);
 
-      return role.relation?.kind === 'one' && lowerFirst(role.relation?.to()?.name ?? '') === lowerFirst(this.entity);
+      return (
+        role.relation?.kind === 'one' &&
+        lowerFirst(role.relation?.to()?.name ?? '') === lowerFirst(this.entity)
+      );
     });
   }
 
@@ -52,6 +56,9 @@ export class SeedRows {
   private failed(batch: readonly Row[], cause: unknown): Error {
     const row = batch.length === 1 ? ` on ${JSON.stringify(batch[0])}` : '';
 
-    return new Error(`Seed '${this.entity}' failed${row}: ${FougereError.from(cause).message}`, { cause });
+    return new Error(
+      `Seed '${this.entity}' failed${row}: ${FougereError.from(cause).message}`,
+      { cause },
+    );
   }
 }

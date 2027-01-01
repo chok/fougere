@@ -42,29 +42,52 @@ const cells = CELLS.map((c, i) => {
     hopArc: c.hop ? arc(mid, Y, 56, 180, 360, 90 + i) : [],
     borderLine: c.border ? line(mid, Y - 40, mid, Y + 40, 100 + i) : [],
     label: { x: x0 + 103, y: Y + 74 },
-    ax, bx,
+    ax,
+    bx,
   };
 });
 </script>
 
 <template>
   <div class="not-prose my-2">
-    <svg data-diagram="gradient" viewBox="0 0 980 200" class="hand-svg w-full h-auto" role="img" :aria-label="t('diagram.orbits.same')">
+    <svg
+      data-diagram="gradient"
+      viewBox="0 0 980 200"
+      class="hand-svg w-full h-auto"
+      role="img"
+      :aria-label="t('diagram.orbits.same')"
+    >
       <template v-for="(cell, i) in cells" :key="cell.key">
-        <path v-for="(d, j) in cell.borderLine" :key="'b' + j" :d="d" class="hand-dashed" />
+        <path
+          v-for="(d, j) in cell.borderLine"
+          :key="'b' + j"
+          :d="d"
+          class="hand-dashed"
+        />
         <path v-for="(d, j) in cell.wire" :key="'w' + j" :d="d" class="hand-ink" />
         <path v-for="(d, j) in cell.hopArc" :key="'h' + j" :d="d" class="hand-accent" />
         <path v-for="(d, j) in cell.caller" :key="'c' + j" :d="d" class="hand-ink" />
         <path
-          v-for="(d, j) in cell.frond" :key="'f' + j" :d="d"
+          v-for="(d, j) in cell.frond"
+          :key="'f' + j"
+          :d="d"
           :class="cell.foreign ? 'hand-dashed' : 'hand-accent'"
         />
-        <text :x="cell.label.x" :y="cell.label.y" text-anchor="middle" class="hand-members">
+        <text
+          :x="cell.label.x"
+          :y="cell.label.y"
+          text-anchor="middle"
+          class="hand-members"
+        >
           {{ t(`diagram.orbits.${cell.key}`) }}
         </text>
         <template v-if="i === 0">
-          <text :x="cell.ax" y="38" text-anchor="middle" class="hand-note">{{ t('diagram.orbits.caller') }}</text>
-          <text :x="cell.bx" y="38" text-anchor="middle" class="hand-note">{{ t('diagram.orbits.frond') }}</text>
+          <text :x="cell.ax" y="38" text-anchor="middle" class="hand-note">
+            {{ t('diagram.orbits.caller') }}
+          </text>
+          <text :x="cell.bx" y="38" text-anchor="middle" class="hand-note">
+            {{ t('diagram.orbits.frond') }}
+          </text>
         </template>
       </template>
     </svg>

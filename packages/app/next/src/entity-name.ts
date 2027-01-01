@@ -2,5 +2,7 @@
 export default function entityName(source: string): string {
   const name = /^export default class (\w+)/m.exec(source)?.[1];
 
-  return name === undefined ? source : `${source}\nObject.defineProperty(${name}, 'name', { value: '${name}' });\n`;
+  return name === undefined
+    ? source
+    : `${source}\nObject.defineProperty(${name}, 'name', { value: '${name}' });\n`;
 }

@@ -21,14 +21,22 @@ export class ValueUses {
     const { presenters, collectors, classes } = this.frond;
 
     return [
-      ...presenters.filter(({ entityName }) => this.isValue(entityName)).map((one) => this.asRows(one, one.entityName, one.ctor.name)),
-      ...collectors.filter(({ typeName }) => this.isValue(typeName)).map((one) => this.asRows(one, one.typeName, one.ctor.name)),
-      ...classes.flatMap((one) => one.deps.flatMap((dependency) => this.refusalsOf(one, dependency))),
+      ...presenters
+        .filter(({ entityName }) => this.isValue(entityName))
+        .map((one) => this.asRows(one, one.entityName, one.ctor.name)),
+      ...collectors
+        .filter(({ typeName }) => this.isValue(typeName))
+        .map((one) => this.asRows(one, one.typeName, one.ctor.name)),
+      ...classes.flatMap((one) =>
+        one.deps.flatMap((dependency) => this.refusalsOf(one, dependency)),
+      ),
     ];
   }
 
   private refusalsOf(asking: Asking, dependency: string): Diagnostic[] {
-    const stored = [...this.entities].find((name) => dependency === Key.repository(name) || dependency === Key.storage(name));
+    const stored = [...this.entities].find(
+      (name) => dependency === Key.repository(name) || dependency === Key.storage(name),
+    );
     if (stored && this.isValue(stored)) return [this.asRows(asking, stored, dependency)];
 
     return this.isRowsAskedAsValue(dependency) ? [this.asValue(asking, dependency)] : [];
@@ -37,8 +45,12 @@ export class ValueUses {
   private isRowsAskedAsValue(dependency: string): boolean {
     const entity = lowerFirst(dependency);
 
-    return dependency === upperFirst(entity) && this.entities.has(entity) && !this.isValue(entity)
-      && !this.frond.providers.some(({ ctor }) => ctor.name === dependency);
+    return (
+      dependency === upperFirst(entity) &&
+      this.entities.has(entity) &&
+      !this.isValue(entity) &&
+      !this.frond.providers.some(({ ctor }) => ctor.name === dependency)
+    );
   }
 
   private asRows({ ctor, filePath }: Asking, entity: string, asked: string): Diagnostic {
@@ -50,8 +62,9 @@ export class ValueUses {
       filePath,
       frond: this.frond.name,
       subject: `${ctor.name}(${asked})`,
-      message: `${ctor.name} reaches ${name} as rows, and ${name} is held as one value. `
-        + `Ask for the value itself: constructor(private ${entity}: ${name}) {}.`,
+      message:
+        `${ctor.name} reaches ${name} as rows, and ${name} is held as one value. ` +
+        `Ask for the value itself: constructor(private ${entity}: ${name}) {}.`,
     };
   }
 
@@ -62,8 +75,9 @@ export class ValueUses {
       filePath,
       frond: this.frond.name,
       subject: `${ctor.name}(${entity})`,
-      message: `${ctor.name} asks for ${entity} as one value, and ${entity} is held as rows. `
-        + `Ask for its repository, or list '${entity}' in the values: of a source.`,
+      message:
+        `${ctor.name} asks for ${entity} as one value, and ${entity} is held as rows. ` +
+        `Ask for its repository, or list '${entity}' in the values: of a source.`,
     };
   }
 }

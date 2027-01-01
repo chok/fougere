@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { createApp, createLocalRunner, frond, FougereError, UnprocessableEntityError, NotFoundError } from '../src/index.js';
+import {
+  createApp,
+  createLocalRunner,
+  frond,
+  FougereError,
+  UnprocessableEntityError,
+  NotFoundError,
+} from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import { op } from './contract.js';
 
@@ -9,27 +16,44 @@ class CheckoutHandler {
   }
 }
 
-const fronds = [frond('shop', {
-  handlers: [{ ctor: CheckoutHandler, operations: { pay: op({ description: 'Charge the cart.' }) } }],
-})];
+const fronds = [
+  frond('shop', {
+    handlers: [
+      {
+        ctor: CheckoutHandler,
+        operations: { pay: op({ description: 'Charge the cart.' }) },
+      },
+    ],
+  }),
+];
 
 describe('a refusal names where it happened', () => {
   it('is addressed by the facade it crosses, not by the thrower', async () => {
     await using app = await createApp({ fronds });
 
-    await expect(createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty))
-      .rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY', address: 'checkout', operation: 'pay' });
+    await expect(
+      createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty),
+    ).rejects.toMatchObject({
+      code: 'UNPROCESSABLE_ENTITY',
+      address: 'checkout',
+      operation: 'pay',
+    });
   });
 
   it('is addressed before a middleware reads it', async () => {
     await using app = await createApp({ fronds });
     const seen: (string | undefined)[] = [];
-    app.use('checkout', (_context, next) => next().catch((error: FougereError) => {
-      seen.push(error.address);
-      throw error;
-    }));
+    app.use('checkout', (_context, next) =>
+      next().catch((error: FougereError) => {
+        seen.push(error.address);
+        throw error;
+      }),
+    );
 
-    await createLocalRunner(app)({ address: 'checkout', op: 'pay' }, Invocation.empty).catch(() => undefined);
+    await createLocalRunner(app)(
+      { address: 'checkout', op: 'pay' },
+      Invocation.empty,
+    ).catch(() => undefined);
 
     expect(seen).toEqual(['checkout']);
   });

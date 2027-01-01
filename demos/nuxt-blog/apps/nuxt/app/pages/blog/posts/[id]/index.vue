@@ -5,7 +5,9 @@ import { post as postFacade } from '@fronds/facade';
 const route = useRoute();
 const id = route.params.id as string;
 
-const { data: post, loading: pending } = await useQuery(postFacade, 'findById', { params: { id } });
+const { data: post, loading: pending } = await useQuery(postFacade, 'findById', {
+  params: { id },
+});
 const del = useCommand(postFacade, 'delete');
 const publish = useCommand(postFacade, 'publish');
 
@@ -26,13 +28,20 @@ type Refused = NonNullable<typeof publish.error.value>['code'];
 
 function reasonFor(code: Refused): string {
   switch (code) {
-    case 'UNAUTHORIZED': return 'Sign in to publish this post.';
-    case 'FORBIDDEN': return 'Only the author can publish it.';
-    case 'NOT_FOUND': return 'This post no longer exists.';
-    case 'CONFLICT': return 'It is already published.';
-    case 'BAD_REQUEST': return 'The server refused what was sent.';
-    case 'SERVICE_UNAVAILABLE': return 'The blog is restarting — try again in a moment.';
-    default: return assertNever(code);
+    case 'UNAUTHORIZED':
+      return 'Sign in to publish this post.';
+    case 'FORBIDDEN':
+      return 'Only the author can publish it.';
+    case 'NOT_FOUND':
+      return 'This post no longer exists.';
+    case 'CONFLICT':
+      return 'It is already published.';
+    case 'BAD_REQUEST':
+      return 'The server refused what was sent.';
+    case 'SERVICE_UNAVAILABLE':
+      return 'The blog is restarting — try again in a moment.';
+    default:
+      return assertNever(code);
   }
 }
 
@@ -75,8 +84,19 @@ async function doPublish() {
             :loading="publish.loading.value"
             @click="doPublish"
           />
-          <UButton :to="`/blog/posts/${id}/edit`" variant="soft" icon="i-lucide-pencil" label="Edit" />
-          <UButton variant="soft" color="error" icon="i-lucide-trash-2" label="Delete" @click="destroy" />
+          <UButton
+            :to="`/blog/posts/${id}/edit`"
+            variant="soft"
+            icon="i-lucide-pencil"
+            label="Edit"
+          />
+          <UButton
+            variant="soft"
+            color="error"
+            icon="i-lucide-trash-2"
+            label="Delete"
+            @click="destroy"
+          />
         </div>
       </div>
 

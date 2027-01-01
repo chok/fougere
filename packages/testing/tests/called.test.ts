@@ -15,7 +15,11 @@ describe('what an operation called', () => {
   });
 
   it('is the same when the ones it calls answer from their card', async () => {
-    await using app = await testApp({ root, fronds: ['cart'], stub: [{ 'price.total': 1 }, { 'product.list': [] }] });
+    await using app = await testApp({
+      root,
+      fronds: ['cart'],
+      stub: [{ 'price.total': 1 }, { 'product.list': [] }],
+    });
 
     await app.call('cart.checkout');
 
@@ -23,7 +27,11 @@ describe('what an operation called', () => {
   });
 
   it('counts a call that was refused', async () => {
-    await using app = await testApp({ root, fronds: ['cart'], stub: { 'product.list': [] } });
+    await using app = await testApp({
+      root,
+      fronds: ['cart'],
+      stub: { 'product.list': [] },
+    });
 
     await expect(app.call('cart.checkout')).rejects.toThrow();
 

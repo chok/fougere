@@ -10,20 +10,27 @@ export const PRODUCTS = [
 ];
 
 export function createStorageFactory(): () => Storage {
-  return () => ({
-    async list() {
-      return PRODUCTS.map((product) => ({ ...product }));
-    },
-    async findById(id: string) {
-      const hit = PRODUCTS.find((product) => product.id === id);
+  return () =>
+    ({
+      async list() {
+        return PRODUCTS.map((product) => ({ ...product }));
+      },
+      async findById(id: string) {
+        const hit = PRODUCTS.find((product) => product.id === id);
 
-      return hit ? { ...hit } : undefined;
-    },
-    async create(input: Record<string, unknown>) {
-      return { id: 'created', ...input };
-    },
-    async update() { throw new Error('not exercised'); },
-    async delete() { return false; },
-    output() { return this; },
-  }) as unknown as Storage;
+        return hit ? { ...hit } : undefined;
+      },
+      async create(input: Record<string, unknown>) {
+        return { id: 'created', ...input };
+      },
+      async update() {
+        throw new Error('not exercised');
+      },
+      async delete() {
+        return false;
+      },
+      output() {
+        return this;
+      },
+    }) as unknown as Storage;
 }

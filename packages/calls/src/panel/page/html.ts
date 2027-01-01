@@ -1,6 +1,12 @@
 /** Markup that is already safe to write in the page. */
 export class Markup {
-  private static readonly ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  private static readonly ESCAPES: Readonly<Record<string, string>> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
 
   constructor(private readonly text: string) {}
 
@@ -9,7 +15,9 @@ export class Markup {
     if (Array.isArray(value)) return value.map((one) => Markup.escape(one)).join('');
     if (value instanceof Markup) return value.text;
 
-    return value === undefined || value === null || value === false ? '' : String(value).replace(/[&<>"']/g, (character) => Markup.ESCAPES[character]!);
+    return value === undefined || value === null || value === false
+      ? ''
+      : String(value).replace(/[&<>"']/g, (character) => Markup.ESCAPES[character]!);
   }
 
   toString(): string {
@@ -19,5 +27,7 @@ export class Markup {
 
 /** A piece of the page, whatever the app wrote in it being text: a name, a line and a statement are never trusted. */
 export function html(parts: TemplateStringsArray, ...values: unknown[]): Markup {
-  return new Markup(String.raw({ raw: parts }, ...values.map((value) => Markup.escape(value))));
+  return new Markup(
+    String.raw({ raw: parts }, ...values.map((value) => Markup.escape(value))),
+  );
 }

@@ -12,8 +12,15 @@ import Visit from './fixtures-checked/fronds/library/entities/Visit.js';
 const app = await testApp({ root: join(import.meta.dirname, 'fixtures-checked') });
 afterAll(() => app.dispose());
 
-const context: Skippable = { skip: (note) => { throw new Error(`skipped: ${note}`); } };
-const rowsOf = (entity: typeof Badge | typeof Seat | typeof Visit, given?: Record<string, unknown>) => new CreatedRows(new EntityAddress(app, entity), { given });
+const context: Skippable = {
+  skip: (note) => {
+    throw new Error(`skipped: ${note}`);
+  },
+};
+const rowsOf = (
+  entity: typeof Badge | typeof Seat | typeof Visit,
+  given?: Record<string, unknown>,
+) => new CreatedRows(new EntityAddress(app, entity), { given });
 
 describe('the rows a check makes', () => {
   it('are alike, but for the fields no two rows share', () => {
@@ -40,17 +47,23 @@ describe('the rows a check makes', () => {
 
 describe('a test no row can be made for', () => {
   it('is left out when the handler declines, by an error of its own too', async () => {
-    await expect(rowsOf(Seat).row(context)).rejects.toThrow('skipped: seat.create declined a generated row (SOLD_OUT): state it with given');
+    await expect(rowsOf(Seat).row(context)).rejects.toThrow(
+      'skipped: seat.create declined a generated row (SOLD_OUT): state it with given',
+    );
   });
 
   it('is left out when `given` fixes a field no two rows share', async () => {
     const rows = rowsOf(Badge, { code: 'FERN' });
     await rows.row(context);
 
-    await expect(rows.row(context)).rejects.toThrow('skipped: badge.create declined a generated row (CONFLICT)');
+    await expect(rows.row(context)).rejects.toThrow(
+      'skipped: badge.create declined a generated row (CONFLICT)',
+    );
   });
 
   it('is left out when `create` answers no row', async () => {
-    await expect(rowsOf(Visit).row(context)).rejects.toThrow('skipped: visit.create answers no row');
+    await expect(rowsOf(Visit).row(context)).rejects.toThrow(
+      'skipped: visit.create answers no row',
+    );
   });
 });

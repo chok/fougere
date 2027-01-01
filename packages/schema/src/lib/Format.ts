@@ -27,7 +27,9 @@ export class Format<T = unknown> {
     readonly id?: string,
   ) {}
 
-  static tokens<const Words extends readonly string[]>(words: Words): Format<Words[number]> {
+  static tokens<const Words extends readonly string[]>(
+    words: Words,
+  ): Format<Words[number]> {
     return new Format({ enum: [...words] });
   }
 
@@ -54,7 +56,10 @@ export class Format<T = unknown> {
     return new Format({ $ref: Format.absolute(id) });
   }
 
-  static either<Word, Other>(word: Format<Word>, otherwise: Format<Other>): Format<Word | Other> {
+  static either<Word, Other>(
+    word: Format<Word>,
+    otherwise: Format<Other>,
+  ): Format<Word | Other> {
     return new Format({
       if: { type: 'string' },
       then: word.schema,
@@ -148,7 +153,9 @@ export class ObjectFormat<T extends object> extends Format<T> {
         properties: Object.fromEntries(this.keys),
         propertyNames: { enum: [...this.keys.keys()] },
         ...(this.requiredKeys.length ? { required: [...this.requiredKeys] } : {}),
-        ...(this.citedFormats.size ? { $defs: Object.fromEntries(this.citedFormats) } : {}),
+        ...(this.citedFormats.size
+          ? { $defs: Object.fromEntries(this.citedFormats) }
+          : {}),
       },
       this.id,
     );

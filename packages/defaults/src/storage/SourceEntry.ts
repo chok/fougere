@@ -1,6 +1,12 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { BootError, Sources, type Reason, type Source, type SourceConfig } from '@fougere/core';
+import {
+  BootError,
+  Sources,
+  type Reason,
+  type Source,
+  type SourceConfig,
+} from '@fougere/core';
 import { createMemorySource } from '@fougere/adapter-memory';
 import type { SourceEntities } from './SourceEntities.js';
 
@@ -14,7 +20,11 @@ export class SourceEntry {
 
   private readonly options: Entry;
 
-  constructor(private readonly name: string, config: SourceConfig, private readonly root?: string) {
+  constructor(
+    private readonly name: string,
+    config: SourceConfig,
+    private readonly root?: string,
+  ) {
     const { rows, values, ...options } = config;
     this.rows = rows;
     this.values = values;
@@ -50,20 +60,30 @@ export class SourceEntry {
     const { type } = this.options;
     const readOnly = typeof type === 'string' ? Sources.find(type)?.readOnly : undefined;
 
-    return { source, rows: this.rows, values: this.values, ...(readOnly && { readOnly }) };
+    return {
+      source,
+      rows: this.rows,
+      values: this.values,
+      ...(readOnly && { readOnly }),
+    };
   }
 
   /** A relative `path:` counted from the directory of the config that wrote it. */
   private anchored(): Entry {
     const { path } = this.options;
-    if (!this.root || typeof path !== 'string' || path === ':memory:' || isAbsolute(path)) return this.options;
+    if (!this.root || typeof path !== 'string' || path === ':memory:' || isAbsolute(path))
+      return this.options;
 
     const besideConfig = resolve(this.root, path);
     const besideProcess = resolve(process.cwd(), path);
-    if (besideProcess !== besideConfig && existsSync(besideProcess) && !existsSync(besideConfig)) {
+    if (
+      besideProcess !== besideConfig &&
+      existsSync(besideProcess) &&
+      !existsSync(besideConfig)
+    ) {
       process.emitWarning(
-        `${path} resolves to ${besideConfig} beside the config that named it, and a database `
-        + `already sits at ${besideProcess}. Fougere opens the first; move the file, or write the path you mean.`,
+        `${path} resolves to ${besideConfig} beside the config that named it, and a database ` +
+          `already sits at ${besideProcess}. Fougere opens the first; move the file, or write the path you mean.`,
       );
     }
 

@@ -3,7 +3,16 @@
  *
  * Une seule Entity, plusieurs vues pour différents cas d'usage.
  */
-import { entity, primary, text, number, oneOf, created, optional, ref } from '../src/index.js';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  created,
+  optional,
+  ref,
+} from '../src/index.js';
 
 class Customer extends entity({
   id: primary(),
@@ -16,7 +25,7 @@ class Order extends entity({
   customerId: ref(Customer),
   status: oneOf('pending', 'paid', 'shipped'),
   total: number({ min: 0 }),
-  note: optional(text()),   // nullable — donc effaçable par un patch
+  note: optional(text()), // nullable — donc effaçable par un patch
   createdAt: created(),
 }) {}
 
@@ -35,7 +44,6 @@ console.log(CreateOrder.validate({ customerId: 'cust-1', note: 'Urgent' }));
 
 console.log(CreateOrder.validate({}));
 // success: false (customerId required)
-
 
 // --- Input pour mettre à jour (PATCH /orders/:id) ---
 class UpdateOrder extends Order.pick('status', 'note').partial() {}
@@ -59,7 +67,6 @@ console.log(UpdateOrder.validate({ status: null }));
 console.log(UpdateOrder.validate({}));
 // data: {} — patch vide, rien à toucher
 
-
 // --- Résumé pour une liste (GET /orders) ---
 class OrderSummary extends Order.pick('id', 'status', 'total', 'createdAt') {}
 
@@ -75,7 +82,6 @@ const raw = {
 console.log(OrderSummary.from(raw));
 // { id: 'ord-1', status: 'pending', total: 100, createdAt: Date }
 
-
 // --- Détail enrichi (GET /orders/:id) ---
 class OrderDetail extends Order.extend({
   customerName: text(),
@@ -85,7 +91,6 @@ class OrderDetail extends Order.extend({
 console.log('\n--- OrderDetail fields ---');
 console.log(Object.keys(OrderDetail.getFields()));
 // [...tous les champs Order, 'customerName', 'lineCount']
-
 
 // --- Chaînage ---
 // Les dérivations composent : chaque étape retourne le même constructeur de

@@ -1,4 +1,12 @@
-import { MysqlAdapter, MysqlDialect, MysqlIntrospector, MysqlQueryCompiler, sql, type Expression, type Kysely } from 'kysely';
+import {
+  MysqlAdapter,
+  MysqlDialect,
+  MysqlIntrospector,
+  MysqlQueryCompiler,
+  sql,
+  type Expression,
+  type Kysely,
+} from 'kysely';
 import { Server } from './Server.js';
 import type { ColumnValues, ColumnDefinition } from './ColumnDefinition.js';
 
@@ -17,7 +25,11 @@ export class MySql extends Server {
 
   override readonly readsColumnReferences = false;
 
-  protected readonly parts = { adapter: MysqlAdapter, compiler: MysqlQueryCompiler, introspector: MysqlIntrospector };
+  protected readonly parts = {
+    adapter: MysqlAdapter,
+    compiler: MysqlQueryCompiler,
+    introspector: MysqlIntrospector,
+  };
 
   protected readonly uniqueViolation = /ER_DUP_ENTRY|Duplicate entry/i;
 
@@ -31,7 +43,12 @@ export class MySql extends Server {
     on r.constraint_schema = k.constraint_schema and r.constraint_name = k.constraint_name
     where k.table_schema = database() and k.referenced_table_name is not null`;
 
-  protected readonly indexColumns = sql<{ table: string; name: string; column: string | null; uniqueness: unknown }>`
+  protected readonly indexColumns = sql<{
+    table: string;
+    name: string;
+    column: string | null;
+    uniqueness: unknown;
+  }>`
     select table_name as \`table\`, index_name as name, if(sub_part is null, column_name, null) as \`column\`, 1 - non_unique as uniqueness
     from information_schema.statistics where table_schema = database() order by table_name, index_name, seq_in_index`;
 
@@ -41,16 +58,22 @@ export class MySql extends Server {
 
   override async longTextsOf(db: Kysely<any>): Promise<ReadonlySet<string>> {
     const { rows } = await sql<{ name: string }>`
-      select concat(table_name, '.', column_name) as name from information_schema.columns where table_schema = database() and data_type like '%text'`.execute(db);
+      select concat(table_name, '.', column_name) as name from information_schema.columns where table_schema = database() and data_type like '%text'`.execute(
+      db,
+    );
 
     return new Set(rows.map((row) => row.name));
   }
 
   /** It takes the whole column again; what is not restated is lost. */
   override retypeColumn(table: string, column: ColumnDefinition, isKey = false): string {
-    return this.compiler.schema.alterTable(table)
+    return this.compiler.schema
+      .alterTable(table)
       .modifyColumn(column.name, sql.raw(this.columnType(column, isKey)), (builder) => {
-        const withDefault = column.default === undefined ? builder : builder.defaultTo(this.defaultOf(column));
+        const withDefault =
+          column.default === undefined
+            ? builder
+            : builder.defaultTo(this.defaultOf(column));
 
         return column.nullable ? withDefault : withDefault.notNull();
       })
@@ -63,7 +86,9 @@ export class MySql extends Server {
 
   /** A JSON column takes no literal, only an expression. */
   override defaultOf(column: ColumnDefinition): unknown {
-    return column.type === 'object' || column.type === 'array' ? sql`(${sql.lit(column.default)})` : column.default;
+    return column.type === 'object' || column.type === 'array'
+      ? sql`(${sql.lit(column.default)})`
+      : column.default;
   }
 
   protected typeFor(column: ColumnValues, isKey: boolean): string {

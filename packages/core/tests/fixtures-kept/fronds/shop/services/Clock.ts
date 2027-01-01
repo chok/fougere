@@ -2,5 +2,7 @@
 export default class Clock {
   static opened = 0;
 
-  constructor() { Clock.opened += 1; }
+  constructor() {
+    Clock.opened += 1;
+  }
 }

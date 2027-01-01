@@ -1,6 +1,18 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FacadeOperation, fetcher, LatestRequest, mountedReads, ResultPage, type CallInputOf, type ReadOf, type Answer, type RefusedError, type FacadeName, type Rows } from '@fougere/app/client';
+import {
+  FacadeOperation,
+  fetcher,
+  LatestRequest,
+  mountedReads,
+  ResultPage,
+  type CallInputOf,
+  type ReadOf,
+  type Answer,
+  type RefusedError,
+  type FacadeName,
+  type Rows,
+} from '@fougere/app/client';
 
 export function useQuery<
   Handler,
@@ -42,7 +54,10 @@ export function useQuery<
   }, [key]);
 
   useEffect(() => {
-    const unmount = mountedReads.add(address, { key: () => key, refresh: () => void refresh() });
+    const unmount = mountedReads.add(address, {
+      key: () => key,
+      refresh: () => void refresh(),
+    });
     if (immediate) void refresh();
 
     return unmount;

@@ -10,7 +10,13 @@
  */
 import { appOptionsOf } from '@fougere/defaults';
 import { log } from '@fougere/log';
-import { createApp, createLocalRunner, Topology, type Storage, type Transport } from '@fougere/core';
+import {
+  createApp,
+  createLocalRunner,
+  Topology,
+  type Storage,
+  type Transport,
+} from '@fougere/core';
 import { Project } from '@fougere/core/node';
 import { join } from 'node:path';
 import { memory } from './transport/memory.js';
@@ -27,10 +33,15 @@ const SHELF = [
   { id: 'p2', title: 'Moss', cents: 450 },
 ];
 
-const shelf = () => ({
-  async list() { return SHELF.map((product) => ({ ...product })); },
-  output() { return this; },
-}) as unknown as Storage;
+const shelf = () =>
+  ({
+    async list() {
+      return SHELF.map((product) => ({ ...product }));
+    },
+    output() {
+      return this;
+    },
+  }) as unknown as Storage;
 
 const far = await createApp({ ...statement, storageFactory: shelf, extensions: [log()] });
 const link = memory(far);
@@ -52,10 +63,14 @@ async function run(name: string, chain: Transport) {
   ).catch((refused: Error) => `refused — ${refused.message}`);
 
   const crossed = link.reached.length === 0 ? '—' : link.reached.join(', ');
-  console.log(`    ${name.padEnd(34)} ${String(JSON.stringify(answer)).padEnd(34)} crossed: ${crossed}`);
+  console.log(
+    `    ${name.padEnd(34)} ${String(JSON.stringify(answer)).padEnd(34)} crossed: ${crossed}`,
+  );
 }
 
-console.log('\n  One handler. The first column is the chain, the last is what left this process.\n');
+console.log(
+  '\n  One handler. The first column is the chain, the last is what left this process.\n',
+);
 
 await run('[link]', link.transport);
 
@@ -70,10 +85,11 @@ const dropped = journal(halfway, cutting('charge', link.transport));
 await run('[journal, cut, link]', dropped);
 await run('[journal, cut, link] — replayed', dropped);
 
-await run('[retrying, journal, cut, link]',
-  retrying(1, journal([], cutting('charge', link.transport))));
-await run('[retrying, refusing, link]',
-  retrying(1, refusing('charge', link.transport)));
+await run(
+  '[retrying, journal, cut, link]',
+  retrying(1, journal([], cutting('charge', link.transport))),
+);
+await run('[retrying, refusing, link]', retrying(1, refusing('charge', link.transport)));
 
 console.log(`
   Line 2 crosses twice and keeps both answers. Line 3 crosses NOTHING and answers the same.

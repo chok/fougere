@@ -1,7 +1,17 @@
 /**
  * Entités fougere — source de vérité unique
  */
-import { entity, primary, text, number, oneOf, ref, created, optional, bool } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  ref,
+  created,
+  optional,
+  bool,
+} from '@fougere/schema';
 // Loads the SQL adapter's augmentation of `adapters`: without this import, `sql:` does not exist.
 import '@fougere/adapter-sql';
 
@@ -26,7 +36,11 @@ export class Product extends entity(
   },
   // Named per engine: this demo runs on SQLite, which is absent here and so emits `text`
   // as before. The same entity boots on all four engines.
-  { adapters: { sql: { description: { columnType: { pg: 'tsvector', mysql: 'longtext' } } } } },
+  {
+    adapters: {
+      sql: { description: { columnType: { pg: 'tsvector', mysql: 'longtext' } } },
+    },
+  },
 ) {}
 
 export class Customer extends entity({
@@ -58,12 +72,23 @@ export class Order extends entity({
 
 // Inputs écriture
 export class CreateProduct extends Product.pick('categoryId', 'name', 'price', 'stock') {}
-export class UpdateProduct extends Product.pick('name', 'price', 'stock', 'active').partial() {}
+export class UpdateProduct extends Product.pick(
+  'name',
+  'price',
+  'stock',
+  'active',
+).partial() {}
 export class CreateOrder extends Order.pick('customerId', 'note') {}
 export class UpdateOrder extends Order.pick('status', 'note').partial() {}
 
 // Vues lecture
-export class ProductSummary extends Product.pick('id', 'name', 'price', 'stock', 'active') {}
+export class ProductSummary extends Product.pick(
+  'id',
+  'name',
+  'price',
+  'stock',
+  'active',
+) {}
 export class ProductDetail extends Product.omit('categoryId') {}
 export class OrderSummary extends Order.pick('id', 'status', 'total', 'createdAt') {}
 export class CustomerPublic extends Customer.omit('email') {}

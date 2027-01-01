@@ -22,8 +22,13 @@ export function useAdmin(): AdminContextValue {
 }
 
 /** A sentence of the panel, under a key an i18n provider may fill. Ex: `fougere.admin.list.refused`. */
-export function useWords(): (key: string, sentence: string, options?: Record<string, unknown>) => string {
+export function useWords(): (
+  key: string,
+  sentence: string,
+  options?: Record<string, unknown>,
+) => string {
   const translate = useTranslate();
 
-  return (key, sentence, options) => translate(`fougere.admin.${key}`, { _: sentence, ...options });
+  return (key, sentence, options) =>
+    translate(`fougere.admin.${key}`, { _: sentence, ...options });
 }

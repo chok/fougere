@@ -10,7 +10,14 @@ describe('fougere ports', () => {
   it('names the provider behind a port and the registries', async () => {
     const points = await new PortsHandler(new ProjectScan()).execute({ root: fixture });
 
-    expect(points).toContainEqual({ point: 'Payment', by: 'type', frond: 'billing', answers: ['StripePayment'] });
-    expect(points).toContainEqual(expect.objectContaining({ point: 'source type', by: 'name' }));
+    expect(points).toContainEqual({
+      point: 'Payment',
+      by: 'type',
+      frond: 'billing',
+      answers: ['StripePayment'],
+    });
+    expect(points).toContainEqual(
+      expect.objectContaining({ point: 'source type', by: 'name' }),
+    );
   }, 30_000);
 });

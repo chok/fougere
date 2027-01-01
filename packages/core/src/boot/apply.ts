@@ -17,7 +17,10 @@ const CONSULTED = new Set(['logLevel', 'maxBodyBytes']);
  *
  * Documented: [lifecycle](https://fougere.dev/docs/run/lifecycle).
  */
-export function applyConfig(next: FougereConfig, inForce?: FougereConfig): ConfigApplication {
+export function applyConfig(
+  next: FougereConfig,
+  inForce?: FougereConfig,
+): ConfigApplication {
   const applied: string[] = [];
   const pending: string[] = [];
 
@@ -37,7 +40,12 @@ export function applyConfig(next: FougereConfig, inForce?: FougereConfig): Confi
 
   for (const key of new Set([...Object.keys(next), ...Object.keys(inForce ?? {})])) {
     if (CONSULTED.has(key) || !inForce) continue;
-    if (!dequal((next as Record<string, unknown>)[key], (inForce as Record<string, unknown>)[key])) {
+    if (
+      !dequal(
+        (next as Record<string, unknown>)[key],
+        (inForce as Record<string, unknown>)[key],
+      )
+    ) {
       pending.push(key);
     }
   }

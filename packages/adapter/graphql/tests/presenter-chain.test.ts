@@ -12,25 +12,43 @@ class Order extends entity({ id: primary(), label: text() }) {}
 
 class Badges {
   constructor(readonly inner: unknown) {}
-  async badges(rows: unknown[]) { return rows.map(() => 'new'); }
+  async badges(rows: unknown[]) {
+    return rows.map(() => 'new');
+  }
 }
 
 const facade = { list: async () => [], findById: async () => undefined };
 
 const app = {
-  fronds: [{
-    name: 'shop',
-    entities: [{ name: 'order', entityClass: Order }],
-    handlers: [{ address: 'order', operations: new Map() }],
-    providers: [{ ctor: Badges, deps: ['Present<Order>'], implements: ['Present<Order>'], filePath: 'services/Badges.ts' }],
-    presenters: [{ entityName: 'order', fields: ['total_cents'] }],
-  }],
+  fronds: [
+    {
+      name: 'shop',
+      entities: [{ name: 'order', entityClass: Order }],
+      handlers: [{ address: 'order', operations: new Map() }],
+      providers: [
+        {
+          ctor: Badges,
+          deps: ['Present<Order>'],
+          implements: ['Present<Order>'],
+          filePath: 'services/Badges.ts',
+        },
+      ],
+      presenters: [{ entityName: 'order', fields: ['total_cents'] }],
+    },
+  ],
   // The chain's outermost wrapper, as `presenterFor` hands it: its own field, and the presenter's forwarded.
-  presenterFor: () => new (class {
-    async total_cents() { return 0; }
-    async badges() { return []; }
-  })(),
-  resolve: () => { throw new Error('no such registration'); },
+  presenterFor: () =>
+    new (class {
+      async total_cents() {
+        return 0;
+      }
+      async badges() {
+        return [];
+      }
+    })(),
+  resolve: () => {
+    throw new Error('no such registration');
+  },
   facadeFor: () => facade,
   operationsFor: () => served(facade, Order),
 } as never;
@@ -41,8 +59,14 @@ describe('a Present<Order> chain', () => {
     builder.queryType({});
     builder.mutationType({});
     registerAll(builder, app);
-    const fields = (builder.toSchema().getTypeMap()['ShopOrder'] as never as { getFields(): Record<string, unknown> }).getFields();
+    const fields = (
+      builder.toSchema().getTypeMap()['ShopOrder'] as never as {
+        getFields(): Record<string, unknown>;
+      }
+    ).getFields();
 
-    expect(Object.keys(fields)).toEqual(expect.arrayContaining(['total_cents', 'badges']));
+    expect(Object.keys(fields)).toEqual(
+      expect.arrayContaining(['total_cents', 'badges']),
+    );
   });
 });

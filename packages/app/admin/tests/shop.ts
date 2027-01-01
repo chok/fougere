@@ -11,14 +11,39 @@ import { AdminModel } from '../src/resource/AdminModel.js';
 class User extends entity({ email: email() }) {}
 
 /** The shop of `fixtures-shop`, booted, and a browser's way to call it. */
-export async function shop(): Promise<{ app: App; fetcher: Fetcher; client: AppClient; model: (settings?: Record<string, ResourceSettings>) => Promise<AdminModel> }> {
-  const app = await bootApp(join(import.meta.dirname, 'fixtures-shop'), { extensions: [{ name: 'role', state: { role: text(), user: json(User) } }] });
-  const fetcher: Fetcher = async <T>(url: string, { method, body }: { method: 'POST'; body: unknown }) => {
-    const response = await answer(app, new Request(new URL(url, 'http://localhost'), { method, body: JSON.stringify(body) }));
+export async function shop(): Promise<{
+  app: App;
+  fetcher: Fetcher;
+  client: AppClient;
+  model: (settings?: Record<string, ResourceSettings>) => Promise<AdminModel>;
+}> {
+  const app = await bootApp(join(import.meta.dirname, 'fixtures-shop'), {
+    extensions: [{ name: 'role', state: { role: text(), user: json(User) } }],
+  });
+  const fetcher: Fetcher = async <T>(
+    url: string,
+    { method, body }: { method: 'POST'; body: unknown },
+  ) => {
+    const response = await answer(
+      app,
+      new Request(new URL(url, 'http://localhost'), {
+        method,
+        body: JSON.stringify(body),
+      }),
+    );
 
-    return await response!.json() as T;
+    return (await response!.json()) as T;
   };
   const client = new AppClient(fetcher);
 
-  return { app, fetcher, client, model: async (settings) => new AdminModel(await client.send({ address: 'rpc', op: 'discover' }) as IdentityCard, settings) };
+  return {
+    app,
+    fetcher,
+    client,
+    model: async (settings) =>
+      new AdminModel(
+        (await client.send({ address: 'rpc', op: 'discover' })) as IdentityCard,
+        settings,
+      ),
+  };
 }

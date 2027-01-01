@@ -28,7 +28,7 @@ function summarize(o: Order): string {
 group('1 · entity name as type', () => {
   it('un handler annote o: Order et reçoit une vraie instance', () => {
     const o = new Order({ id: 'o1', status: 'paid', total: 100 });
-    expect(o).toBeInstanceOf(Order);          // instanceof marche (vrai constructeur)
+    expect(o).toBeInstanceOf(Order); // instanceof marche (vrai constructeur)
     expect(summarize(o)).toBe('o1 → paid (100€)');
   });
 });
@@ -54,12 +54,16 @@ group('2 · class body conveniences', () => {
   it('getter + toString fonctionnent à runtime', () => {
     const inv = new Invoice({ number: 'INV-1', customer: 'Acme', amount: 42 });
     expect(inv.label).toBe('#INV-1 — Acme (42€)');
-    expect(`${inv}`).toBe('#INV-1 — Acme (42€)');   // template string → toString
+    expect(`${inv}`).toBe('#INV-1 — Acme (42€)'); // template string → toString
   });
 
   it('MAIS le pipeline déclaratif ne voit pas `label` — il dérive des FIELDS', () => {
     // Card.fromSchema() reads getFields(), not the prototype, so `label` is absent.
-    expect(Object.keys(Card.fromSchema(Invoice).descriptor.properties)).toEqual(['number', 'customer', 'amount']);
+    expect(Object.keys(Card.fromSchema(Invoice).descriptor.properties)).toEqual([
+      'number',
+      'customer',
+      'amount',
+    ]);
     // donc un schéma reconstruit depuis la carte n'a PAS le getter.
     const rebuilt = Card.fromSchema(Invoice).toSchema();
     // `in` already answers a boolean, so the `?? {}` that used to sit here was dead
@@ -71,7 +75,7 @@ group('2 · class body conveniences', () => {
 // ─── 3 · "étendre validate" — l'escape hatch cross-champ, et son coût ──
 
 class DateRange extends entity({
-  start: number(),   // timestamps, to keep it simple
+  start: number(), // timestamps, to keep it simple
   end: number(),
 }) {
   // A cross-field rule the field vocabulary CANNOT express (a shape validates one field at
@@ -79,7 +83,10 @@ class DateRange extends entity({
   static override validate(input: unknown) {
     const base = super.validate(input);
     if (base.success && base.data.start > base.data.end) {
-      return { success: false as const, errors: [{ path: ['end'], message: 'end < start' }] };
+      return {
+        success: false as const,
+        errors: [{ path: ['end'], message: 'end < start' }],
+      };
     }
 
     return base;
@@ -87,7 +94,7 @@ class DateRange extends entity({
 }
 
 group('3 · overriding validate (cross-field)', () => {
-  it('la règle cross-champ s\'applique quand on appelle DateRange.validate', () => {
+  it("la règle cross-champ s'applique quand on appelle DateRange.validate", () => {
     expect(DateRange.validate({ start: 10, end: 5 }).success).toBe(false);
     expect(DateRange.validate({ start: 5, end: 10 }).success).toBe(true);
   });

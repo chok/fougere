@@ -8,9 +8,12 @@ export class RouteUnknownError extends NotFoundError {
   constructor({ address: route }: Call, served: readonly string[]) {
     const { address, operation } = route;
     const list = served.join(', ');
-    const message = address === RPC_ADDRESS
-      ? `Unknown rpc operation '${operation}'. ${list ? `It serves ${list}.` : 'It serves nothing.'}`
-      : list ? `Unknown operation '${operation}' on '${address}'. It serves ${list}.` : `No route serves '${route}'`;
+    const message =
+      address === RPC_ADDRESS
+        ? `Unknown rpc operation '${operation}'. ${list ? `It serves ${list}.` : 'It serves nothing.'}`
+        : list
+          ? `Unknown operation '${operation}' on '${address}'. It serves ${list}.`
+          : `No route serves '${route}'`;
     super(message, { address, operation });
   }
 }

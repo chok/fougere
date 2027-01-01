@@ -8,7 +8,10 @@ import type { TypeConfig } from './TypeConfig.js';
 export class ObjectType {
   private readonly types: ShapeTypes;
 
-  constructor(private readonly draft: SchemaDraft, private readonly config: TypeConfig) {
+  constructor(
+    private readonly draft: SchemaDraft,
+    private readonly config: TypeConfig,
+  ) {
     this.types = new ShapeTypes(draft, 'output');
   }
 
@@ -26,10 +29,17 @@ export class ObjectType {
   private ownFields(t: any): Record<string, any> {
     const { entity, exclude = [], relations = {} } = this.config;
 
-    return Object.fromEntries(Object.entries(entity.getFields())
-      .filter(([name, field]) => !exclude.includes(name) && !(name in relations)
-        && new Role(field).relation?.kind !== 'many' && new Boundary(field).out !== 'closed')
-      .map(([name, field]) => [name, this.ownField(t, name, field)]));
+    return Object.fromEntries(
+      Object.entries(entity.getFields())
+        .filter(
+          ([name, field]) =>
+            !exclude.includes(name) &&
+            !(name in relations) &&
+            new Role(field).relation?.kind !== 'many' &&
+            new Boundary(field).out !== 'closed',
+        )
+        .map(([name, field]) => [name, this.ownField(t, name, field)]),
+    );
   }
 
   private ownField(t: any, name: string, { shape }: Field): any {
@@ -50,18 +60,32 @@ export class ObjectType {
   }
 
   private relations(t: any): Record<string, any> {
-    return Object.fromEntries(Object.entries(this.config.relations ?? {}).map(([name, { type, list, resolve }]) =>
-      [name, t.field({ type: list ? [type] : type, resolve })]));
+    return Object.fromEntries(
+      Object.entries(this.config.relations ?? {}).map(
+        ([name, { type, list, resolve }]) => [
+          name,
+          t.field({ type: list ? [type] : type, resolve }),
+        ],
+      ),
+    );
   }
 
   private presentedFields(t: any): Record<string, any> {
     const { presenter, viewType } = this.config;
     if (!presenter) return {};
 
-    const fields = this.config.presenterFields ?? Object.getOwnPropertyNames(Object.getPrototypeOf(presenter)).map((name) => ({ name }));
+    const fields =
+      this.config.presenterFields ??
+      Object.getOwnPropertyNames(Object.getPrototypeOf(presenter)).map((name) => ({
+        name,
+      }));
 
-    return Object.fromEntries(fields
-      .filter(({ name }) => name !== 'constructor' && typeof presenter[name] === 'function')
-      .map((field) => [field.name, new PresentedField(field).define(t, viewType)]));
+    return Object.fromEntries(
+      fields
+        .filter(
+          ({ name }) => name !== 'constructor' && typeof presenter[name] === 'function',
+        )
+        .map((field) => [field.name, new PresentedField(field).define(t, viewType)]),
+    );
   }
 }

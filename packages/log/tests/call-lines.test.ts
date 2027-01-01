@@ -8,7 +8,13 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { join } from 'node:path';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { ConflictError, createApp, createLocalRunner, frond, Invocation } from '@fougere/core';
+import {
+  ConflictError,
+  createApp,
+  createLocalRunner,
+  frond,
+  Invocation,
+} from '@fougere/core';
 import { file, log } from '../src/index.js';
 
 const here = import.meta.dirname;
@@ -16,12 +22,16 @@ const here = import.meta.dirname;
 /** Every line the console printed, as the text a terminal shows. */
 function printed(method: 'info' | 'error' = 'info'): string[] {
   const lines: string[] = [];
-  vi.spyOn(console, method).mockImplementation((...text: unknown[]) => { lines.push(text.join(' ')); });
+  vi.spyOn(console, method).mockImplementation((...text: unknown[]) => {
+    lines.push(text.join(' '));
+  });
 
   return lines;
 }
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('a call writes two lines', () => {
   it('says it began and what it cost, under the frond that answers', async () => {
@@ -31,7 +41,10 @@ describe('a call writes two lines', () => {
       extensions: [log()],
     });
 
-    await createLocalRunner(app)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '7' } });
+    await createLocalRunner(app)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '7' } },
+    );
 
     const calls = lines.filter((line) => line.includes('OrderHandler.create'));
     expect(calls).toHaveLength(2);
@@ -64,13 +77,23 @@ describe('a call writes two lines', () => {
       }
     }
     await using app = await createApp({
-      fronds: [frond('ops', { handlers: [{ ctor: RefusingHandler, deps: [], operations: { run: {} } }] })],
+      fronds: [
+        frond('ops', {
+          handlers: [{ ctor: RefusingHandler, deps: [], operations: { run: {} } }],
+        }),
+      ],
       extensions: [log()],
     });
 
-    await expect(createLocalRunner(app)({ address: 'refusing', op: 'run' }, Invocation.empty)).rejects.toThrow();
+    await expect(
+      createLocalRunner(app)({ address: 'refusing', op: 'run' }, Invocation.empty),
+    ).rejects.toThrow();
 
-    expect(errors.some((line) => line.includes('[app:ops]') && line.includes('RefusingHandler.run'))).toBe(true);
+    expect(
+      errors.some(
+        (line) => line.includes('[app:ops]') && line.includes('RefusingHandler.run'),
+      ),
+    ).toBe(true);
   });
 
   it('says a refusal in one line, at the level of an answer', async () => {
@@ -82,14 +105,26 @@ describe('a call writes two lines', () => {
     const lines = printed();
     const errors = printed('error');
     await using app = await createApp({
-      fronds: [frond('hall', { handlers: [{ ctor: SeatHandler, operations: { book: { params: {}, output: 'string' } } }] } as never)],
+      fronds: [
+        frond('hall', {
+          handlers: [
+            { ctor: SeatHandler, operations: { book: { params: {}, output: 'string' } } },
+          ],
+        } as never),
+      ],
       extensions: [log()],
     });
 
-    await expect(createLocalRunner(app)({ address: 'seat', op: 'book' }, Invocation.empty)).rejects.toThrow();
+    await expect(
+      createLocalRunner(app)({ address: 'seat', op: 'book' }, Invocation.empty),
+    ).rejects.toThrow();
 
     expect(errors).toEqual([]);
-    expect(lines.some((line) => /SeatHandler\.book refused CONFLICT: No seat left\. \(\d+\.\dms\)/.test(line))).toBe(true);
+    expect(
+      lines.some((line) =>
+        /SeatHandler\.book refused CONFLICT: No seat left\. \(\d+\.\dms\)/.test(line),
+      ),
+    ).toBe(true);
   });
 
   it('writes no call line when only the file is carried', async () => {
@@ -100,7 +135,10 @@ describe('a call writes two lines', () => {
       extensions: [file(path)],
     });
 
-    await createLocalRunner(app)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '8' } });
+    await createLocalRunner(app)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '8' } },
+    );
 
     expect(app.extensions()).toContain(`file ${path}`);
     expect(lines.some((line) => line.includes('OrderHandler.create'))).toBe(false);
@@ -110,10 +148,16 @@ describe('a call writes two lines', () => {
     const lines = printed();
     await using app = await createApp({
       ...(await scannedAppOptions(join(here, 'fixtures-app'))),
-      extensions: [log(), file(join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl'))],
+      extensions: [
+        log(),
+        file(join(mkdtempSync(join(tmpdir(), 'fougere-log-')), 'lines.jsonl')),
+      ],
     });
 
-    await createLocalRunner(app)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '9' } });
+    await createLocalRunner(app)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '9' } },
+    );
     await new Promise((wake) => setTimeout(wake, 50));
 
     expect(lines.some((line) => line.includes('.record'))).toBe(false);
@@ -129,7 +173,10 @@ describe('declared once in platform:', () => {
       only: ['shop'],
     });
 
-    await createLocalRunner(app)({ address: 'order', op: 'create' }, { ...Invocation.empty, params: { id: '1' } });
+    await createLocalRunner(app)(
+      { address: 'order', op: 'create' },
+      { ...Invocation.empty, params: { id: '1' } },
+    );
 
     expect(app.extensions()).toContain('log');
     expect(lines.some((line) => line.includes('OrderHandler.create'))).toBe(true);

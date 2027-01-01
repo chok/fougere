@@ -7,4 +7,6 @@ export type Values<TFields extends Fields> = {
   [K in keyof TFields]: ValueOf<TFields[K]>;
 };
 
-export type Row<TFields extends Fields> = Values<TFields> & { [FIELDS]?(fields: TFields): void };
+export type Row<TFields extends Fields> = Values<TFields> & {
+  [FIELDS]?(fields: TFields): void;
+};

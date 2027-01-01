@@ -30,8 +30,21 @@ export class HandlerFacade {
     this.register(handler.name, handler);
 
     const args = new ArgumentResolver(scope, facade.entities);
-    this.operations = new Map([...facade.operations].map(([name, operation]) =>
-      [name, new ServedOperation(operation, facade, args, scope, this.implementationKeyOf(operation))] as const));
+    this.operations = new Map(
+      [...facade.operations].map(
+        ([name, operation]) =>
+          [
+            name,
+            new ServedOperation(
+              operation,
+              facade,
+              args,
+              scope,
+              this.implementationKeyOf(operation),
+            ),
+          ] as const,
+      ),
+    );
   }
 
   get effectiveOperations(): Map<string, EffectiveOperation> {
@@ -42,13 +55,15 @@ export class HandlerFacade {
     const operation = this.operations.get(name);
     if (!operation) {
       throw new Error(
-        `${this.handler.address} serves no operation '${name}'. `
-        + `It serves ${[...this.operations.keys()].join(', ')}.`,
+        `${this.handler.address} serves no operation '${name}'. ` +
+          `It serves ${[...this.operations.keys()].join(', ')}.`,
       );
     }
 
-    return OperationCall.receive(operation.reached, sent, this.facade.state)
-      .run(this.facade.middlewares(), (invocation) => new Execution(operation, invocation).run());
+    return OperationCall.receive(operation.reached, sent, this.facade.state).run(
+      this.facade.middlewares(),
+      (invocation) => new Execution(operation, invocation).run(),
+    );
   }
 
   /** The key the class running an operation answers under, registered when it is not the handler itself. */
@@ -63,24 +78,34 @@ export class HandlerFacade {
   }
 
   private implementationOf(operation: EffectiveOperation): HandlerEntry {
-    const [implementation, ...others] = this.facade.handlers.filter((handler) => this.isImplementedBy(handler, operation));
+    const [implementation, ...others] = this.facade.handlers.filter((handler) =>
+      this.isImplementedBy(handler, operation),
+    );
     if (implementation && others.length === 0) return implementation;
 
     throw new Error(
-      `EffectiveOperation '${operation.id}' names ${operation.implementation.className}.${operation.implementation.method}, `
-      + `but boot found ${implementation ? others.length + 1 : 0} matching handlers.`,
+      `EffectiveOperation '${operation.id}' names ${operation.implementation.className}.${operation.implementation.method}, ` +
+        `but boot found ${implementation ? others.length + 1 : 0} matching handlers.`,
     );
   }
 
-  private isImplementedBy(handler: HandlerEntry, { implementation }: EffectiveOperation): boolean {
-    return implementation.className === handler.ctor.name
-      && implementation.address === handler.address
-      && implementation.filePath === handler.filePath;
+  private isImplementedBy(
+    handler: HandlerEntry,
+    { implementation }: EffectiveOperation,
+  ): boolean {
+    return (
+      implementation.className === handler.ctor.name &&
+      implementation.address === handler.address &&
+      implementation.filePath === handler.filePath
+    );
   }
 
   private register(key: string, handler: HandlerEntry): void {
     this.refuseStorageless(handler);
-    const deps = handler.deps.length > 0 ? this.facade.ownLoggers.depsOf(handler.ctor.name, handler.deps) : [];
+    const deps =
+      handler.deps.length > 0
+        ? this.facade.ownLoggers.depsOf(handler.ctor.name, handler.deps)
+        : [];
 
     this.scope.register(key, handler.ctor, { deps, lifetime: 'singleton' });
     this.registered.add(key);
@@ -94,8 +119,9 @@ export class HandlerFacade {
     throw new BootError({
       code: 'repository-without-storage',
       subject: handler.ctor.name,
-      message: `${handler.ctor.name} extends Repository, and its constructor asks for no storage: TypeScript erases its type argument. `
-        + `A frond written by hand states it — { ctor: ${handler.ctor.name}, deps: ['Storage<${upperFirst(handler.address)}>'] }.`,
+      message:
+        `${handler.ctor.name} extends Repository, and its constructor asks for no storage: TypeScript erases its type argument. ` +
+        `A frond written by hand states it — { ctor: ${handler.ctor.name}, deps: ['Storage<${upperFirst(handler.address)}>'] }.`,
       filePath: handler.filePath,
     });
   }

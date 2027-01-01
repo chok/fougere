@@ -8,7 +8,9 @@ export interface ColumnValues {
   uuid?: boolean;
   bounds?: { maxLength?: number };
   /** The type the entity states for some of the engines. */
-  configuration?: { readonly columnType?: Readonly<Partial<Record<DialectName, string>>> };
+  configuration?: {
+    readonly columnType?: Readonly<Partial<Record<DialectName, string>>>;
+  };
 }
 
 /** A column as an engine writes it in a statement. */

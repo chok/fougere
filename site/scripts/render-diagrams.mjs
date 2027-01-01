@@ -33,9 +33,16 @@ for (const file of (await readdir(SRC)).filter((f) => f.endsWith('.d2'))) {
   const { diagram, renderOptions } = await d2.compile(source);
   for (const [name, themeID] of Object.entries(THEMES)) {
     // Measured: a themeID handed to `compile` is ignored. `render` is where it lands.
-    const svg = await d2.render(diagram, { ...renderOptions, sketch: true, themeID, pad: 20 });
+    const svg = await d2.render(diagram, {
+      ...renderOptions,
+      sketch: true,
+      themeID,
+      pad: 20,
+    });
     const out = join(OUT, `${basename(file, '.d2')}.${name}.svg`);
     await writeFile(out, svg);
-    console.log(`${file} → public/diagrams/${basename(out)}  (${(svg.length / 1024).toFixed(0)} KB)`);
+    console.log(
+      `${file} → public/diagrams/${basename(out)}  (${(svg.length / 1024).toFixed(0)} KB)`,
+    );
   }
 }

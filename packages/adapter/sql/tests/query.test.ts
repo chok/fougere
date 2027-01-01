@@ -50,11 +50,18 @@ describe('onQuery', () => {
       await db.deleteFrom('crate').execute();
 
       expect(seen.map((one) => `${one.verb} ${one.subject}`)).toEqual([
-        'insert crate', 'update crate', 'select crate', 'delete crate',
+        'insert crate',
+        'update crate',
+        'select crate',
+        'delete crate',
       ]);
       // A statement naming no table answers for the storage that ran it, never nothing.
       seen.length = 0;
-      await db.executeQuery({ sql: 'pragma user_version', parameters: [], query: { kind: 'RawNode' } } as never);
+      await db.executeQuery({
+        sql: 'pragma user_version',
+        parameters: [],
+        query: { kind: 'RawNode' },
+      } as never);
       expect(seen[0]!.subject).toBe('probe');
       expect(seen[0]!.verb).toBe('pragma');
     } finally {

@@ -4,11 +4,15 @@ import { Priced } from '../rules/Priced.js';
 
 export default class OrderPresenter extends Priced<Order> {
   lines(orders: Order[]): Line[][] {
-    return orders.map(({ id }) => [{ id: `${id}-1`, quantity: 2, cost: 'secret' } as Line]);
+    return orders.map(({ id }) => [
+      { id: `${id}-1`, quantity: 2, cost: 'secret' } as Line,
+    ]);
   }
 
   first(orders: Order[]): (Line | null)[] {
-    return orders.map(({ id }) => ({ id: `${id}-1`, quantity: 2, cost: 'secret' }) as Line);
+    return orders.map(
+      ({ id }) => ({ id: `${id}-1`, quantity: 2, cost: 'secret' }) as Line,
+    );
   }
 
   tags(orders: Order[]): string[][] {

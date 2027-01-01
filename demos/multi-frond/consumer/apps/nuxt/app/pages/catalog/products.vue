@@ -41,32 +41,61 @@ function fieldError(field: string) {
 </script>
 
 <template>
-  <div style="max-width: 600px; margin: 3rem auto; font-family: system-ui;">
-    <h1>Products <small style="color: #888;">(local @fronds/catalog)</small></h1>
+  <div style="max-width: 600px; margin: 3rem auto; font-family: system-ui">
+    <h1>Products <small style="color: #888">(local @fronds/catalog)</small></h1>
     <p><NuxtLink to="/">Back</NuxtLink></p>
 
-    <form @submit.prevent="submit" style="display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0;">
+    <form
+      @submit.prevent="submit"
+      style="display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0"
+    >
       <div>
-        <label>Name</label><br>
-        <input v-model="form.name" placeholder="Widget" style="padding: 0.4rem; width: 100%;">
-        <div v-if="fieldError('name')" style="color: red; font-size: 0.85rem;">{{ fieldError('name') }}</div>
+        <label>Name</label><br />
+        <input
+          v-model="form.name"
+          placeholder="Widget"
+          style="padding: 0.4rem; width: 100%"
+        />
+        <div v-if="fieldError('name')" style="color: red; font-size: 0.85rem">
+          {{ fieldError('name') }}
+        </div>
       </div>
       <div>
-        <label>Price</label><br>
-        <input v-model.number="form.price" type="number" step="0.01" style="padding: 0.4rem; width: 100%;">
-        <div v-if="fieldError('price')" style="color: red; font-size: 0.85rem;">{{ fieldError('price') }}</div>
+        <label>Price</label><br />
+        <input
+          v-model.number="form.price"
+          type="number"
+          step="0.01"
+          style="padding: 0.4rem; width: 100%"
+        />
+        <div v-if="fieldError('price')" style="color: red; font-size: 0.85rem">
+          {{ fieldError('price') }}
+        </div>
       </div>
       <div>
-        <label>Stock</label><br>
-        <input v-model.number="form.stock" type="number" style="padding: 0.4rem; width: 100%;">
-        <div v-if="fieldError('stock')" style="color: red; font-size: 0.85rem;">{{ fieldError('stock') }}</div>
+        <label>Stock</label><br />
+        <input
+          v-model.number="form.stock"
+          type="number"
+          style="padding: 0.4rem; width: 100%"
+        />
+        <div v-if="fieldError('stock')" style="color: red; font-size: 0.85rem">
+          {{ fieldError('stock') }}
+        </div>
       </div>
-      <button type="submit" style="padding: 0.5rem; cursor: pointer;">Create Product</button>
+      <button type="submit" style="padding: 0.5rem; cursor: pointer">
+        Create Product
+      </button>
     </form>
 
     <div v-if="created.length > 0">
       <h2>Created ({{ created.length }})</h2>
-      <pre v-for="p in created" :key="(p.id as string)" style="background: #f5f5f5; padding: 0.5rem; margin: 0.25rem 0;">{{ JSON.stringify(p, null, 2) }}</pre>
+      <pre
+        v-for="p in created"
+        :key="p.id as string"
+        style="background: #f5f5f5; padding: 0.5rem; margin: 0.25rem 0"
+        >{{ JSON.stringify(p, null, 2) }}</pre
+      >
     </div>
   </div>
 </template>

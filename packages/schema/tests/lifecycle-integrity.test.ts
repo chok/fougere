@@ -6,7 +6,16 @@
  * at the declaration, because a static value against a static shape has a static answer.
  */
 import { describe, it, expect } from 'vitest';
-import { RowLifecycle, created, entity, list, number, primary, text, updated } from '../src/index.js';
+import {
+  RowLifecycle,
+  created,
+  entity,
+  list,
+  number,
+  primary,
+  text,
+  updated,
+} from '../src/index.js';
 
 class Doc extends entity({
   id: primary(),
@@ -66,18 +75,22 @@ describe('a declared default is validated once, where it is written', () => {
     // `RowLifecycle` writes this into every row without passing the client validator — which
     // is right, the validator answers for what a CALLER sent. So the value is validated here,
     // at the declaration, instead of on every write for the rest of the app's life.
-    expect(() => entity({ id: primary(), code: text({ min: 5, default: 'ab' }) }))
-      .toThrow(/the default "ab" is not valid/);
+    expect(() =>
+      entity({ id: primary(), code: text({ min: 5, default: 'ab' }) }),
+    ).toThrow(/the default "ab" is not valid/);
 
-    expect(() => entity({ id: primary(), qty: number({ min: 0, default: -1 }) }))
-      .toThrow(/the default -1 is not valid/);
+    expect(() => entity({ id: primary(), qty: number({ min: 0, default: -1 }) })).toThrow(
+      /the default -1 is not valid/,
+    );
   });
 
   it('accepts a default that satisfies it', () => {
-    expect(() => entity({ id: primary(), code: text({ min: 2, default: 'ab' }) })).not.toThrow();
+    expect(() =>
+      entity({ id: primary(), code: text({ min: 2, default: 'ab' }) }),
+    ).not.toThrow();
   });
 
-  it('a value the caller supplies is still the caller\'s to be validated elsewhere', () => {
+  it("a value the caller supplies is still the caller's to be validated elsewhere", () => {
     // The declaration guard says nothing about inputs: an illegal `title` is the
     // façade's business, and stays so.
     expect(new RowLifecycle(Doc.getFields()).create({ title: '' }).title).toBe('');

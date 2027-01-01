@@ -30,7 +30,9 @@ async function main() {
 
   // What this process listens to — read off its own code, declared nowhere else.
   const topics = app.listensTo();
-  console.log(`\x1b[36m[search · pid ${process.pid}]\x1b[0m repository B — knows only itself`);
+  console.log(
+    `\x1b[36m[search · pid ${process.pid}]\x1b[0m repository B — knows only itself`,
+  );
   console.log(`   listening for: ${topics.join(', ') || '(nothing)'}\n`);
 
   const stream = await fetch(`${BROKER}/subscribe?name=${ME}&topics=${topics.join(',')}`);
@@ -45,7 +47,11 @@ async function main() {
 
     for (const frame of buffer.split('\n\n')) {
       if (!frame.startsWith('data: ')) continue;
-      const { seq, topic, payload } = JSON.parse(frame.slice(6)) as { seq: number; topic: string; payload: unknown };
+      const { seq, topic, payload } = JSON.parse(frame.slice(6)) as {
+        seq: number;
+        topic: string;
+        payload: unknown;
+      };
 
       try {
         // The local dispatch, unchanged: the same value the emitter would have called in
@@ -55,7 +61,9 @@ async function main() {
         // Refused. Do NOT ack — the broker replays it on the next connection. Handling an
         // event twice is the price of at-least-once, which is why `Event<T>` promises to be
         // replayable in the first place.
-        console.log(`\x1b[31m[search]\x1b[0m #${seq} refused — not acking, it will come back`);
+        console.log(
+          `\x1b[31m[search]\x1b[0m #${seq} refused — not acking, it will come back`,
+        );
         continue;
       }
 
@@ -69,4 +77,7 @@ async function main() {
   }
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

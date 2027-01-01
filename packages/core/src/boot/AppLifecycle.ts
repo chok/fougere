@@ -50,7 +50,10 @@ export class AppLifecycle {
   }
 
   /** Closes every level even when one refuses; the refusals leave together in one `AggregateError`. */
-  static async closeAll(levels: readonly (() => unknown)[], refusals: string): Promise<void> {
+  static async closeAll(
+    levels: readonly (() => unknown)[],
+    refusals: string,
+  ): Promise<void> {
     const refused: unknown[] = [];
     for (const level of levels) {
       try {
@@ -61,6 +64,7 @@ export class AppLifecycle {
       }
     }
 
-    if (refused.length > 0) throw new AggregateError(refused, `${refused.length} ${refusals}`);
+    if (refused.length > 0)
+      throw new AggregateError(refused, `${refused.length} ${refusals}`);
   }
 }

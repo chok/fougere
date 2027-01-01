@@ -34,7 +34,8 @@ export class Manifest {
     const content = this.read();
     const before = JSON.stringify(content);
     edit(content);
-    if (JSON.stringify(content) !== before) writeFileSync(this.path, `${JSON.stringify(content, null, 2)}\n`);
+    if (JSON.stringify(content) !== before)
+      writeFileSync(this.path, `${JSON.stringify(content, null, 2)}\n`);
   }
 
   /** The packages it installs, development ones included. */
@@ -48,7 +49,8 @@ export class Manifest {
   changeRanges(rangeOf: (name: string, range: string) => string | undefined): void {
     this.change(({ dependencies = {}, devDependencies = {} }) => {
       for (const ranges of [dependencies, devDependencies]) {
-        for (const [name, range] of Object.entries(ranges)) ranges[name] = rangeOf(name, range) ?? range;
+        for (const [name, range] of Object.entries(ranges))
+          ranges[name] = rangeOf(name, range) ?? range;
       }
     });
   }

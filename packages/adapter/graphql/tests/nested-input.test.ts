@@ -24,7 +24,11 @@ class CreateOrder extends entity({
 function build() {
   const builder = new SchemaBuilder({});
   builder.queryType({ fields: (t: any) => ({ ok: t.boolean({ resolve: () => true }) }) });
-  registerInput(builder, { name: 'CreateOrderInput', owner: 'Order', schema: CreateOrder });
+  registerInput(builder, {
+    name: 'CreateOrderInput',
+    owner: 'Order',
+    schema: CreateOrder,
+  });
 
   return builder.toSchema();
 }
@@ -41,13 +45,17 @@ describe('une entrée qui porte des objets', () => {
 
   it('le type imbriqué porte les champs de la forme, avec leurs scalaires', () => {
     const fields = inputFieldsOf(build(), 'CreateOrderInputItemsItem');
-    expect(Object.keys(fields)).toEqual(expect.arrayContaining(['product_id', 'quantity']));
+    expect(Object.keys(fields)).toEqual(
+      expect.arrayContaining(['product_id', 'quantity']),
+    );
     expect(String(fields.quantity.type)).toContain('Int');
     expect(String(fields.product_id.type)).toContain('String');
   });
 
   it('un scalaire reste un scalaire', () => {
-    expect(String(inputFieldsOf(build(), 'CreateOrderInput').user_id.type)).toContain('String');
+    expect(String(inputFieldsOf(build(), 'CreateOrderInput').user_id.type)).toContain(
+      'String',
+    );
   });
 });
 
@@ -59,11 +67,17 @@ describe('un objet déclaré est un type, en entrée comme en sortie', () => {
     address: json(Address),
     former: list(json(Address)),
   }) {}
-  class Box extends entity({ account: json(Account), note: optional(json(Address)), loose: json() }) {}
+  class Box extends entity({
+    account: json(Account),
+    note: optional(json(Address)),
+    loose: json(),
+  }) {}
 
   function schema() {
     const builder = new SchemaBuilder({});
-    builder.queryType({ fields: (t: any) => ({ ok: t.boolean({ resolve: () => true }) }) });
+    builder.queryType({
+      fields: (t: any) => ({ ok: t.boolean({ resolve: () => true }) }),
+    });
     registerInput(builder, { name: 'BoxInput', owner: 'Box', schema: Box });
     registerType(builder, { name: 'BoxRow', entity: Box });
 
@@ -72,18 +86,30 @@ describe('un objet déclaré est un type, en entrée comme en sortie', () => {
 
   it("l'entrée imbrique, à toute profondeur", () => {
     const built = schema();
-    expect(String(inputFieldsOf(built, 'BoxInput').account.type)).toBe('BoxInputAccount!');
+    expect(String(inputFieldsOf(built, 'BoxInput').account.type)).toBe(
+      'BoxInputAccount!',
+    );
     expect(String(inputFieldsOf(built, 'BoxInput').note.type)).toBe('BoxInputNote');
-    expect(String(inputFieldsOf(built, 'BoxInputAccount').address.type)).toBe('BoxInputAccountAddress!');
-    expect(String(inputFieldsOf(built, 'BoxInputAccount').former.type)).toContain('BoxInputAccountFormerItem');
+    expect(String(inputFieldsOf(built, 'BoxInputAccount').address.type)).toBe(
+      'BoxInputAccountAddress!',
+    );
+    expect(String(inputFieldsOf(built, 'BoxInputAccount').former.type)).toContain(
+      'BoxInputAccountFormerItem',
+    );
     expect(String(inputFieldsOf(built, 'BoxInputAccountAddress').zip.type)).toBe('Int!');
   });
 
   it('la sortie imbrique aussi, sans le champ writeOnly', () => {
     const built = schema();
     expect(String(inputFieldsOf(built, 'BoxRow').account.type)).toBe('BoxRowAccount!');
-    expect(Object.keys(inputFieldsOf(built, 'BoxRowAccount')).sort()).toEqual(['address', 'former', 'name']);
-    expect(String(inputFieldsOf(built, 'BoxRowAccount').address.type)).toBe('BoxRowAccountAddress!');
+    expect(Object.keys(inputFieldsOf(built, 'BoxRowAccount')).sort()).toEqual([
+      'address',
+      'former',
+      'name',
+    ]);
+    expect(String(inputFieldsOf(built, 'BoxRowAccount').address.type)).toBe(
+      'BoxRowAccountAddress!',
+    );
   });
 
   it('un json() sans entité reste une chaîne', () => {

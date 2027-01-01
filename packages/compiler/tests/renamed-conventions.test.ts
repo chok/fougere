@@ -23,7 +23,9 @@ describe('a project that renamed the convention', () => {
 
     expect(fronds.map((f) => f.name)).toEqual(['press']);
     const press = fronds[0]!;
-    expect(press.entities.map((e) => (e.entityClass as { name: string }).name)).toEqual(['Article']);
+    expect(press.entities.map((e) => (e.entityClass as { name: string }).name)).toEqual([
+      'Article',
+    ]);
     expect(press.handlers.map((h) => h.ctor.name)).toEqual(['ArticleHandler']);
     expect(press.providers.map((p) => p.ctor.name)).toEqual(['Wordcount']);
   });
@@ -43,8 +45,9 @@ describe('a project that renamed the convention', () => {
   });
 
   it('resolves an import under the declared scope', async () => {
-    expect(await new Project(renamed).aliases(new Conventions(conventions)))
-      .toEqual({ '@presse/press': join(renamed, 'domains', 'press') });
+    expect(await new Project(renamed).aliases(new Conventions(conventions))).toEqual({
+      '@presse/press': join(renamed, 'domains', 'press'),
+    });
   });
 
   /**

@@ -9,16 +9,19 @@ const { values, errors, submit, loading, error } = useFormFor(Post);
 
 // Convenience, not a rule: the slug follows the title until the author touches it.
 const slugTouched = ref(false);
-watch(() => values.title, (title) => {
-  if (slugTouched.value || !title) return;
-  values.slug = String(title)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 80);
-});
+watch(
+  () => values.title,
+  (title) => {
+    if (slugTouched.value || !title) return;
+    values.slug = String(title)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 80);
+  },
+);
 
 async function onSubmit() {
   const created = await submit();
@@ -35,7 +38,9 @@ useSeoMeta({ title: () => `${t('blog.form.newTitle')} — Fougere` });
     <UCard v-if="!user" class="mt-10">
       <p class="text-center text-muted py-6">
         {{ $t('blog.form.signInPrompt') }}
-        <NuxtLink :to="localePath('/login')" class="text-primary">{{ $t('nav.signIn') }}</NuxtLink>
+        <NuxtLink :to="localePath('/login')" class="text-primary">{{
+          $t('nav.signIn')
+        }}</NuxtLink>
       </p>
     </UCard>
 
@@ -45,23 +50,47 @@ useSeoMeta({ title: () => `${t('blog.form.newTitle')} — Fougere` });
           <UInput v-model="values.title as string" class="w-full" autofocus />
         </UFormField>
 
-        <UFormField :label="$t('blog.form.fieldSlug')" :help="$t('blog.form.slugHelp')" :error="errors.slug">
-          <UInput v-model="values.slug as string" class="w-full font-mono" @input="slugTouched = true" />
+        <UFormField
+          :label="$t('blog.form.fieldSlug')"
+          :help="$t('blog.form.slugHelp')"
+          :error="errors.slug"
+        >
+          <UInput
+            v-model="values.slug as string"
+            class="w-full font-mono"
+            @input="slugTouched = true"
+          />
         </UFormField>
 
-        <UFormField :label="$t('blog.form.fieldSummary')" :help="$t('blog.form.summaryHelp')" :error="errors.summary">
+        <UFormField
+          :label="$t('blog.form.fieldSummary')"
+          :help="$t('blog.form.summaryHelp')"
+          :error="errors.summary"
+        >
           <UTextarea v-model="values.summary as string" :rows="2" class="w-full" />
         </UFormField>
 
-        <UFormField :label="$t('blog.form.fieldBody')" :help="$t('blog.form.bodyHelp')" :error="errors.body">
-          <UTextarea v-model="values.body as string" :rows="12" class="w-full font-mono" />
+        <UFormField
+          :label="$t('blog.form.fieldBody')"
+          :help="$t('blog.form.bodyHelp')"
+          :error="errors.body"
+        >
+          <UTextarea
+            v-model="values.body as string"
+            :rows="12"
+            class="w-full font-mono"
+          />
         </UFormField>
 
         <p v-if="error" class="text-sm text-error">{{ error.message }}</p>
 
         <div class="flex gap-2 pt-2">
           <UButton type="submit" :label="$t('blog.form.create')" :loading="loading" />
-          <UButton :to="localePath('/blog/drafts')" variant="ghost" :label="$t('blog.form.cancel')" />
+          <UButton
+            :to="localePath('/blog/drafts')"
+            variant="ghost"
+            :label="$t('blog.form.cancel')"
+          />
         </div>
       </form>
     </UCard>

@@ -13,7 +13,13 @@ import type { ConstraintKind } from './SchemaConstraints.js';
 
 type SchemaState = Pick<
   SchemaDefinition,
-  'fields' | 'adapterSet' | 'opts' | 'previous' | 'derivation' | 'anchored' | 'constraints'
+  | 'fields'
+  | 'adapterSet'
+  | 'opts'
+  | 'previous'
+  | 'derivation'
+  | 'anchored'
+  | 'constraints'
 >;
 
 export interface SchemaDeclaration<TFields extends Fields> {
@@ -43,7 +49,9 @@ export class SchemaDefinition {
     this.constraints = state.constraints;
   }
 
-  private static cutFrom(state: Omit<SchemaState, 'previous' | 'anchored'>): SchemaDefinition {
+  private static cutFrom(
+    state: Omit<SchemaState, 'previous' | 'anchored'>,
+  ): SchemaDefinition {
     return new SchemaDefinition({ ...state, previous: undefined, anchored: false });
   }
 
@@ -67,7 +75,8 @@ export class SchemaDefinition {
       ...adapterSet.fieldNames,
       ...Object.keys(declarations.previous ?? {}),
     ]);
-    const { unique = this.constraints.unique, index = this.constraints.index } = declarations;
+    const { unique = this.constraints.unique, index = this.constraints.index } =
+      declarations;
     const split = FieldSet.split(this.fields, { unique, index });
     new FieldSet(split.fields).refuseSecondPrimary();
 
@@ -98,7 +107,9 @@ export class SchemaDefinition {
 
   rename(mapping: Record<string, string>, root: SchemaView): SchemaDefinition {
     this.assertKnown('rename', Object.keys(mapping));
-    const names = Object.keys(this.fields).map((key) => [key, Object.hasOwn(mapping, key) ? mapping[key]! : key] as const);
+    const names = Object.keys(this.fields).map(
+      (key) => [key, Object.hasOwn(mapping, key) ? mapping[key]! : key] as const,
+    );
 
     return this.select(new Map(names), root);
   }
@@ -121,8 +132,12 @@ export class SchemaDefinition {
   }
 
   private refuseSameName(name: string, names: NameMap): never {
-    const fields = [...names].filter(([, to]) => to === name).map(([from]) => `\`${from}\``);
-    throw new SchemaError(`rename(): ${fields.join(' and ')} would both be called \`${name}\`. Give one of them another name.`);
+    const fields = [...names]
+      .filter(([, to]) => to === name)
+      .map(([from]) => `\`${from}\``);
+    throw new SchemaError(
+      `rename(): ${fields.join(' and ')} would both be called \`${name}\`. Give one of them another name.`,
+    );
   }
 
   partial(root: SchemaView): SchemaDefinition {
@@ -151,7 +166,10 @@ export class SchemaDefinition {
   static merge(views: readonly SchemaView[]): SchemaDefinition {
     const fields: Fields = {};
     let opts: ValidateOptions = {};
-    const groups: Record<ConstraintKind, (readonly string[])[]> = { unique: [], index: [] };
+    const groups: Record<ConstraintKind, (readonly string[])[]> = {
+      unique: [],
+      index: [],
+    };
     for (const view of views) {
       Object.assign(fields, view.getFields());
       opts = { ...opts, ...view.getOpts() };

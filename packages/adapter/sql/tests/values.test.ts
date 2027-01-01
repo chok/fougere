@@ -29,7 +29,13 @@ describe('the values a driver can bind', () => {
   });
 
   it('writes a boolean and reads a boolean', async () => {
-    const created = await storage.create({ id: 't1', title: 'x', done: true, tags: [], payload: {} });
+    const created = await storage.create({
+      id: 't1',
+      title: 'x',
+      done: true,
+      tags: [],
+      payload: {},
+    });
     expect(created.done).toBe(true);
 
     const read = await storage.findById('t1');
@@ -43,7 +49,14 @@ describe('the values a driver can bind', () => {
 
   it('writes a Date and reads a Date', async () => {
     const dueAt = new Date('2026-07-28T10:00:00.000Z');
-    await storage.create({ id: 't3', title: 'x', done: false, dueAt, tags: [], payload: {} });
+    await storage.create({
+      id: 't3',
+      title: 'x',
+      done: false,
+      dueAt,
+      tags: [],
+      payload: {},
+    });
 
     const read = await storage.findById('t3');
     expect(read!.dueAt).toBeInstanceOf(Date);
@@ -51,12 +64,25 @@ describe('the values a driver can bind', () => {
   });
 
   it('still accepts the ISO string the old casts passed', async () => {
-    await storage.create({ id: 't4', title: 'x', done: false, dueAt: '2026-07-28T10:00:00.000Z' as never, tags: [], payload: {} });
+    await storage.create({
+      id: 't4',
+      title: 'x',
+      done: false,
+      dueAt: '2026-07-28T10:00:00.000Z' as never,
+      tags: [],
+      payload: {},
+    });
     expect((await storage.findById('t4'))!.dueAt).toBeInstanceOf(Date);
   });
 
   it('writes a list and an object, reads them back', async () => {
-    await storage.create({ id: 't5', title: 'x', done: false, tags: ['a', 'b'], payload: { n: 1, deep: { ok: true } } });
+    await storage.create({
+      id: 't5',
+      title: 'x',
+      done: false,
+      tags: ['a', 'b'],
+      payload: { n: 1, deep: { ok: true } },
+    });
 
     const read = await storage.findById('t5');
     expect(read!.tags).toEqual(['a', 'b']);
@@ -119,6 +145,8 @@ describe('a number a driver answers in another form', () => {
   });
 
   it('refuses one that a JavaScript number would round', () => {
-    expect(() => ValueCodec.forType('integer').read('9007199254740993')).toThrow(/too large/);
+    expect(() => ValueCodec.forType('integer').read('9007199254740993')).toThrow(
+      /too large/,
+    );
   });
 });

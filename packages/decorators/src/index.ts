@@ -32,7 +32,11 @@ export function isExposed(cls: Function): boolean {
 /** Get method names marked with `@expose` on a class. Requires one instantiation to populate. */
 export function getExposedMethods(cls: Function): Set<string> {
   if (!exposedMethods.has(cls)) {
-    try { new (cls as any)(); } catch { /* best effort */ }
+    try {
+      new (cls as any)();
+    } catch {
+      /* best effort */
+    }
   }
 
   return exposedMethods.get(cls) ?? new Set<string>();

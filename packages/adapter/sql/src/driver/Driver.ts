@@ -15,7 +15,10 @@ interface Engine {
  * Documented: [sources](https://fougere.dev/docs/data/storage).
  */
 export class Driver {
-  constructor(private readonly engine: Engine, private readonly from = process.cwd()) {}
+  constructor(
+    private readonly engine: Engine,
+    private readonly from = process.cwd(),
+  ) {}
 
   /** Each package, loaded, in the order the engine names them. */
   modules(): any[] {
@@ -30,7 +33,9 @@ export class Driver {
   /** Refuses the packages none of these directories has installed, and loads none. */
   check(directories: readonly string[]): void {
     const installs = directories.map((directory) => this.require(directory));
-    const missing = this.engine.packages.filter((name) => !installs.some((require) => this.resolves(require, name)));
+    const missing = this.engine.packages.filter(
+      (name) => !installs.some((require) => this.resolves(require, name)),
+    );
     if (missing.length > 0) this.refuseMissing(missing);
   }
 
@@ -40,8 +45,13 @@ export class Driver {
   }
 
   private require(from = this.from): NodeJS.Require {
-    const { createRequire: createRequireFrom } = builtin<{ createRequire: typeof createRequire }>('node:module', this.engine.name);
-    const { join: joinPath } = builtin<{ join: typeof join }>('node:path', this.engine.name);
+    const { createRequire: createRequireFrom } = builtin<{
+      createRequire: typeof createRequire;
+    }>('node:module', this.engine.name);
+    const { join: joinPath } = builtin<{ join: typeof join }>(
+      'node:path',
+      this.engine.name,
+    );
 
     return createRequireFrom(joinPath(from, 'package.json'));
   }
@@ -75,8 +85,9 @@ export class Driver {
     throw new BootError({
       code: 'driver-missing',
       subject: engine.name,
-      message: `The ${engine.name} database needs ${missing.map((name) => `'${name}'`).join(' and ')}, which is not installed in ${from}.\n`
-        + `Install it: pnpm add ${missing.join(' ')}`,
+      message:
+        `The ${engine.name} database needs ${missing.map((name) => `'${name}'`).join(' and ')}, which is not installed in ${from}.\n` +
+        `Install it: pnpm add ${missing.join(' ')}`,
     });
   }
 }

@@ -20,9 +20,17 @@ export class EntityTypes {
   private readonly declarations: EntityDeclaration[];
   private readonly types = new Map<EntityDeclaration, EntityType>();
 
-  constructor(private readonly draft: SchemaDraft, private readonly app: AppLike) {
-    this.declarations = app.fronds.flatMap((frond) => frond.entities.map((entity) =>
-      ({ entity, frond, name: new FrondTypeNames(frond.name).nameFor(entity.name) })));
+  constructor(
+    private readonly draft: SchemaDraft,
+    private readonly app: AppLike,
+  ) {
+    this.declarations = app.fronds.flatMap((frond) =>
+      frond.entities.map((entity) => ({
+        entity,
+        frond,
+        name: new FrondTypeNames(frond.name).nameFor(entity.name),
+      })),
+    );
   }
 
   /** The entity a schema is, when it is one. */
@@ -39,13 +47,18 @@ export class EntityTypes {
 
   /** The type whose choices an input shares: that of the entity it is, or is cut from. */
   ownerOf(view: SchemaView): string | undefined {
-    return (this.declarationOf(view) ?? this.declarationOf(view.derivation?.source))?.name;
+    return (this.declarationOf(view) ?? this.declarationOf(view.derivation?.source))
+      ?.name;
   }
 
   /** Links the types built, once every operation has said which are. */
   relate(): void {
     for (const entity of this.types.values()) {
-      this.draft.addFields(entity.type, new EntityRelations(entity, (target) => this.targetOf(target, entity.frond)).fields);
+      this.draft.addFields(
+        entity.type,
+        new EntityRelations(entity, (target) => this.targetOf(target, entity.frond))
+          .fields,
+      );
     }
   }
 
@@ -58,8 +71,12 @@ export class EntityTypes {
     const declaration = this.declarationOf(target);
     if (declaration) return this.types.get(declaration);
 
-    const name = String((target as { name?: string } | undefined)?.name ?? '').toLowerCase();
-    const sameName = [...this.types].filter(([{ entity }]) => entity.name.toLowerCase() === name);
+    const name = String(
+      (target as { name?: string } | undefined)?.name ?? '',
+    ).toLowerCase();
+    const sameName = [...this.types].filter(
+      ([{ entity }]) => entity.name.toLowerCase() === name,
+    );
 
     return (sameName.find(([one]) => one.frond.name === frond) ?? sameName[0])?.[1];
   }
@@ -76,14 +93,21 @@ export class EntityTypes {
       ...presenter,
       viewType: (view, fieldName) => this.typeOf(view, `${name}${upperFirst(fieldName)}`),
     }).register();
-    const entityType = new EntityType(type, entity.entityClass.getFields(), frond.name, new Set(presenter.presenterFields?.map((field) => field.name)));
+    const entityType = new EntityType(
+      type,
+      entity.entityClass.getFields(),
+      frond.name,
+      new Set(presenter.presenterFields?.map((field) => field.name)),
+    );
     this.types.set(declaration, entityType);
 
     return entityType;
   }
 
   private presenterOf({ entity, frond }: EntityDeclaration): Partial<TypeConfig> {
-    const presenter = frond.presenters?.find(({ entityName }) => entityName.toLowerCase() === entity.name.toLowerCase());
+    const presenter = frond.presenters?.find(
+      ({ entityName }) => entityName.toLowerCase() === entity.name.toLowerCase(),
+    );
     if (!presenter) return {};
 
     return {
@@ -93,6 +117,8 @@ export class EntityTypes {
   }
 
   private viewType(view: SchemaView, name: string): any {
-    return this.draft.shared(view, () => new ObjectType(this.draft, { name, entity: view }).register());
+    return this.draft.shared(view, () =>
+      new ObjectType(this.draft, { name, entity: view }).register(),
+    );
   }
 }

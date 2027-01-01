@@ -3,7 +3,10 @@ import type { SchemaView } from '@fougere/schema';
 import type { BindingSource } from './binding.js';
 import type { InvocationContext } from './InvocationContext.js';
 
-type BindingSourceOf<K extends BindingSource['kind']> = Extract<BindingSource, { kind: K }>;
+type BindingSourceOf<K extends BindingSource['kind']> = Extract<
+  BindingSource,
+  { kind: K }
+>;
 
 /** What a call hands the source that fills one parameter. */
 interface BindingCall {
@@ -15,7 +18,9 @@ interface BindingCall {
 }
 
 /** One way a parameter gets its value besides the request: it resolves, and judges a value code wrote. */
-export interface BindingSourceType<K extends BindingSource['kind'] = BindingSource['kind']> {
+export interface BindingSourceType<
+  K extends BindingSource['kind'] = BindingSource['kind'],
+> {
   resolve(source: BindingSourceOf<K>, call: BindingCall): unknown;
   /** Refuses a required parameter this source resolved nothing for; returning lets core refuse with `Required`. */
   missing?(source: BindingSourceOf<K>, call: BindingCall): void;

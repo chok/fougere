@@ -28,13 +28,15 @@ export class NamedTerm {
 
   static in(schema: SchemaView): NamedTerm[] {
     return Object.entries(schema.getFields()).flatMap(([key, field]) =>
-      NamedTerm.namesIn(field).map(([kind, name]) => new NamedTerm(key, kind, name)));
+      NamedTerm.namesIn(field).map(([kind, name]) => new NamedTerm(key, kind, name)),
+    );
   }
 
   private static namesIn(field: Field): [Kind, string][] {
     const base = Shapes.withoutNull(field.shape);
     const { boundary } = field;
-    const rules = typeof boundary === 'string' ? Boundaries.aliases.find(boundary) : boundary;
+    const rules =
+      typeof boundary === 'string' ? Boundaries.aliases.find(boundary) : boundary;
     const names: Record<Kind, string | undefined> = {
       format: base?.type === 'string' ? base.format : undefined,
       generator: new Lifecycle(field).create?.generate,
@@ -43,7 +45,9 @@ export class NamedTerm {
       encoder: typeof rules?.out === 'object' ? rules.out.encode : undefined,
     };
 
-    return Object.entries(names).filter((entry): entry is [Kind, string] => entry[1] !== undefined);
+    return Object.entries(names).filter(
+      (entry): entry is [Kind, string] => entry[1] !== undefined,
+    );
   }
 
   isRegistered(): boolean {

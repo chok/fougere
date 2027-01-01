@@ -1,12 +1,22 @@
 /** What the Shape tab says: which frond asks which, in one process as in two, and what moving one would cost. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Call, ConflictError, createApp, DispatchTransition, frond, RouteAddress, type App } from '@fougere/core';
+import {
+  Call,
+  ConflictError,
+  createApp,
+  DispatchTransition,
+  frond,
+  RouteAddress,
+  type App,
+} from '@fougere/core';
 import { FrondCrossings } from '../src/shape/FrondCrossings.js';
 import { Separation } from '../src/shape/Separation.js';
 import { ShapeDrawing } from '../src/shape/ShapeDrawing.js';
 import { calls } from '../src/index.js';
 
-interface Invoices { charge(amount: number): Promise<string> }
+interface Invoices {
+  charge(amount: number): Promise<string>;
+}
 
 class InvoiceHandler {
   async charge(amount: number): Promise<string> {
@@ -25,23 +35,45 @@ class OrderHandler {
     return this.invoices.charge(amount);
   }
 
-  async list(): Promise<string> { return 'none'; }
+  async list(): Promise<string> {
+    return 'none';
+  }
 }
 
 const number = { params: { amount: 'number' as const } };
 const fronds = [
-  frond('billing', { handlers: [{ ctor: InvoiceHandler, operations: { charge: number } }] }),
-  frond('shop', { handlers: [{ ctor: OrderHandler, deps: [['Facade', 'InvoiceHandler']], operations: { place: number, list: { params: {} } } }] }),
+  frond('billing', {
+    handlers: [{ ctor: InvoiceHandler, operations: { charge: number } }],
+  }),
+  frond('shop', {
+    handlers: [
+      {
+        ctor: OrderHandler,
+        deps: [['Facade', 'InvoiceHandler']],
+        operations: { place: number, list: { params: {} } },
+      },
+    ],
+  }),
 ];
 
 let app: App | undefined;
-afterEach(async () => { await app?.dispose(); app = undefined; });
+afterEach(async () => {
+  await app?.dispose();
+  app = undefined;
+});
 
 async function counting() {
   app = await createApp({ fronds });
   const crossings = new FrondCrossings(app);
-  app.observe((transition) => { if (transition instanceof DispatchTransition) crossings.record(transition); });
-  const place = (amount: number) => app!.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'place' }), { params: { amount: String(amount) } }));
+  app.observe((transition) => {
+    if (transition instanceof DispatchTransition) crossings.record(transition);
+  });
+  const place = (amount: number) =>
+    app!.dispatch(
+      new Call(new RouteAddress({ address: 'order', operation: 'place' }), {
+        params: { amount: String(amount) },
+      }),
+    );
 
   return { app, crossings, place };
 }
@@ -52,7 +84,9 @@ describe('what crosses from one frond to another', () => {
     await place(10);
     await expect(place(500)).rejects.toThrow('Above the limit.');
 
-    expect(crossings.between()).toEqual([{ from: 'shop', to: 'billing', calls: 4, events: 0, refused: 1 }]);
+    expect(crossings.between()).toEqual([
+      { from: 'shop', to: 'billing', calls: 4, events: 0, refused: 1 },
+    ]);
   });
 });
 
@@ -61,7 +95,9 @@ describe('moving a frond', () => {
     const { app, crossings, place } = await counting();
     await place(10);
     await place(20);
-    await app.dispatch(new Call(new RouteAddress({ address: 'order', operation: 'list' })));
+    await app.dispatch(
+      new Call(new RouteAddress({ address: 'order', operation: 'list' })),
+    );
 
     const report = new Separation(app, crossings, 'billing').report();
 
@@ -75,7 +111,14 @@ describe('moving a frond', () => {
 
 describe('the drawing', () => {
   it('stands a frond to the right of the one that calls it, a cycle included', () => {
-    const { boxes, lines } = new ShapeDrawing(['shop', 'billing', 'mail'], [{ from: 'shop', to: 'billing' }, { from: 'billing', to: 'shop' }, { from: 'shop', to: 'gone' }]);
+    const { boxes, lines } = new ShapeDrawing(
+      ['shop', 'billing', 'mail'],
+      [
+        { from: 'shop', to: 'billing' },
+        { from: 'billing', to: 'shop' },
+        { from: 'shop', to: 'gone' },
+      ],
+    );
     const [shop, billing] = boxes;
 
     expect(shop!.x).toBeLessThan(billing!.x);
@@ -91,7 +134,9 @@ describe('the panel', () => {
     const url = /http:\S+/.exec(printed.mock.calls.flat().join(' '))![0];
     printed.mockRestore();
 
-    const shape = await (await fetch(`${url}/shape.json`)).json() as { fronds: { name: string }[] };
+    const shape = (await (await fetch(`${url}/shape.json`)).json()) as {
+      fronds: { name: string }[];
+    };
     expect(shape.fronds.map(({ name }) => name).sort()).toEqual(['billing', 'shop']);
   });
 });

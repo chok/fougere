@@ -16,21 +16,34 @@ export class HostedProject {
     const file = new Project(this.root).configFile;
     if (!file) return new Conventions();
 
-    const config = await createJiti(import.meta.url, JITI_OPTIONS).import<{ default?: Config } & Config>(file.path);
+    const config = await createJiti(import.meta.url, JITI_OPTIONS).import<
+      { default?: Config } & Config
+    >(file.path);
 
     return new Conventions((config.default ?? config).conventions);
   }
 
   /** The entities of its fronds, those of another project included, by the file each is written in: a build may not shorten these names. */
   entityNames({ fronds, dirs }: Conventions): string[] {
-    const files = [fronds, REMOTES].flatMap((directory) => HostedProject.namesIn(join(this.root, directory))
-      .flatMap((frond) => HostedProject.namesIn(join(this.root, directory, frond, dirs.entities))));
+    const files = [fronds, REMOTES].flatMap((directory) =>
+      HostedProject.namesIn(join(this.root, directory)).flatMap((frond) =>
+        HostedProject.namesIn(join(this.root, directory, frond, dirs.entities)),
+      ),
+    );
 
-    return [...new Set(files.filter((file) => HostedProject.SOURCE.test(file) && !file.endsWith('.d.ts')).map((file) => file.replace(HostedProject.SOURCE, '')))];
+    return [
+      ...new Set(
+        files
+          .filter((file) => HostedProject.SOURCE.test(file) && !file.endsWith('.d.ts'))
+          .map((file) => file.replace(HostedProject.SOURCE, '')),
+      ),
+    ];
   }
 
   private static namesIn(directory: string): string[] {
-    return existsSync(directory) && statSync(directory).isDirectory() ? readdirSync(directory) : [];
+    return existsSync(directory) && statSync(directory).isDirectory()
+      ? readdirSync(directory)
+      : [];
   }
 
   /** Writes the fronds, the facade and the names; a scan that fails is said and stops nothing. */
@@ -39,7 +52,9 @@ export class HostedProject {
       const { writeDerived } = await import('@fougere/compiler');
       await writeDerived(this.root);
     } catch (error) {
-      console.warn(`[fougere] the scan failed, so @fronds/facade was not written: ${FougereError.from(error).message}`);
+      console.warn(
+        `[fougere] the scan failed, so @fronds/facade was not written: ${FougereError.from(error).message}`,
+      );
     }
   }
 }

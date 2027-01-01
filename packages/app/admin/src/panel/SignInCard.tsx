@@ -14,7 +14,13 @@ interface SignInCardProps {
 }
 
 /** Who is not let in reads why, then signs in, or signs out of an account that may not enter. */
-export function SignInCard({ signIn, refusal, email, onEntered, onLeft }: SignInCardProps): ReactElement {
+export function SignInCard({
+  signIn,
+  refusal,
+  email,
+  onEntered,
+  onLeft,
+}: SignInCardProps): ReactElement {
   const [failure, setFailure] = useState<string>();
   const [isSending, setSending] = useState(false);
 
@@ -42,17 +48,40 @@ export function SignInCard({ signIn, refusal, email, onEntered, onLeft }: SignIn
 
   return (
     <Box component="form" onSubmit={submit} sx={{ p: 3, display: 'grid', gap: 2 }}>
-      <Typography variant="h6" component="h1">{isAsking ? 'Sign in' : 'You may not enter'}</Typography>
-      {email !== undefined && <Typography variant="body2">You are signed in as {email}.</Typography>}
-      <Typography variant="body2" color="text.secondary">{refusal}</Typography>
+      <Typography variant="h6" component="h1">
+        {isAsking ? 'Sign in' : 'You may not enter'}
+      </Typography>
+      {email !== undefined && (
+        <Typography variant="body2">You are signed in as {email}.</Typography>
+      )}
+      <Typography variant="body2" color="text.secondary">
+        {refusal}
+      </Typography>
       {isAsking && (
         <>
-          <TextField name="email" type="email" label="Email" autoComplete="username" required autoFocus />
-          <TextField name="password" type="password" label="Password" autoComplete="current-password" required />
+          <TextField
+            name="email"
+            type="email"
+            label="Email"
+            autoComplete="username"
+            required
+            autoFocus
+          />
+          <TextField
+            name="password"
+            type="password"
+            label="Password"
+            autoComplete="current-password"
+            required
+          />
         </>
       )}
       {failure && <Alert severity="error">{failure}</Alert>}
-      {signIn.exists() && <Button type="submit" variant="contained" disabled={isSending}>{isAsking ? 'Sign in' : 'Sign in as someone else'}</Button>}
+      {signIn.exists() && (
+        <Button type="submit" variant="contained" disabled={isSending}>
+          {isAsking ? 'Sign in' : 'Sign in as someone else'}
+        </Button>
+      )}
     </Box>
   );
 }

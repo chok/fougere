@@ -66,6 +66,8 @@ describe('composite unique', () => {
   });
 
   it('rename carries the group to the new names', () => {
-    expect(ListBook.rename({ docId: 'bookId' }).getUnique()).toEqual([['listId', 'bookId']]);
+    expect(ListBook.rename({ docId: 'bookId' }).getUnique()).toEqual([
+      ['listId', 'bookId'],
+    ]);
   });
 });

@@ -29,10 +29,18 @@ export class WrittenOutput {
     const { type, optional, nullable } = this.written;
     const cardinality = optional || nullable ? 'maybe' : 'one';
 
-    if (typeof type === 'string' || WrittenType.isField(type)) return { cardinality: 'none' };
-    if (WrittenType.isArray(type)) return { ...(this.isSchema(type[0]) ? { output: type[0] } : {}), cardinality: 'many' };
+    if (typeof type === 'string' || WrittenType.isField(type))
+      return { cardinality: 'none' };
+    if (WrittenType.isArray(type))
+      return {
+        ...(this.isSchema(type[0]) ? { output: type[0] } : {}),
+        cardinality: 'many',
+      };
     if (WrittenType.isMarker(type)) return this.answerOfMarker(type);
-    if (WrittenType.isRaw(type)) return { cardinality: WrittenOutput.UNTOLD.includes(type.raw) ? 'none' : cardinality };
+    if (WrittenType.isRaw(type))
+      return {
+        cardinality: WrittenOutput.UNTOLD.includes(type.raw) ? 'none' : cardinality,
+      };
 
     return { output: type, cardinality };
   }
@@ -40,10 +48,20 @@ export class WrittenOutput {
   returnType(): TypeRef {
     const { type, optional, nullable } = this.written;
 
-    return { ...WrittenType.read(type).ref, ...(optional ? { undefined: true } : {}), ...(nullable ? { nullable: true } : {}) };
+    return {
+      ...WrittenType.read(type).ref,
+      ...(optional ? { undefined: true } : {}),
+      ...(nullable ? { nullable: true } : {}),
+    };
   }
 
-  private answerOfMarker({ of, args }: { of: string; args: readonly SchemaView[] }): Pick<OperationContract, 'output' | 'cardinality'> {
+  private answerOfMarker({
+    of,
+    args,
+  }: {
+    of: string;
+    args: readonly SchemaView[];
+  }): Pick<OperationContract, 'output' | 'cardinality'> {
     const { answer } = Markers.resolve(of);
     if (!answer) {
       throw new BootError({

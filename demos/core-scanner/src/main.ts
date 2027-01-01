@@ -22,7 +22,9 @@ const orderService = ordersScope.resolve<{ listOrders(): unknown[] }>('OrderServ
 console.log('\nOrders:', orderService.listOrders());
 
 const catalogScope = app.resolve<Container>('frond:catalog');
-const productService = catalogScope.resolve<{ listProducts(): unknown[] }>('ProductService');
+const productService = catalogScope.resolve<{ listProducts(): unknown[] }>(
+  'ProductService',
+);
 console.log('\nProducts:', productService.listProducts());
 
 await app.dispose();

@@ -52,13 +52,20 @@ async function main() {
 
   createServer((socket) => {
     readLines(socket, (line) => {
-      const msg = JSON.parse(line) as { subscribe?: string[]; id?: string; event?: string; payload?: unknown };
+      const msg = JSON.parse(line) as {
+        subscribe?: string[];
+        id?: string;
+        event?: string;
+        payload?: unknown;
+      };
 
       // The handshake: a device says who it is and what it accepts, both read off its own
       // code. Nothing here ever sees that code.
       if (msg.subscribe) {
         fleet.set(socket, { id: msg.id ?? '?', topics: new Set(msg.subscribe) });
-        console.log(`\x1b[32m[hub]\x1b[0m + ${msg.id} listens to ${msg.subscribe.join(', ')} — ${fleet.size} online`);
+        console.log(
+          `\x1b[32m[hub]\x1b[0m + ${msg.id} listens to ${msg.subscribe.join(', ')} — ${fleet.size} online`,
+        );
 
         return;
       }
@@ -67,25 +74,41 @@ async function main() {
       // reading straight back out through `onEmit` and echo it to the whole fleet.
       // `deliver` rejects when a listener refused. This tunnel holds nothing, so there
       // is nothing to redeliver — it says so and moves on. A queue would not.
-      if (msg.event) void app.deliver(msg.event, msg.payload)
-        .catch((cause) => console.log(`\x1b[31m[hub]\x1b[0m ${msg.event} refused: ${(cause as Error).message}`));
+      if (msg.event)
+        void app
+          .deliver(msg.event, msg.payload)
+          .catch((cause) =>
+            console.log(
+              `\x1b[31m[hub]\x1b[0m ${msg.event} refused: ${(cause as Error).message}`,
+            ),
+          );
     });
 
     const bye = () => {
       const gone = fleet.get(socket);
-      if (gone && fleet.delete(socket)) console.log(`\x1b[32m[hub]\x1b[0m − ${gone.id} — ${fleet.size} online`);
+      if (gone && fleet.delete(socket))
+        console.log(`\x1b[32m[hub]\x1b[0m − ${gone.id} — ${fleet.size} online`);
     };
     socket.on('close', bye);
     socket.on('error', bye);
   }).listen(PORT, '127.0.0.1', () => {
-    console.log(`\x1b[32m[hub · pid ${process.pid}]\x1b[0m 127.0.0.1:${PORT} — fronds: fleet, hub\n`);
+    console.log(
+      `\x1b[32m[hub · pid ${process.pid}]\x1b[0m 127.0.0.1:${PORT} — fronds: fleet, hub\n`,
+    );
   });
 
   const run = createLocalRunner(app);
   // `offset` and `node` are primitives, so the binding reads them from params, not input.
   const order = (offset: number, node?: string) =>
-    run({ address: 'fleet', op: 'sendCalibration' },
-      { params: { offset: String(offset), ...(node ? { node } : {}) }, query: {}, input: undefined, state: {} });
+    run(
+      { address: 'fleet', op: 'sendCalibration' },
+      {
+        params: { offset: String(offset), ...(node ? { node } : {}) },
+        query: {},
+        input: undefined,
+        state: {},
+      },
+    );
 
   let turn = 0;
   setInterval(() => {
@@ -100,4 +123,7 @@ async function main() {
   }, 7000);
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

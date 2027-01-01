@@ -1,5 +1,31 @@
 import { describe, it, expect } from 'vitest';
-import { bool, created, date, email, entity, Field, immutable, indexed, json, list, many, nullable, ON_DELETE, number, oneOf, optional, primary, readOnly, ref, Role, Shapes, text, unique, updated, url } from '../src/index.js';
+import {
+  bool,
+  created,
+  date,
+  email,
+  entity,
+  Field,
+  immutable,
+  indexed,
+  json,
+  list,
+  many,
+  nullable,
+  ON_DELETE,
+  number,
+  oneOf,
+  optional,
+  primary,
+  readOnly,
+  ref,
+  Role,
+  Shapes,
+  text,
+  unique,
+  updated,
+  url,
+} from '../src/index.js';
 
 describe('helpers', () => {
   it('primary() creates an auto-generated id field (uuidv7 default)', () => {
@@ -33,7 +59,12 @@ describe('helpers', () => {
 
   it('text() creates a string field with constraints', () => {
     const f = text({ min: 1, max: 255, pattern: '^[a-z]+$' });
-    expect(f.shape).toEqual({ type: 'string', minLength: 1, maxLength: 255, pattern: '^[a-z]+$' });
+    expect(f.shape).toEqual({
+      type: 'string',
+      minLength: 1,
+      maxLength: 255,
+      pattern: '^[a-z]+$',
+    });
   });
 
   it('text() creates a string field without options', () => {
@@ -45,7 +76,10 @@ describe('helpers', () => {
   it('number() creates a number field with constraints', () => {
     const f = number({ min: 0, max: 100, integer: true, description: 'Percentage' });
     expect(f.shape).toEqual({
-      type: 'integer', minimum: 0, maximum: 100, description: 'Percentage',
+      type: 'integer',
+      minimum: 0,
+      maximum: 100,
+      description: 'Percentage',
     });
   });
 
@@ -88,18 +122,27 @@ describe('helpers', () => {
   // The types refuse all four; a caller without a compiler does not have them, and these were
   // read as a smaller enum, or as options, with nothing said.
   it('oneOf() takes numbers too, and reads integers as integer', () => {
-    expect(oneOf(0, 90, 180, 270).shape).toEqual({ type: 'integer', enum: [0, 90, 180, 270] });
+    expect(oneOf(0, 90, 180, 270).shape).toEqual({
+      type: 'integer',
+      enum: [0, 90, 180, 270],
+    });
     expect(oneOf(0.5, 1).shape).toEqual({ type: 'number', enum: [0.5, 1] });
     expect(oneOf(0, 90, { default: 90 }).lifecycle?.create).toEqual({ value: 90 });
   });
 
   it('oneOf() refuses what is neither strings, numbers nor their options in last place', () => {
     const stray: readonly (readonly unknown[])[] = [
-      ['a', 42], ['a', null], ['a', ['x']], [{ default: 'a' }, 'a'], [true, false],
+      ['a', 42],
+      ['a', null],
+      ['a', ['x']],
+      [{ default: 'a' }, 'a'],
+      [true, false],
     ];
 
     for (const args of stray)
-      expect(() => (oneOf as (...args: unknown[]) => unknown)(...args)).toThrow(/takes strings or numbers/);
+      expect(() => (oneOf as (...args: unknown[]) => unknown)(...args)).toThrow(
+        /takes strings or numbers/,
+      );
 
     // @ts-expect-error an enum no value satisfies
     expect(() => oneOf()).toThrow(/takes strings or numbers/);
@@ -117,8 +160,10 @@ describe('helpers', () => {
    */
   it('every word refuses options that are not an object', () => {
     class Address extends entity({ street: text() }) {}
-    const loose = <A extends unknown[]>(word: (...args: never[]) => unknown) =>
-      (...args: A) => (word as (...args: unknown[]) => unknown)(...args);
+    const loose =
+      <A extends unknown[]>(word: (...args: never[]) => unknown) =>
+      (...args: A) =>
+        (word as (...args: unknown[]) => unknown)(...args);
 
     const refused: Record<string, () => unknown> = {
       text: () => loose(text)(42),
@@ -138,7 +183,9 @@ describe('helpers', () => {
     for (const [word, call] of Object.entries(refused))
       expect(call, word).toThrow(/Options must go in an object/);
 
-    expect(() => loose(primary)(42)).toThrow('Options must go in an object, like { max: 200 } — got 42');
+    expect(() => loose(primary)(42)).toThrow(
+      'Options must go in an object, like { max: 200 } — got 42',
+    );
 
     // What is NOT about the options keeps its own words.
     expect(() => loose(json)(() => 1)).toThrow(/takes an entity/);
@@ -166,7 +213,9 @@ describe('helpers', () => {
     // delete that would orphan a row, so the absence is the same rule written by the engine.
     expect(new Role(ref(Customer)).relation?.onDelete).toBeUndefined();
     for (const action of ON_DELETE) {
-      expect(new Role(ref(Customer, { onDelete: action })).relation?.onDelete).toBe(action);
+      expect(new Role(ref(Customer, { onDelete: action })).relation?.onDelete).toBe(
+        action,
+      );
     }
   });
 
@@ -198,15 +247,22 @@ describe('helpers', () => {
   });
 
   it('list() embeds the element shape — every element is validated by the engine', () => {
-    class Post extends entity({ id: primary(), tags: list(text({ min: 1 }), { max: 3 }) }) {}
+    class Post extends entity({
+      id: primary(),
+      tags: list(text({ min: 1 }), { max: 3 }),
+    }) {}
     const f = Post.getFields().tags;
-    expect(f.shape).toEqual({ type: 'array', items: { type: 'string', minLength: 1 }, maxItems: 3 });
+    expect(f.shape).toEqual({
+      type: 'array',
+      items: { type: 'string', minLength: 1 },
+      maxItems: 3,
+    });
 
     expect(Post.validate({ tags: ['a', 'b'] }).success).toBe(true);
     expect(Post.validate({ tags: [] }).success).toBe(true);
-    expect(Post.validate({ tags: ['a', ''] }).success).toBe(false);          // element violates minLength
+    expect(Post.validate({ tags: ['a', ''] }).success).toBe(false); // element violates minLength
     expect(Post.validate({ tags: ['a', 'b', 'c', 'd'] }).success).toBe(false); // maxItems
-    expect(Post.validate({ tags: 'a' }).success).toBe(false);                // not an array
+    expect(Post.validate({ tags: 'a' }).success).toBe(false); // not an array
   });
 
   it('list() keeps the shape of an item, and refuses every axis stated beside it', () => {
@@ -244,15 +300,39 @@ describe('helpers', () => {
       site: optional(url()),
       token: text({ format: 'uuid' }),
     }) {}
-    expect(Account.validate({ mail: 'a@b.co', token: '123e4567-e89b-12d3-a456-426614174000' }).success).toBe(true);
-    expect(Account.validate({ mail: 'not-an-email', token: '123e4567-e89b-12d3-a456-426614174000' }).success).toBe(false);
+    expect(
+      Account.validate({ mail: 'a@b.co', token: '123e4567-e89b-12d3-a456-426614174000' })
+        .success,
+    ).toBe(true);
+    expect(
+      Account.validate({
+        mail: 'not-an-email',
+        token: '123e4567-e89b-12d3-a456-426614174000',
+      }).success,
+    ).toBe(false);
     expect(Account.validate({ mail: 'a@b.co', token: 'nope' }).success).toBe(false);
-    expect(Account.validate({ mail: 'a@b.co', token: '123e4567-e89b-12d3-a456-426614174000', site: ':not a url' }).success).toBe(false);
-    expect(Account.validate({ mail: 'a@b.co', token: '123e4567-e89b-12d3-a456-426614174000', site: 'https://x.dev' }).success).toBe(true);
+    expect(
+      Account.validate({
+        mail: 'a@b.co',
+        token: '123e4567-e89b-12d3-a456-426614174000',
+        site: ':not a url',
+      }).success,
+    ).toBe(false);
+    expect(
+      Account.validate({
+        mail: 'a@b.co',
+        token: '123e4567-e89b-12d3-a456-426614174000',
+        site: 'https://x.dev',
+      }).success,
+    ).toBe(true);
   });
 
   it('json(Entity) embeds the entity shape — nested structure is validated', () => {
-    class Address extends entity({ street: text({ min: 1 }), zip: text(), country: optional(text()) }) {}
+    class Address extends entity({
+      street: text({ min: 1 }),
+      zip: text(),
+      country: optional(text()),
+    }) {}
     class Customer extends entity({ id: primary(), address: json(Address) }) {}
 
     const f = Customer.getFields().address;
@@ -261,7 +341,9 @@ describe('helpers', () => {
     // shape-only embed: nested role/lifecycle/boundary are stripped
     expect(JSON.stringify(f.shape)).not.toContain('x-fougere');
 
-    expect(Customer.validate({ address: { street: '1 rue X', zip: '75001' } }).success).toBe(true);
+    expect(
+      Customer.validate({ address: { street: '1 rue X', zip: '75001' } }).success,
+    ).toBe(true);
     const bad = Customer.validate({ address: { street: '', zip: '75001' } }); // minLength violated, nested
     expect(bad.success).toBe(false);
     const missing = Customer.validate({ address: { street: '1 rue X' } }); // zip required, nested

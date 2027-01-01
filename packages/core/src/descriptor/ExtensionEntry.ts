@@ -18,10 +18,19 @@ export interface ExtensionEntry {
 
 /** Recognized by its FORM: a value stating `up`, `down`, the `state` members it declares, the path it answers under, or the locks it brings. */
 export function isExtension(value: unknown): value is ExtensionEntry['extension'] {
-  const shape = value as { up?: unknown; down?: unknown; state?: unknown; mount?: unknown; targetLocks?: unknown } | null;
+  const shape = value as {
+    up?: unknown;
+    down?: unknown;
+    state?: unknown;
+    mount?: unknown;
+    targetLocks?: unknown;
+  } | null;
 
-  return typeof shape?.up === 'function' || typeof shape?.down === 'function'
-    || (typeof shape?.state === 'object' && shape.state !== null)
-    || shape?.mount !== undefined
-    || shape?.targetLocks !== undefined;
+  return (
+    typeof shape?.up === 'function' ||
+    typeof shape?.down === 'function' ||
+    (typeof shape?.state === 'object' && shape.state !== null) ||
+    shape?.mount !== undefined ||
+    shape?.targetLocks !== undefined
+  );
 }

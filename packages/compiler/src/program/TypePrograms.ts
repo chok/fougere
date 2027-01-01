@@ -21,10 +21,16 @@ export class TypePrograms {
   };
 
   /** The files parsed by an earlier scan of this process, taken again until they change. */
-  private static readonly sourceFiles = new Map<string, { mtime: number; file: ts.SourceFile }>();
+  private static readonly sourceFiles = new Map<
+    string,
+    { mtime: number; file: ts.SourceFile }
+  >();
 
   /** The last program of each project, which the next one is built from. */
-  private static readonly previous = new Map<string, { host: ts.CompilerHost; program?: ts.Program }>();
+  private static readonly previous = new Map<
+    string,
+    { host: ts.CompilerHost; program?: ts.Program }
+  >();
 
   private readonly projects = new Map<string, TypeProject>();
 
@@ -45,14 +51,18 @@ export class TypePrograms {
     const key = this.configOf(filePath) ?? this.root;
     const project = this.projects.get(key)!;
 
-    return project.program ??= this.createProgram(key, project);
+    return (project.program ??= this.createProgram(key, project));
   }
 
   private projectOf(filePath: string): TypeProject {
     const config = this.configOf(filePath);
     const key = config ?? this.root;
     const known = this.projects.get(key) ?? {
-      options: { ...(config ? this.optionsIn(config) : TypePrograms.WITHOUT_CONFIG), allowJs: true, noEmit: true },
+      options: {
+        ...(config ? this.optionsIn(config) : TypePrograms.WITHOUT_CONFIG),
+        allowJs: true,
+        noEmit: true,
+      },
       roots: new Set<string>(),
     };
     this.projects.set(key, known);
@@ -66,7 +76,8 @@ export class TypePrograms {
 
   private optionsIn(config: string): ts.CompilerOptions {
     const read = ts.readConfigFile(config, ts.sys.readFile);
-    if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
+    if (read.error)
+      throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
 
     return ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(config)).options;
   }
@@ -74,7 +85,12 @@ export class TypePrograms {
   private createProgram(key: string, { roots, options }: TypeProject): ts.Program {
     const previous = TypePrograms.previous.get(key);
     const host = previous?.host ?? this.hostOf(options);
-    const program = ts.createProgram({ rootNames: [...roots], options, host, oldProgram: previous?.program });
+    const program = ts.createProgram({
+      rootNames: [...roots],
+      options,
+      host,
+      oldProgram: previous?.program,
+    });
     TypePrograms.previous.set(key, { host, program });
 
     return program;
@@ -91,7 +107,8 @@ export class TypePrograms {
         const known = TypePrograms.sourceFiles.get(path);
         if (known && known.mtime === mtime) return known.file;
         const file = host.getSourceFile(fileName, ...asked);
-        if (file && mtime !== undefined) TypePrograms.sourceFiles.set(path, { mtime, file });
+        if (file && mtime !== undefined)
+          TypePrograms.sourceFiles.set(path, { mtime, file });
 
         return file;
       },

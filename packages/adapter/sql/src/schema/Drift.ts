@@ -17,7 +17,10 @@ export interface DriftedColumn {
 export class Drift {
   readonly columns: readonly DriftedColumn[];
 
-  constructor(tables: readonly Table[], private readonly current: DatabaseSchema) {
+  constructor(
+    tables: readonly Table[],
+    private readonly current: DatabaseSchema,
+  ) {
     this.columns = tables.flatMap((table) => this.columnsOf(table));
   }
 
@@ -27,7 +30,10 @@ export class Drift {
 
     return [
       `${this.columns.length} column(s) declare one thing and the table holds another:`,
-      ...this.columns.map((one) => `  ${one.table}.${one.column} — declared ${one.declared}, table keeps ${one.actual}: ${one.reason}`),
+      ...this.columns.map(
+        (one) =>
+          `  ${one.table}.${one.column} — declared ${one.declared}, table keeps ${one.actual}: ${one.reason}`,
+      ),
     ].join('\n');
   }
 
@@ -36,10 +42,28 @@ export class Drift {
       const current = this.current.column(table, column);
       if (!current || current.nullable === nullable) return [];
       if (nullable) {
-        return [{ table, column, declared: 'optional', actual: 'NOT NULL', reason: 'a write with no value for it fails at the row, not at boot' }];
+        return [
+          {
+            table,
+            column,
+            declared: 'optional',
+            actual: 'NOT NULL',
+            reason: 'a write with no value for it fails at the row, not at boot',
+          },
+        ];
       }
 
-      return primary ? [] : [{ table, column, declared: 'required', actual: 'nullable', reason: 'the facade refuses what the table would still accept' }];
+      return primary
+        ? []
+        : [
+            {
+              table,
+              column,
+              declared: 'required',
+              actual: 'nullable',
+              reason: 'the facade refuses what the table would still accept',
+            },
+          ];
     });
   }
 }

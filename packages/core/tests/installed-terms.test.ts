@@ -23,8 +23,12 @@ describe('the terms of a project', () => {
     const point = new Registry<() => string>('generator', undefined, [['uuid', ulid]]);
     InstalledTerms.install([point.term('ulid', ulid)]);
 
-    expect(() => InstalledTerms.install([point.term('cuid', other), point.term('uuid', other)])).toThrow(/The generator 'uuid' is registered twice/);
-    expect(() => InstalledTerms.install([point.term('cuid', ulid), point.term('cuid', other)])).toThrow(/Two files of this project state the generator 'cuid'/);
+    expect(() =>
+      InstalledTerms.install([point.term('cuid', other), point.term('uuid', other)]),
+    ).toThrow(/The generator 'uuid' is registered twice/);
+    expect(() =>
+      InstalledTerms.install([point.term('cuid', ulid), point.term('cuid', other)]),
+    ).toThrow(/Two files of this project state the generator 'cuid'/);
     expect(point.names).toEqual(['uuid', 'ulid']);
   });
 
@@ -42,14 +46,21 @@ describe('the terms of a project', () => {
     const point = new Registry<() => string>('generator', undefined, [['ulid', ulid]]);
     const mine = () => point.term('ulid', () => 'mine', { force: true });
 
-    expect(() => InstalledTerms.install([mine(), mine()])).toThrow(/Two files of this project state the generator 'ulid'/);
+    expect(() => InstalledTerms.install([mine(), mine()])).toThrow(
+      /Two files of this project state the generator 'ulid'/,
+    );
     expect(point.resolve('ulid')).toBe(ulid);
   });
 
   it('leaves what a package had registered itself, a term saying the same included', () => {
-    const point = new Registry<() => string>('generator', undefined, [['ulid', ulid], ['uuid', ulid]]);
+    const point = new Registry<() => string>('generator', undefined, [
+      ['ulid', ulid],
+      ['uuid', ulid],
+    ]);
 
-    expect(() => InstalledTerms.install([point.term('ulid', ulid), point.term('uuid', other)])).toThrow(/registered twice/);
+    expect(() =>
+      InstalledTerms.install([point.term('ulid', ulid), point.term('uuid', other)]),
+    ).toThrow(/registered twice/);
     expect(point.names.sort()).toEqual(['ulid', 'uuid']);
 
     InstalledTerms.install([point.term('ulid', ulid)])();

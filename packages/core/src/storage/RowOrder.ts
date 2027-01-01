@@ -6,17 +6,23 @@ export class RowOrder {
 
   /** What a value is compared by: a date by its instant. */
   static valueOf(value: unknown): number {
-    return value instanceof Date ? value.getTime() : value as number;
+    return value instanceof Date ? value.getTime() : (value as number);
   }
 
-  byField(rows: readonly Values[], field: string, direction: 'asc' | 'desc' = 'asc'): Values[] {
+  byField(
+    rows: readonly Values[],
+    field: string,
+    direction: 'asc' | 'desc' = 'asc',
+  ): Values[] {
     const sign = direction === 'desc' ? -1 : 1;
 
     return rows.toSorted((one, other) => sign * this.compare(one[field], other[field]));
   }
 
   byKey(rows: readonly Values[]): Values[] {
-    return rows.toSorted((one, other) => this.compareKeys(one[this.primary], other[this.primary]));
+    return rows.toSorted((one, other) =>
+      this.compareKeys(one[this.primary], other[this.primary]),
+    );
   }
 
   after(rows: readonly Values[], key: unknown): Values[] {

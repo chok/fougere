@@ -2,9 +2,27 @@
  * Adapter GraphQL — schema Pothos généré depuis les entités fougere
  */
 import SchemaBuilder from '@pothos/core';
-import { registerType, registerInput, registerOperations } from '@fougere/adapter-graphql/pothos';
-import { categoryStorage, productStorage, customerStorage, orderLineStorage, orderStorage } from './db.js';
-import { Category, Product, Customer, OrderLine, Order, CreateProduct, UpdateProduct } from './entities.js';
+import {
+  registerType,
+  registerInput,
+  registerOperations,
+} from '@fougere/adapter-graphql/pothos';
+import {
+  categoryStorage,
+  productStorage,
+  customerStorage,
+  orderLineStorage,
+  orderStorage,
+} from './db.js';
+import {
+  Category,
+  Product,
+  Customer,
+  OrderLine,
+  Order,
+  CreateProduct,
+  UpdateProduct,
+} from './entities.js';
 
 const builder = new SchemaBuilder<{}>({});
 
@@ -64,21 +82,29 @@ const OrderType = registerType(builder, {
 
 // ─── Inputs ────────────────────────────────────────
 
-const CreateProductInput = registerInput(builder, { name: 'CreateProductInput', owner: 'Product', schema: CreateProduct });
-const UpdateProductInput = registerInput(builder, { name: 'UpdateProductInput', owner: 'Product', schema: UpdateProduct });
+const CreateProductInput = registerInput(builder, {
+  name: 'CreateProductInput',
+  owner: 'Product',
+  schema: CreateProduct,
+});
+const UpdateProductInput = registerInput(builder, {
+  name: 'UpdateProductInput',
+  owner: 'Product',
+  schema: UpdateProduct,
+});
 
 const CreateOrderLineInput = builder.inputType('CreateOrderLineInput', {
   fields: (f) => ({
     productId: f.string({ required: true }),
-    quantity:  f.int({ required: true }),
+    quantity: f.int({ required: true }),
   }),
 });
 
 const CreateOrderInput = builder.inputType('CreateOrderInput', {
   fields: (f) => ({
     customerId: f.string({ required: true }),
-    note:       f.string(),
-    lines:      f.field({ type: [CreateOrderLineInput], required: true }),
+    note: f.string(),
+    lines: f.field({ type: [CreateOrderLineInput], required: true }),
   }),
 });
 
@@ -89,22 +115,34 @@ builder.queryType({});
 /** Helper: create a read-only operations map (list + findById). */
 function readOnlyOps() {
   return new Map<string, any>([
-    ['list', {
-      kind: 'query',
-      cardinality: 'page',
-      signature: {
-        name: 'list',
-        params: [{ name: 'options', type: { raw: 'ListOptions', name: 'ListOptions' }, optional: true }],
+    [
+      'list',
+      {
+        kind: 'query',
+        cardinality: 'page',
+        signature: {
+          name: 'list',
+          params: [
+            {
+              name: 'options',
+              type: { raw: 'ListOptions', name: 'ListOptions' },
+              optional: true,
+            },
+          ],
+        },
       },
-    }],
-    ['findById', {
-      kind: 'query',
-      cardinality: 'maybe',
-      signature: {
-        name: 'findById',
-        params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
+    ],
+    [
+      'findById',
+      {
+        kind: 'query',
+        cardinality: 'maybe',
+        signature: {
+          name: 'findById',
+          params: [{ name: 'id', type: { raw: 'string', name: 'string' } }],
+        },
       },
-    }],
+    ],
   ]);
 }
 
@@ -158,7 +196,8 @@ builder.mutationType({});
     args: { input: f.arg({ type: CreateProductInput, required: true }) },
     resolve: async (_: any, { input }: any) => {
       const v = CreateProduct.validate(input);
-      if (!v.success) throw new Error(v.errors.map((e: any) => `${e.path}: ${e.message}`).join(', '));
+      if (!v.success)
+        throw new Error(v.errors.map((e: any) => `${e.path}: ${e.message}`).join(', '));
 
       // active/createdAt are realised by the storage (SQL default, auto timestamp) —
       // the caller only supplies what it owns.
@@ -175,14 +214,16 @@ builder.mutationType({});
     },
     resolve: async (_: any, { id, input }: any) => {
       const v = UpdateProduct.validate(input);
-      if (!v.success) throw new Error(v.errors.map((e: any) => `${e.path}: ${e.message}`).join(', '));
+      if (!v.success)
+        throw new Error(v.errors.map((e: any) => `${e.path}: ${e.message}`).join(', '));
 
       const updates: Record<string, unknown> = {};
       for (const [k, val] of Object.entries(input)) {
         if (val != null) updates[k] = val;
       }
       // An empty patch has no SET clause to run — just hand back the current row.
-      if (Object.keys(updates).length === 0) return (await productStorage.findById(id)) ?? null;
+      if (Object.keys(updates).length === 0)
+        return (await productStorage.findById(id)) ?? null;
 
       return productStorage.update(id, updates);
     },
@@ -199,7 +240,11 @@ builder.mutationType({});
         const product = await productStorage.findById(line.productId);
         if (!product) throw new Error(`Product ${line.productId} not found`);
         total += (product as any).price * line.quantity;
-        lines.push({ productId: line.productId, quantity: line.quantity, unitPrice: (product as any).price });
+        lines.push({
+          productId: line.productId,
+          quantity: line.quantity,
+          unitPrice: (product as any).price,
+        });
       }
 
       const order = await orderStorage.create({

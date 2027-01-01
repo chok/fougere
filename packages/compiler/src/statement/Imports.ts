@@ -35,7 +35,10 @@ export class Imports {
   default(filePath: string, frond: FrondDescriptor, value?: object): string {
     const name = this.byPath.get(filePath) ?? this.write(filePath, frond);
     this.frondOf.set(filePath, frond);
-    this.filesOf.set(frond.name, (this.filesOf.get(frond.name) ?? new Map<string, string>()).set(name, filePath));
+    this.filesOf.set(
+      frond.name,
+      (this.filesOf.get(frond.name) ?? new Map<string, string>()).set(name, filePath),
+    );
     this.byPath.set(filePath, name);
     if (value) this.registerName(value, name);
 
@@ -52,8 +55,17 @@ export class Imports {
     const known = this.byValue.get(value);
     if (known) return known;
     const name = this.isOutside(filePath)
-      ? this.writeFromPackage(filePath, exportName === 'default' ? (value as { name: string }).name : exportName, exportName)
-      : this.write(filePath, this.frondContaining(filePath), exportName === 'default' ? undefined : exportName, exportName);
+      ? this.writeFromPackage(
+          filePath,
+          exportName === 'default' ? (value as { name: string }).name : exportName,
+          exportName,
+        )
+      : this.write(
+          filePath,
+          this.frondContaining(filePath),
+          exportName === 'default' ? undefined : exportName,
+          exportName,
+        );
     this.registerName(value, name);
 
     return name;
@@ -61,17 +73,27 @@ export class Imports {
 
   /** A name of a package, written as it is. */
   fromPackage(name: string, from: string): string {
-    this.fromPackages.set(from, (this.fromPackages.get(from) ?? new Set<string>()).add(name));
+    this.fromPackages.set(
+      from,
+      (this.fromPackages.get(from) ?? new Set<string>()).add(name),
+    );
 
     return name;
   }
 
   /** The package the function behind a type comes from, `undefined` for one of the project. */
-  packageFactoryOf(type: object): { name: string; from: string; isCall: boolean } | undefined {
+  packageFactoryOf(
+    type: object,
+  ): { name: string; from: string; isCall: boolean } | undefined {
     const origin = Origin.for(type);
-    const from = origin && this.isOutside(origin.filePath) ? this.packageOf(origin.filePath) : undefined;
+    const from =
+      origin && this.isOutside(origin.filePath)
+        ? this.packageOf(origin.filePath)
+        : undefined;
 
-    return origin && from ? { name: origin.name, from, isCall: origin.isCallResult } : undefined;
+    return origin && from
+      ? { name: origin.name, from, isCall: origin.isCallResult }
+      : undefined;
   }
 
   nameOf(value: object): string | undefined {
@@ -85,27 +107,40 @@ export class Imports {
 
   /** Which file each name of a frond comes from, so a refusal still says it. */
   files(frond: FrondDescriptor): string {
-    const entries = [...this.filesOf.get(frond.name) ?? []].map(([name, path]) => `[${name}, ${JSON.stringify(relative(this.root, path))}]`);
+    const entries = [...(this.filesOf.get(frond.name) ?? [])].map(
+      ([name, path]) => `[${name}, ${JSON.stringify(relative(this.root, path))}]`,
+    );
 
     return entries.length > 0 ? `files: [${entries.join(', ')}]` : '';
   }
 
   render(): string {
-    const packages = [...this.fromPackages].map(([from, names]) => `import { ${[...names].sort().join(', ')} } from '${from}';`);
+    const packages = [...this.fromPackages].map(
+      ([from, names]) => `import { ${[...names].sort().join(', ')} } from '${from}';`,
+    );
 
     return [...packages, ...this.lines].join('\n');
   }
 
-  private write(filePath: string, frond: FrondDescriptor | undefined, exportName?: string, suffix = exportName): string {
+  private write(
+    filePath: string,
+    frond: FrondDescriptor | undefined,
+    exportName?: string,
+    suffix = exportName,
+  ): string {
     const name = this.nextName(suffix);
-    this.lines.push(`import ${exportName ? `{ ${exportName} as ${name} }` : name} from '${this.specifierOf(filePath, frond)}';`);
+    this.lines.push(
+      `import ${exportName ? `{ ${exportName} as ${name} }` : name} from '${this.specifierOf(filePath, frond)}';`,
+    );
 
     return name;
   }
 
   private writeFromPackage(filePath: string, exportName: string, suffix: string): string {
     const name = this.nextName(suffix);
-    this.lines.push(`import { ${exportName} as ${name} } from '${this.packageOf(filePath)}';`);
+    this.lines.push(
+      `import { ${exportName} as ${name} } from '${this.packageOf(filePath)}';`,
+    );
 
     return name;
   }
@@ -121,7 +156,12 @@ export class Imports {
   }
 
   private frondContaining(filePath: string): FrondDescriptor | undefined {
-    return this.frondOf.get(filePath) ?? [...this.frondOf.values()].find((frond) => filePath.startsWith(`${frond.source.path}/`));
+    return (
+      this.frondOf.get(filePath) ??
+      [...this.frondOf.values()].find((frond) =>
+        filePath.startsWith(`${frond.source.path}/`),
+      )
+    );
   }
 
   private specifierOf(filePath: string, frond: FrondDescriptor | undefined): string {
@@ -132,19 +172,25 @@ export class Imports {
       return path.startsWith('.') ? path : `./${path}`;
     }
 
-    return frond ? `${frond.source.package}/${asModule(relative(frond.source.path, filePath))}` : filePath;
+    return frond
+      ? `${frond.source.package}/${asModule(relative(frond.source.path, filePath))}`
+      : filePath;
   }
 
   /** A file of an installed package, reached by the package's name. */
   private isOutside(filePath: string): boolean {
-    return relative(this.root, filePath).startsWith('..') || filePath.includes('/node_modules/');
+    return (
+      relative(this.root, filePath).startsWith('..') ||
+      filePath.includes('/node_modules/')
+    );
   }
 
   /** The package a file belongs to, read off the nearest `package.json`. */
   private packageOf(filePath: string): string | undefined {
     for (let directory = dirname(filePath); ; directory = dirname(directory)) {
       const manifest = join(directory, 'package.json');
-      if (existsSync(manifest)) return (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string }).name;
+      if (existsSync(manifest))
+        return (JSON.parse(readFileSync(manifest, 'utf8')) as { name?: string }).name;
       if (dirname(directory) === directory) return undefined;
     }
   }

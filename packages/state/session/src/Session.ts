@@ -1,4 +1,11 @@
-import { NotFoundError, States, type KeeperEntry, type Storage, type StorageFor, type WrittenName } from '@fougere/core';
+import {
+  NotFoundError,
+  States,
+  type KeeperEntry,
+  type Storage,
+  type StorageFor,
+  type WrittenName,
+} from '@fougere/core';
 import type { SessionOptions } from './index.js';
 import type StateSession from './StateSession.js';
 
@@ -24,16 +31,30 @@ export class Session {
   ) {}
 
   /** The session a caller's cookie names; one that expired is none. */
-  static async open(carrier: unknown, names: Names, storageFor: StorageFor): Promise<Session> {
+  static async open(
+    carrier: unknown,
+    names: Names,
+    storageFor: StorageFor,
+  ): Promise<Session> {
     const rows = storageFor('stateSession') as Storage<StateSession> | undefined;
-    if (!rows) throw new Error('StateSession has no storage here — the session frond was not brought into this app.');
+    if (!rows)
+      throw new Error(
+        'StateSession has no storage here — the session frond was not brought into this app.',
+      );
 
-    const cookies = await States.resolve('cookie').read(carrier, [{ name: Session.REFERENCE, options: {} }], storageFor);
+    const cookies = await States.resolve('cookie').read(
+      carrier,
+      [{ name: Session.REFERENCE, options: {} }],
+      storageFor,
+    );
     const reference = cookies.get(Session.REFERENCE);
     const found = reference === undefined ? undefined : await rows.findById(reference);
-    const ages = names.flatMap(({ options }) => (options.maxAge === undefined ? [] : [options.maxAge]));
+    const ages = names.flatMap(({ options }) =>
+      options.maxAge === undefined ? [] : [options.maxAge],
+    );
     const maxAge = ages.length > 0 ? Math.max(...ages) : Session.MAX_AGE;
-    const row = found?.expiresAt && found.expiresAt.getTime() <= Date.now() ? undefined : found;
+    const row =
+      found?.expiresAt && found.expiresAt.getTime() <= Date.now() ? undefined : found;
     const session = new Session(carrier, rows, storageFor, maxAge, row);
     await session.renew();
 
@@ -44,12 +65,16 @@ export class Session {
   tokens(names: Names): Map<string, string> {
     const values = this.row?.values ?? {};
 
-    return new Map(names.flatMap(({ name }) => (values[name] === undefined ? [] : [[name, values[name]] as const])));
+    return new Map(
+      names.flatMap(({ name }) =>
+        values[name] === undefined ? [] : [[name, values[name]] as const],
+      ),
+    );
   }
 
   /** Keeps what the calls wrote; with no name left, the row and the cookie go. */
   async write(written: readonly WrittenName<SessionOptions>[]): Promise<void> {
-    if (this.row && await this.rewrite(this.row.id, written)) return;
+    if (this.row && (await this.rewrite(this.row.id, written))) return;
 
     const values = Session.changed({}, written);
     if (Object.keys(values).length === 0) return;
@@ -61,9 +86,15 @@ export class Session {
   }
 
   /** Over what the row holds now, which another request of the same caller may have written since; false when one emptied it. */
-  private async rewrite(id: string, written: readonly WrittenName<SessionOptions>[]): Promise<boolean> {
+  private async rewrite(
+    id: string,
+    written: readonly WrittenName<SessionOptions>[],
+  ): Promise<boolean> {
     try {
-      const { values } = await this.rows.update(id, (row) => ({ values: Session.changed(row.values, written), expiresAt: this.expiry() }));
+      const { values } = await this.rows.update(id, (row) => ({
+        values: Session.changed(row.values, written),
+        expiresAt: this.expiry(),
+      }));
       if (Object.keys(values).length === 0) await this.forget();
 
       return true;
@@ -83,7 +114,10 @@ export class Session {
     await this.refer(this.row.id);
   }
 
-  private static changed(values: Record<string, string>, written: readonly WrittenName<SessionOptions>[]): Record<string, string> {
+  private static changed(
+    values: Record<string, string>,
+    written: readonly WrittenName<SessionOptions>[],
+  ): Record<string, string> {
     const next = { ...values };
     for (const { name, token } of written) {
       if (token === undefined) delete next[name];
@@ -100,12 +134,19 @@ export class Session {
   }
 
   private async sweep(): Promise<void> {
-    const expired = await this.rows.list({ where: { expiresAt: { lte: new Date() } }, limit: Session.SWEPT });
+    const expired = await this.rows.list({
+      where: { expiresAt: { lte: new Date() } },
+      limit: Session.SWEPT,
+    });
     for (const { id } of expired) await this.rows.delete(id);
   }
 
   private async refer(token: string | undefined): Promise<void> {
-    await States.resolve('cookie').write(this.carrier, [{ name: Session.REFERENCE, token, options: { maxAge: this.maxAge } }], this.storageFor);
+    await States.resolve('cookie').write(
+      this.carrier,
+      [{ name: Session.REFERENCE, token, options: { maxAge: this.maxAge } }],
+      this.storageFor,
+    );
   }
 
   private expiry(): Date {
@@ -119,6 +160,9 @@ export class Session {
   private newReference(): string {
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
 
-    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
   }
 }

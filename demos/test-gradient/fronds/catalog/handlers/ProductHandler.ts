@@ -3,7 +3,10 @@ import Product from '../entities/Product.js';
 import Pricing from '../services/Pricing.js';
 
 export default class ProductHandler extends Crud<Product> {
-  constructor(products: Repository<Product>, private pricing: Pricing) {
+  constructor(
+    products: Repository<Product>,
+    private pricing: Pricing,
+  ) {
     super(products);
   }
 

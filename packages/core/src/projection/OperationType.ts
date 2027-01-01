@@ -45,23 +45,34 @@ export class OperationType {
   }
 
   private get errors(): string {
-    return new OperationRefusals({ ...this.operation, kind: this.kind }).all.map((error) => OperationType.literal(error.code)).join(' | ') || 'never';
+    return (
+      new OperationRefusals({ ...this.operation, kind: this.kind }).all
+        .map((error) => OperationType.literal(error.code))
+        .join(' | ') || 'never'
+    );
   }
 
   private get params(): string {
-    const positions = this.operation.parameters.flatMap(({ name, from }, position) => (from === 'param' ? [`${OperationType.literal(name)}: ${position}`] : []));
+    const positions = this.operation.parameters.flatMap(({ name, from }, position) =>
+      from === 'param' ? [`${OperationType.literal(name)}: ${position}`] : [],
+    );
 
     return positions.length === 0 ? '{}' : `{ ${positions.join('; ')} }`;
   }
 
   private positionOf(from: BindingSource['kind']): number | undefined {
-    const position = this.operation.parameters.findIndex((parameter) => parameter.from === from);
+    const position = this.operation.parameters.findIndex(
+      (parameter) => parameter.from === from,
+    );
 
     return position === -1 ? undefined : position;
   }
 
   /** Known to change something: a command that removes, or that is handed a row. A command by its name alone may only read, `post.mine`. */
   private isWriting(): boolean {
-    return this.kind === 'command' && (new OperationName(this.name).isRemoval() || this.operation.takesEntity === true);
+    return (
+      this.kind === 'command' &&
+      (new OperationName(this.name).isRemoval() || this.operation.takesEntity === true)
+    );
   }
 }

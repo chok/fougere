@@ -10,6 +10,10 @@ export interface ReceiveOptions extends PeerDoorOptions {
 }
 
 /** Answers one message of another process, for a transport of your own. */
-export function handleRpc(runner: Transport, raw: unknown, { answer = answerAt, verify }: ReceiveOptions = {}): Promise<RpcResponse> {
+export function handleRpc(
+  runner: Transport,
+  raw: unknown,
+  { answer = answerAt, verify }: ReceiveOptions = {},
+): Promise<RpcResponse> {
   return answer(new PeerDoor(runner, { verify }), raw);
 }

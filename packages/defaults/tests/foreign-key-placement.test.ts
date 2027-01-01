@@ -13,11 +13,15 @@ class Order extends entity({ id: primary(text()), buyerId: ref(User) }) {}
 class UserHandler extends Crud<User> {}
 class OrderHandler extends Crud<Order> {}
 
-async function booting(rows?: string[]): Promise<{ app: App; pending: readonly string[]; sql: string; asked: unknown[] }> {
+async function booting(
+  rows?: string[],
+): Promise<{ app: App; pending: readonly string[]; sql: string; asked: unknown[] }> {
   const source = createSqliteSource({ path: ':memory:' });
   const storage = storageFrom({ main: { source, ...(rows && { rows }) } });
   const asked: unknown[] = [];
-  const spies = (['debug', 'info', 'log', 'warn'] as const).map((method) => vi.spyOn(console, method).mockImplementation(() => undefined));
+  const spies = (['debug', 'info', 'log', 'warn'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation(() => undefined),
+  );
   const app = await createApp({
     ...layerOf(storage),
     fronds: [
@@ -35,7 +39,13 @@ async function booting(rows?: string[]): Promise<{ app: App; pending: readonly s
   for (const spy of spies) spy.mockRestore();
   const pending = await storage.pending!(app);
   await storage.migrate!(app);
-  const sql = (source.sqlite.prepare("select group_concat(sql, ' ') as sql from sqlite_master where type = 'table'").get() as { sql: string }).sql;
+  const sql = (
+    source.sqlite
+      .prepare(
+        "select group_concat(sql, ' ') as sql from sqlite_master where type = 'table'",
+      )
+      .get() as { sql: string }
+  ).sql;
 
   return { app, pending, sql, asked };
 }
@@ -46,16 +56,20 @@ describe('a frond another process serves', () => {
 
     expect([...pending].sort()).toEqual(['orders — no table', 'users — no table']);
     expect(sql).toMatch(/references "users"/i);
-    await expect(app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' })).rejects.toThrow(/names one that does not exist/);
+    await expect(
+      app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' }),
+    ).rejects.toThrow(/names one that does not exist/);
     await app.dispose();
   });
 
-  it('is asked across when `sources:` puts its rows in none of this process\'s sources', async () => {
+  it("is asked across when `sources:` puts its rows in none of this process's sources", async () => {
     const { app, pending, sql, asked } = await booting(['Order']);
 
     expect([...pending].sort()).toEqual(['main: orders — no table']);
     expect(sql).not.toMatch(/references/i);
-    await expect(app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' })).rejects.toThrow();
+    await expect(
+      app.storageFor('order')!.create({ id: 'o', buyerId: 'absent' }),
+    ).rejects.toThrow();
     expect(asked.length).toBeGreaterThan(0);
     await app.dispose();
   });

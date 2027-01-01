@@ -27,11 +27,23 @@ interface RowsOptions {
 
 /** The rows of a frond's entities, as its classes reach them: wrapped, then guarded. */
 export class FrondStorages {
-  constructor(private readonly installed: InstalledFrond, private readonly owners: AggregateOwners) {}
+  constructor(
+    private readonly installed: InstalledFrond,
+    private readonly owners: AggregateOwners,
+  ) {}
 
   /** The reader across sources, for a frond that lists `reads:`. */
   async registerReads(): Promise<void> {
-    const { frond, scope, log, assembly: { entityByName, findings, options: { sourcesFactory } } } = this.installed;
+    const {
+      frond,
+      scope,
+      log,
+      assembly: {
+        entityByName,
+        findings,
+        options: { sourcesFactory },
+      },
+    } = this.installed;
     if (!frond.reads?.length) return;
 
     if (!sourcesFactory) {
@@ -40,14 +52,17 @@ export class FrondStorages {
         code: 'reads-without-reader',
         frond: frond.name,
         subject: `reads: ${frond.reads.join(', ')}`,
-        message: 'Nothing here can read across sources, so a handler asking for Reads fails at its first call. '
-          + 'Install @fougere/adapter-duckdb, or remove reads: from frond.config.ts.',
+        message:
+          'Nothing here can read across sources, so a handler asking for Reads fails at its first call. ' +
+          'Install @fougere/adapter-duckdb, or remove reads: from frond.config.ts.',
       });
 
       return;
     }
 
-    const named = frond.reads.map((name) => entityByName.get(lowerFirst(name))).filter((entity) => entity !== undefined);
+    const named = frond.reads
+      .map((name) => entityByName.get(lowerFirst(name)))
+      .filter((entity) => entity !== undefined);
     const missing = frond.reads.filter((name) => !entityByName.has(lowerFirst(name)));
     if (missing.length > 0) {
       findings.push({
@@ -55,7 +70,8 @@ export class FrondStorages {
         code: 'reads-unknown',
         frond: frond.name,
         subject: `reads: ${missing.join(', ')}`,
-        message: 'It is in frond.config.ts, but no such entity exists in this app. Check the spelling.',
+        message:
+          'It is in frond.config.ts, but no such entity exists in this app. Check the spelling.',
       });
     }
 
@@ -64,7 +80,11 @@ export class FrondStorages {
   }
 
   register(): void {
-    const { frond, log, assembly: { modules, options } } = this.installed;
+    const {
+      frond,
+      log,
+      assembly: { modules, options },
+    } = this.installed;
     if (!options.storageFactory) return;
 
     const stored = frond.entities.filter((entity) => !modules.holds(entity.name));
@@ -72,7 +92,9 @@ export class FrondStorages {
     for (const entity of entitiesHere) this.registerEntity(entity);
 
     if (frond.entities.length > 0) {
-      log.debug(`${frond.entities.length} entity storage(s): ${frond.entities.map((entity) => entity.name).join(', ')}`);
+      log.debug(
+        `${frond.entities.length} entity storage(s): ${frond.entities.map((entity) => entity.name).join(', ')}`,
+      );
     }
     this.warnUnenforced(entitiesHere);
     this.warnInsideFields(entitiesHere);
@@ -95,7 +117,10 @@ export class FrondStorages {
 
   /** The classes extending `Repository<Post>`, each under the key it answers. */
   registerRepositories(): void {
-    const { frond, assembly: { plugged } } = this.installed;
+    const {
+      frond,
+      assembly: { plugged },
+    } = this.installed;
     const repositories = Map.groupBy(
       frond.providers.filter((provider) => new AppClass(provider).entities.length === 1),
       (provider) => Key.repository(new AppClass(provider).entities[0]!),
@@ -107,32 +132,52 @@ export class FrondStorages {
         continue;
       }
       this.installed.registerClass(key, repository!, nameOf(repository!));
-      plugged.push({ point: key, by: 'type', frond: frond.name, answers: [nameOf(repository!)] });
+      plugged.push({
+        point: key,
+        by: 'type',
+        frond: frond.name,
+        answers: [nameOf(repository!)],
+      });
     }
   }
 
   /** An entity's rows where they are reached now, behind the frond's wrappers, then what the modules stand there, then what judges their shape. */
-  rowsOf(entity: Rows, { scope = this.installed.scope, report, view }: RowsOptions = {}): Storage {
-    const source = this.installed.assembly.options.storageFactory!(entity.schema, entity.name);
+  rowsOf(
+    entity: Rows,
+    { scope = this.installed.scope, report, view }: RowsOptions = {},
+  ): Storage {
+    const source = this.installed.assembly.options.storageFactory!(
+      entity.schema,
+      entity.name,
+    );
     const realization = new CurrentRows(entity.name, entity.schema, source).reached(view);
     const query = new EntityQuery(this.installed, entity.name);
-    const storage = this.installed.ports.inFrontOf('Storage', query.over(realization), (dependency) => scope.resolve(dependency));
+    const storage = this.installed.ports.inFrontOf(
+      'Storage',
+      query.over(realization),
+      (dependency) => scope.resolve(dependency),
+    );
     const guarded = this.installed.assembly.modules.rows({ ...entity, report }, storage);
 
-    return query.through(new StorageGuard(entity.schema.getFields(), entity.name, report).guard(guarded));
+    return query.through(
+      new StorageGuard(entity.schema.getFields(), entity.name, report).guard(guarded),
+    );
   }
 
   private registerEntity(entity: EntityEntry): void {
-    const { frond, scope, log, } = this.installed;
+    const { frond, scope, log } = this.installed;
     const { name } = entity;
     const handler = frond.handlers.find((one) => one.address === name && !one.surface);
 
-    const rows = this.rowsOf(this.rowsIn(entity), { view: handler && this.viewOf(entity, handler) });
+    const rows = this.rowsOf(this.rowsIn(entity), {
+      view: handler && this.viewOf(entity, handler),
+    });
     scope.registerValue(Key.storage(name), rows);
 
     const owner = this.owners.ownerOf(name);
     if (owner) log.debug(`${name} — owned by ${owner}, no default repository`);
-    else if (!scope.has(Key.repository(name))) scope.registerValue(Key.repository(name), rows);
+    else if (!scope.has(Key.repository(name)))
+      scope.registerValue(Key.repository(name), rows);
   }
 
   private rowsIn({ name, entityClass }: EntityEntry): Rows {
@@ -148,7 +193,10 @@ export class FrondStorages {
 
   /** Whether a source holds the entity; refused when `sources:` leaves it out of every list. */
   private isPlaced(entity: EntityEntry): boolean {
-    const { frond, assembly: { options, findings } } = this.installed;
+    const {
+      frond,
+      assembly: { options, findings },
+    } = this.installed;
     if (!options.sourceOf || options.sourceOf(entity.name) !== undefined) return true;
 
     findings.push({
@@ -157,8 +205,9 @@ export class FrondStorages {
       frond: frond.name,
       subject: entity.name,
       filePath: entity.filePath,
-      message: `${entity.name} lives in no source: every entry of sources: lists its rows, so none holds the rest. `
-        + `Add '${entity.name}' to the rows: of one, or give one source no rows: list.`,
+      message:
+        `${entity.name} lives in no source: every entry of sources: lists its rows, so none holds the rest. ` +
+        `Add '${entity.name}' to the rows: of one, or give one source no rows: list.`,
     });
 
     return false;
@@ -166,12 +215,25 @@ export class FrondStorages {
 
   /** A field is a place like another, which keeps no two rows apart and follows no reference. */
   private warnInsideFields(entities: readonly EntityEntry[]): void {
-    const { frond, assembly: { findings } } = this.installed;
-    const unkept = entities.flatMap(({ name, entityClass }) => EmbeddedShape.entitiesIn(entityClass).flatMap(({ path, entity }) =>
-      [...new Set([
-        ...entity.getUnique().flat(),
-        ...Object.entries(entity.getFields()).filter(([, field]) => new Role(field).unique || new Role(field).relation?.kind === 'one').map(([field]) => field),
-      ])].map((field) => [name, ...path, field].join('.'))));
+    const {
+      frond,
+      assembly: { findings },
+    } = this.installed;
+    const unkept = entities.flatMap(({ name, entityClass }) =>
+      EmbeddedShape.entitiesIn(entityClass).flatMap(({ path, entity }) =>
+        [
+          ...new Set([
+            ...entity.getUnique().flat(),
+            ...Object.entries(entity.getFields())
+              .filter(
+                ([, field]) =>
+                  new Role(field).unique || new Role(field).relation?.kind === 'one',
+              )
+              .map(([field]) => field),
+          ]),
+        ].map((field) => [name, ...path, field].join('.')),
+      ),
+    );
     if (unkept.length === 0) return;
 
     findings.push({
@@ -179,16 +241,28 @@ export class FrondStorages {
       code: 'rule-inside-a-field',
       frond: frond.name,
       subject: unkept.join(', '),
-      message: 'It is unique() or ref(), but its entity is kept in a field of another, where nothing enforces it: two rows may hold one value, '
-        + 'and what it points to may be missing. Give the entity rows of its own, and point to them, to have it kept.',
+      message:
+        'It is unique() or ref(), but its entity is kept in a field of another, where nothing enforces it: two rows may hold one value, ' +
+        'and what it points to may be missing. Give the entity rows of its own, and point to them, to have it kept.',
     });
   }
 
   private warnUnenforced(entities: readonly EntityEntry[]): void {
-    const { frond, assembly: { findings, options } } = this.installed;
+    const {
+      frond,
+      assembly: { findings, options },
+    } = this.installed;
     const unenforced = entities
-      .map(({ name, entityClass }) => ({ name, entityClass, source: options.sourceOf?.(name) ?? 'default' }))
-      .filter(({ entityClass, source }) => declares(entityClass, 'unique') && options.enforces?.(source, 'unique') === false)
+      .map(({ name, entityClass }) => ({
+        name,
+        entityClass,
+        source: options.sourceOf?.(name) ?? 'default',
+      }))
+      .filter(
+        ({ entityClass, source }) =>
+          declares(entityClass, 'unique') &&
+          options.enforces?.(source, 'unique') === false,
+      )
       .map(({ name, source }) => `${name} in '${source}'`);
     if (unenforced.length === 0) return;
 
@@ -197,19 +271,24 @@ export class FrondStorages {
       code: 'unique-not-enforced',
       frond: frond.name,
       subject: unenforced.join(', '),
-      message: 'It is unique, but this source does not enforce it, so two writes at the same moment can both pass.',
+      message:
+        'It is unique, but this source does not enforce it, so two writes at the same moment can both pass.',
     });
   }
 
-  private refuseSecondRepository(key: string, repositories: readonly ProviderEntry[]): void {
+  private refuseSecondRepository(
+    key: string,
+    repositories: readonly ProviderEntry[],
+  ): void {
     this.installed.assembly.findings.push({
       severity: 'blocking',
       code: 'repository-twice',
       frond: this.installed.frond.name,
       subject: key,
       filePath: repositories[1]!.filePath,
-      message: `${repositories.map(nameOf).join(' and ')} both extend the repository ${key} answers, and one key has one `
-        + 'answer. Keep one; the other may ask for it.',
+      message:
+        `${repositories.map(nameOf).join(' and ')} both extend the repository ${key} answers, and one key has one ` +
+        'answer. Keep one; the other may ask for it.',
     });
   }
 }

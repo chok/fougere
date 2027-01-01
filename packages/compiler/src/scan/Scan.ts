@@ -11,7 +11,10 @@ export class Scan {
 
   private readonly context: ScanContext;
 
-  constructor(private readonly root: string, conventions?: ConventionsInput) {
+  constructor(
+    private readonly root: string,
+    conventions?: ConventionsInput,
+  ) {
     this.conventions = new Conventions(conventions);
     this.context = new ScanContext(root);
   }
@@ -26,22 +29,38 @@ export class Scan {
     const scans = directories.map((name) => {
       const frond = names.get(name) ?? name;
 
-      return new FrondScan(frond, { path: join(directory, name), package: this.conventions.packageOf(frond) }, this.conventions, this.context);
+      return new FrondScan(
+        frond,
+        { path: join(directory, name), package: this.conventions.packageOf(frond) },
+        this.conventions,
+        this.context,
+      );
     });
-    const read = await Promise.all(scans.map(async (scan) => ({ vocabulary: await scan.vocabulary(), frond: await scan.read() })));
+    const read = await Promise.all(
+      scans.map(async (scan) => ({
+        vocabulary: await scan.vocabulary(),
+        frond: await scan.read(),
+      })),
+    );
     const vocabulary = read.flatMap((one) => one.vocabulary);
     const fronds = read.map((one) => one.frond);
 
     return {
       root: this.root,
-      fronds: Fronds.list(only ? fronds.filter((frond) => only.includes(frond.name)) : fronds),
+      fronds: Fronds.list(
+        only ? fronds.filter((frond) => only.includes(frond.name)) : fronds,
+      ),
       diagnostics: this.context.diagnostics,
       ...(vocabulary.length > 0 ? { vocabulary } : {}),
     };
   }
 
   private async coverSources(fronds: readonly string[]): Promise<void> {
-    const files = await Promise.all(fronds.flatMap((frond) => this.conventions.directories.map((dir) => this.context.files(join(frond, dir)))));
+    const files = await Promise.all(
+      fronds.flatMap((frond) =>
+        this.conventions.directories.map((dir) => this.context.files(join(frond, dir))),
+      ),
+    );
     this.context.programs.cover(files.flat());
   }
 }

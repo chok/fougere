@@ -11,7 +11,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { entity, primary, ref, text } from '@fougere/schema';
-import { Tables, createKyselySource, createSqliteSource, type Database as SqlDatabase } from '@fougere/adapter-sql';
+import {
+  Tables,
+  createKyselySource,
+  createSqliteSource,
+  type Database as SqlDatabase,
+} from '@fougere/adapter-sql';
 import { SqliteDialect } from 'kysely';
 import Database from 'better-sqlite3';
 import { SourceTables } from '@fougere/core';
@@ -30,37 +35,61 @@ const app = {
 };
 
 const fkOf = (tables: readonly any[], table: string, column: string) =>
-  tables.find((t) => t.name === table)?.columns.find((c: any) => c.name === column)?.references;
+  tables.find((t) => t.name === table)?.columns.find((c: any) => c.name === column)
+    ?.references;
 
 describe('the DDL of one source', () => {
   it('constrains what it hosts and leaves the rest a bare column', () => {
     // `catalog` lives elsewhere: the column stays, the foreign key goes. Two databases
     // share no constraint — that is physics, not a limit of the framework.
     const tables = Tables.fromView(
-      { ...new SourceTables(app.fronds.filter((f) => f.name !== 'catalog')).view(), inOtherSources: ['book'] },
+      {
+        ...new SourceTables(app.fronds.filter((f) => f.name !== 'catalog')).view(),
+        inOtherSources: ['book'],
+      },
       (name) => `${name}s`,
     ).all;
 
-    expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
+    expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({
+      table: 'readers',
+      column: 'id',
+    });
     expect(fkOf(tables, 'loans', 'book_id')).toBeUndefined();
     // The column itself is never dropped: the relation survives, only the pretence goes.
-    expect(tables.find((t) => t.name === 'loans')!.columns.map((c) => c.name)).toContain('book_id');
+    expect(tables.find((t) => t.name === 'loans')!.columns.map((c) => c.name)).toContain(
+      'book_id',
+    );
   });
 
   it('refuses a target no source hosts, rather than reading it as a boundary', () => {
     // The dangerous case: a bad registration looks EXACTLY like a cross-source target.
     // Silence would turn a typo into a silently dropped constraint.
-    expect(() => Tables.fromView(
-      { ...new SourceTables(app.fronds.filter((f) => f.name !== 'catalog')).view(), inOtherSources: [] },
-      (name) => `${name}s`,
-    ).all).toThrow(/ref\(Book\)\n +No source holds Book/);
+    expect(
+      () =>
+        Tables.fromView(
+          {
+            ...new SourceTables(app.fronds.filter((f) => f.name !== 'catalog')).view(),
+            inOtherSources: [],
+          },
+          (name) => `${name}s`,
+        ).all,
+    ).toThrow(/ref\(Book\)\n +No source holds Book/);
   });
 
   it('keeps every constraint when nothing is declared elsewhere', () => {
     // One database, no `sources:` — the behaviour an existing app must keep.
-    const tables = Tables.fromView(new SourceTables(app.fronds).view(), (name) => `${name}s`).all;
-    expect(fkOf(tables, 'loans', 'book_id')).toMatchObject({ table: 'books', column: 'id' });
-    expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
+    const tables = Tables.fromView(
+      new SourceTables(app.fronds).view(),
+      (name) => `${name}s`,
+    ).all;
+    expect(fkOf(tables, 'loans', 'book_id')).toMatchObject({
+      table: 'books',
+      column: 'id',
+    });
+    expect(fkOf(tables, 'loans', 'reader_id')).toMatchObject({
+      table: 'readers',
+      column: 'id',
+    });
   });
 });
 
@@ -81,10 +110,18 @@ describe('resolveStorage with a second source', () => {
 
       // Each engine holds its own table and only its own — the proof the two are
       // really two, and not one handle handed out twice.
-      const inMain = (t: string) => (readerStorage.client() as any)
-        .selectFrom('sqlite_master').select('name').where('name', '=', t).executeTakeFirst();
-      const inArchive = (t: string) => (bookStorage.client() as any)
-        .selectFrom('sqlite_master').select('name').where('name', '=', t).executeTakeFirst();
+      const inMain = (t: string) =>
+        (readerStorage.client() as any)
+          .selectFrom('sqlite_master')
+          .select('name')
+          .where('name', '=', t)
+          .executeTakeFirst();
+      const inArchive = (t: string) =>
+        (bookStorage.client() as any)
+          .selectFrom('sqlite_master')
+          .select('name')
+          .where('name', '=', t)
+          .executeTakeFirst();
 
       expect(await inMain('readers')).toBeDefined();
       expect(await inMain('books')).toBeUndefined();
@@ -96,26 +133,32 @@ describe('resolveStorage with a second source', () => {
   });
 
   it('refuses an entity two sources claim, naming both', () => {
-    expect(() => resolveStorage({
-      main: { type: 'sqlite', path: ':memory:' },
-      archive: { type: 'sqlite', path: ':memory:', rows: ['Book'] },
-      cold: { type: 'sqlite', path: ':memory:', rows: ['Book'] },
-    })).toThrow(/is listed in both 'archive' and 'cold'/);
+    expect(() =>
+      resolveStorage({
+        main: { type: 'sqlite', path: ':memory:' },
+        archive: { type: 'sqlite', path: ':memory:', rows: ['Book'] },
+        cold: { type: 'sqlite', path: ':memory:', rows: ['Book'] },
+      }),
+    ).toThrow(/is listed in both 'archive' and 'cold'/);
   });
 
   it('lets the format of the type refuse what its entry does not hold', () => {
     // The format lives in `adapter/sql`, the only one that knows what a pg entry needs.
-    expect(() => resolveStorage({
-      main: { type: 'sqlite', path: ':memory:' },
-      legacy: { type: 'pg', rows: ['Book'] } as never,
-    })).toThrow(/sources\.legacy.*url/s);
+    expect(() =>
+      resolveStorage({
+        main: { type: 'sqlite', path: ':memory:' },
+        legacy: { type: 'pg', rows: ['Book'] } as never,
+      }),
+    ).toThrow(/sources\.legacy.*url/s);
   });
 
   it('refuses a type nothing answers, listing what does', () => {
-    expect(() => resolveStorage({
-      main: { type: 'sqlite', path: ':memory:' },
-      archive: { type: 'redis', rows: ['Book'] } as never,
-    })).toThrow(/sources\.archive\.type\n +Unknown source type 'redis'.*sqlite/s);
+    expect(() =>
+      resolveStorage({
+        main: { type: 'sqlite', path: ':memory:' },
+        archive: { type: 'redis', rows: ['Book'] } as never,
+      }),
+    ).toThrow(/sources\.archive\.type\n +Unknown source type 'redis'.*sqlite/s);
   });
 
   it('opens one file when one source is declared', () => {
@@ -143,13 +186,21 @@ describe('storageFrom — an engine the caller built', () => {
     const bookStorage = storage.storageFactory!(Book, 'book');
     await bookStorage.create({ title: 'brought my own engine' });
 
-    const held = async (client: any, table: string) => client
-      .selectFrom('sqlite_master').select('name').where('name', '=', table).executeTakeFirst();
+    const held = async (client: any, table: string) =>
+      client
+        .selectFrom('sqlite_master')
+        .select('name')
+        .where('name', '=', table)
+        .executeTakeFirst();
 
     expect(await held(archive.db, 'books')).toBeDefined();
     expect(await held(archive.db, 'readers')).toBeUndefined();
-    expect(await held((storage.databaseOf!('main') as SqlDatabase).db, 'readers')).toBeDefined();
-    expect(await held((storage.databaseOf!('main') as SqlDatabase).db, 'books')).toBeUndefined();
+    expect(
+      await held((storage.databaseOf!('main') as SqlDatabase).db, 'readers'),
+    ).toBeDefined();
+    expect(
+      await held((storage.databaseOf!('main') as SqlDatabase).db, 'books'),
+    ).toBeUndefined();
   });
 
   it('answers for the source the work runs in, not for the default one', () => {
@@ -199,10 +250,12 @@ describe('storageFrom — an engine the caller built', () => {
   });
 
   it('refuses two writable sources listing no rows, naming both', () => {
-    expect(() => storageFrom({
-      main: { source: createSqliteSource({ path: ':memory:' }) },
-      cold: { source: createSqliteSource({ path: ':memory:' }) },
-    })).toThrow(/'main' and 'cold' list no rows/);
+    expect(() =>
+      storageFrom({
+        main: { source: createSqliteSource({ path: ':memory:' }) },
+        cold: { source: createSqliteSource({ path: ':memory:' }) },
+      }),
+    ).toThrow(/'main' and 'cold' list no rows/);
   });
 
   it('holds no rest when every source lists its rows', () => {
@@ -216,24 +269,29 @@ describe('storageFrom — an engine the caller built', () => {
 
   it('keeps rows in memory when no source holds any', () => {
     const nothing = { storageFactory: (() => ({})) as never, name: 'nothing' };
-    const storage = storageFrom({ env: { source: nothing, values: ['Meili'], readOnly: true } });
+    const storage = storageFrom({
+      env: { source: nothing, values: ['Meili'], readOnly: true },
+    });
 
     expect(storage.sourceOf!('book')).toBe('memory');
   });
 
   it('refuses an entity held as rows in one source and as a value in another', () => {
-    expect(() => storageFrom({
-      main: { source: createSqliteSource({ path: ':memory:' }), values: ['Book'] },
-      archive: { source: createSqliteSource({ path: ':memory:' }), rows: ['Book'] },
-    })).toThrow(/'Book' is listed in the rows: of 'archive' and the values: of 'main'/);
+    expect(() =>
+      storageFrom({
+        main: { source: createSqliteSource({ path: ':memory:' }), values: ['Book'] },
+        archive: { source: createSqliteSource({ path: ':memory:' }), rows: ['Book'] },
+      }),
+    ).toThrow(/'Book' is listed in the rows: of 'archive' and the values: of 'main'/);
   });
 
   it('refuses the same double claim, whoever built the engines', () => {
-    const twice = () => storageFrom({
-      main: { source: createSqliteSource({ path: ':memory:' }) },
-      archive: { source: createSqliteSource({ path: ':memory:' }), rows: ['Book'] },
-      cold: { source: createSqliteSource({ path: ':memory:' }), rows: ['Book'] },
-    });
+    const twice = () =>
+      storageFrom({
+        main: { source: createSqliteSource({ path: ':memory:' }) },
+        archive: { source: createSqliteSource({ path: ':memory:' }), rows: ['Book'] },
+        cold: { source: createSqliteSource({ path: ':memory:' }), rows: ['Book'] },
+      });
     expect(twice).toThrow(/is listed in both 'archive' and 'cold'/);
   });
 });
@@ -254,15 +312,21 @@ describe('the same entity reached as two class objects', () => {
     Object.defineProperty(ReaderTwin, 'name', { value: 'Reader' });
     class Visit extends entity({ id: primary(), readerId: ref(ReaderTwin) }) {}
 
-    const tables = Tables.fromView({
-      ...new SourceTables([
-        { entities: [{ name: 'reader', entityClass: Reader }] },
-        { entities: [{ name: 'visit', entityClass: Visit }] },
-      ]).view(),
-      inOtherSources: [],
-    }, (name) => `${name}s`).all;
+    const tables = Tables.fromView(
+      {
+        ...new SourceTables([
+          { entities: [{ name: 'reader', entityClass: Reader }] },
+          { entities: [{ name: 'visit', entityClass: Visit }] },
+        ]).view(),
+        inOtherSources: [],
+      },
+      (name) => `${name}s`,
+    ).all;
 
-    expect(fkOf(tables, 'visits', 'reader_id')).toMatchObject({ table: 'readers', column: 'id' });
+    expect(fkOf(tables, 'visits', 'reader_id')).toMatchObject({
+      table: 'readers',
+      column: 'id',
+    });
   });
 });
 
@@ -293,26 +357,42 @@ describe('a derivation', () => {
   const named = (tables: readonly any[]) => tables.map((t) => t.name).sort();
 
   it('makes no table — it is a shape, not a source', () => {
-    expect(named(Tables.fromView(new SourceTables(withCard.fronds).view(), (n) => `${n}s`).all)).not.toContain('bookCards');
+    expect(
+      named(
+        Tables.fromView(new SourceTables(withCard.fronds).view(), (n) => `${n}s`).all,
+      ),
+    ).not.toContain('bookCards');
   });
 
-  it("makes one when the ENTITY anchors — never when a source names it", () => {
+  it('makes one when the ENTITY anchors — never when a source names it', () => {
     class Archive extends Book.pick('title').anchor() {}
     const withArchive = {
-      fronds: [...app.fronds, { name: 'views', entities: [{ name: 'archive', entityClass: Archive }] }],
+      fronds: [
+        ...app.fronds,
+        { name: 'views', entities: [{ name: 'archive', entityClass: Archive }] },
+      ],
     };
 
-    expect(named(Tables.fromView(new SourceTables(withArchive.fronds).view(), (n) => `${n}s`).all)).toContain('archives');
+    expect(
+      named(
+        Tables.fromView(new SourceTables(withArchive.fronds).view(), (n) => `${n}s`).all,
+      ),
+    ).toContain('archives');
   });
 
   it('is recognised through the chain, not the file — a class extending one is one too', () => {
     class Deeper extends BookCard.pick('title') {}
-    const deep = { fronds: [{ name: 'views', entities: [{ name: 'deeper', entityClass: Deeper }] }] };
-    expect(Tables.fromView(new SourceTables(deep.fronds).view(), (n) => `${n}s`).all).toHaveLength(0);
+    const deep = {
+      fronds: [{ name: 'views', entities: [{ name: 'deeper', entityClass: Deeper }] }],
+    };
+    expect(
+      Tables.fromView(new SourceTables(deep.fronds).view(), (n) => `${n}s`).all,
+    ).toHaveLength(0);
   });
 
   it('leaves an entity alone — it inherits from entity() directly and carries no origin', () => {
-    expect(named(Tables.fromView(new SourceTables(app.fronds).view(), (n) => `${n}s`).all)).toEqual(['books', 'loans', 'readers']);
+    expect(
+      named(Tables.fromView(new SourceTables(app.fronds).view(), (n) => `${n}s`).all),
+    ).toEqual(['books', 'loans', 'readers']);
   });
 });
-

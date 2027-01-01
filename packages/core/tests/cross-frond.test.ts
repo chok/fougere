@@ -16,7 +16,6 @@ import { createApp, createLocalRunner, createAppRunner } from '../src/index.js';
 import type { Transport } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
-
 /**
  * Stands in for the wire. A real split would frame this over HTTP; what is under test
  * is the RESOLUTION — does the commande frond find a stock façade at all — so the
@@ -35,7 +34,10 @@ describe('frond → frond, through the façade', () => {
   it('answers when both fronds live in one process', async () => {
     await using app = await createApp({ fronds: both });
 
-    const out = await createLocalRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty);
+    const out = await createLocalRunner(app)(
+      { address: 'commande', op: 'servable' },
+      Invocation.empty,
+    );
 
     expect(out).toBe(true);
   });
@@ -48,7 +50,10 @@ describe('frond → frond, through the façade', () => {
       remoteTransport: () => remote,
     });
 
-    const out = await createAppRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty);
+    const out = await createAppRunner(app)(
+      { address: 'commande', op: 'servable' },
+      Invocation.empty,
+    );
 
     expect(out).toBe(true);
   });
@@ -56,14 +61,25 @@ describe('frond → frond, through the façade', () => {
   it('tells a middleware what the operation is, in process and once moved out', async () => {
     const seen = async (app: Awaited<ReturnType<typeof createApp>>) => {
       const kinds: string[] = [];
-      app.use('article', async (ctx, next) => { kinds.push(`${ctx.operation}:${ctx.kind}`); return next(); });
-      await createAppRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty);
+      app.use('article', async (ctx, next) => {
+        kinds.push(`${ctx.operation}:${ctx.kind}`);
+
+        return next();
+      });
+      await createAppRunner(app)(
+        { address: 'commande', op: 'servable' },
+        Invocation.empty,
+      );
 
       return kinds;
     };
     await using together = await createApp({ fronds: both });
     const remote = await stockOnAnotherProcess();
-    await using split = await createApp({ fronds: [commande], remotes: { stock: 'stub://stock' }, remoteTransport: () => remote });
+    await using split = await createApp({
+      fronds: [commande],
+      remotes: { stock: 'stub://stock' },
+      remoteTransport: () => remote,
+    });
 
     expect(await seen(together)).toEqual(['onHand:query']);
     expect(await seen(split)).toEqual(['onHand:query']);
@@ -73,10 +89,13 @@ describe('frond → frond, through the façade', () => {
     await using app = await createApp({
       fronds: [commande],
       remotes: { stock: 'stub://stock' },
-      remoteTransport: () => async () => { throw new Error('Parse error'); },
+      remoteTransport: () => async () => {
+        throw new Error('Parse error');
+      },
     });
 
-    await expect(createAppRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty))
-      .rejects.toThrow("Not reachable: stock (rpc.discover: Parse error).");
+    await expect(
+      createAppRunner(app)({ address: 'commande', op: 'servable' }, Invocation.empty),
+    ).rejects.toThrow('Not reachable: stock (rpc.discover: Parse error).');
   });
 });

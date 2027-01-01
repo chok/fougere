@@ -6,7 +6,17 @@
  * which is what these tests hold; and reading them raised a case the old version hid.
  */
 import { describe, it, expect } from 'vitest';
-import { entity, primary, text, number, oneOf, created, updated, immutable, optional } from '@fougere/schema';
+import {
+  entity,
+  primary,
+  text,
+  number,
+  oneOf,
+  created,
+  updated,
+  immutable,
+  optional,
+} from '@fougere/schema';
 import { createMemoryStorage } from '../src/index.js';
 
 class Post extends entity({
@@ -23,7 +33,7 @@ class Sku extends entity({ code: primary(text()), label: text() }) {}
 describe('the fallback store realizes what the entity declares', () => {
   it('generates the id, stamps the timestamp, applies the default', async () => {
     const storage = createMemoryStorage(Post as never, 'post');
-    const row = await storage.create({ title: 'Hello' }) as Record<string, unknown>;
+    const row = (await storage.create({ title: 'Hello' })) as Record<string, unknown>;
 
     expect(row.id).toEqual(expect.any(String));
     expect(row.status).toBe('draft');
@@ -31,9 +41,12 @@ describe('the fallback store realizes what the entity declares', () => {
     expect(await storage.findById(row.id as string)).toEqual(row);
   });
 
-  it('keys on the entity\'s own primary, whatever it is called', async () => {
+  it("keys on the entity's own primary, whatever it is called", async () => {
     const storage = createMemoryStorage(Sku as never, 'sku');
-    const row = await storage.create({ code: 'CHAIR-1', label: 'A chair' }) as Record<string, unknown>;
+    const row = (await storage.create({ code: 'CHAIR-1', label: 'A chair' })) as Record<
+      string,
+      unknown
+    >;
 
     // Not `id`: the old version invented that field and keyed on it, so an entity whose
     // key is named anything else was stored under a name it never declared.
@@ -55,7 +68,9 @@ describe('the fallback store realizes what the entity declares', () => {
 
     // `Map.set` overwrites. SQL answers this with a constraint violation; a store that
     // answers "created" while destroying the previous row is worse than one that fails.
-    await expect(storage.create({ code: 'A', label: 'second' })).rejects.toThrow(/already/i);
+    await expect(storage.create({ code: 'A', label: 'second' })).rejects.toThrow(
+      /already/i,
+    );
     expect(await storage.list()).toHaveLength(1);
   });
 
@@ -63,7 +78,10 @@ describe('the fallback store realizes what the entity declares', () => {
     // `Storage.findById(id: string)` — a numeric key is stored under a number by a
     // Map, so `findById('1')` missed a row `findById(1)` found. SQL never had the
     // problem; the divergence was silent and only on this storage.
-    class Counter extends entity({ seq: primary(number({ integer: true })), label: text() }) {}
+    class Counter extends entity({
+      seq: primary(number({ integer: true })),
+      label: text(),
+    }) {}
     const storage = createMemoryStorage(Counter as never, 'counter');
     const row = await storage.create({ seq: 1, label: 'x' });
 
@@ -112,10 +130,14 @@ describe('output(schema)', () => {
 
     const [listed] = await scoped.list({});
     expect(Object.keys(listed as object).sort()).toEqual(['id', 'title']);
-    expect(Object.keys(await scoped.findById((listed as any).id) as object).sort())
-      .toEqual(['id', 'title']);
+    expect(
+      Object.keys((await scoped.findById((listed as any).id)) as object).sort(),
+    ).toEqual(['id', 'title']);
     // The unscoped one still answers whole: the view is a way of reading, not a deletion.
-    expect(await storage.findById((listed as any).id)).toHaveProperty('status', 'published');
+    expect(await storage.findById((listed as any).id)).toHaveProperty(
+      'status',
+      'published',
+    );
   });
 
   it('pages on a key the view does not show', async () => {
@@ -150,22 +172,29 @@ describe('a criterion compares, here as it does in SQL', () => {
   });
 
   it('holds both bounds at once', async () => {
-    expect(await (await seeded()).list({ where: { reads: { gte: 2, lte: 6 } } })).toHaveLength(1);
+    expect(
+      await (await seeded()).list({ where: { reads: { gte: 2, lte: 6 } } }),
+    ).toHaveLength(1);
   });
 
   it('names a range', async () => {
-    expect(await (await seeded()).list({ where: { reads: { between: [1, 5] } } })).toHaveLength(2);
+    expect(
+      await (await seeded()).list({ where: { reads: { between: [1, 5] } } }),
+    ).toHaveLength(2);
   });
 
   it('searches text', async () => {
-    expect(await (await seeded()).list({ where: { title: { contains: 'oss' } } })).toHaveLength(1);
+    expect(
+      await (await seeded()).list({ where: { title: { contains: 'oss' } } }),
+    ).toHaveLength(1);
   });
 
   it('counts what the comparison keeps, not what the store holds', async () => {
-    const page = await (await seeded()).list({ where: { reads: { gte: 5 } }, count: true });
+    const page = await (
+      await seeded()
+    ).list({ where: { reads: { gte: 5 } }, count: true });
     expect(page.total).toBe(2);
   });
-
 });
 
 /**
@@ -217,12 +246,17 @@ describe('an upsert over a row that exists', () => {
     updatedAt: updated(),
   }) {}
 
-  it('updates what it names — `immutable` included, which is the facade\'s to refuse — and leaves the rest', async () => {
+  it("updates what it names — `immutable` included, which is the facade's to refuse — and leaves the rest", async () => {
     const pages = createMemoryStorage(Page as never, 'page') as any;
     const first = await pages.create({ slug: 'hello', title: 'A', note: 'kept' });
     await pages.update(first.id, { views: 5 });
 
-    const again = await pages.upsert({ id: first.id, slug: 'moved', title: 'B', createdAt: new Date(0) });
+    const again = await pages.upsert({
+      id: first.id,
+      slug: 'moved',
+      title: 'B',
+      createdAt: new Date(0),
+    });
 
     expect(again.title).toBe('B');
     expect(again.note).toBe('kept');
@@ -236,13 +270,17 @@ describe('the fallback store refuses as the SQL one does', () => {
   it('answers NOT_FOUND for an update on a row that is not there', async () => {
     const storage = createMemoryStorage(Post as never, 'post');
 
-    await expect(storage.update('ghost', { title: 'x' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(storage.update('ghost', { title: 'x' })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 
   it('answers CONFLICT for a key that is already taken', async () => {
     const storage = createMemoryStorage(Sku as never, 'sku');
     await storage.create({ code: 'A-1', label: 'one' });
 
-    await expect(storage.create({ code: 'A-1', label: 'two' })).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(storage.create({ code: 'A-1', label: 'two' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
   });
 });

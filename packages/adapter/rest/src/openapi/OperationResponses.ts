@@ -1,4 +1,10 @@
-import { ErrorParser, ErrorRecord, NotFoundError, OperationRefusals, type TypeRef } from '@fougere/core';
+import {
+  ErrorParser,
+  ErrorRecord,
+  NotFoundError,
+  OperationRefusals,
+  type TypeRef,
+} from '@fougere/core';
 import { statusOf } from '@fougere/http';
 import { upperFirst } from '@fougere/schema';
 import type { OperationMeta } from '../route/OperationMeta.js';
@@ -26,12 +32,21 @@ export class OperationResponses {
     const isEmpty = this.answersNothing();
     const status = new RouteAnswer(this.route).status(isEmpty);
 
-    return { [status]: isEmpty ? { description: 'Done, nothing to answer.' } : { description: 'Answered.', content: { 'application/json': { schema: this.answer } } } };
+    return {
+      [status]: isEmpty
+        ? { description: 'Done, nothing to answer.' }
+        : {
+            description: 'Answered.',
+            content: { 'application/json': { schema: this.answer } },
+          },
+    };
   }
 
   /** A removal answering yes or no says it by its status. */
   private answersNothing(): boolean {
-    const isRemoval = this.route.method === 'DELETE' && this.meta.signature?.returnType?.name === 'boolean';
+    const isRemoval =
+      this.route.method === 'DELETE' &&
+      this.meta.signature?.returnType?.name === 'boolean';
 
     return isRemoval || (!this.answersRows() && this.route.answersNothing === true);
   }
@@ -41,29 +56,56 @@ export class OperationResponses {
   }
 
   private get answer(): JsonObject {
-    if (!this.answersRows()) return OperationResponses.valueOf(this.meta.signature?.returnType);
+    if (!this.answersRows())
+      return OperationResponses.valueOf(this.meta.signature?.returnType);
 
-    const row = this.schemas.refOf(this.meta.output!, `${upperFirst(this.route.operationName)}Output`);
+    const row = this.schemas.refOf(
+      this.meta.output!,
+      `${upperFirst(this.route.operationName)}Output`,
+    );
     if (this.meta.cardinality === 'page') return OperationResponses.pageOf(row);
 
     return this.meta.cardinality === 'many' ? { type: 'array', items: row } : row;
   }
 
   private get wrapperAnswers(): Record<string, JsonObject> {
-    return Object.fromEntries((this.route.responses ?? []).map(({ status, headers }) => [String(status), {
-      description: 'Answered in the op\'s place by a door middleware.',
-      ...(headers && { headers: Object.fromEntries(headers.map((name) => [name, { schema: { type: 'string' } }])) }),
-    }]));
+    return Object.fromEntries(
+      (this.route.responses ?? []).map(({ status, headers }) => [
+        String(status),
+        {
+          description: "Answered in the op's place by a door middleware.",
+          ...(headers && {
+            headers: Object.fromEntries(
+              headers.map((name) => [name, { schema: { type: 'string' } }]),
+            ),
+          }),
+        },
+      ]),
+    );
   }
 
   private get refusals(): Record<string, JsonObject> {
     const { kind, input, errors, placement, reach, cardinality } = this.meta;
-    const mayMiss = this.designatesRow && (this.route.method === 'DELETE' || cardinality === 'one' || cardinality === 'maybe');
+    const mayMiss =
+      this.designatesRow &&
+      (this.route.method === 'DELETE' ||
+        cardinality === 'one' ||
+        cardinality === 'maybe');
     const remote = placement === 'remote' || (reach?.hops ?? 0) > 0;
-    const refusals = OperationRefusals.once([...new OperationRefusals({ kind, input, errors, remote }).all, ...(mayMiss ? [NotFoundError] : [])]);
-    const byStatus = Map.groupBy(refusals, ({ code, kind: family }) => statusOf(ErrorParser.parse({ code, kind: family })));
+    const refusals = OperationRefusals.once([
+      ...new OperationRefusals({ kind, input, errors, remote }).all,
+      ...(mayMiss ? [NotFoundError] : []),
+    ]);
+    const byStatus = Map.groupBy(refusals, ({ code, kind: family }) =>
+      statusOf(ErrorParser.parse({ code, kind: family })),
+    );
 
-    return Object.fromEntries([...byStatus].map(([status, sameStatus]) => [String(status), this.refusal(sameStatus.map(({ code }) => code))]));
+    return Object.fromEntries(
+      [...byStatus].map(([status, sameStatus]) => [
+        String(status),
+        this.refusal(sameStatus.map(({ code }) => code)),
+      ]),
+    );
   }
 
   private refusal(codes: string[]): JsonObject {
@@ -71,7 +113,12 @@ export class OperationResponses {
       description: `Refused: ${codes.join(', ')}.`,
       content: {
         'application/json': {
-          schema: { allOf: [this.schemas.refOf(ErrorRecord, 'Refusal'), { properties: { code: { enum: codes } } }] },
+          schema: {
+            allOf: [
+              this.schemas.refOf(ErrorRecord, 'Refusal'),
+              { properties: { code: { enum: codes } } },
+            ],
+          },
           example: { code: codes[0], message: 'What was refused, in words.' },
         },
       },

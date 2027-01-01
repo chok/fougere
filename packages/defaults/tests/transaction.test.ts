@@ -21,27 +21,39 @@ const root = join(import.meta.dirname, 'fixtures-transaction');
 // Scanned once: the seventeen boots below read the same directory, and a cold scan on CI
 // costs more than the 5 s a single test is given.
 let statement: Awaited<ReturnType<typeof scannedAppOptions>>;
-beforeAll(async () => { statement = await scannedAppOptions(root); }, 60_000);
+beforeAll(async () => {
+  statement = await scannedAppOptions(root);
+}, 60_000);
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 /** One app, with `Ledger` either beside `Account` or in a source of its own. */
 async function boot(split: boolean) {
   const dir = mkdtempSync(join(tmpdir(), 'transaction-'));
-  const storage = storageFrom(split
-    ? {
-      main: { source: createSqliteSource({ path: join(dir, 'app.db') }) },
-      accounting: { source: createSqliteSource({ path: join(dir, 'accounting.db') }), rows: ['Ledger'] },
-    }
-    : { main: { source: createSqliteSource({ path: join(dir, 'app.db') }) } });
+  const storage = storageFrom(
+    split
+      ? {
+          main: { source: createSqliteSource({ path: join(dir, 'app.db') }) },
+          accounting: {
+            source: createSqliteSource({ path: join(dir, 'accounting.db') }),
+            rows: ['Ledger'],
+          },
+        }
+      : { main: { source: createSqliteSource({ path: join(dir, 'app.db') }) } },
+  );
 
   // What the boot SAYS is half of what is under test, so it is captured rather than read.
   // Every level, not `log` alone: a logger sends each one to its own console method, so a
   // spy on `log` would miss every `info` line — which is most of what a boot says.
   const said: string[] = [];
-  const take = (...parts: unknown[]) => { said.push(parts.join(' ')); };
-  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const)
-    .map((method) => vi.spyOn(console, method).mockImplementation(take));
+  const take = (...parts: unknown[]) => {
+    said.push(parts.join(' '));
+  };
+  const spies = (['debug', 'info', 'log', 'warn', 'error'] as const).map((method) =>
+    vi.spyOn(console, method).mockImplementation(take),
+  );
   const app = await createApp({
     ...statement,
     storageFactory: storage.storageFactory,
@@ -51,7 +63,8 @@ async function boot(split: boolean) {
   for (const spy of spies) spy.mockRestore();
   await storage.migrate!(app);
 
-  const storageOf = (entity: string) => (app as never as { storageFor(e: string): any }).storageFor(entity);
+  const storageOf = (entity: string) =>
+    (app as never as { storageFor(e: string): any }).storageFor(entity);
   await storageOf('account').create({ id: 'a', owner: 'Ada', balance: 1000 });
   await storageOf('account').create({ id: 'b', owner: 'Bob', balance: 0 });
 
@@ -60,23 +73,36 @@ async function boot(split: boolean) {
   return {
     said,
     storage: storageOf,
-    announceInside: () => call({ address: 'transfer', op: 'moveAndAnnounceInside' },
-      { ...Invocation.empty, params: { from: 'a', to: 'b', amount: 100 } as never }),
-    announceAfter: () => call({ address: 'transfer', op: 'moveAndAnnounceAfter' },
-      { ...Invocation.empty, params: { from: 'a', to: 'b', amount: 100 } as never }),
+    announceInside: () =>
+      call(
+        { address: 'transfer', op: 'moveAndAnnounceInside' },
+        { ...Invocation.empty, params: { from: 'a', to: 'b', amount: 100 } as never },
+      ),
+    announceAfter: () =>
+      call(
+        { address: 'transfer', op: 'moveAndAnnounceAfter' },
+        { ...Invocation.empty, params: { from: 'a', to: 'b', amount: 100 } as never },
+      ),
     nest: () => call({ address: 'nested', op: 'nest' }, Invocation.empty),
     sync: () => call({ address: 'refresh', op: 'sync' }, Invocation.empty),
     syncAndFail: () => call({ address: 'refresh', op: 'syncAndFail' }, Invocation.empty),
-    importAndFail: () => call({ address: 'refresh', op: 'importAndFail' }, Invocation.empty),
+    importAndFail: () =>
+      call({ address: 'refresh', op: 'importAndFail' }, Invocation.empty),
     move: (amount: number) =>
-      call({ address: 'transfer', op: 'move' },
-        { ...Invocation.empty, params: { from: 'a', to: 'b', amount } as never }),
+      call(
+        { address: 'transfer', op: 'move' },
+        { ...Invocation.empty, params: { from: 'a', to: 'b', amount } as never },
+      ),
     moveAndFail: (amount: number) =>
-      call({ address: 'transfer', op: 'moveAndFail' },
-        { ...Invocation.empty, params: { from: 'a', to: 'b', amount } as never }),
+      call(
+        { address: 'transfer', op: 'moveAndFail' },
+        { ...Invocation.empty, params: { from: 'a', to: 'b', amount } as never },
+      ),
     overdraw: () =>
-      call({ address: 'transfer', op: 'overdraw' },
-        { ...Invocation.empty, params: { from: 'a', to: 'b' } as never }),
+      call(
+        { address: 'transfer', op: 'overdraw' },
+        { ...Invocation.empty, params: { from: 'a', to: 'b' } as never },
+      ),
     async [Symbol.asyncDispose]() {
       await app.dispose();
       await storage.close!();
@@ -97,7 +123,11 @@ describe('the key and its dual', () => {
 describe('one source — the engine gives both', () => {
   it('says at boot that it built a transaction', async () => {
     await using app = await boot(false);
-    expect(app.said.some((line) => /Transaction<\[Account, Ledger\]> — transaction, source 'main'/.test(line))).toBe(true);
+    expect(
+      app.said.some((line) =>
+        /Transaction<\[Account, Ledger\]> — transaction, source 'main'/.test(line),
+      ),
+    ).toBe(true);
   });
 
   it('takes both writes back when the block throws', async () => {
@@ -156,19 +186,33 @@ describe('two sources — the frame replays its own inverses', () => {
 });
 
 describe('what a frame cannot take back', () => {
-  const upstream = async () => (await import('./fixtures-transaction/fronds/accounting/services/RateMirror.js')).upstream;
+  const upstream = async () =>
+    (await import('./fixtures-transaction/fronds/accounting/services/RateMirror.js'))
+      .upstream;
 
   it('refuses a mirror writing its pages inside it, and nothing stays', async () => {
-    (await upstream()).pages = [[{ code: 'EUR', rate: 1 }, { code: 'USD', rate: 2 }]];
+    (await upstream()).pages = [
+      [
+        { code: 'EUR', rate: 1 },
+        { code: 'USD', rate: 2 },
+      ],
+    ];
     await using app = await boot(true);
 
-    await expect(app.syncAndFail()).rejects.toThrow(/rateCard\.\w+\(\) does not go through what run\(\) hands inside Transaction<\[RateCard, Ledger\]>/);
+    await expect(app.syncAndFail()).rejects.toThrow(
+      /rateCard\.\w+\(\) does not go through what run\(\) hands inside Transaction<\[RateCard, Ledger\]>/,
+    );
     expect(await app.storage('rateCard').list()).toHaveLength(0);
     expect(await app.storage('ledger').list()).toHaveLength(0);
   });
 
   it('lets the mirror write before it', async () => {
-    (await upstream()).pages = [[{ code: 'EUR', rate: 1 }, { code: 'USD', rate: 2 }]];
+    (await upstream()).pages = [
+      [
+        { code: 'EUR', rate: 1 },
+        { code: 'USD', rate: 2 },
+      ],
+    ];
     await using app = await boot(true);
 
     expect(await app.sync()).toEqual({ written: 2 });
@@ -219,7 +263,9 @@ describe('what a frame refuses at boot', () => {
   /** Boot a fixture and hand back whatever it refused with. */
   const bootOf = async (fixture: string, remotes?: Record<string, string>) => {
     const dir = mkdtempSync(join(tmpdir(), 'transaction-'));
-    const storage = storageFrom({ main: { source: createSqliteSource({ path: join(dir, 'app.db') }) } });
+    const storage = storageFrom({
+      main: { source: createSqliteSource({ path: join(dir, 'app.db') }) },
+    });
     try {
       await createApp({
         ...(await scannedAppOptions(join(import.meta.dirname, fixture))),
@@ -238,16 +284,20 @@ describe('what a frame refuses at boot', () => {
   it('a member whose frond is remote — there is no local storage to record or undo', async () => {
     // Not "compensate what you can": a remote frond registers no storage here, so there is
     // nothing to write through and nothing to take back.
-    await expect(bootOf('fixtures-transaction-remote', { accounting: 'http://elsewhere' }))
-      .rejects.toThrow(/ledger belongs to the frond 'accounting', which runs in another process/s);
+    await expect(
+      bootOf('fixtures-transaction-remote', { accounting: 'http://elsewhere' }),
+    ).rejects.toThrow(
+      /ledger belongs to the frond 'accounting', which runs in another process/s,
+    );
   });
 
   it('a name that resolves to nothing — a typo, not a member to skip', async () => {
     // Skipping it would leave a frame quietly one member short, whose only symptom is
     // a write that never comes back. The message names the LIST, which the two-tuple
     // declaration makes possible: nothing has to guess what kind the name was meant to be.
-    await expect(bootOf('fixtures-transaction-typo'))
-      .rejects.toThrow(/there is no entity named Ledgre/);
+    await expect(bootOf('fixtures-transaction-typo')).rejects.toThrow(
+      /there is no entity named Ledgre/,
+    );
   });
 });
 

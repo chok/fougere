@@ -17,10 +17,19 @@ export class RootKey {
   /** Its public half, and whether it was created for the asking: an existing one is never replaced. */
   async publicKey(): Promise<{ key: string; isNew: boolean }> {
     const existing = await this.read();
-    if (existing !== undefined) return { key: this.inOneLine(createPublicKey(existing).export({ type: 'spki', format: 'pem' }).toString()), isNew: false };
+    if (existing !== undefined)
+      return {
+        key: this.inOneLine(
+          createPublicKey(existing).export({ type: 'spki', format: 'pem' }).toString(),
+        ),
+        isNew: false,
+      };
 
     const { privateKey, publicKey } = generateKeyPair();
-    await writeFile(join(this.directory, RootKey.FILE), privateKey, { mode: 0o600, flag: 'wx' });
+    await writeFile(join(this.directory, RootKey.FILE), privateKey, {
+      mode: 0o600,
+      flag: 'wx',
+    });
     await this.ignore();
 
     return { key: this.inOneLine(publicKey), isNew: true };
@@ -29,7 +38,8 @@ export class RootKey {
   /** A fresh key for a frond, and the grant that says whose it is. */
   async grant(frond: string): Promise<{ key: string; grant: string }> {
     const root = await this.read();
-    if (root === undefined) throw new Error(`No ${RootKey.FILE} — run \`fougere keys\` first.`);
+    if (root === undefined)
+      throw new Error(`No ${RootKey.FILE} — run \`fougere keys\` first.`);
 
     const { privateKey, publicKey } = generateKeyPair();
 
@@ -37,11 +47,13 @@ export class RootKey {
   }
 
   private read(): Promise<string | undefined> {
-    return readFile(join(this.directory, RootKey.FILE), 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== 'ENOENT') throw error;
+    return readFile(join(this.directory, RootKey.FILE), 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOENT') throw error;
 
-      return undefined;
-    });
+        return undefined;
+      },
+    );
   }
 
   private async ignore(): Promise<void> {
@@ -49,7 +61,10 @@ export class RootKey {
     const current = await readFile(path, 'utf8').catch(() => '');
     if (current.split('\n').some((line) => line.trim() === RootKey.FILE)) return;
 
-    await appendFile(path, `${current === '' || current.endsWith('\n') ? '' : '\n'}${RootKey.FILE}\n`);
+    await appendFile(
+      path,
+      `${current === '' || current.endsWith('\n') ? '' : '\n'}${RootKey.FILE}\n`,
+    );
   }
 
   /** A variable that spans lines survives compose, systemd and CI poorly. */

@@ -24,7 +24,9 @@ describe('a frozen clock', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(at);
 
-    const row = new RowLifecycle(Post.getFields()).create({ title: 'A title' }) as { createdAt: Date };
+    const row = new RowLifecycle(Post.getFields()).create({ title: 'A title' }) as {
+      createdAt: Date;
+    };
 
     expect(row.createdAt.toISOString()).toBe(at.toISOString());
   });
@@ -33,7 +35,9 @@ describe('a frozen clock', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(1_767_000_000_000);
 
-    const created = new RowLifecycle(Post.getFields()).create({ title: 'A' }) as { createdAt: Date };
+    const created = new RowLifecycle(Post.getFields()).create({ title: 'A' }) as {
+      createdAt: Date;
+    };
     const updated = new RowLifecycle(Post.getFields()).update({}) as { updatedAt: Date };
 
     expect(updated.updatedAt.getTime()).toBe(created.createdAt.getTime());
@@ -42,10 +46,14 @@ describe('a frozen clock', () => {
   it('moves again once the real clock is back', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(0);
-    const frozen = new RowLifecycle(Post.getFields()).create({ title: 'A' }) as { createdAt: Date };
+    const frozen = new RowLifecycle(Post.getFields()).create({ title: 'A' }) as {
+      createdAt: Date;
+    };
     vi.useRealTimers();
 
-    const live = new RowLifecycle(Post.getFields()).create({ title: 'A' }) as { createdAt: Date };
+    const live = new RowLifecycle(Post.getFields()).create({ title: 'A' }) as {
+      createdAt: Date;
+    };
 
     expect(frozen.createdAt.getTime()).toBe(0);
     expect(live.createdAt.getTime()).toBeGreaterThan(0);

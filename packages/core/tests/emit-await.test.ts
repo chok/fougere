@@ -28,7 +28,13 @@ const subscribing = (ctor: new () => unknown) => ({
   deps: [],
   operations: {
     check: {
-      binding: [{ name: 'question', optional: false, source: { kind: 'event' as const, eventName: 'canBook' } }],
+      binding: [
+        {
+          name: 'question',
+          optional: false,
+          source: { kind: 'event' as const, eventName: 'canBook' },
+        },
+      ],
     },
   },
 });
@@ -63,15 +69,20 @@ const booking = {
   operations: {},
 };
 
-const app = (...subscribers: (new () => unknown)[]) => createApp({
-  fronds: [
-    frond('booking', { entities: [CanBook, Verdict], handlers: [booking] }),
-    ...subscribers.map((ctor, at) => frond(`s${at}`, { handlers: [subscribing(ctor)] })),
-  ],
-});
+const app = (...subscribers: (new () => unknown)[]) =>
+  createApp({
+    fronds: [
+      frond('booking', { entities: [CanBook, Verdict], handlers: [booking] }),
+      ...subscribers.map((ctor, at) =>
+        frond(`s${at}`, { handlers: [subscribing(ctor)] }),
+      ),
+    ],
+  });
 
 const announce = (built: Awaited<ReturnType<typeof app>>) =>
-  built.container.resolve<(event: unknown) => Promise<Verdict[]>>('Emit<CanBook, Verdict>');
+  built.container.resolve<(event: unknown) => Promise<Verdict[]>>(
+    'Emit<CanBook, Verdict>',
+  );
 
 describe('an announcement that waits', () => {
   it('gives back what every subscriber answered', async () => {
@@ -97,8 +108,9 @@ describe('an announcement that waits', () => {
 
     // Not one answer out of two: an announcer handed the survivors cannot tell them from a
     // complete answer, and its own law then reads silence as consent.
-    await expect(announce(built)({ room: 'atrium' }))
-      .rejects.toThrow(/1 of 2 subscriber\(s\) did not answer.*check/s);
+    await expect(announce(built)({ room: 'atrium' })).rejects.toThrow(
+      /1 of 2 subscriber\(s\) did not answer.*check/s,
+    );
   });
 
   it('does not wait when the announcement declares no answer type', async () => {
@@ -106,7 +118,8 @@ describe('an announcement that waits', () => {
 
     // The same event, the other key: `Emit<CanBook>` hands it over and returns nothing.
     // Two functions, because they are two relationships to the same subject.
-    const said = built.container.resolve<(event: unknown) => Promise<unknown[]>>('Emit<CanBook>');
+    const said =
+      built.container.resolve<(event: unknown) => Promise<unknown[]>>('Emit<CanBook>');
     expect(await said({ room: 'library' })).toEqual([]);
   });
 
@@ -114,19 +127,26 @@ describe('an announcement that waits', () => {
     // A carrier publishes to whoever subscribed elsewhere and brings nothing back, so the
     // answers would hold this process's subscribers only. The second type is in a
     // signature, so this is a BOOT refusal rather than a partial answer at the first call.
-    await expect(createApp({
-      fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
-      onEmit: async () => {},
-    })).rejects.toThrow(/Emit<canBook, …> waits for answers, but this app sends events through a carrier/);
+    await expect(
+      createApp({
+        fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
+        onEmit: async () => {},
+      }),
+    ).rejects.toThrow(
+      /Emit<canBook, …> waits for answers, but this app sends events through a carrier/,
+    );
   });
 });
 
 describe('an announcement that waits on another process', () => {
-  const asked = () => createApp({
-    fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
-    remotes: { s0: 'http://127.0.0.1:9' },
-    remoteTransport: () => async () => { throw new Error('ECONNREFUSED'); },
-  });
+  const asked = () =>
+    createApp({
+      fronds: [frond('booking', { entities: [CanBook, Verdict], handlers: [booking] })],
+      remotes: { s0: 'http://127.0.0.1:9' },
+      remoteTransport: () => async () => {
+        throw new Error('ECONNREFUSED');
+      },
+    });
 
   it('gives back what the far subscribers answered', async () => {
     await using far = await app(Rooms, Billing);
@@ -138,13 +158,18 @@ describe('an announcement that waits on another process', () => {
 
     const answers = await announce(near)({ room: 'atrium' });
 
-    expect(answers.map((one) => `${one.from}:${one.ok}`).sort()).toEqual(['billing:false', 'rooms:true']);
+    expect(answers.map((one) => `${one.from}:${one.ok}`).sort()).toEqual([
+      'billing:false',
+      'rooms:true',
+    ]);
   });
 
   it('refuses when a process that may listen could not be asked', async () => {
     await using near = await asked();
 
     // Who should answer is unknown, and an empty answer would read as nobody objecting.
-    await expect(announce(near)({ room: 'library' })).rejects.toThrow(/canBook: s0 did not answer, so its subscribers could not be asked/);
+    await expect(announce(near)({ room: 'library' })).rejects.toThrow(
+      /canBook: s0 did not answer, so its subscribers could not be asked/,
+    );
   });
 });

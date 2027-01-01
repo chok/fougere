@@ -19,7 +19,9 @@ export default class Attempted implements Partial<Dispatcher> {
 
       return answer;
     } catch (refusal) {
-      console.log(`    around  ${address}.${operation} → refused: ${(refusal as Error).message}`);
+      console.log(
+        `    around  ${address}.${operation} → refused: ${(refusal as Error).message}`,
+      );
       throw refusal;
     }
   }

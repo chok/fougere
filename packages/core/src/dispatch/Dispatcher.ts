@@ -28,10 +28,14 @@ export class Dispatcher<H = never> implements DispatchPort {
 
   private async routeFor(call: Call): Promise<Route> {
     const known = this.routes.find(call.address);
-    const resolved = known ?? await this.routes.resolve(call.address);
-    const route = resolved && (!this.policy || this.policy.accepts(resolved)) ? resolved : undefined;
+    const resolved = known ?? (await this.routes.resolve(call.address));
+    const route =
+      resolved && (!this.policy || this.policy.accepts(resolved)) ? resolved : undefined;
     if (!route) {
-      throw this.policy?.notFound?.(call, this.routes) ?? new RouteUnknownError(call, this.routes.servedAt(call, this.policy));
+      throw (
+        this.policy?.notFound?.(call, this.routes) ??
+        new RouteUnknownError(call, this.routes.servedAt(call, this.policy))
+      );
     }
 
     return route;
@@ -43,8 +47,8 @@ export class Dispatcher<H = never> implements DispatchPort {
     const journal = this.journalOf?.();
     if (!journal) {
       throw new Error(
-        `${call.address.toString()} asks to run at ${new Date(runAt).toISOString()}, and nothing keeps it.`
-        + ' Install a package answering Journal — @fougere/workflow.',
+        `${call.address.toString()} asks to run at ${new Date(runAt).toISOString()}, and nothing keeps it.` +
+          ' Install a package answering Journal — @fougere/workflow.',
       );
     }
 
@@ -57,7 +61,9 @@ export class Dispatcher<H = never> implements DispatchPort {
   private running(call: Call, route: Route): Promise<unknown> {
     const owner = CARRIES_LINE.has(call.address.address) ? running.current() : call;
 
-    return owner ? running.within(owner, async () => route.execute(call)) : Promise.resolve(route.execute(call));
+    return owner
+      ? running.within(owner, async () => route.execute(call))
+      : Promise.resolve(route.execute(call));
   }
 
   async dispatch(call: Call): Promise<unknown> {
@@ -68,24 +74,32 @@ export class Dispatcher<H = never> implements DispatchPort {
     let release: (() => void) | undefined;
     const watched = this.lifecycle.observed();
     const request = watched ? this.lifecycle.request() : undefined;
-    if (watched) this.lifecycle.publish(DispatchTransition.received(call, request, running.current()));
+    if (watched)
+      this.lifecycle.publish(
+        DispatchTransition.received(call, request, running.current()),
+      );
 
     try {
       release = this.inFlight.enter(call.address.address, call.address.operation);
       route = await this.routeFor(call);
 
-      if (watched) this.lifecycle.publish(DispatchTransition.resolved(call, route.kind, request));
+      if (watched)
+        this.lifecycle.publish(DispatchTransition.resolved(call, route.kind, request));
       const result = await (watched ? this.running(call, route) : route.execute(call));
-      if (watched) this.lifecycle.publish(DispatchTransition.completed(call, route.kind, request));
+      if (watched)
+        this.lifecycle.publish(DispatchTransition.completed(call, route.kind, request));
 
       return result;
     } catch (error) {
-      if (watched) this.lifecycle.publish(DispatchTransition.failed(call, error, route?.kind, request));
+      if (watched)
+        this.lifecycle.publish(
+          DispatchTransition.failed(call, error, route?.kind, request),
+        );
       throw error;
     } finally {
-      if (watched) this.lifecycle.publish(DispatchTransition.settled(call, route?.kind, request));
+      if (watched)
+        this.lifecycle.publish(DispatchTransition.settled(call, route?.kind, request));
       release?.();
     }
   }
-
 }
