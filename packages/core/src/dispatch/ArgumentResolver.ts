@@ -118,6 +118,6 @@ export class ArgumentResolver {
   }
 
   private static refused(name: string, message: string): FougereError {
-    return new ValidationFailedError(`${name}: ${message}`, { details: [{ path: [name], message }] });
+    return new ValidationFailedError(`${name}: ${message}`, { details: { errors: [{ path: [name], message }] } });
   }
 }

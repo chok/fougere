@@ -23,7 +23,7 @@ export class ErrorParser {
   static parse(json: unknown): FougereError {
     if (typeof json !== 'object' || json === null) {
       return new FougereError('Received something that is not an error', {
-        details: json,
+        details: { received: json },
       });
     }
 
@@ -75,9 +75,15 @@ export class ErrorParser {
     return {
       address: this.text('address'),
       operation: this.text('operation'),
-      details: this.raw.details,
+      details: this.details,
       trackingId: this.text('trackingId'),
     };
+  }
+
+  private get details(): Record<string, unknown> | undefined {
+    const { details } = this.raw;
+
+    return typeof details === 'object' && details !== null && !Array.isArray(details) ? { ...details } : undefined;
   }
 
   private text(name: keyof ErrorDescriptor): string | undefined {

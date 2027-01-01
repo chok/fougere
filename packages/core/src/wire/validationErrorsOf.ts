@@ -4,14 +4,14 @@ import { ValidationFailedError } from '@fougere/error';
 /** The refusals behind a `VALIDATION_FAILED`, or nothing. */
 export function validationErrorsOf(error: unknown): ValidationError[] | undefined {
   if (!(error instanceof ValidationFailedError)) return undefined;
-  const { details } = error;
-  if (!Array.isArray(details)) return undefined;
-  const refusals = details.filter(
+  const errors = error.details?.errors;
+  if (!Array.isArray(errors)) return undefined;
+  const refusals = errors.filter(
     (entry): entry is ValidationError =>
       typeof entry === 'object' && entry !== null
       && Array.isArray((entry as ValidationError).path)
       && typeof (entry as ValidationError).message === 'string',
   );
 
-  return refusals.length === details.length ? refusals : undefined;
+  return refusals.length === errors.length ? refusals : undefined;
 }

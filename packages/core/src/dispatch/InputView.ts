@@ -19,7 +19,7 @@ export class InputView {
 
     throw new ValidationFailedError(
       result.errors.map((error) => `${dotted(error.path)}: ${error.message}`).join(', '),
-      { details: result.errors },
+      { details: { errors: result.errors } },
     );
   }
 }

@@ -66,7 +66,7 @@ export class StorageGuard {
     }
 
     if (errors.length > 0) {
-      throw new BadRequestError(`Invalid filter on ${this.entity}: ${errors.join(', ')}`, { details: errors });
+      throw new BadRequestError(`Invalid filter on ${this.entity}: ${errors.join(', ')}`, { details: { errors } });
     }
 
     return parsed;
@@ -121,6 +121,6 @@ export class StorageGuard {
 
     const where = index === undefined ? '' : `${this.rowAt(value, index)} — `;
     const errors = result.errors.map(({ path, message }) => `${where}${dotted(path)}: ${message}`);
-    throw new FougereError(`${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`, { details: errors });
+    throw new FougereError(`${this.entity}.${operation} was given an invalid row: ${errors.join(', ')}`, { details: { errors } });
   }
 }

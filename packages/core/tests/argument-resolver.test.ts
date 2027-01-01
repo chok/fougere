@@ -88,7 +88,7 @@ describe('ArgumentResolver', () => {
       [{ sampleId: id, age: '2.5' }, 'age'],
     ])('refuses %j at the door, naming the parameter', async (query, name) => {
       await expect(resolver.resolve(plan, Invocation.from({ query })))
-        .rejects.toMatchObject({ code: 'VALIDATION_FAILED', details: [{ path: [name] }] });
+        .rejects.toMatchObject({ code: 'VALIDATION_FAILED', details: { errors: [{ path: [name] }] } });
     });
   });
 

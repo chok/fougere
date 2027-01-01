@@ -16,7 +16,7 @@ export class FougereError extends Error {
 
   operation?: string;
 
-  readonly details?: unknown;
+  readonly details?: Record<string, unknown>;
 
   readonly trackingId: string;
 
@@ -86,7 +86,7 @@ export class FougereError extends Error {
       message: this.message,
       ...(this.address && { address: this.address }),
       ...(this.operation && { operation: this.operation }),
-      ...(this.details !== undefined && { details: this.details }),
+      ...(this.details && { details: this.details }),
       trackingId: this.trackingId,
     };
   }

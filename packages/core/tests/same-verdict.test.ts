@@ -18,9 +18,9 @@
  */
 import fronds from './fixtures-same-verdict/fronds.js';
 import { describe, it, expect } from 'vitest';
-import { createApp, createLocalRunner, FougereError } from '../src/index.js';
+import { createApp, createLocalRunner, FougereError, validationErrorsOf } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
-import { Cases, type SchemaView } from '@fougere/schema';
+import { Cases, type SchemaView, type ValidationError } from '@fougere/schema';
 import type { Storage } from '../src/storage/Storage.js';
 import type { StorageFactory } from '../src/storage/StorageFactory.js';
 import Article from './fixtures-same-verdict/fronds/press/entities/Article.js';
@@ -28,14 +28,14 @@ import { NewArticle } from './fixtures-same-verdict/fronds/press/handlers/Articl
 
 
 /** A verdict, in the one shape both validators already speak. */
-type Verdict = { ok: true } | { ok: false; errors: { path: string; message: string }[] };
+type Verdict = { ok: true } | { ok: false; errors: ValidationError[] };
 
-const sorted = (errors: { path: string; message: string }[]) =>
+const sorted = (errors: ValidationError[]) =>
   [...errors].sort((a, b) => (a.path + a.message).localeCompare(b.path + b.message));
 
 /** What the browser does before sending — `useFormFor.ts:46`, verbatim. */
 function verdictOfForm(schema: SchemaView & { validate(i: unknown): unknown }, input: unknown): Verdict {
-  const result = schema.validate(input) as { success: boolean; errors?: { path: string; message: string }[] };
+  const result = schema.validate(input) as { success: boolean; errors?: ValidationError[] };
 
   return result.success ? { ok: true } : { ok: false, errors: sorted(result.errors ?? []) };
 }
@@ -50,7 +50,7 @@ async function verdictOfFacade(run: ReturnType<typeof createLocalRunner>, op: st
   } catch (error) {
     if (!(error instanceof FougereError) || error.code !== 'VALIDATION_FAILED') throw error;
 
-    return { ok: false, errors: sorted((error.details ?? []) as { path: string; message: string }[]) };
+    return { ok: false, errors: sorted(validationErrorsOf(error)!) };
   }
 }
 

@@ -236,7 +236,7 @@ describe('useFormFor', () => {
   it('lands a remote refusal per field, so the form never knows who validated', async () => {
     wire(() =>
       Object.assign(new Error('title: too short'), {
-        data: { code: 'VALIDATION_FAILED', details: [{ path: ['title'], message: 'too short' }] },
+        data: { code: 'VALIDATION_FAILED', details: { errors: [{ path: ['title'], message: 'too short' }] } },
       }),
     );
     const { result } = renderHook(() => useFormFor(Post));
@@ -334,7 +334,7 @@ describe('a form that is sent', () => {
   });
 
   it('says a refused field under it, and not a second time beside the form', async () => {
-    wire(() => Object.assign(new Error('title: taken'), { data: { code: 'VALIDATION_FAILED', details: [{ path: ['title'], message: 'taken' }] } }));
+    wire(() => Object.assign(new Error('title: taken'), { data: { code: 'VALIDATION_FAILED', details: { errors: [{ path: ['title'], message: 'taken' }] } } }));
     const { result } = renderHook(() => useFormFor(Post));
     act(() => { result.current.setValue('title', 'ok'); result.current.setValue('body', 'b'); });
     await act(async () => { await result.current.submit(); });
