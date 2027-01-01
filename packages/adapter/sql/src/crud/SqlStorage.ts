@@ -1,5 +1,5 @@
-import type { ListOptions, ListResult, QueriedTable, SelectOption } from '@fougere/core';
-import { BrokenReferenceError, ConflictError, isChange, NotFoundError, type Change } from '@fougere/core/contract';
+import type { ListOptions, ListResult, QueriedTable, SelectOption, Values } from '@fougere/core';
+import { BrokenReferenceError, ConflictError, NotFoundError, type Change } from '@fougere/core/contract';
 import type { SchemaView } from '@fougere/schema';
 import type { Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
@@ -15,8 +15,6 @@ import { Slices } from './Slices.js';
 import type { StorageHost } from './StorageHost.js';
 import { UpdateFromValues } from './UpdateFromValues.js';
 import { Upsert } from './Upsert.js';
-
-type Values = Record<string, unknown>;
 
 /** The rows of one entity in a SQL database. */
 export class SqlStorage {
@@ -87,12 +85,10 @@ export class SqlStorage {
     criteria.refuseOversized('list');
     const page = new Page(this.rows, this.key, this.dialect, options);
     const read = await page.apply(criteria.apply(this.selectAll())).execute() as Values[];
-    const list = page.toList(read.map((row) => this.rows.fromRow(row)));
+    const list = page.answer(read.map((row) => this.rows.fromRow(row)), this.fieldSelector(options));
     if (options.count) list.total = await this.count(criteria);
 
-    const { total, endCursor, hasMore } = list;
-
-    return Object.assign(list.map(this.fieldSelector(options)), { total, endCursor, hasMore });
+    return list;
   }
 
   async findById(id: string, options?: SelectOption): Promise<Values | undefined> {
@@ -169,8 +165,8 @@ export class SqlStorage {
   }
 
   async update(id: string, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
-    if (isChange(input) || this.rows.lifecycle.needsStored(input)) {
-      return [...(await this.updateLocked([id], isChange(input) ? input : () => input, options)).values()][0]!;
+    if (typeof input === 'function' || this.rows.lifecycle.needsStored(input)) {
+      return [...(await this.updateLocked([id], typeof input === 'function' ? input : () => input, options)).values()][0]!;
     }
 
     const updated = await this.write(id, this.rows.toRow(this.rows.lifecycle.update(input)));

@@ -1,6 +1,6 @@
 import { Key } from '../src/wire/Key.js';
 import { describe, it, expect } from 'vitest';
-import { Collect } from '../src/prefab/collector.js';
+import { Collect } from '../src/prefab/Collect.js';
 import { frond } from '../src/index.js';
 
 /** No fields, no `getFields` — what a per-call value looks like. */

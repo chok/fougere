@@ -25,20 +25,22 @@ export class WrittenType {
     if (typeof type === 'string') return WrittenType.ofShape({ type }, type);
     if (isTypeNode(type)) return WrittenType.ofMarker(type);
     if (WrittenType.isField(type)) return WrittenType.ofShape(type.shape, WrittenType.spell(type.shape));
-    if (Array.isArray(type)) return WrittenType.ofArray(type as readonly DeclaredType[]);
+    if (WrittenType.isArray(type)) return WrittenType.ofArray(type);
     if (WrittenType.isRaw(type)) return WrittenType.ofRaw(type);
 
-    const schema = type as SchemaView;
-
-    return new WrittenType({ raw: schema.name, name: schema.name }, { kind: 'input' }, schema);
+    return new WrittenType({ raw: type.name, name: type.name }, { kind: 'input' }, type);
   }
 
   static isRaw(type: DeclaredType): type is RawType {
-    return typeof (type as RawType).raw === 'string';
+    return typeof type === 'object' && 'raw' in type && typeof type.raw === 'string';
   }
 
   static isField(type: DeclaredType): type is Field {
     return typeof type === 'object' && 'shape' in type;
+  }
+
+  static isArray(type: DeclaredType): type is Extract<DeclaredType, readonly unknown[]> {
+    return Array.isArray(type);
   }
 
   source(collected: Collected): Filling {
@@ -57,10 +59,10 @@ export class WrittenType {
   }
 
   /** `[Post, 'title']` is a field of an entity, `[Post]` a list. */
-  private static ofArray(type: readonly DeclaredType[]): WrittenType {
-    if (type.length === 2) return WrittenType.ofField(type as unknown as readonly [SchemaView, string]);
+  private static ofArray(type: Extract<DeclaredType, readonly unknown[]>): WrittenType {
+    if (type.length === 2) return WrittenType.ofField(type);
 
-    const { ref, filling } = WrittenType.read(type[0]!);
+    const { ref, filling } = WrittenType.read(type[0]);
 
     return new WrittenType(
       { ...ref, raw: `${ref.raw}[]`, array: true },

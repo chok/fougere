@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ConfigModules } from '../src/project/ConfigModules.js';
 import { ProjectFile } from '../src/ProjectFile.js';
-import { frond } from '../src/frond/FrondDeclaration.js';
+import { frond } from '../src/frond/frond.js';
 
 const modules: Record<string, Record<string, unknown>> = {
   '@acme/audit': { audit: (path: unknown) => ({ name: 'audit', path, handlers: [] }) },

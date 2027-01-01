@@ -1,9 +1,8 @@
 import { ValidationFailedError } from '@fougere/error';
 import { ANONYMOUS_SCHEMA_NAME, Boundary, EmbeddedFields, InputRefusal, Shapes, Visibility, type Field, type Fields, type SchemaView, type Shape } from '@fougere/schema';
 import { Criterion } from '../storage/Criterion.js';
-import type { ListOptions } from '../storage/ListOptions.js';
+import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, type ListOptions } from '../storage/ListOptions.js';
 import { anchorOf } from '../wire/anchorOf.js';
-import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
 
 /**
  * A list's options as a URL writes them: text values, criteria by field name.

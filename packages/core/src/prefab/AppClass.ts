@@ -4,7 +4,7 @@ import type { AbstractCtor } from '../Ctor.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { Key } from '../wire/Key.js';
 import type { Extended } from './Extended.js';
-import { Present } from './presenter.js';
+import { Present } from './Present.js';
 import type { PresenterViews } from './PresenterViews.js';
 
 interface ClassEntry {

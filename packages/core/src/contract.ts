@@ -9,7 +9,6 @@ export { Criterion } from './storage/Criterion.js';
 export type { Comparison } from './storage/Criterion.js';
 export { UnnamedRowError } from './storage/UnnamedRowError.js';
 export { BrokenReferenceError } from './storage/BrokenReferenceError.js';
-export { isChange } from './storage/Change.js';
 export { Turns } from './storage/Turns.js';
 export type { Change } from './storage/Change.js';
 export type { default as ErrorRecord } from './wire/ErrorRecord.js';
@@ -85,4 +84,4 @@ export function callValueOf(
   return { call, invocation: Invocation.from(given) };
 }
 export { answerAt, type Answering, type Door, type DoorCycle, type DoorOutcome } from './entry/door.js';
-export { pagesByKey } from './storage/ListOptions.js';
+export { ListPage } from './storage/ListPage.js';

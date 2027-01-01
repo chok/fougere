@@ -12,7 +12,7 @@ import type { SeedEntry } from '../descriptor/SeedEntry.js';
 import { AppClass } from '../prefab/AppClass.js';
 import { Key } from '../wire/Key.js';
 import type { OperationContract } from '../wire/OperationContract.js';
-import { DeclaredClass } from './DeclaredClass.js';
+import { WrittenClass } from './WrittenClass.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { DeclaredOperation } from './DeclaredOperation.js';
 import type { FrondDeclaration } from './FrondDeclaration.js';
@@ -37,7 +37,7 @@ export class WrittenFrond {
       name: this.name,
       source: { path: '', package: `${declared.scope ?? Conventions.default.scope}/${this.name}` },
       ...config.members(),
-      ...this.declaredMembers('operationsOverrides', 'protocols', 'ports', 'surfaces'),
+      ...this.statedMembers(),
       entities,
       handlers,
       presenters: this.presenters(),
@@ -59,8 +59,8 @@ export class WrittenFrond {
 
   private handlers(): HandlerEntry[] {
     return (this.declared.handlers ?? []).map((declared) => {
-      const handler = new DeclaredClass<DeclaredHandler>(declared as DeclaredHandler);
-      const { ctor, written: { surface } } = handler;
+      const handler = new WrittenClass<DeclaredHandler>(declared);
+      const { ctor, declared: { surface } } = handler;
       const address = Key.address(ctor.name);
       const view = handler.view();
 
@@ -79,8 +79,8 @@ export class WrittenFrond {
     });
   }
 
-  private operations({ written: { operations = {} } }: DeclaredClass<DeclaredHandler>): Map<string, OperationContract> {
-    const collected = new Set((this.declared.collectors ?? []).map((declared) => this.collectedBy(new DeclaredClass(declared))));
+  private operations({ declared: { operations = {} } }: WrittenClass<DeclaredHandler>): Map<string, OperationContract> {
+    const collected = new Set((this.declared.collectors ?? []).map((declared) => this.collectedBy(new WrittenClass(declared))));
     const entries: [string, OperationContract | DeclaredOperation][] = operations instanceof Map ? [...operations] : Object.entries(operations);
 
     return new Map(entries.map(([name, operation]) =>
@@ -89,9 +89,9 @@ export class WrittenFrond {
 
   private presenters(): PresenterEntry[] {
     return (this.declared.presenters ?? []).map((declared) => {
-      const presenter = new DeclaredClass(declared);
+      const presenter = new WrittenClass(declared);
       const { ctor } = presenter;
-      const { fieldMeta = [] } = presenter.written;
+      const { fieldMeta = [] } = presenter.declared;
       const fields = new AppClass({ ctor }).fields;
 
       return {
@@ -107,8 +107,8 @@ export class WrittenFrond {
 
   private collectors(): CollectorEntry[] {
     return (this.declared.collectors ?? []).map((declared) => {
-      const collector = new DeclaredClass(declared);
-      const { errors } = collector.written;
+      const collector = new WrittenClass(declared);
+      const { errors } = collector.declared;
 
       return {
         typeName: this.collectedBy(collector),
@@ -120,14 +120,14 @@ export class WrittenFrond {
     });
   }
 
-  private collectedBy(collector: Pick<DeclaredClass<DeclaredHandler>, 'subject'>): string {
+  private collectedBy(collector: Pick<WrittenClass<DeclaredHandler>, 'subject'>): string {
     return lowerFirst(collector.subject('Collect').name);
   }
 
   private providers(): ProviderEntry[] {
     return (this.declared.providers ?? []).map((declared) => {
-      const provider = new DeclaredClass(declared);
-      const { name, abstract, generics, implements: ports, answers, errors } = provider.written;
+      const provider = new WrittenClass(declared);
+      const { name, abstract, generics, implements: ports, answers, errors } = provider.declared;
 
       return {
         ...(name ? { name } : {}),
@@ -152,10 +152,15 @@ export class WrittenFrond {
   }
 
   /** The members a descriptor takes as they are written, absent when they are not. */
-  private declaredMembers<K extends keyof FrondDeclaration & keyof FrondDescriptor>(...members: K[]): Pick<FrondDescriptor, K> {
-    return Object.fromEntries(members
-      .filter((member) => this.declared[member])
-      .map((member) => [member, this.declared[member]])) as unknown as Pick<FrondDescriptor, K>;
+  private statedMembers(): Pick<FrondDescriptor, 'operationsOverrides' | 'protocols' | 'ports' | 'surfaces'> {
+    const { operationsOverrides, protocols, ports, surfaces } = this.declared;
+
+    return {
+      ...(operationsOverrides ? { operationsOverrides } : {}),
+      ...(protocols ? { protocols } : {}),
+      ...(ports ? { ports } : {}),
+      ...(surfaces ? { surfaces } : {}),
+    };
   }
 
   private fileOf(value: unknown): string {

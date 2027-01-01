@@ -1,4 +1,5 @@
-import type { TypeNode } from '@fougere/schema';
+import type { Shape, TypeNode } from '@fougere/schema';
+import type { SelectOption } from './SelectOption.js';
 
 /** Options for list queries — pagination, sorting, counting. */
 export interface ListOptions {
@@ -33,7 +34,18 @@ export interface ListOptions {
 /** `ListOptions` as a value, in a `fronds.ts` written by hand. */
 export const ListOptions: TypeNode = { of: 'ListOptions', args: [] };
 
-/** Whether a list comes out by key, which is what makes the key of its last row a cursor. */
-export function pagesByKey({ orderBy, limit, offset, page, after }: ListOptions = {}): boolean {
-  return orderBy === undefined && [limit, offset, page, after].some((asked) => asked !== undefined);
-}
+/** The scalar shape of each list option, absent for criteria and schema views. */
+export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
+  limit: { type: 'integer' },
+  offset: { type: 'integer' },
+  page: { type: 'integer' },
+  after: { type: 'string' },
+  orderBy: { type: 'string' },
+  order: { type: 'string', enum: ['asc', 'desc'] },
+  count: { type: 'boolean' },
+  where: undefined,
+  select: undefined,
+} satisfies Record<keyof (ListOptions & SelectOption), Shape | undefined>;
+
+/** The keys `list()` answers to, checked against `ListOptions` so neither can drift. */
+export const LIST_OPTION_KEYS = Object.keys(LIST_OPTION_SHAPES);

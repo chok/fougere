@@ -1,5 +1,5 @@
 import { type Field, type Fields, Lifecycle, Role, type SchemaView, type Shape, Shapes, Visibility } from '@fougere/schema';
-import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
+import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/ListOptions.js';
 import type { BindingSource } from '../wire/binding.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationContract } from '../wire/OperationContract.js';

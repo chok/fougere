@@ -10,7 +10,7 @@ import type { Storage } from '../storage/Storage.js';
 type Rows<A, B, C, D> = [Storage<A>, ...([B] extends [never] ? [] : [Storage<B>]), ...([C] extends [never] ? [] : [Storage<C>]), ...([D] extends [never] ? [] : [Storage<D>])];
 
 /**
- * The rows of an entity; extended by a handler, it serves `list`, `findById`, `create`, `update`, `delete`.
+ * The rows of an entity, as the classes of a frond reach them; of several, an aggregate whose rows are written together.
  * Ex: `Repository<Account, Ledger>` owns both tables and forwards nothing.
  *
  * Documented: [repositories](https://fougere.dev/docs/concepts/repository).

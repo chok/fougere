@@ -30,11 +30,11 @@ export class WrittenOutput {
     const cardinality = optional || nullable ? 'maybe' : 'one';
 
     if (typeof type === 'string' || WrittenType.isField(type)) return { cardinality: 'none' };
-    if (Array.isArray(type)) return { ...(this.isSchema(type[0]) ? { output: type[0] } : {}), cardinality: 'many' };
+    if (WrittenType.isArray(type)) return { ...(this.isSchema(type[0]) ? { output: type[0] } : {}), cardinality: 'many' };
     if (isTypeNode(type)) return this.answerOfMarker(type);
     if (WrittenType.isRaw(type)) return { cardinality: WrittenOutput.UNTOLD.includes(type.raw) ? 'none' : cardinality };
 
-    return { output: type as SchemaView, cardinality };
+    return { output: type, cardinality };
   }
 
   returnType(): TypeRef {

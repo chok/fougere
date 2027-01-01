@@ -1,9 +1,8 @@
+import type { Values } from '@fougere/core';
 import { FieldSet, Lifecycle, Role, RowLifecycle, UUID_GENERATORS, type Field, type Fields, type SchemaView } from '@fougere/schema';
 import type { Dialect } from '../dialect/Dialect.js';
 import type { Table } from '../table/Table.js';
 import { codecsOf, type ValueCodec } from '../values.js';
-
-type Values = Record<string, unknown>;
 
 /** An entity's rows on both sides: under the names of its fields, and under those of its columns. */
 export class RowMapping {

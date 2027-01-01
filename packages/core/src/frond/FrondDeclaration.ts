@@ -9,7 +9,6 @@ import type { SeedEntry } from '../descriptor/SeedEntry.js';
 import type { Declared } from './Declared.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
-import { WrittenFrond } from './WrittenFrond.js';
 
 /** What a declaration states about one frond. Everything else is derived from the classes. */
 export interface FrondDeclaration extends Pick<FrondConfig, 'surfaces' | 'protocols' | 'ports'> {
@@ -31,9 +30,4 @@ export interface FrondDeclaration extends Pick<FrondConfig, 'surfaces' | 'protoc
   config?: FrondConfig;
   /** What rises with the process serving this frond — the same thing its `extensions/` states. */
   extensions?: (ExtensionEntry['extension'] & { name: string })[];
-}
-
-/** State a frond without reading a disk. */
-export function frond(name: string, declared: FrondDeclaration = {}): FrondDescriptor {
-  return new WrittenFrond(name, declared).descriptor();
 }

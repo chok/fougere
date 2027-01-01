@@ -1,6 +1,5 @@
 import { BadRequestError } from '@fougere/error';
-import type { ListOptions } from './ListOptions.js';
-import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from './Storage.js';
+import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES, type ListOptions } from './ListOptions.js';
 
 /** Refuses, as `BAD_REQUEST`, an option a list does not take, a bad count, or an order by an unknown field. */
 export class ListOptionsCheck {

@@ -28,15 +28,17 @@ export class RowOrder {
     const isAbsent = (value: unknown) => value === null || value === undefined;
     if (isAbsent(one)) return isAbsent(other) ? 0 : -1;
     if (isAbsent(other)) return 1;
-    const [held, against] = [RowOrder.valueOf(one), RowOrder.valueOf(other)];
 
-    return held === against ? 0 : held < against ? -1 : 1;
+    return this.rank(RowOrder.valueOf(one), RowOrder.valueOf(other));
   }
 
   private compareKeys(one: unknown, other: unknown): number {
     if (typeof one === 'number') return one - Number(other);
-    const [held, against] = [String(one), String(other)];
 
-    return held === against ? 0 : held < against ? -1 : 1;
+    return this.rank(String(one), String(other));
+  }
+
+  private rank<Value extends number | string>(one: Value, other: Value): number {
+    return one === other ? 0 : one < other ? -1 : 1;
   }
 }

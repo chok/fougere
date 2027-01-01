@@ -1,7 +1,6 @@
 import { FieldSet, type SchemaView } from '@fougere/schema';
 import { dequal } from 'dequal';
 import { declares } from '../../extension/Source.js';
-import { isChange } from '../../storage/Change.js';
 import type { Storage } from '../../storage/Storage.js';
 import { StorageWrite } from '../../storage/StorageWrite.js';
 import type { UndoJournal } from './UndoJournal.js';
@@ -66,8 +65,8 @@ export class StorageRecorder {
 
     recorded.update = async function (...args) {
       const [id, input] = args;
-      let patch = isChange(input) ? {} : input;
-      if (isChange(input)) args[1] = async (current) => (patch = await input(current));
+      let patch = typeof input === 'function' ? {} : input;
+      if (typeof input === 'function') args[1] = async (current) => (patch = await input(current));
 
       const before = await base.findById.call(this, id);
       const row = await base.update.apply(this, args);

@@ -1,13 +1,15 @@
 import { ConflictError, NotFoundError } from '@fougere/error';
-import { type Fields, FieldSet, Generators, Role, RowLifecycle, type SchemaView } from '@fougere/schema';
-import { isChange, type Change } from './Change.js';
-import { pagesByKey, type ListOptions } from './ListOptions.js';
+import { type Fields, FieldSet, Generators, RowLifecycle, type SchemaView } from '@fougere/schema';
+import type { Change } from './Change.js';
+import type { ListOptions } from './ListOptions.js';
+import { ListPage } from './ListPage.js';
 import type { ListResult } from './ListResult.js';
 import { RowCriteria } from './RowCriteria.js';
 import { RowOrder } from './RowOrder.js';
 import type { Storage } from './Storage.js';
 import type { Store } from './Store.js';
 import { Turns } from './Turns.js';
+import { UniqueGroups } from './UniqueGroups.js';
 import { UnnamedRowError } from './UnnamedRowError.js';
 import type { Values } from './Values.js';
 
@@ -23,7 +25,7 @@ export class StoreStorage implements Storage {
   /** Absent when nothing names a row: each is then kept under a key of the store's own. */
   private readonly primary: string | undefined;
 
-  private readonly unique: readonly (readonly string[])[];
+  private readonly unique: UniqueGroups;
 
   private readonly turns: Turns;
 
@@ -38,7 +40,7 @@ export class StoreStorage implements Storage {
     this.fields = entity.getFields();
     this.lifecycle = new RowLifecycle(this.fields);
     this.primary = new FieldSet(this.fields).primary;
-    this.unique = this.uniqueGroups();
+    this.unique = new UniqueGroups(entity);
     this.turns = Turns.for(store);
     this.order = new RowOrder(this.primary ?? '');
   }
@@ -52,12 +54,17 @@ export class StoreStorage implements Storage {
   }
 
   async list(options: ListOptions = {}): Promise<ListResult<Values>> {
-    const { where, orderBy, order } = options;
-    if (options.after !== undefined) this.refuseUnnamed();
+    const { where, orderBy, order, after, count } = options;
+    if (after !== undefined) this.refuseUnnamed();
+    const page = new ListPage(options, this.primary);
     const matching = where ? await this.matching(where) : await this.store.all();
     const sorted = orderBy ? this.order.byField(matching, orderBy, order) : matching;
+    const ordered = page.isByKey() ? this.order.byKey(sorted) : sorted;
+    const following = after === undefined ? ordered : this.order.after(ordered, after);
+    const list = page.answer(following.slice(page.skippedRows), (row) => this.show(row));
+    if (count) list.total = matching.length;
 
-    return this.pageOf(this.pagesByKey(options) ? this.order.byKey(sorted) : sorted, options);
+    return list;
   }
 
   async findById(id: string): Promise<Values | undefined> {
@@ -134,7 +141,7 @@ export class StoreStorage implements Storage {
 
     return this.turns.take(key, async () => {
       const row = await this.store.get(key) ?? this.refuseMissing(id);
-      const patch = isChange<Values>(input) ? await input(this.show(row)) : input;
+      const patch = typeof input === 'function' ? await input(this.show(row)) : input;
 
       return this.change(row, patch);
     });
@@ -199,10 +206,6 @@ export class StoreStorage implements Storage {
     return row;
   }
 
-  private pagesByKey(options: ListOptions): boolean {
-    return this.primary !== undefined && pagesByKey(options);
-  }
-
   private keep(row: Values): Promise<void> {
     return this.store.set(this.keyOf(row), row);
   }
@@ -228,42 +231,17 @@ export class StoreStorage implements Storage {
     return (await this.store.all()).filter((row) => asked.matches(row));
   }
 
-  private pageOf(rows: readonly Values[], options: ListOptions): ListResult<Values> {
-    const { limit, page, after, count } = options;
-    const offset = page && limit ? (page - 1) * limit : Math.max(options.offset ?? 0, 0);
-    const following = (after === undefined ? rows : this.order.after(rows, after)).slice(offset);
-    const pageRows = limit === undefined ? following : following.slice(0, limit);
-    const last = pageRows.at(-1);
-
-    const result = pageRows.map((row) => this.show(row)) as ListResult<Values>;
-    result.hasMore = limit !== undefined && following.length > limit;
-    if (last && this.pagesByKey(options)) result.endCursor = String(last[this.primary!] ?? '');
-    if (count) result.total = rows.length;
-
-    return result;
-  }
-
-  private uniqueGroups(): readonly (readonly string[])[] {
-    const single = Object.entries(this.fields)
-      .filter(([, field]) => new Role(field).unique && !new Role(field).primary)
-      .map(([field]) => [field]);
-
-    return [...single, ...this.entity.getUnique()];
-  }
-
   private keepingUnique<R>(write: () => Promise<R>): Promise<R> {
-    return this.unique.length > 0 ? this.turns.take(StoreStorage.UNIQUE_TURN, write) : write();
+    return this.unique.isEmpty() ? write() : this.turns.take(StoreStorage.UNIQUE_TURN, write);
   }
 
   /** Refuses a row whose `unique` fields another one holds — among those kept, and those written with it. */
   private async refuseTaken(row: Values, alsoWritten: readonly Values[] = [], key = this.keyOf(row)): Promise<void> {
-    if (this.unique.length === 0) return;
+    if (this.unique.isEmpty()) return;
 
-    const others = [...(await this.store.all()).filter((one) => this.keyOf(one) !== key), ...alsoWritten];
-    const conflict = this.unique
-      .filter((group) => group.every((field) => row[field] !== null && row[field] !== undefined))
-      .find((group) => others.some((one) => group.every((field) => RowCriteria.isSame(one[field], row[field]))));
-    if (conflict) this.refuseConflict(`A row with these values already exists in ${this.name}: ${conflict.join(', ')}.`);
+    const others = [...(await this.store.all()).filter((other) => this.keyOf(other) !== key), ...alsoWritten];
+    const shared = this.unique.sharedWith(others, row);
+    if (shared) this.refuseConflict(`A row with these values already exists in ${this.name}: ${shared.join(', ')}.`);
   }
 
   private refuseRepeated(rows: readonly Values[]): void {

@@ -4,26 +4,27 @@ import type { AbstractCtor, Ctor } from '../Ctor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import { AppClass } from '../prefab/AppClass.js';
 import { Key } from '../wire/Key.js';
-import type { Declared } from './Declared.js';
-import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
 
+type DeclaredDependencies = Pick<DeclaredSubject, 'deps' | 'extends'>;
+
 /** A class of a frond written by hand, alone or with what TypeScript erases of it. */
-export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubject> {
+export class WrittenClass<Declared extends DeclaredDependencies> {
   readonly ctor: Ctor;
 
   /** What is written beside the class — nothing when it is listed alone. */
-  readonly written: Partial<Exclude<D, AbstractCtor>>;
+  readonly declared: Partial<Declared>;
 
-  constructor(declared: D) {
-    this.ctor = (typeof declared === 'function' ? declared : declared.ctor) as Ctor;
-    this.written = (typeof declared === 'function' ? {} : declared) as Partial<Exclude<D, AbstractCtor>>;
+  constructor(declared: AbstractCtor | (Declared & { ctor: AbstractCtor })) {
+    const isAlone = typeof declared === 'function';
+    this.ctor = (isAlone ? declared : declared.ctor) as Ctor;
+    this.declared = isAlone ? {} : declared;
   }
 
   /** What it asks for and what it extends; a repository asking for several storages says which are its own. */
   asked(): Pick<Subject, 'asks' | 'deps' | 'extends'> {
-    const { deps: written = [], extends: extended } = this.written;
-    const asks = written.map((dependency) => Key.toDependency(dependency));
+    const { deps: dependencies = [], extends: extended } = this.declared;
+    const asks = dependencies.map((dependency) => Key.toDependency(dependency));
     const deps = asks.map((dependency) => Key.fromDependency(dependency));
     if (!extended) this.refuseAmbiguousStorages(deps);
 
@@ -32,7 +33,7 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
 
   /** What a collector or a presenter is built on its base for: `User`, of `Collect<User>`. */
   subject(base: string): AbstractCtor {
-    const [, subject] = this.written.extends ?? [];
+    const [, subject] = this.declared.extends ?? [];
     if (subject) return subject;
     const { name } = this.ctor;
 
@@ -45,7 +46,7 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
 
   /** The view its base serves, which is then what it answers. */
   view(): SchemaView | undefined {
-    return new AppClass({ ctor: this.ctor, extends: this.written.extends }).view;
+    return new AppClass({ ctor: this.ctor, extends: this.declared.extends }).view;
   }
 
   private refuseAmbiguousStorages(deps: readonly string[]): void {

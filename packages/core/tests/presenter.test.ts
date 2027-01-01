@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
 import { AppClass } from '../src/prefab/AppClass.js';
-import { Present } from '../src/prefab/presenter.js';
+import { Present } from '../src/prefab/Present.js';
 import { frond } from '../src/index.js';
 
 class FakeEntity extends entity({ id: primary(), name: text() }) {}

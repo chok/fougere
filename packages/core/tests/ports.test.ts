@@ -18,7 +18,7 @@ import { memory } from './memory.js';
 import { describe, it, expect, vi } from 'vitest';
 import type { Container } from '@fougere/container';
 import { BootError, createApp, createLocalRunner, type FrondDescriptor } from '../src/index.js';
-import { frond } from '../src/frond/FrondDeclaration.js';
+import { frond } from '../src/frond/frond.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
 

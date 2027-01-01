@@ -1,10 +1,9 @@
+import type { Values } from '@fougere/core';
 import { sql, type Kysely } from 'kysely';
 import type { Dialect } from '../dialect/Dialect.js';
 import type { PrimaryKey } from './PrimaryKey.js';
 import type { RowMapping } from './RowMapping.js';
 import { Slices } from './Slices.js';
-
-type Values = Record<string, unknown>;
 
 /** "Write it, or make the one there look like this", as an engine spells it. */
 export class Upsert {

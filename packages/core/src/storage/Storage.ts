@@ -1,26 +1,10 @@
-import type { SchemaView, Shape } from '@fougere/schema';
+import type { SchemaView } from '@fougere/schema';
 import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
 import type { SelectOption } from './SelectOption.js';
 import type { Change } from './Change.js';
 import type { QueriedTable } from './QueriedTable.js';
 import type { QueriedEntities } from './FougereClient.js';
-
-/** The scalar shape of each list option, absent for criteria and schema views. */
-export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
-  limit: { type: 'integer' },
-  offset: { type: 'integer' },
-  page: { type: 'integer' },
-  after: { type: 'string' },
-  orderBy: { type: 'string' },
-  order: { type: 'string', enum: ['asc', 'desc'] },
-  count: { type: 'boolean' },
-  where: undefined,
-  select: undefined,
-} satisfies Record<keyof (ListOptions & SelectOption), Shape | undefined>;
-
-/** The keys `list()` answers to, checked against `ListOptions` so neither can drift. */
-export const LIST_OPTION_KEYS = Object.keys(LIST_OPTION_SHAPES);
 
 /** Per-entity storage — scoped CRUD operations on a single entity type. */
 export interface Storage<T = Record<string, unknown>> {
