@@ -198,10 +198,11 @@ export class Container {
   }
 
   private static isDisposable(value: unknown): value is AsyncDisposable | Disposable {
-    return Container.isAsyncDisposable(value) || typeof (value as Disposable | null | undefined)?.[Symbol.dispose] === 'function';
+    return Container.isAsyncDisposable(value)
+      || (value instanceof Object && Symbol.dispose in value && typeof value[Symbol.dispose] === 'function');
   }
 
   private static isAsyncDisposable(value: unknown): value is AsyncDisposable {
-    return typeof (value as AsyncDisposable | null | undefined)?.[Symbol.asyncDispose] === 'function';
+    return value instanceof Object && Symbol.asyncDispose in value && typeof value[Symbol.asyncDispose] === 'function';
   }
 }
