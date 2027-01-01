@@ -23,12 +23,9 @@ export { type BindingPlan } from '../wire/binding.js';
 export type { Signature } from '../wire/Signature.js';
 export { Key } from '../wire/Key.js';
 export { addressOf } from '../wire/Facade.js';
-export { getPresenterFields, isPresent } from '../prefab/presenter.js';
-export { isCollect } from '../prefab/collector.js';
-export { viewsOf } from '../prefab/prefab.js';
-export { viewIn, type Extended } from '../prefab/Extended.js';
-export { keyOf, parsed, type Dependency } from '../wire/Dependency.js';
-export { entitiesKeptBy, isRepository } from '../prefab/Repository.js';
+export { AppClass } from '../prefab/AppClass.js';
+export type { Extended } from '../prefab/Extended.js';
+export type { Dependency } from '../wire/Dependency.js';
 
 export { PortCandidates } from './PortCandidates.js';
 export { BootError } from '../BootError.js';

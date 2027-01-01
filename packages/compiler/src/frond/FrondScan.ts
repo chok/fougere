@@ -1,8 +1,8 @@
 import { basename, join } from 'node:path';
 import type { Conventions } from '@fougere/core';
-import { addressOf, FrondConfigReading, getPresenterFields, isCollect, isExtension, isPresent, Key, keyOf, Term, viewIn, viewsOf, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
+import { addressOf, AppClass, FrondConfigReading, isExtension, Key, Term, type CollectorEntry, type EntityEntry, type Extended, type ExtensionEntry, type FrondDescriptor, type HandlerEntry, type PresenterEntry, type ProviderEntry, type SeedEntry, type VocabularyEntry } from '@fougere/core/descriptor';
 import { FrondConfigFile } from '@fougere/core/node';
-import { ANONYMOUS_SCHEMA_NAME, lowerFirst, type SchemaView } from '@fougere/schema';
+import { ANONYMOUS_SCHEMA_NAME, lowerFirst } from '@fougere/schema';
 import { ComputedFields } from '../operation/ComputedFields.js';
 import { HandlerOperations, type FrondContext } from '../operation/HandlerOperations.js';
 import { Refusals } from '../operation/Refusals.js';
@@ -52,13 +52,13 @@ export class FrondScan {
 
       return { scanned, ctor: await scanned.load() };
     }));
-    const readServices = <Entry>(is: (ctor: unknown) => boolean, read: (scanned: ScannedClass, ctor: ProviderEntry['ctor']) => Promise<Entry>) =>
-      Promise.all(services.filter(({ ctor }) => is(ctor)).map(({ scanned, ctor }) => read(scanned, ctor)));
+    const readServices = <Entry>(is: (one: AppClass) => boolean, read: (scanned: ScannedClass, ctor: ProviderEntry['ctor']) => Promise<Entry>) =>
+      Promise.all(services.filter(({ ctor }) => is(new AppClass({ ctor }))).map(({ scanned, ctor }) => read(scanned, ctor)));
 
-    const providers = await readServices((ctor) => !isCollect(ctor) && !isPresent(ctor), (scanned, ctor) => this.provider(scanned, ctor));
+    const providers = await readServices((one) => !one.isCollector() && !one.isPresenter(), (scanned, ctor) => this.provider(scanned, ctor));
     const entities = await this.readEach('entities', (filePath) => this.entity(filePath));
     const extensions = await this.readEach('extensions', (filePath) => this.extension(filePath));
-    const collectors = await readServices(isCollect, (scanned, ctor) => this.collector(scanned, ctor));
+    const collectors = await readServices((one) => one.isCollector(), (scanned, ctor) => this.collector(scanned, ctor));
 
     const config = await new FrondConfigFile(this.source.path).load();
     const context: FrondContext = {
@@ -72,7 +72,7 @@ export class FrondScan {
       handlers.push(...await Promise.all(files.map((filePath) => this.handler(filePath, context, surface))));
     }
 
-    const presenters = await readServices(isPresent, (scanned, ctor) => this.presenter(scanned, ctor));
+    const presenters = await readServices((one) => one.isPresenter(), (scanned, ctor) => this.presenter(scanned, ctor));
     const seeds = await this.readEach('seeds', (filePath) => this.seed(filePath));
     const configReading = new FrondConfigReading(config);
     configReading.markExposed(entities, handlers);
@@ -165,7 +165,9 @@ export class FrondScan {
       });
     }
 
-    return { entityName: lowerFirst(target), ctor, fields: getPresenterFields(ctor), fieldMeta: fields.map(({ meta }) => meta), views: viewsOf(ctor), ...classSource };
+    const presenter = new AppClass({ ctor });
+
+    return { entityName: lowerFirst(target), ctor, fields: presenter.fields, fieldMeta: fields.map(({ meta }) => meta), views: presenter.views, ...classSource };
   }
 
   private async handler(filePath: string, context: FrondContext, surface: string | undefined): Promise<HandlerEntry> {
@@ -180,7 +182,7 @@ export class FrondScan {
       ctor,
       operations,
       ...classSource,
-      outputOverride: (classSource.extends && viewIn(classSource.extends)) as unknown as SchemaView | undefined,
+      outputOverride: new AppClass({ ctor, extends: classSource.extends }).view,
       surface,
     };
   }
@@ -213,7 +215,7 @@ export class FrondScan {
     const genericBase = await new Heritage(scanned).genericBase();
     const asks = await new ConstructorDependencies(scanned).read();
 
-    return { asks, deps: asks.map(keyOf), ...(genericBase ? { extends: genericBase } : {}), filePath: scanned.filePath };
+    return { asks, deps: asks.map((dependency) => Key.fromDependency(dependency)), ...(genericBase ? { extends: genericBase } : {}), filePath: scanned.filePath };
   }
 
   /** What a collector or a presenter is built on it for. */

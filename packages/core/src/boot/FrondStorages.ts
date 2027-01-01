@@ -8,7 +8,7 @@ import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { GuardReport } from '../dispatch/GuardReport.js';
 import { StorageGuard } from '../dispatch/StorageGuard.js';
 import { declares } from '../extension/Source.js';
-import { entitiesKeptBy } from '../prefab/Repository.js';
+import { AppClass } from '../prefab/AppClass.js';
 import { CurrentRows } from '../storage/CurrentRows.js';
 import type { Storage } from '../storage/Storage.js';
 import type { AggregateOwners } from './AggregateOwners.js';
@@ -97,8 +97,8 @@ export class FrondStorages {
   registerRepositories(): void {
     const { frond, assembly: { plugged } } = this.installed;
     const repositories = Map.groupBy(
-      frond.providers.filter((provider) => entitiesKeptBy(provider).length === 1),
-      (provider) => Key.repository(entitiesKeptBy(provider)[0]!),
+      frond.providers.filter((provider) => new AppClass(provider).entities.length === 1),
+      (provider) => Key.repository(new AppClass(provider).entities[0]!),
     );
 
     for (const [key, [repository, ...others]] of repositories) {

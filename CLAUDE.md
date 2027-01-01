@@ -389,7 +389,7 @@ any dependency; a class writing its own calls `super(storage)`. What a class ASK
 values: `extends: [Repository, Post]` (`prefab/Extended.ts`). The scan writes the HIGHEST generic class a
 class is built on, whoever wrote it — climbed through `PostHandler extends PostRepository` and `Mirror<T>
 extends Repository<T>` (`Heritage`, `compiler/src/source/`) — and names none: `[Crud, Post]`, `[Collect, User]`,
-`[Present, Post]`, `[Rest, PostHandler]` are one reading. `entitiesKeptBy` (`prefab/Repository.ts`) reads it.
+`[Present, Post]`, `[Rest, PostHandler]` are one reading. `AppClass.entities` (`prefab/AppClass.ts`) reads it.
 Written by hand, `frond()` needs it for a collector, a presenter, and a repository whose constructor asks for
 several storages, and refuses without it. `Storage<E>` is reached only by a class keeping E's rows (`core/src/boot/AggregateOwners.ts`),
 which a `Mirror<BookCard>` is too: a repository that fills itself (`prefab/Mirror.ts`). The type
@@ -399,7 +399,7 @@ unless something answers it — a class `RankedStorage<T>` of `services/` does, 
 constructor asks for is a `Dependency` (`wire/Dependency.ts`): the type by name, then its arguments, an entity
 as its CLASS and anything else by name — `['Repository', PostCard]`, `['Facade', 'PostHandler']`, `'Clock'` — so core
 knows `PostCard` is cut from `Post` at whatever depth it is asked. The type's name is a text because a bundler
-mangles a class's; a handler is named because it may answer in another process. `keyOf` spells the container key (`Key`, `wire/Key.ts`, is the one place that writes and reads them),
+mangles a class's; a handler is named because it may answer in another process. `Key.fromDependency` (`wire/Key.ts`) spells the container key, and that class is the one place that writes and reads them,
 which is all the boot's checks read (`Subject.deps`). A wrapper in front of `Facade<PostHandler>` stands around the calls its
 frond MAKES to that handler, where one in front of `Dispatcher<PostHandler>` stands around every call the handler
 ANSWERS; the facade is found at the call, since a wrapper installs before it (`FrondPorts.facadeAtCall`;
@@ -1231,7 +1231,7 @@ for its repository and writes the ones it serves (`site/fronds/blog/handlers/Pos
 answering a VIEW (`Page<PostCard>`, a derivation not anchored) closes its output — the façade projects
 onto it, a computed field included (`OperationResolution.isView`); `Crud<PostPublic>` asks
 for `Repository<PostPublic>`, which is the rows of `Post` read through the view
-(`keyOf`, off `['Repository', PostPublic]`, and `viewIn`, off `extends: [Crud, PostPublic]`). A list a storage answered is marked in
+(`Key.fromDependency`, off `['Repository', PostPublic]`, and `AppClass.view`, off `extends: [Crud, PostPublic]`). A list a storage answered is marked in
 its type (`ListResult`, an optional brand) and the façade crosses it as a page, so `Answer` reads it as
 one (`wire/Answer.ts`). A `fronds.ts` written by hand states such a handler with `crud(PostHandler,
 Post)` (`core/src/frond/crud.ts`).

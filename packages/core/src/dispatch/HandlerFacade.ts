@@ -3,7 +3,7 @@ import type { Container } from '@fougere/container';
 import { upperFirst } from '@fougere/schema';
 import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { EffectiveOperation } from '../operation/EffectiveOperation.js';
-import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
+import { AppClass } from '../prefab/AppClass.js';
 import type { InvocationContext } from '../wire/InvocationContext.js';
 import type { OperationsMap } from '../wire/OperationsMap.js';
 import { ArgumentResolver } from './ArgumentResolver.js';
@@ -87,7 +87,9 @@ export class HandlerFacade {
   }
 
   private refuseStorageless(handler: HandlerEntry): void {
-    if (!isRepository(handler.ctor) || storagesAskedBy(handler.deps).length > 0) return;
+    const { ctor, deps } = handler;
+    const handlerClass = new AppClass({ ctor, deps });
+    if (!handlerClass.isRepository() || handlerClass.storages.length > 0) return;
 
     throw new BootError({
       code: 'repository-without-storage',

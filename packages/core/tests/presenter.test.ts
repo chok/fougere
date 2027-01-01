@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { entity, primary, text } from '@fougere/schema';
-import { Present, getPresenterFields } from '../src/prefab/presenter.js';
+import { AppClass } from '../src/prefab/AppClass.js';
+import { Present } from '../src/prefab/presenter.js';
 import { frond } from '../src/index.js';
 
 class FakeEntity extends entity({ id: primary(), name: text() }) {}
@@ -23,7 +24,7 @@ describe('Presenter', () => {
   });
 
   it('lists computed field names (methods only, no constructor)', () => {
-    const fields = getPresenterFields(ProductPresenter);
+    const fields = new AppClass({ ctor: ProductPresenter }).fields;
     expect(fields).toContain('excerpt');
     expect(fields).toContain('isExpensive');
     expect(fields).not.toContain('constructor');

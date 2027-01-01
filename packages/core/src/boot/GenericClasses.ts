@@ -1,7 +1,8 @@
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf, type FrondDescriptor } from '../descriptor/FrondDescriptor.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
-import { boundTo, keyOf, type Dependency } from '../wire/Dependency.js';
+import type { Dependency } from '../wire/Dependency.js';
+import { Key } from '../wire/Key.js';
 
 /**
  * The generic classes a frond can ask for, its parent's included: one is built per type asked for.
@@ -23,7 +24,7 @@ export class GenericClasses {
     const written = providers.filter((provider) => !provider.generics);
     const asked = new Map([...handlers, ...presenters, ...collectors, ...written]
       .flatMap(({ asks }) => asks)
-      .map((dependency) => [keyOf(dependency), dependency] as const));
+      .map((dependency) => [Key.fromDependency(dependency), dependency] as const));
     const built = this.buildProviders(asked);
     const bare = providers.filter((provider) => provider.generics && asked.has(nameOf(provider)));
 
@@ -39,7 +40,7 @@ export class GenericClasses {
 
       const provider = this.build(generic, key, dependency);
       providers.push(provider);
-      for (const one of provider.asks) if (!asked.has(keyOf(one))) asked.set(keyOf(one), one);
+      for (const one of provider.asks) if (!asked.has(Key.fromDependency(one))) asked.set(Key.fromDependency(one), one);
     }
 
     return providers;
@@ -47,14 +48,14 @@ export class GenericClasses {
 
   private build({ generics = [], ...provider }: ProviderEntry, name: string, [, ...types]: Exclude<Dependency, string>): ProviderEntry {
     const args = new Map(generics.flatMap((generic, at) => (types[at] === undefined ? [] : [[generic, types[at]] as const])));
-    const asks = provider.asks.map((dependency) => boundTo(dependency, args) as Dependency);
+    const asks = provider.asks.map((dependency) => Key.bind(dependency, args));
 
     return {
       ...provider,
       name,
       asks,
-      deps: asks.map(keyOf),
-      ...(provider.implements ? { implements: provider.implements.map((port) => keyOf(boundTo(port, args))) } : {}),
+      deps: asks.map((dependency) => Key.fromDependency(dependency)),
+      ...(provider.implements ? { implements: provider.implements.map((port) => Key.fromDependency(Key.bind(port, args))) } : {}),
     };
   }
 }

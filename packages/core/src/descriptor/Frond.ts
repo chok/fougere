@@ -1,6 +1,6 @@
 import { Key } from '../wire/Key.js';
 import { lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
-import { entitiesKeptBy } from '../prefab/Repository.js';
+import { AppClass } from '../prefab/AppClass.js';
 import type { EntityEntry } from './EntityEntry.js';
 import { nameOf, type FrondDescriptor } from './FrondDescriptor.js';
 import type { Fronds } from './Fronds.js';
@@ -69,8 +69,8 @@ export class Frond {
   }
 
   /** The one entity a class extending `Repository` keeps the rows of — `undefined` for an aggregate or any other class. */
-  entityOf(entry: Parameters<typeof entitiesKeptBy>[0]): SchemaView | undefined {
-    const [kept, ...more] = entitiesKeptBy(entry);
+  entityOf(entry: ConstructorParameters<typeof AppClass>[0]): SchemaView | undefined {
+    const [kept, ...more] = new AppClass(entry).entities;
     if (!kept || more.length > 0) return undefined;
 
     return this.entity(lowerFirst(kept))?.entityClass;

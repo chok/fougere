@@ -1,5 +1,5 @@
 import ts from '@typescript/typescript6';
-import { keyOf, type Dependency } from '@fougere/core/descriptor';
+import { Key, type Dependency } from '@fougere/core/descriptor';
 import type { SchemaView } from '@fougere/schema';
 import { isSchema } from '../type/isSchema.js';
 import type { ScannedClass } from './ScannedClass.js';
@@ -55,7 +55,7 @@ export class ConstructorDependencies {
     if (ts.isTupleTypeNode(node)) {
       const members = await Promise.all(node.elements.map((one) => this.dependencyOf(ts.isNamedTupleMember(one) ? one.type : one)));
 
-      return members.every((member) => member !== undefined) ? `[${members.map(keyOf).join(', ')}]` : undefined;
+      return members.every((member) => member !== undefined) ? `[${members.map((member) => Key.fromDependency(member)).join(', ')}]` : undefined;
     }
     if (!ts.isTypeReferenceNode(node)) return node.getSourceFile() ? node.getText() : undefined;
 

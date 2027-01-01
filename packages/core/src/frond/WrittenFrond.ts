@@ -9,7 +9,7 @@ import type { HandlerEntry } from '../descriptor/HandlerEntry.js';
 import type { PresenterEntry } from '../descriptor/PresenterEntry.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
 import type { SeedEntry } from '../descriptor/SeedEntry.js';
-import { getPresenterFields } from '../prefab/presenter.js';
+import { AppClass } from '../prefab/AppClass.js';
 import { addressOf } from '../wire/Facade.js';
 import type { OperationContract } from '../wire/OperationContract.js';
 import { DeclaredClass } from './DeclaredClass.js';
@@ -92,7 +92,7 @@ export class WrittenFrond {
       const presenter = new DeclaredClass(declared);
       const { ctor } = presenter;
       const { fieldMeta = [] } = presenter.written;
-      const fields = getPresenterFields(ctor);
+      const fields = new AppClass({ ctor }).fields;
 
       return {
         entityName: lowerFirst(presenter.subject('Present').name),

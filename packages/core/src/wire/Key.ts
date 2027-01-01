@@ -1,4 +1,6 @@
-import { lowerFirst, upperFirst } from '@fougere/schema';
+import { lowerFirst, upperFirst, type SchemaView } from '@fougere/schema';
+import { anchorOf } from './anchorOf.js';
+import type { Argument, Arguments, Dependency } from './Dependency.js';
 
 /**
  * What the container files a class under, spelled as the type is written.
@@ -8,6 +10,9 @@ import { lowerFirst, upperFirst } from '@fougere/schema';
  */
 export class Key {
   static readonly HANDLER = 'Handler';
+
+  /** The types that read an entity's rows, so a view asks for those of the entity it is cut from. */
+  private static readonly READS_ROWS = new Set(['Repository', 'Storage']);
 
   /** `Repository` of `Repository<Post>`; nothing for a class named alone. */
   readonly port: string | undefined;
@@ -22,6 +27,41 @@ export class Key {
 
   static join(port: string, ...subjects: readonly string[]): string {
     return `${port}<${subjects.join(', ')}>`;
+  }
+
+  /** Ex: `Repository<Post>` for `['Repository', PostCard]`, a view of `Post`. */
+  static fromDependency(dependency: Argument): string {
+    if (typeof dependency === 'string') return dependency;
+    if (Key.isSchema(dependency)) return dependency.name;
+    const [type, ...args] = dependency;
+    const readsRows = Key.READS_ROWS.has(type);
+
+    return Key.join(type, ...args.map((one) => Key.fromDependency(readsRows && Key.isSchema(one) ? anchorOf(one) : one)));
+  }
+
+  /** The same dependency, one written as a text with its arguments apart. */
+  static toDependency(dependency: Dependency): Dependency {
+    if (typeof dependency !== 'string') return dependency;
+    const { port, subjects } = new Key(dependency);
+
+    return port === undefined ? dependency : [port, ...subjects.map((subject) => Key.toDependency(subject))];
+  }
+
+  /** What a generic class asks for, once its parameters stand for something. */
+  static bind(dependency: Dependency, args: Arguments): Dependency;
+  static bind(dependency: Argument, args: Arguments): Argument;
+  static bind(dependency: Argument, args: Arguments): Argument {
+    if (typeof dependency === 'string') {
+      return args.get(dependency) ?? dependency.replace(/[\w$]+/g, (name) => Key.fromDependency(args.get(name) ?? name));
+    }
+    if (Key.isSchema(dependency)) return dependency;
+    const [type, ...own] = dependency;
+
+    return [type, ...own.map((one) => Key.bind(one, args))];
+  }
+
+  private static isSchema(value: Argument): value is SchemaView {
+    return typeof value === 'function';
   }
 
   static storage(entity: string): string {

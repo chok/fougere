@@ -4,7 +4,7 @@ import { lowerFirst, upperFirst } from '@fougere/schema';
 import type { Frond } from '../descriptor/Frond.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
-import { entitiesKeptBy } from '../prefab/Repository.js';
+import { AppClass } from '../prefab/AppClass.js';
 
 type Declared = Pick<Subject, 'ctor' | 'deps' | 'filePath' | 'extends'>;
 
@@ -61,7 +61,7 @@ export class AggregateOwners {
     const stored = new Key(dependency).entityOf('Storage');
     const entity = stored === undefined ? undefined : lowerFirst(stored);
     if (!entity || !isStored(entity) || this.refuseOwned(declared, dependency, entity)) return;
-    if (entitiesKeptBy(declared).map(lowerFirst).includes(entity)) return;
+    if (new AppClass(declared).entities.map(lowerFirst).includes(entity)) return;
 
     this.refuse('storage-outside-repository', declared.filePath, `${declared.ctor.name}(${dependency})`,
       `${declared.ctor.name} asks for ${dependency}. Ask for the repository instead: `
@@ -81,7 +81,7 @@ export class AggregateOwners {
 
   private ownedByAggregates() {
     return this.frond.providers
-      .map((provider) => ({ provider, entities: entitiesKeptBy(provider) }))
+      .map((provider) => ({ provider, entities: new AppClass(provider).entities }))
       .filter(({ entities }) => entities.length > 1)
       .flatMap(({ provider, entities }) => entities.map((entity) => ({ provider, entity: lowerFirst(entity) })));
   }

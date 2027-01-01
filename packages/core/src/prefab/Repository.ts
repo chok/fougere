@@ -1,4 +1,3 @@
-import { Key } from '../wire/Key.js';
 import type { Create, Insert, Primary, SchemaView, Update } from '@fougere/schema';
 import type { ListOptions } from '../storage/ListOptions.js';
 import type { ListResult } from '../storage/ListResult.js';
@@ -7,8 +6,6 @@ import type { Change } from '../storage/Change.js';
 import type { OutputOf } from './OutputOf.js';
 import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
 import type { Storage } from '../storage/Storage.js';
-import { anchorOf } from '../wire/anchorOf.js';
-import type { Extended } from './Extended.js';
 
 type Rows<A, B, C, D> = [Storage<A>, ...([B] extends [never] ? [] : [Storage<B>]), ...([C] extends [never] ? [] : [Storage<C>]), ...([D] extends [never] ? [] : [Storage<D>])];
 
@@ -59,26 +56,4 @@ export abstract class Repository<A, B = never, C = never, D = never> {
     return this.storages[0];
   }
 }
-
-/** Whether a class extends `Repository` — read off its prototype by a name two copies of core share. */
-export function isRepository(ctor: unknown): boolean {
-  return typeof ctor === 'function' && (ctor.prototype as Record<symbol, unknown> | undefined)?.[REPOSITORY] === true;
-}
-
-const REPOSITORY = Symbol.for('fougere.repository');
-Object.defineProperty(Repository.prototype, REPOSITORY, { value: true });
-
-/**
- * The entities a class extending `Repository` keeps the rows of, in order.
- * Ex: `Bank extends Repository<Account, Ledger>` → `['Account', 'Ledger']`.
- */
-export function entitiesKeptBy(entry: { ctor: unknown; deps: readonly string[]; extends?: Extended }): string[] {
-  if (!isRepository(entry.ctor)) return [];
-
-  return entry.extends?.slice(1).map((entity) => anchorOf(entity).name) ?? storagesAskedBy(entry.deps);
-}
-
-/** The entities whose `Storage<…>` a constructor asks for, in order. */
-export function storagesAskedBy(deps: readonly string[]): string[] {
-  return deps.flatMap((dep) => new Key(dep).subjectsOf('Storage') ?? []);
-}
+Object.defineProperty(Repository.prototype, Symbol.for('fougere.repository'), { value: true });

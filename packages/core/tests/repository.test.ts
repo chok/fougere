@@ -13,7 +13,7 @@ import fronds from './fixtures-repository/fronds.js';
 import { entity, primary } from '@fougere/schema';
 import { describe, it, expect, vi } from 'vitest';
 import { createApp, createLocalRunner, Repository } from '../src/index.js';
-import { entitiesKeptBy } from '../src/prefab/Repository.js';
+import { AppClass } from '../src/prefab/AppClass.js';
 import type { StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 
@@ -43,8 +43,8 @@ describe('Repository<Entity>', () => {
     class Thing extends entity({ id: primary() }) {}
     class ThingRepository extends Repository<Thing> {}
 
-    expect(entitiesKeptBy({ ctor: ThingRepository, deps: ['Storage<Thing>'] })).toEqual(['Thing']);
-    expect(entitiesKeptBy({ ctor: Thing, deps: ['Storage<Thing>'] })).toEqual([]);
+    expect(new AppClass({ ctor: ThingRepository, deps: ['Storage<Thing>'] }).entities).toEqual(['Thing']);
+    expect(new AppClass({ ctor: Thing, deps: ['Storage<Thing>'] }).entities).toEqual([]);
   });
 
   it('names its container key from the entity', () => {

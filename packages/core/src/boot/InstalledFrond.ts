@@ -6,7 +6,7 @@ import type { Frond } from '../descriptor/Frond.js';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { Subject } from '../descriptor/Subject.js';
 import type { DoorAround } from '../entry/door.js';
-import { lifetimeOf } from '../lifetime.js';
+import { AppClass } from '../prefab/AppClass.js';
 import type { AppMiddleware } from '../wire/AppMiddleware.js';
 import { AggregateOwners } from './AggregateOwners.js';
 import { refuseArityDrift } from './arity.js';
@@ -68,7 +68,7 @@ export class InstalledFrond {
 
   /** Registers a class under a key, its `Logger` named after it. */
   registerClass(key: string, { ctor, deps }: Pick<Subject, 'ctor' | 'deps'>, name = key): void {
-    this.scope.register(key, ctor, { deps: this.ownLoggers.depsOf(name, deps), ...lifetimeOf(ctor) });
+    this.scope.register(key, ctor, { deps: this.ownLoggers.depsOf(name, deps), ...new AppClass({ ctor }).lifetime });
   }
 
   private createScope(): Container {

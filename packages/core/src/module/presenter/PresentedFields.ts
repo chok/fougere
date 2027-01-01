@@ -4,7 +4,7 @@ import { PortChain } from '../../descriptor/PortChain.js';
 import type { PresenterEntry } from '../../descriptor/PresenterEntry.js';
 import type { ProviderEntry } from '../../descriptor/ProviderEntry.js';
 import type { Diagnostic } from '../../diagnostic.js';
-import { getPresenterFields } from '../../prefab/presenter.js';
+import { AppClass } from '../../prefab/AppClass.js';
 
 type Chained = Pick<FrondDescriptor, 'name'> & { providers?: readonly Pick<ProviderEntry, 'ctor' | 'deps' | 'implements' | 'filePath'>[] };
 
@@ -22,7 +22,7 @@ export class PresentedFields {
     this.computedBy = new Map(presenter.fields.map((field) => [field, presenter.ctor?.name ?? 'Present'] as const));
 
     for (const wrapper of PortChain.wrappersOf(port, frond.providers ?? [])) {
-      for (const field of getPresenterFields(wrapper.ctor)) {
+      for (const field of new AppClass(wrapper).fields) {
         const first = this.computedBy.get(field);
         if (first === undefined) this.computedBy.set(field, wrapper.ctor.name);
         else this.refusals.push({

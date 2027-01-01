@@ -3,7 +3,7 @@ import type { RegisterOptions } from '@fougere/container';
 import { nameOf } from '../descriptor/FrondDescriptor.js';
 import type { PortChain } from '../descriptor/PortChain.js';
 import type { ProviderEntry } from '../descriptor/ProviderEntry.js';
-import { lifetimeOf } from '../lifetime.js';
+import { AppClass } from '../prefab/AppClass.js';
 import { CallStep } from './CallStep.js';
 import { DoorStep } from './DoorStep.js';
 import type { InstalledFrond } from './InstalledFrond.js';
@@ -138,7 +138,7 @@ export class FrondPorts {
 
     return {
       ctor: new PortWrapper(provider, port).ctor,
-      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...lifetimeOf(provider.ctor), force: true },
+      options: { deps: deps.map((dependency) => (dependency === port ? inner : dependency)), ...new AppClass(provider).lifetime, force: true },
     };
   }
 

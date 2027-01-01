@@ -2,9 +2,8 @@ import { BootError } from '../BootError.js';
 import type { SchemaView } from '@fougere/schema';
 import type { AbstractCtor, Ctor } from '../Ctor.js';
 import type { Subject } from '../descriptor/Subject.js';
-import { viewIn } from '../prefab/Extended.js';
-import { isRepository, storagesAskedBy } from '../prefab/Repository.js';
-import { keyOf, parsed } from '../wire/Dependency.js';
+import { AppClass } from '../prefab/AppClass.js';
+import { Key } from '../wire/Key.js';
 import type { Declared } from './Declared.js';
 import type { DeclaredHandler } from './DeclaredHandler.js';
 import type { DeclaredSubject } from './DeclaredSubject.js';
@@ -24,8 +23,8 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
   /** What it asks for and what it extends; a repository asking for several storages says which are its own. */
   asked(): Pick<Subject, 'asks' | 'deps' | 'extends'> {
     const { deps: written = [], extends: extended } = this.written;
-    const asks = written.map(parsed);
-    const deps = asks.map(keyOf);
+    const asks = written.map((dependency) => Key.toDependency(dependency));
+    const deps = asks.map((dependency) => Key.fromDependency(dependency));
     if (!extended) this.refuseAmbiguousStorages(deps);
 
     return { asks, deps, ...(extended ? { extends: extended } : {}) };
@@ -46,14 +45,12 @@ export class DeclaredClass<D extends Declared | DeclaredHandler | DeclaredSubjec
 
   /** The view its base serves, which is then what it answers. */
   view(): SchemaView | undefined {
-    const { extends: extended } = this.written;
-
-    return extended && viewIn(extended) as SchemaView | undefined;
+    return new AppClass({ ctor: this.ctor, extends: this.written.extends }).view;
   }
 
   private refuseAmbiguousStorages(deps: readonly string[]): void {
     const { name } = this.ctor;
-    const storages = isRepository(this.ctor) ? storagesAskedBy([...deps]) : [];
+    const { entities: storages } = new AppClass({ ctor: this.ctor, deps });
     if (storages.length < 2) return;
 
     throw new BootError({
