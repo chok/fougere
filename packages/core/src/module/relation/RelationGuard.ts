@@ -96,7 +96,7 @@ export class RelationGuard {
 
     throw new ValidationFailedError(
       `${this.entity}.${operation} names rows that do not exist: ${errors.map(({ path: [field], message }) => `${field} ${message}`).join(', ')}`,
-      { details: errors },
+      { details: { errors } },
     );
   }
 }

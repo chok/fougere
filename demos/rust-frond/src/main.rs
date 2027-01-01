@@ -300,7 +300,7 @@ fn dispatch(state: &AppState, method: &str, params: &Value) -> Result<Value, Fai
                     message: "Validation failed".into(),
                     address: "sensor",
                     operation: op.into(),
-                    details: Some(json!(rejected)),
+                    details: Some(json!({ "errors": rejected })),
                 }),
             }
         }

@@ -66,7 +66,7 @@ export class StateShape {
     throw new ValidationFailedError(
       errors.map((error) => `${dotted(error.path)}: ${error.message}`).join(', ')
       + (declared.length ? ` (known state: ${declared.join(', ')})` : ' (this process declares no state)'),
-      { details: errors, address, operation },
+      { details: { errors }, address, operation },
     );
   }
 

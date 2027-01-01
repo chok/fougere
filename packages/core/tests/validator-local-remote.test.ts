@@ -13,7 +13,7 @@
 import validated from './fixtures-validator/fronds.js';
 import { describe, it, expect } from 'vitest';
 import { dotted, Cases } from '@fougere/schema';
-import { createApp, createLocalRunner, createAppRunner, FougereError } from '../src/index.js';
+import { createApp, createLocalRunner, createAppRunner, validationErrorsOf } from '../src/index.js';
 import type { Transport, Storage, StorageFactory } from '../src/index.js';
 import { Invocation } from '../src/wire/Invocation.js';
 import Product from './fixtures-validator/fronds/shop/entities/Product.js';
@@ -59,14 +59,7 @@ type Verdict = { ok: boolean; errors: { path: string[]; message: string }[] };
 
 function verdictOf(_outcome: unknown, error: unknown): Verdict {
   if (!error) return { ok: true, errors: [] };
-  // `details` IS the error array — `bootstrap.ts:314` passes `result.errors`
-  // straight in. An earlier version of this helper looked for `details.errors`,
-  // found nothing, and produced an empty list for BOTH façades; they agreed on
-  // nothing at all and the test passed. The browser column is what exposed it,
-  // which is the argument for having three validates rather than two.
-  const err = error as FougereError;
-  const raw = err.details ?? [];
-  const errors = (Array.isArray(raw) ? raw : []) as { path: string[]; message: string }[];
+  const errors = validationErrorsOf(error)!;
 
   return {
     ok: false,

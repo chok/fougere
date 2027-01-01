@@ -86,7 +86,7 @@ export class RelationModule extends Module {
 
     return (targets, write) => lock.whileReferencing(targets, async (factory, leaving) => {
       if (leaving.length > 0) {
-        throw new ValidationFailedError(`${entity} names rows being deleted: ${leaving.join(', ')}`, { details: leaving });
+        throw new ValidationFailedError(`${entity} names rows being deleted: ${leaving.join(', ')}`, { details: { leaving } });
       }
 
       return binding.within({ rowsOf: (name, schema) => (rowHosts.sourceOf(name) === source ? factory(schema, name) : undefined) }, write);

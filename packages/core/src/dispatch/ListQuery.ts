@@ -54,7 +54,7 @@ export class ListQuery {
 
     throw new ValidationFailedError(
       `${hidden}: ${InputRefusal.unknownField}`,
-      { details: [{ path: [hidden], message: InputRefusal.unknownField }] },
+      { details: { errors: [{ path: [hidden], message: InputRefusal.unknownField }] } },
     );
   }
 

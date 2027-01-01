@@ -301,8 +301,8 @@ describe('a form that edits a row', () => {
   });
 
   it('says a refusal once: under its field, or beside the form when no field is about it', () => {
-    const under = new ValidationFailedError('title: too long', { details: [{ path: ['title'], message: 'too long' }] });
-    const elsewhere = new ValidationFailedError('slug: taken', { details: [{ path: ['slug'], message: 'taken' }] });
+    const under = new ValidationFailedError('title: too long', { details: { errors: [{ path: ['title'], message: 'too long' }] } });
+    const elsewhere = new ValidationFailedError('slug: taken', { details: { errors: [{ path: ['slug'], message: 'taken' }] } });
     const conflict = new ConflictError('already published');
 
     expect(form.errorBeside(under)).toBeNull();

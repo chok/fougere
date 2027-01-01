@@ -98,8 +98,15 @@ describe('what arrives', () => {
     expect(error.code).toBe('TEAPOT_EMPTY');
   });
 
+  it('has an object for details, and leaves out what is not one', () => {
+    const detailsOf = (details: unknown) => ErrorParser.parse({ code: 'CONFLICT', message: 'taken', details }).details;
+
+    expect(detailsOf({ reason: 'held' })).toEqual({ reason: 'held' });
+    expect(['held', ['held'], null, 12].map(detailsOf)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
   it('survives anything', () => {
-    expect(ErrorParser.parse('502 Bad Gateway')).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Received something that is not an error', details: '502 Bad Gateway' });
+    expect(ErrorParser.parse('502 Bad Gateway')).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Received something that is not an error', details: { received: '502 Bad Gateway' } });
     expect(ErrorParser.parse(undefined)).toMatchObject({ code: 'INTERNAL_ERROR' });
   });
 });

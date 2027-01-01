@@ -13,7 +13,7 @@ export class NamedSchemas {
     properties: {
       code: { type: 'string' },
       message: { type: 'string' },
-      details: {},
+      details: { type: 'object' },
       trackingId: { type: 'string', description: 'What the logs name it by.' },
     },
     required: ['code', 'message'],
