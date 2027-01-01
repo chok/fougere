@@ -82,8 +82,9 @@ export class ErrorParser {
 
   private get details(): Record<string, unknown> | undefined {
     const { details } = this.raw;
+    if (details === undefined || details === null) return undefined;
 
-    return typeof details === 'object' && details !== null && !Array.isArray(details) ? { ...details } : undefined;
+    return typeof details === 'object' && !Array.isArray(details) ? { ...details } : { received: details };
   }
 
   private text(name: keyof ErrorDescriptor): string | undefined {
