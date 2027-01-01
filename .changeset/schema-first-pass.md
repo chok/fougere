@@ -31,3 +31,11 @@
 - A form, a terminal and GraphQL ask for a key nobody makes, `slug: primary(text())`.  A form opened on a row sends the entities it holds back without what the server writes.
 - `.declares({ index })` keeps the `unique` groups the entity had.
 - Two entities whose names differ by a capital are told apart when read from a card.
+- A value with a conversion of its own (`boundary: { in: { decode } }`) is converted once, where a caller sends it: it was converted again before being stored, so 1099 cents were kept as 0.1099. A decoder no longer has to know a value it made. A filter is converted the same way, `?price=1099`.
+- In a change, a line that carries its key may be sent in part. Two items of a list under one key are refused, `Given twice`.
+- A text format is checked in a list, `list(text({ format: 'slug' }))`, and a date that is none is refused there instead of failing.
+- Whether an entity in a field is new or there is told by the row that is stored, by its key, a date included: `immutable()` holds in a change whoever writes the key. One that says no key is asked for whole.
+- A filter whose value cannot be converted is refused.
+- A field the server fills is asked of the server in an entity kept in a field too: left out, it was stored missing. An `immutable()` field that is hidden is refused even when its value is the same.
+- An operation that states no output is refused when an entity of the app keeps a field from its callers at any depth, `json(Box)` included.
+- The default of a field that holds an entity is filled like one that is sent.

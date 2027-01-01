@@ -52,7 +52,6 @@ export class Boundary {
     return new Boundary(Boundary.rulesOf(field), field.shape);
   }
 
-  /** A date the server sets and rows another table holds are closed to a caller too. */
   static rulesOf(field: Field): BoundaryRules {
     const isFilled = Lifecycle.of(field).create?.now || Role.of(field).relation?.kind === 'many';
 
@@ -71,12 +70,16 @@ export class Boundary {
     return alias;
   }
 
-  private static fromWire(shape: Shape | undefined, value: unknown): Verdict {
+  static readDates(shape: Shape | undefined, value: unknown): Verdict {
+    return Boundary.fromWire(shape, value, (field, member) => Boundary.readDates(field.shape, member));
+  }
+
+  private static fromWire(shape: Shape | undefined, value: unknown, read = (field: Field, member: unknown) => Boundary.of(field).decode(member)): Verdict {
     if (Shapes.typeOf(shape) === 'date') return Boundaries.decoders.resolve('isoDate')(value);
     const embedded = EmbeddedFields.of(shape);
     if (!embedded?.holds(value)) return { value };
     const row = embedded.toRow(value);
-    const verdict = new RowBoundary(embedded.fieldsOf(row)).decode(row);
+    const verdict = new RowBoundary(embedded.fieldsOf(row)).decode(row, read);
 
     return 'value' in verdict ? { value: embedded.toValue(verdict.value as Record<string, unknown>) } : verdict;
   }

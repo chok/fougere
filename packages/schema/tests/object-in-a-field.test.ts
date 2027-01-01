@@ -114,6 +114,18 @@ describe('a rule on the whole object or the whole list', () => {
     expect(refusal(pair, ['a', { n: 'x' }])).toBeDefined();
   });
 
+  it('judges each text of a list by the format they have', () => {
+    StringFormats.register('only-x', (value) => value === 'x');
+    const field = list(text({ format: 'only-x' }));
+    expect(InputValidator.of({ field }).validate({ field: ['x', 'y'] })).toEqual({ success: false, errors: [{ path: ['field', '1'], message: 'String does not match format "only-x".' }] });
+  });
+
+  it('refuses a date that is none, wherever it stands', () => {
+    const none = new Date(Number.NaN);
+    expect(InputValidator.of({ field: list(date()) }).validate({ field: [none] })).toEqual({ success: false, errors: [{ path: ['field', '0'], message: 'Invalid date' }] });
+    expect(InputValidator.of({ field: date() }).validate({ field: none }).success).toBe(false);
+  });
+
   it('is judged on the dates of code too', () => {
     const shape: Shape = { type: 'object', properties: { at: { type: 'string', format: 'date-time' } }, minProperties: 1 };
     expect(send(shape, { at: new Date(0) }).success).toBe(true);

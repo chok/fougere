@@ -99,6 +99,7 @@ describe('the guard on the validator itself', () => {
       'Required',
       'Read-only',
       'Immutable',
+      'Given twice',
     ]);
   });
 });

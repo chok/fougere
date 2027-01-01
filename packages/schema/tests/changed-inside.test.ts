@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EmbeddedShape, RowLifecycle, Visibility, created, entity, immutable, json, list, number, optional, primary, readOnly, text, updated } from '../src/index.js';
+import { EmbeddedShape, InputValidator, RowLifecycle, created, date, entity, immutable, json, list, number, optional, primary, readOnly, text, updated, writeOnly } from '../src/index.js';
 
 class Line extends entity({ id: primary(), label: text(), note: optional(text()), added: created(), touched: updated(), cost: readOnly(optional(number())) }) {}
 class Address extends entity({ city: text(), floor: optional(text()), since: created() }) {}
@@ -53,29 +53,59 @@ describe('an entity in a field, when its row is changed', () => {
 
 describe('a field written once, in an entity in a field', () => {
   class Seat extends entity({ id: primary(), label: text(), number: immutable(text()) }) {}
-  class Room extends entity({ id: primary(), name: text(), seats: list(json(Seat)), first: optional(json(Seat)) }) {}
-  const refusals = (schema: { validate(input: unknown): any }, input: unknown) => {
-    const verdict = schema.validate(input);
-
-    return verdict.success ? [] : verdict.errors.map(({ path, message }: any) => `${path.join('.')}: ${message}`);
+  class Coded extends entity({ code: primary(text()), label: text(), number: immutable(text()) }) {}
+  class Room extends entity({ id: primary(), seats: list(json(Seat)), coded: list(json(Coded)), first: optional(json(Seat)) }) {}
+  const row = {
+    id: 'r', seats: [{ id: 's1', label: 'a', number: '2' }], coded: [{ code: 'A', label: 'a', number: '2' }], first: { id: 's1', label: 'a', number: '2' },
   };
+  const rooms = new RowLifecycle(Room.getFields());
 
-  it('is refused in one that was there, as in a row', () => {
-    expect(refusals(Seat.partial(), { number: '2' })).toEqual(['number: Immutable']);
-    expect(refusals(Room.partial(), { seats: [{ id: 's1', label: 'a', number: '2' }] })).toEqual(['seats.0.number: Immutable']);
-    expect(refusals(Room.partial(), { first: { id: 's1', label: 'a', number: '2' } })).toEqual(['first.number: Immutable']);
+  it.each<[string, Record<string, unknown>, string]>([
+    ['in a list', { seats: [{ id: 's1', number: '3' }] }, 'seats.0.number: Immutable'],
+    ['in a list whose keys are written by hand', { coded: [{ code: 'A', number: '3' }] }, 'coded.0.number: Immutable'],
+    ['alone', { first: { id: 's1', number: '3' } }, 'first.number: Immutable'],
+  ])('is refused in one that is stored: %s', (_where, patch, refusal) => {
+    expect(Room.partial().validate(patch).success).toBe(true);
+    expect(() => rooms.update(patch, row)).toThrow(refusal);
+    expect(() => rooms.upsert(patch, row)).not.toThrow();
   });
 
-  it('is written in a new one, by a change or by a creation', () => {
-    expect(refusals(Room.partial(), { seats: [{ label: 'a', number: '2' }] })).toEqual([]);
-    expect(refusals(Room, { name: 'r', seats: [{ id: 's1', label: 'a', number: '2' }] })).toEqual([]);
+  it('stays when it is left out, or written as it was', () => {
+    expect(rooms.update({ coded: [{ code: 'A', label: 'b' }] }, row).coded).toEqual([{ code: 'A', label: 'b', number: '2' }]);
+    expect(rooms.update({ coded: [{ code: 'A', label: 'b', number: '2' }] }, row).coded).toEqual([{ code: 'A', label: 'b', number: '2' }]);
   });
 
-  it('is not sent back by a form, and stays', () => {
-    const row = { id: 'r', name: 'r', seats: [{ id: 's1', label: 'a', number: '2' }], first: null };
-    const { id: _id, ...sent } = Visibility.of(Room.getFields()).toSend(row) as Record<string, any>;
-    expect(sent.seats).toEqual([{ id: 's1', label: 'a' }]);
-    expect((new RowLifecycle(Room.getFields()).update({ seats: [{ id: 's1', label: 'b' }] }, row) as any).seats).toEqual([{ id: 's1', label: 'b', number: '2' }]);
+  it('is never confirmed to who guesses a hidden one', () => {
+    class Safe extends entity({ id: primary(), pin: writeOnly(immutable(text())) }) {}
+    class Bank extends entity({ id: primary(), safes: list(json(Safe)) }) {}
+    const guess = (pin: string) => () => new RowLifecycle(Bank.getFields()).update({ safes: [{ id: 's', pin }] }, { id: 'b', safes: [{ id: 's', pin: '1234' }] });
+    expect(guess('0000')).toThrow('safes.0.pin: Immutable');
+    expect(guess('1234')).toThrow('safes.0.pin: Immutable');
+  });
+
+  it('is left alone when what holds it is changed', () => {
+    class Inner extends entity({ id: primary(), pin: writeOnly(immutable(text())) }) {}
+    class Middle extends entity({ id: primary(), label: text(), inner: json(Inner), others: list(json(Inner)) }) {}
+    class Outer extends entity({ id: primary(), middle: json(Middle) }) {}
+    const inner = { id: 'i', pin: '1234' };
+    const kept = { id: 'o', middle: { id: 'm', label: 'a', inner, others: [inner] } };
+    const changed = new RowLifecycle(Outer.getFields()).update({ middle: { id: 'm', label: 'b' } }, kept);
+
+    expect(changed.middle).toEqual({ id: 'm', label: 'b', inner, others: [inner] });
+  });
+
+  it('is asked for in a line the server fills too', () => {
+    class Item extends entity({ id: primary(), label: text(), stock: readOnly(number()) }) {}
+    class Shelf extends entity({ id: primary(), items: list(json(Item)) }) {}
+    const said = (byServer: boolean, item: object) => InputValidator.of(Shelf.getFields(), { byServer }).validate({ items: [item] });
+    expect(said(false, { label: 'a' }).success).toBe(true);
+    expect(said(true, { label: 'a' })).toMatchObject({ errors: [{ path: ['items', '0', 'stock'], message: 'Required' }] });
+    expect(said(true, { label: 'a', stock: 1 }).success).toBe(true);
+  });
+
+  it('is written in a new one, and asked for', () => {
+    expect(rooms.update({ coded: [{ code: 'B', label: 'b', number: '9' }] }, row).coded).toEqual([{ code: 'B', label: 'b', number: '9' }]);
+    expect(() => rooms.update({ coded: [{ code: 'B', label: 'b' }] }, row)).toThrow('coded.0.number: Required');
   });
 });
 
@@ -85,5 +115,46 @@ describe('the entities kept in a field', () => {
   it('are known from the entity that holds them, at any depth', () => {
     expect(EmbeddedShape.entitiesIn(Box).map(({ path, entity: kept }) => [path.join('.'), kept.name]))
       .toEqual([['order', 'Order'], ['order.lines', 'Line'], ['order.address', 'Address']]);
+  });
+});
+
+describe('an entity sent in part, in a change', () => {
+  const patch = Order.partial();
+  const said = (input: unknown) => {
+    const verdict = patch.validate(input);
+
+    return verdict.success ? [] : verdict.errors.map(({ path, message }) => `${path.join('.')}: ${message}`);
+  };
+
+  it('may leave out what stays, when it carries its key', () => {
+    expect(said({ lines: [{ id: 'chair' }] })).toEqual([]);
+    expect(() => change({ lines: [{ note: 'x' }] })).toThrow('lines.0.label: Required');
+    expect(said({ lines: [{ id: 'chair', nope: 1 }] })).toEqual(['lines.0.nope: Unknown field']);
+  });
+
+  it('is asked for whole when nothing says which one it is', () => {
+    expect(said({ lines: [{ note: 'x' }] })).toEqual(['lines.0.label: Required']);
+    expect(said({ address: {} })).toEqual(['address.city: Required']);
+  });
+
+  it('is known by a key that is a date, in code or in text', () => {
+    class Day extends entity({ day: primary(date()), seat: immutable(text()), label: text(), issued: created() }) {}
+    class Calendar extends entity({ id: primary(), days: list(json(Day)) }) {}
+    const lifecycle = new RowLifecycle(Calendar.getFields());
+    for (const kept of [march, march.toISOString()]) {
+      const row = { id: 'c', days: [{ day: kept, seat: 'A', label: 'a', issued: march }] };
+      expect((lifecycle.update({ days: [{ day: new Date(march), label: 'b' }] }, row) as any).days[0]).toMatchObject({ seat: 'A', label: 'b', issued: march });
+      expect(() => lifecycle.update({ days: [{ day: new Date(march), seat: 'B' }] }, row)).toThrow('days.0.seat: Immutable');
+    }
+    expect(Calendar.partial().validate({ days: [march, march].map((day) => ({ day: day.toISOString(), label: 'a' })) }).success).toBe(false);
+  });
+
+  it('is refused when nothing stored has that key', () => {
+    expect(() => change({ lines: [{ id: 'chair' }, { id: 'ghost', note: 'x' }] })).toThrow('lines.1.label: Required');
+  });
+
+  it('is refused under a key given twice, sent or stored', () => {
+    expect(said({ lines: [chair, chair].map(({ id, label }) => ({ id, label })) })).toEqual(['lines.1.id: Given twice']);
+    expect(Order.validate({ title: 'a', lines: [{ label: 'a' }, { label: 'a' }] }).success).toBe(true);
   });
 });

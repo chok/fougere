@@ -8,7 +8,6 @@ export type EmbeddedProperty = Shape & { readOnly?: boolean; writeOnly?: boolean
 
 /** The fields of an entity written as one shape, which `EmbeddedFields` reads back. */
 export class EmbeddedShape {
-  /** The entity a shape was written from, by its `properties`: `optional()` keeps those and copies the rest. */
   private static readonly entities = new WeakMap<object, SchemaView>();
 
   /**
@@ -30,7 +29,7 @@ export class EmbeddedShape {
 
   static of(schema: SchemaView): Shape {
     const fields = schema.getFields();
-    const validator = InputValidator.of(fields);
+    const validator = InputValidator.of(fields, { byServer: true });
     const names = Object.keys(fields);
     const required = names.filter((name) => validator.requires(fields[name]!));
 

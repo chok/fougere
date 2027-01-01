@@ -5,4 +5,5 @@ export const InputRefusal = {
   required: 'Required',
   readOnly: 'Read-only',
   immutable: 'Immutable',
+  givenTwice: 'Given twice',
 } as const;

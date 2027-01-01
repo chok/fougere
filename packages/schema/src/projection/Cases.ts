@@ -1,5 +1,5 @@
 import type { SchemaView } from '../SchemaView.js';
-import { InputRefusal } from '../validator/InputRefusal.js';
+import { InputRefusal } from '../lib/InputRefusal.js';
 import { FieldCases } from './FieldCases.js';
 import type { ValidationCase } from './ValidationCase.js';
 

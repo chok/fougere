@@ -1,5 +1,6 @@
 import { ValidationFailedError } from '@fougere/error';
-import { ANONYMOUS_SCHEMA_NAME, InputRefusal, Shapes, Visibility, type SchemaView, type Shape } from '@fougere/schema';
+import { ANONYMOUS_SCHEMA_NAME, Boundary, EmbeddedFields, InputRefusal, Shapes, Visibility, type Field, type Fields, type SchemaView, type Shape } from '@fougere/schema';
+import { comparisonOf } from '../storage/Comparison.js';
 import type { ListOptions } from '../storage/ListOptions.js';
 import { anchorOf } from '../wire/anchorOf.js';
 import { LIST_OPTION_KEYS, LIST_OPTION_SHAPES } from '../storage/Storage.js';
@@ -24,7 +25,6 @@ export class ListQuery {
     return { ...ListQuery.nestedShapes(seen), ...seen };
   }
 
-  /** The seen fields rows are kept with: a view's own additions and what an answer says beside its rows are not. */
   static visibleShapesOf(output: SchemaView): Record<string, Shape> {
     const seen = ListQuery.seenIn(output);
     if (output.name === ANONYMOUS_SCHEMA_NAME && !output.derivation) {
@@ -47,7 +47,6 @@ export class ListQuery {
     return Object.fromEntries(properties.filter(([, { writeOnly }]) => !writeOnly));
   }
 
-  /** Each answer to a question about a hidden field would tell one more letter of it. */
   private static refuseHidden({ where, orderBy }: ListOptions, seen: Record<string, Shape>): void {
     const hidden = [...Object.keys(where ?? {}), ...(orderBy === undefined ? [] : [orderBy])].find((name) => !Object.hasOwn(seen, name));
     if (hidden === undefined) return;
@@ -57,6 +56,29 @@ export class ListQuery {
       { details: { errors: [{ path: [hidden], message: InputRefusal.unknownField }] } },
     );
   }
+
+  private static fieldsOf(output: SchemaView): Fields {
+    const inside = Object.values(output.getFields()).map(({ shape }) => EmbeddedFields.of(shape)?.entityFields ?? {});
+
+    return { ...Object.assign({}, ...inside) as Fields, ...anchorOf(output).getFields() };
+  }
+
+  private static converted(where: Record<string, unknown>, fields: Fields): Record<string, unknown> {
+    const convert = (name: string, field: Field, value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map((one) => convert(name, field, one));
+      const comparison = comparisonOf(field, value);
+      if (comparison) return Object.fromEntries(Object.entries(comparison).map(([comparing, bound]) => [comparing, ListQuery.IN_WORDS.has(comparing) ? bound : convert(name, field, bound)]));
+      const verdict = value === null || value === undefined ? { value } : Boundary.of(field).decode(value);
+
+      if ('value' in verdict) return verdict.value;
+
+      throw new ValidationFailedError(`${name}: ${verdict.message}`, { details: [{ path: [name], message: verdict.message }] });
+    };
+
+    return Object.fromEntries(Object.entries(where).map(([name, value]) => [name, fields[name] ? convert(name, fields[name], value) : value]));
+  }
+
+  private static readonly IN_WORDS: ReadonlySet<string> = new Set(['contains', 'isNull']);
 
   static read(query: Record<string, unknown> | undefined, output: SchemaView | undefined): Record<string, unknown> | undefined {
     if (!query) return query;
@@ -75,7 +97,7 @@ export class ListQuery {
     const asked = Object.keys(criteria).length === 0 ? options : { ...options, where: criteria };
     if (seen) ListQuery.refuseHidden(asked, seen);
 
-    return asked;
+    return output && asked.where ? { ...asked, where: ListQuery.converted(asked.where as Record<string, unknown>, ListQuery.fieldsOf(output)) } : asked;
   }
 }
 

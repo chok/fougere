@@ -51,6 +51,15 @@ describe('an entity in a field, as it is stored', () => {
     expect(new Set([first.id, lines[0].id, lines[1].id]).size).toBe(3);
   });
 
+  it('is filled too when it is the default of its field', () => {
+    class Tag extends entity({ id: primary(), label: text(), count: number({ default: 1 }), at: created() }) {}
+    class Page extends entity({ id: primary(), tag: json(Tag, { default: { label: 'new' } as never }), tags: list(json(Tag), { default: [{ label: 'a' }] as never }) }) {}
+    const { tag, tags } = new RowLifecycle(Page.getFields()).create({}) as Record<string, any>;
+
+    expect(tag).toEqual({ label: 'new', id: expect.any(String), count: 1, at: expect.any(Date) });
+    expect(tags).toEqual([{ label: 'a', id: expect.any(String), count: 1, at: expect.any(Date) }]);
+  });
+
   it('holds at any depth, and at one instant', () => {
     const { order } = fill(Parcel, { order: { first: { label: 'a' }, lines: [{ label: 'b' }] } });
     expect(order.id).toEqual(expect.any(String));
@@ -76,10 +85,19 @@ describe('an entity in a field, as it is typed', () => {
     expectTypeOf<Create<Order>['first']>().toEqualTypeOf<Sent>();
     expectTypeOf<Create<Order>['lines']>().toEqualTypeOf<Sent[]>();
     expectTypeOf<Create<Order>['former']>().toEqualTypeOf<Sent | null | undefined>();
-    expectTypeOf<Update<Order>['first']>().toEqualTypeOf<Sent | undefined>();
+    expectTypeOf<{ label: string }>().toExtend<NonNullable<Update<Order>['first']>>();
+    expectTypeOf<{ id: string; count: number }>().toExtend<NonNullable<Update<Order>['first']>>();
+    expectTypeOf<{ lines: ({ id: string } | { label: string })[] }>().toExtend<Update<Order>>();
+    // @ts-expect-error a line sent in part says which one it is
+    const _part: Update<Order> = { lines: [{ count: 1 }] };
+    void _part;
+    // @ts-expect-error a code is written once
+    const _code: Update<Order> = { lines: [{ id: 'a', code: 'b', count: 1 }] };
+    void _code;
     expectTypeOf<Create<Parcel>['order']['lines']>().toEqualTypeOf<Sent[]>();
     // @ts-expect-error `at` is written by the server
     const _sent: Create<Order> = { first: { label: 'a', at: new Date() }, lines: [] };
+    void _sent;
   });
 
   it('lets the server write every field, and leave out what is filled', () => {

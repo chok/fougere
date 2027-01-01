@@ -3,6 +3,8 @@ import { isObject } from '../lib/utils.js';
 import type { Field } from './Field.js';
 import type { Fields } from './Fields.js';
 import type { EmbeddedProperty } from './EmbeddedShape.js';
+import { InputRefusal } from '../lib/InputRefusal.js';
+import type { ValidationError } from '../lib/ValidationError.js';
 
 type Row = Record<string, unknown>;
 
@@ -19,7 +21,6 @@ export class EmbeddedFields {
 
   readonly isList: boolean;
 
-  /** The field of what is not named: the items of a list, the values of a dictionary. */
   private readonly others: Field | undefined;
 
   private constructor({ type, properties = {}, required, additionalProperties, propertyNames, prefixItems = [], items }: Partial<Shape>) {
@@ -43,7 +44,6 @@ export class EmbeddedFields {
     return this.isList ? Array.isArray(value) : isObject(value);
   }
 
-  /** The value as a row, the items of a list under their position. */
   toRow(value: Row | unknown[]): Row {
     return Array.isArray(value) ? Object.fromEntries(value.entries()) : value;
   }
@@ -52,7 +52,6 @@ export class EmbeddedFields {
     return this.isList ? Object.values(row) : row;
   }
 
-  /** The fields of a row, those it does not name included. */
   fieldsOf(row: Row): Fields {
     const { others } = this;
     if (!others) return this.fields;
@@ -60,11 +59,36 @@ export class EmbeddedFields {
     return { ...this.fields, ...Object.fromEntries(Object.keys(row).filter((key) => !Object.hasOwn(this.fields, key)).map((key) => [key, others])) };
   }
 
-  /** Nothing to read in a list of texts, however long. */
+  givenTwice(row: Row): ValidationError | undefined {
+    const key = this.isList ? this.keyOfItems : undefined;
+    if (key === undefined) return undefined;
+
+    const seen = new Set<unknown>();
+    for (const [position, item] of Object.entries(row)) {
+      const value = isObject(item) ? EmbeddedFields.keyText(item[key]) : undefined;
+      if (value !== undefined && seen.has(value)) return { path: [position, key], message: InputRefusal.givenTwice };
+      seen.add(value);
+    }
+
+    return undefined;
+  }
+
+  static keyText(key: unknown): string | undefined {
+    return JSON.stringify(key);
+  }
+
+  get entityFields(): Fields {
+    return this.isList ? EmbeddedFields.of(this.others?.shape)?.fields ?? {} : this.fields;
+  }
+
+  get keyOfItems(): string | undefined {
+    return Object.entries(this.entityFields).find(([, field]) => field.role?.primary)?.[0];
+  }
+
   private static toRead(shape: unknown): Field | undefined {
     const isRead = isObject(shape) && ['date', 'object', 'array'].includes(Shapes.typeOf(shape as unknown as Shape) ?? '');
 
-    return isRead || (isObject(shape) && ('readOnly' in shape || 'writeOnly' in shape)) ? EmbeddedFields.fieldOf(shape, false) : undefined;
+    return isRead || (isObject(shape) && ['readOnly', 'writeOnly', 'format'].some((keyword) => shape[keyword] !== undefined)) ? EmbeddedFields.fieldOf(shape, false) : undefined;
   }
 
   private static fieldOf(property: unknown, isRequired: boolean): Field {

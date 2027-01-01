@@ -1,3 +1,4 @@
+import type { Field } from '../../field/Field.js';
 import type { Fields } from '../../field/Fields.js';
 import type { Verdict } from '../../lib/Verdict.js';
 import { Boundary } from './Boundary.js';
@@ -7,11 +8,11 @@ type Row = Record<string, unknown>;
 export class RowBoundary {
   constructor(private readonly fields: Fields) {}
 
-  decode(row: Row): Verdict {
+  decode(row: Row, read = (field: Field, value: unknown) => Boundary.of(field).decode(value)): Verdict {
     const decoded: Row = { ...row };
     for (const [key, field] of Object.entries(this.fields)) {
       if (row[key] === null || row[key] === undefined) continue;
-      const verdict = Boundary.of(field).decode(row[key]);
+      const verdict = read(field, row[key]);
       if ('message' in verdict) return { ...verdict, path: [key, ...(verdict.path ?? [])] };
       decoded[key] = verdict.value;
     }
