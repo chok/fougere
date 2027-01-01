@@ -1,4 +1,4 @@
-import { codeOf, eachOnce, ErrorParser, kindOf, refusalsOf, type TypeRef } from '@fougere/core';
+import { codeOf, eachOnce, ErrorDescriptor, ErrorParser, kindOf, refusalsOf, type TypeRef } from '@fougere/core';
 import { statusOf } from '@fougere/http';
 import { upperFirst } from '@fougere/schema';
 import type { OperationMeta } from '../route/OperationMeta.js';
@@ -63,15 +63,15 @@ export class OperationResponses {
     const refusals = eachOnce([...refusalsOf({ kind, input, errors, remote }), ...(mayMiss ? ['NOT_FOUND'] : [])]);
     const byStatus = Map.groupBy(refusals, (error) => statusOf(ErrorParser.parse({ code: codeOf(error), kind: kindOf(error) })));
 
-    return Object.fromEntries([...byStatus].map(([status, sameStatus]) => [String(status), OperationResponses.refusal(sameStatus.map(codeOf))]));
+    return Object.fromEntries([...byStatus].map(([status, sameStatus]) => [String(status), this.refusal(sameStatus.map(codeOf))]));
   }
 
-  private static refusal(codes: string[]): JsonObject {
+  private refusal(codes: string[]): JsonObject {
     return {
       description: `Refused: ${codes.join(', ')}.`,
       content: {
         'application/json': {
-          schema: { allOf: [{ $ref: '#/components/schemas/Refusal' }, { properties: { code: { enum: codes } } }] },
+          schema: { allOf: [this.schemas.refOf(ErrorDescriptor, 'Refusal'), { properties: { code: { enum: codes } } }] },
           example: { code: codes[0], message: 'What was refused, in words.' },
         },
       },

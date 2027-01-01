@@ -12,6 +12,7 @@ export { BrokenReferenceError } from './storage/BrokenReferenceError.js';
 export { isChange } from './storage/Change.js';
 export { Turns } from './storage/Turns.js';
 export type { Change } from './storage/Change.js';
+export type { default as ErrorDescriptor } from './wire/ErrorDescriptor.js';
 export { toPublicError } from './wire/toPublicError.js';
 export { Invocation } from './wire/Invocation.js';
 export type { InvocationContext } from './wire/InvocationContext.js';

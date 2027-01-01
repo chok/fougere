@@ -1,5 +1,4 @@
 import type { ErrorCode, ErrorKind } from './ErrorCode.js';
-import type { ErrorDescriptor } from './ErrorDescriptor.js';
 import type { FougereErrorOptions } from './FougereErrorOptions.js';
 
 /**
@@ -79,7 +78,7 @@ export class FougereError extends Error {
     return this;
   }
 
-  toJSON(): ErrorDescriptor {
+  toJSON() {
     return {
       code: this.code,
       ...(this.code !== this.kind && { kind: this.kind }),

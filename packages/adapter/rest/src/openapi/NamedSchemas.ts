@@ -8,18 +8,7 @@ interface LifecycleRules {
 
 /** The schemas a document names once and refers to. */
 export class NamedSchemas {
-  private static readonly REFUSAL: JsonObject = {
-    type: 'object',
-    properties: {
-      code: { type: 'string' },
-      message: { type: 'string' },
-      details: { type: 'object' },
-      trackingId: { type: 'string', description: 'What the logs name it by.' },
-    },
-    required: ['code', 'message'],
-  };
-
-  readonly all: Record<string, JsonObject> = { Refusal: NamedSchemas.REFUSAL };
+  readonly all: Record<string, JsonObject> = {};
 
   private readonly nameOf = new Map<SchemaView, string>();
 

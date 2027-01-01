@@ -1366,7 +1366,7 @@ door of no real kind.
 **What REST serves, it can publish, and only on request** — `openApiOf`
 (`OpenApi`, `adapter/rest/src/openapi/`) reads OpenAPI 3.1 off `generateRoutes` and `operationsFor`,
 never off a declaration of its own: the status `responseOf` answers, the `responses` a wrapper at REST's door declares,
-and `refusalsOf` at the status of its kind (`statusOf`, `http/src/`), each status narrowing `Refusal.code` to its own. A schema is the card's
+and `refusalsOf` at the status of its kind (`statusOf`, `http/src/`), each status narrowing `ErrorDescriptor.code` to its own. A schema is the card's
 descriptor — JSON Schema already — named by the entity, and a view cut from it by its use
 (`PostUpdateInput`). `protocols: { rest: { openapi: {} } }` serves it at `{prefix}/openapi.json`, and `ui`
 adds a page at `{prefix}/docs` — `true` for Swagger UI, `'scalar'` for Scalar with its telemetry off —

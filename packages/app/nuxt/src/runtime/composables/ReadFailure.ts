@@ -1,5 +1,5 @@
 import { createError, setResponseStatus, type useRequestEvent } from '#imports';
-import { ErrorParser, FougereError, type ErrorDescriptor } from '@fougere/core/contract';
+import { ErrorParser, FougereError } from '@fougere/core/contract';
 import { statusOf } from '@fougere/http';
 
 /** The refusal of a read, across what Nuxt keeps of an error: a status, and data the page is sent. */
@@ -17,6 +17,6 @@ export class ReadFailure {
   static refusalIn(error: { data?: unknown; statusCode?: number } | undefined): FougereError | null {
     if (!error) return null;
 
-    return Object.assign(ErrorParser.parse(error.data as ErrorDescriptor), { statusCode: error.statusCode, fatal: true });
+    return Object.assign(ErrorParser.parse(error.data), { statusCode: error.statusCode, fatal: true });
   }
 }
