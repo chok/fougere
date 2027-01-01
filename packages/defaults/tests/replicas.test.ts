@@ -66,7 +66,7 @@ async function bootTransaction(path: string): Promise<string[]> {
 async function titlesIn(path: string): Promise<string[]> {
   const storage = storageFrom({ main: { source: createSqliteSource({ path }) } });
   await using app = await createApp({ ...layerOf(storage), extensions: [noSeeds], fronds: [notes] } as never);
-  const rows = Page.of(await app.storageFor('note')!.list({ limit: 1000 })).items;
+  const rows = Page.from(await app.storageFor('note')!.list({ limit: 1000 })).items;
   await storage.close?.();
 
   return rows.map((row) => row.title as string).sort();

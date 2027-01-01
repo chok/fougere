@@ -24,7 +24,7 @@ export default class PostHandler {
    * the card's fields and the body stays home, with no copy written here.
    */
   async list(): Promise<Page<PostCard>> {
-    return Page.of(await this.posts.published());
+    return Page.from(await this.posts.published());
   }
 
   /** Public reading: one published post, full body, designated by slug. */

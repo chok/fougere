@@ -17,7 +17,7 @@ export default class PostHandler {
   async list(): Promise<Page<Post>> {
     const all = await this.posts.list();
 
-    return Page.of(all.filter((p) => p.status === 'published'));
+    return Page.from(all.filter((p) => p.status === 'published'));
   }
 
   /** A post is visible when published, or when it's the reader's own draft. */

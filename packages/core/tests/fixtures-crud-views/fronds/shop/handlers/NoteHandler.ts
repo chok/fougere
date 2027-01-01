@@ -11,6 +11,6 @@ export class NoteCard extends Note.pick('id', 'title') {}
  */
 export default class NoteHandler extends Crud<Note> {
   async cards(): Promise<Page<NoteCard>> {
-    return Page.of(await this.list());
+    return Page.from(await this.list());
   }
 }

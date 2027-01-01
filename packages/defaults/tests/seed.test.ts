@@ -42,7 +42,7 @@ describe('a seed', () => {
       })],
     } as never);
 
-    const posts = Page.of(await app.storageFor('post')!.list()).items;
+    const posts = Page.from(await app.storageFor('post')!.list()).items;
     expect(posts).toMatchObject([{ title: 'Hello', authorId: 'alice', status: 'published' }]);
   });
 });

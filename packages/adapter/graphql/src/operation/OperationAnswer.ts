@@ -18,7 +18,7 @@ export class OperationAnswer {
     if (returnType?.name === 'void' || (!returnType && cardinality === 'none')) return new OperationAnswer('Boolean', true, () => null);
 
     const view = output && config.viewType?.(output, name);
-    if (cardinality === 'page') return new OperationAnswer(pageOf(view ?? config.type), false, (answer) => Page.of(answer as Page<unknown>));
+    if (cardinality === 'page') return new OperationAnswer(pageOf(view ?? config.type), false, (answer) => Page.from(answer as Page<unknown>));
 
     const type = view ?? (returnType ? undefined : config.type);
     if (!type) return new OperationAnswer(isList ? ['String'] : 'String', isAbsent, OperationAnswer.textOf);

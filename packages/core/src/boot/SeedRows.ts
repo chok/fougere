@@ -16,7 +16,7 @@ export class SeedRows {
 
   /** How many rows are already there, none of them ours to touch. */
   async existing(): Promise<number> {
-    return Page.of(await this.storage.list()).items.length;
+    return Page.from(await this.storage.list()).items.length;
   }
 
   /** Writes them whole, and answers false when another process wrote them first. */

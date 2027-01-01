@@ -37,7 +37,7 @@ export class Execution {
     const answer = await this.operation.call(args);
     this.operation.undeclaredAnswer?.judge(answer);
 
-    return this.operation.contract.cardinality === 'page' && Array.isArray(answer) ? Page.of(answer) : answer;
+    return this.operation.contract.cardinality === 'page' && Array.isArray(answer) ? Page.from(answer) : answer;
   }
 
   /** Adds what the handler left out, such as the fields of a `Present<Post>`; code calling a facade does not ask for them. */

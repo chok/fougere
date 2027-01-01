@@ -12,7 +12,7 @@ export interface Page<Row> {
 /** `Page(Post)` is `Page<Post>` as a value, in a `fronds.ts` written by hand. */
 export const Page = Object.assign((row: SchemaView): TypeNode => ({ of: 'Page', args: [row] }), {
   /** The page an operation hands over, from a storage's list or a page already. */
-  of<Row>(rows: Page<Row> | readonly Row[]): Page<Row> {
+  from<Row>(rows: Page<Row> | readonly Row[]): Page<Row> {
     if (!Array.isArray(rows)) return rows as Page<Row>;
 
     const { total, hasMore, endCursor } = rows as unknown as Omit<Page<Row>, 'items'>;
