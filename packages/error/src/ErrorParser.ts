@@ -87,8 +87,8 @@ export class ErrorParser {
   }
 
   private text(name: keyof FougereError): string | undefined {
-    const value = this.raw[name];
+    const value = this.raw[name] ?? undefined;
 
-    return typeof value === 'string' ? value : undefined;
+    return typeof value === 'string' ? value : JSON.stringify(value);
   }
 }

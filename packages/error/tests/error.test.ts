@@ -107,6 +107,12 @@ describe('what arrives', () => {
     expect(detailsOf(null)).toBeUndefined();
   });
 
+  it('keeps as text what is not one', () => {
+    expect(ErrorParser.parse({ code: 404, message: 'nope' })).toMatchObject({ code: 'INTERNAL_ERROR', details: { originalCode: '404' } });
+    expect(ErrorParser.parse({ code: 'CONFLICT', message: { reason: 'taken' }, trackingId: 123, address: null }))
+      .toMatchObject({ code: 'CONFLICT', message: '{"reason":"taken"}', trackingId: '123', address: undefined });
+  });
+
   it('survives anything', () => {
     expect(ErrorParser.parse('502 Bad Gateway')).toMatchObject({ code: 'INTERNAL_ERROR', message: 'Received something that is not an error', details: { received: '502 Bad Gateway' } });
     expect(ErrorParser.parse(undefined)).toMatchObject({ code: 'INTERNAL_ERROR' });
