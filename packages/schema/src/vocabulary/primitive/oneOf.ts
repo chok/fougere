@@ -1,4 +1,4 @@
-import { Field, type Defaulted, type Shared } from '../../field/Field.js';
+import { Field, type Defaulted, type FieldOptions } from '../../field/Field.js';
 import { Shapes } from '../../axis/shape/Shape.js';
 import { isObject } from '../../lib/utils.js';
 import { SchemaError } from '../../SchemaError.js';
@@ -7,7 +7,7 @@ type Values = readonly [string, ...string[]] | readonly [number, ...number[]];
 
 export function oneOf<const T extends Values>(...values: [...T]): Field<T[number]>;
 
-export function oneOf<const T extends Values, O extends Shared<T[number]>>(
+export function oneOf<const T extends Values, O extends FieldOptions<T[number]>>(
   ...args: [...T, O]
 ): Field<T[number]> & Defaulted<O>;
 
@@ -16,7 +16,7 @@ export function oneOf<const T extends Values, O extends Shared<T[number]>>(
  * Ex: `oneOf('draft', 'published', { default: 'draft' })`.
  */
 export function oneOf<const T extends Values>(
-  ...args: [...T] | [...T, Shared<T[number]>]
+  ...args: [...T] | [...T, FieldOptions<T[number]>]
 ): Field<T[number]> {
   const items: readonly unknown[] = args;
   const last = items.at(-1);
@@ -30,5 +30,5 @@ export function oneOf<const T extends Values>(
       'oneOf() takes strings or numbers, then an optional object of options', { received: items },
     );
 
-  return Field.create(opts, (shared) => ({ shape, shared }));
+  return Field.create(opts, (options) => ({ shape, options }));
 }

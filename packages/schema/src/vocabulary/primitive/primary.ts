@@ -30,11 +30,11 @@ export function primary(fieldOrOptions?: Field | PrimaryOptions): Field {
     });
   }
 
-  const field = Field.create(fieldOrOptions, ({ generate = 'uuidv7', ...shared }) => ({
+  const field = Field.create(fieldOrOptions, ({ generate = 'uuidv7', ...options }) => ({
     shape: { type: 'string' },
     role: { primary: true },
     lifecycle: { create: { generate: Array.isArray(generate) ? generate[0] : generate }, update: 'forbidden' },
-    shared,
+    options,
   }));
   if (Array.isArray(fieldOrOptions?.generate)) Generators.register(...fieldOrOptions.generate);
 

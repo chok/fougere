@@ -10,14 +10,13 @@ export interface Described {
   description?: string;
 }
 
-export interface Shared<T> extends Described {
-  default?: T;
-}
-
 /** Options that give a value when the caller gives none. */
 export interface DefaultOptions<T> {
   default: T;
 }
+
+/** What every word takes. */
+export interface FieldOptions<T> extends Described, Partial<DefaultOptions<T>> {}
 
 export interface FieldDeclaration extends FougereFieldAxes {
   shape: Shape;
@@ -62,15 +61,15 @@ export class Field<T = unknown> {
     return new FieldDeclarationValidator(value).verdict.success;
   }
 
-  /** Ex: `Field.create(opts, ({ min, ...shared }) => ({ shape: { type: 'string', minLength: min }, shared }))`. */
-  static create<T, Options extends object, const Declared extends FieldDeclaration & { shared: Shared<T> }>(
-    options: Options | undefined,
+  /** Ex: `Field.create(opts, ({ min, ...options }) => ({ shape: { type: 'string', minLength: min }, options }))`. */
+  static create<T, Options extends object, const Declared extends FieldDeclaration & { options: FieldOptions<T> }>(
+    opts: Options | undefined,
     declare: (options: Partial<Options>) => Declared,
   ): Field<T> & Stated<Declared> {
-    if (options !== undefined && !isObject(options)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: options });
-    const { shared, ...declaration } = declare(options ?? {});
+    if (opts !== undefined && !isObject(opts)) throw new SchemaError('Options must go in an object, like { max: 200 }', { received: opts });
+    const { options, ...declaration } = declare(opts ?? {});
 
-    return new Field<T>(declaration).withShared(shared) as Field<T> & Stated<Declared>;
+    return new Field<T>(declaration).withOptions(options) as Field<T> & Stated<Declared>;
   }
 
   axis(name: keyof FieldDeclaration): unknown {
@@ -123,7 +122,7 @@ export class Field<T = unknown> {
     return { ...current, ...added };
   }
 
-  private withShared({ default: value, description, ...unknown }: Shared<T>): Field<T> {
+  private withOptions({ default: value, description, ...unknown }: FieldOptions<T>): Field<T> {
     const [name] = Object.keys(unknown).filter((key) => (unknown as Record<string, unknown>)[key] !== undefined);
     if (name !== undefined) throw new SchemaError(`Unknown option '${name}'.`);
     if (value !== undefined && this.lifecycle?.create !== undefined) throw new SchemaError('The server fills this field, so it takes no default.');

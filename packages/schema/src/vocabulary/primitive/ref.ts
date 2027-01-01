@@ -1,8 +1,8 @@
 import type { Entity } from '../../entity/Entity.js';
 import { Relation, type OnDelete } from '../../axis/role/Relation.js';
-import { Field, type Shared } from '../../field/Field.js';
+import { Field, type FieldOptions } from '../../field/Field.js';
 
-export interface RefOptions extends Shared<string> {
+export interface RefOptions extends FieldOptions<string> {
   onDelete?: OnDelete;
 }
 
@@ -14,9 +14,9 @@ export function ref<E extends Entity>(
   target: E | (() => E),
   opts?: RefOptions,
 ): Field<string> {
-  return Field.create(opts, ({ onDelete, ...shared }) => ({
+  return Field.create(opts, ({ onDelete, ...options }) => ({
     shape: { type: 'string' },
     role: { relation: Relation.one(target, onDelete) },
-    shared,
+    options,
   }));
 }

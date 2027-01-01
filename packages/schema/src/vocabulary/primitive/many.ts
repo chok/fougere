@@ -14,9 +14,9 @@ export function many<E extends Entity>(
   target: E | (() => E),
   opts?: Described,
 ): Field<InstanceType<E>[]> & Many {
-  return Field.create(opts, (shared) => ({
+  return Field.create(opts, (options) => ({
     shape: { type: 'array' },
     role: { relation: Relation.many(target) },
-    shared,
+    options,
   }));
 }
