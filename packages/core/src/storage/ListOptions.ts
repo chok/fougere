@@ -1,5 +1,4 @@
 import type { Shape, TypeNode } from '@fougere/schema';
-import type { SelectOption } from './SelectOption.js';
 
 /** Options for list queries — pagination, sorting, counting. */
 export interface ListOptions {
@@ -44,8 +43,7 @@ export const LIST_OPTION_SHAPES: Readonly<Record<string, Shape | undefined>> = {
   order: { type: 'string', enum: ['asc', 'desc'] },
   count: { type: 'boolean' },
   where: undefined,
-  select: undefined,
-} satisfies Record<keyof (ListOptions & SelectOption), Shape | undefined>;
+} satisfies Record<keyof ListOptions, Shape | undefined>;
 
 /** The keys `list()` answers to, checked against `ListOptions` so neither can drift. */
 export const LIST_OPTION_KEYS = Object.keys(LIST_OPTION_SHAPES);

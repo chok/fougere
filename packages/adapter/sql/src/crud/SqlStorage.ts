@@ -1,4 +1,4 @@
-import type { ListOptions, ListResult, QueriedTable, SelectOption, Values } from '@fougere/core';
+import type { ListOptions, ListResult, QueriedTable, Values } from '@fougere/core';
 import { BrokenReferenceError, ConflictError, NotFoundError, type Change } from '@fougere/core/contract';
 import type { SchemaView } from '@fougere/schema';
 import type { Kysely } from 'kysely';
@@ -80,71 +80,69 @@ export class SqlStorage {
     return { selectFrom: db.selectFrom.bind(db) };
   }
 
-  async list(options: ListOptions & SelectOption = {}): Promise<ListResult<Values>> {
+  async list(options: ListOptions = {}): Promise<ListResult<Values>> {
     const criteria = this.criteria(options.where);
     criteria.refuseOversized('list');
     const page = new Page(this.rows, this.key, this.dialect, options);
     const read = await page.apply(criteria.apply(this.selectAll())).execute() as Values[];
-    const list = page.answer(read.map((row) => this.rows.fromRow(row)), this.fieldSelector(options));
+    const list = page.answer(read.map((row) => this.rows.fromRow(row)), (row) => this.show(row));
     if (options.count) list.total = await this.count(criteria);
 
     return list;
   }
 
-  async findById(id: string, options?: SelectOption): Promise<Values | undefined> {
-    return this.toAnswer(await this.key.where(this.selectAll(), id).executeTakeFirst(), options);
+  async findById(id: string): Promise<Values | undefined> {
+    return this.toAnswer(await this.key.where(this.selectAll(), id).executeTakeFirst());
   }
 
-  async findBy(criteria: Values, options?: SelectOption): Promise<Values | undefined> {
+  async findBy(criteria: Values): Promise<Values | undefined> {
     const query = this.criteria(criteria).apply(this.selectAll());
 
-    return this.toAnswer(await Page.limit(query, this.dialect, 1).executeTakeFirst(), options);
+    return this.toAnswer(await Page.limit(query, this.dialect, 1).executeTakeFirst());
   }
 
-  async findAllBy(criteria: Values, options?: SelectOption): Promise<Values[]> {
+  async findAllBy(criteria: Values): Promise<Values[]> {
     const read = await this.findRows(criteria);
-    const selectFields = this.fieldSelector(options);
 
-    return read.map((row) => selectFields(this.rows.fromRow(row)));
+    return read.map((row) => this.show(this.rows.fromRow(row)));
   }
 
   /** Reads a set of rows by key, as few statements as they take. */
-  async findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, Values>> {
+  async findByKeys(ids: readonly string[]): Promise<Map<string, Values>> {
     const field = this.key.refuseUnnamed();
     if (ids.length === 0) return new Map();
-    const selectFields = this.fieldSelector(options);
     const read = await this.findRows({ [field]: [...ids] });
 
-    return new Map(read.map((row) => this.rows.fromRow(row)).map((data) => [this.key.textOfRow(data), selectFields(data)]));
+    return new Map(read.map((row) => this.rows.fromRow(row)).map((data) => [this.key.textOfRow(data), this.show(data)]));
   }
 
   /** The other direction of a relation, in one query — see the port's `findAllByKeys`. */
-  async findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, Values[]>> {
+  async findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, Values[]>> {
     if (keys.length === 0) return new Map();
 
-    return Map.groupBy(await this.findAllBy({ [field]: [...keys] }, options), (row) => String(row[field]));
+    return Map.groupBy(await this.findAllBy({ [field]: [...keys] }), (row) => String(row[field]));
   }
 
-  async create(input: Values, options?: SelectOption): Promise<Values> {
+  async create(input: Values): Promise<Values> {
     const [created] = await this.insert([this.rows.lifecycle.create(input)]);
 
-    return this.fieldSelector(options)(created!);
+    return this.show(created!);
   }
 
   /** Every row or none, answered whole and in the order given: one INSERT, or several in a transaction. */
-  async createAll(inputs: readonly Values[], options?: SelectOption): Promise<Values[]> {
+  async createAll(inputs: readonly Values[]): Promise<Values[]> {
     if (inputs.length === 0) return [];
     const slices = Slices.ofRows(inputs.map((input) => this.rows.lifecycle.create(input)), this.table.columns.length, this.dialect.maxBindings);
-    if (slices.length > 1 && !this.db.isTransaction) return this.inTransaction((storage) => storage.createAll(inputs, options));
+    if (slices.length > 1 && !this.db.isTransaction) return this.inTransaction((storage) => storage.createAll(inputs));
 
     const created: Values[][] = [];
     for (const slice of slices) created.push(await this.insert(slice));
 
-    return created.flat().map(this.fieldSelector(options));
+    return created.flat().map((row) => this.show(row));
   }
 
   /** Write the row, or make the existing one look like this — one statement. */
-  async upsert(input: Values, options?: SelectOption): Promise<Values> {
+  async upsert(input: Values): Promise<Values> {
     this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsert', 'Use findById, then create or update (the two steps are not atomic).');
 
@@ -152,34 +150,34 @@ export class SqlStorage {
       const data = this.rows.lifecycle.create(this.rows.lifecycle.upsert(changed!));
       await this.upsertStatement.one(storage.db, data, changed!);
 
-      return (await storage.findById(this.key.idOf(data)!, options))!;
+      return (await storage.findById(this.key.idOf(data)!))!;
     });
   }
 
   /** Upsert a whole page in one statement — what an import writes through. */
-  async upsertAll(inputs: readonly Values[], _options?: SelectOption): Promise<number> {
+  async upsertAll(inputs: readonly Values[]): Promise<number> {
     this.key.refuseUnnamed();
     this.upsertStatement.refuseUnsupported('upsertAll', 'Write the rows one by one with create or update (not atomic).');
 
     return this.changingInside(inputs, (storage, changed) => this.upsertStatement.all(storage.db, changed));
   }
 
-  async update(id: string, input: Values | Change<Values>, options?: SelectOption): Promise<Values> {
+  async update(id: string, input: Values | Change<Values>): Promise<Values> {
     if (typeof input === 'function' || this.rows.lifecycle.needsStored(input)) {
-      return [...(await this.updateLocked([id], typeof input === 'function' ? input : () => input, options)).values()][0]!;
+      return [...(await this.updateLocked([id], typeof input === 'function' ? input : () => input)).values()][0]!;
     }
 
     const updated = await this.write(id, this.rows.toRow(this.rows.lifecycle.update(input)));
     if (!updated) this.refuseMissing(id);
 
-    return this.fieldSelector(options)(updated);
+    return this.show(updated);
   }
 
   /** `update(id, change)` over a set: every row held by one statement, in key order, before any is written. */
-  async updateByKeys(ids: readonly string[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
+  async updateByKeys(ids: readonly string[], change: Change<Values>): Promise<Map<string, Values>> {
     this.key.refuseUnnamed();
 
-    return ids.length === 0 ? new Map() : this.updateLocked([...new Set(ids)].sort(), change, options);
+    return ids.length === 0 ? new Map() : this.updateLocked([...new Set(ids)].sort(), change);
   }
 
   async delete(id: string): Promise<boolean> {
@@ -212,16 +210,16 @@ export class SqlStorage {
     return Number(row?.count ?? 0);
   }
 
-  /** What an answer keeps of a row: the fields asked for, or those of this view of it. */
-  private fieldSelector({ select = this.view }: SelectOption = {}): (data: Values) => Values {
-    if (!select) return (data) => data;
-    const fields = Object.keys(select.getFields());
+  /** A row as its caller sees it: every field, or those of this view of it. */
+  private show(row: Values): Values {
+    const { view } = this;
+    if (!view) return row;
 
-    return (data) => Object.fromEntries(fields.filter((field) => field in data).map((field) => [field, data[field]]));
+    return Object.fromEntries(Object.keys(view.getFields()).filter((field) => field in row).map((field) => [field, row[field]]));
   }
 
-  private toAnswer(row: Values | undefined, options?: SelectOption): Values | undefined {
-    return row && this.fieldSelector(options)(this.rows.fromRow(row));
+  private toAnswer(row: Values | undefined): Values | undefined {
+    return row && this.show(this.rows.fromRow(row));
   }
 
   /** The rows to upsert, an entity in a field of one that is there changed rather than replaced. */
@@ -280,35 +278,32 @@ export class SqlStorage {
     return row ? this.rows.fromRow(row) : undefined;
   }
 
-  /** Each row held, then written with what `change` computes from it. */
   /** One row changed from what it is, on an engine that holds none between a read and a write. */
-  private async updateSwapped(id: string, change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
-    const selectView = this.fieldSelector();
-    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(this.rows.lifecycle.update(await change(selectView(data)), data))));
+  private async updateSwapped(id: string, change: Change<Values>): Promise<Map<string, Values>> {
+    const written = await this.translateErrors(() => this.swap.run(this.db, id, async (data) => this.rows.toRow(this.rows.lifecycle.update(await change(this.show(data)), data))));
     if (written === 'missing') return this.refuseMissing(id);
     if (written === 'contended') throw new ConflictError(`Other writes kept changing this row of ${this.table.name}; try again.`);
 
-    return new Map([[String(id), this.fieldSelector(options)(written)]]);
+    return new Map([[String(id), this.show(written)]]);
   }
 
-  private async updateLocked(ids: readonly string[], change: Change<Values>, options?: SelectOption): Promise<Map<string, Values>> {
-    if (!this.db.isTransaction && !this.host.transacts && ids.length === 1) return this.updateSwapped(ids[0]!, change, options);
-    if (!this.db.isTransaction) return this.inTransaction((storage) => storage.updateLocked(ids, change, options));
+  /** Each row held, then written with what `change` computes from it. */
+  private async updateLocked(ids: readonly string[], change: Change<Values>): Promise<Map<string, Values>> {
+    if (!this.db.isTransaction && !this.host.transacts && ids.length === 1) return this.updateSwapped(ids[0]!, change);
+    if (!this.db.isTransaction) return this.inTransaction((storage) => storage.updateLocked(ids, change));
 
     const lockedRows = await this.translateErrors(() => this.locks.acquire(this.db, ids));
     const missingId = ids.find((id) => !lockedRows.has(String(id)));
     if (missingId !== undefined) this.refuseMissing(missingId);
 
     const patches = new Map<string, Values>();
-    const selectView = this.fieldSelector();
     for (const id of ids) {
       const key = String(id);
-      patches.set(key, this.rows.toRow(this.rows.lifecycle.update(await change(selectView(lockedRows.get(key)!)), lockedRows.get(key)!)));
+      patches.set(key, this.rows.toRow(this.rows.lifecycle.update(await change(this.show(lockedRows.get(key)!)), lockedRows.get(key)!)));
     }
     const writtenRows = await this.writeAll(ids, patches);
-    const selectFields = this.fieldSelector(options);
 
-    return new Map([...writtenRows].map(([key, data]) => [key, selectFields(data)]));
+    return new Map([...writtenRows].map(([key, data]) => [key, this.show(data)]));
   }
 
   private async writeAll(ids: readonly string[], patches: ReadonlyMap<string, Values>): Promise<Map<string, Values>> {

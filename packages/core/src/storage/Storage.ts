@@ -1,39 +1,38 @@
 import type { SchemaView } from '@fougere/schema';
 import type { ListOptions } from './ListOptions.js';
 import type { ListResult } from './ListResult.js';
-import type { SelectOption } from './SelectOption.js';
 import type { Change } from './Change.js';
 import type { QueriedTable } from './QueriedTable.js';
 import type { QueriedEntities } from './FougereClient.js';
 
 /** Per-entity storage — scoped CRUD operations on a single entity type. */
 export interface Storage<T = Record<string, unknown>> {
-  list(options?: ListOptions & SelectOption): Promise<ListResult<T>>;
-  findById(id: string, options?: SelectOption): Promise<T | undefined>;
+  list(options?: ListOptions): Promise<ListResult<T>>;
+  findById(id: string): Promise<T | undefined>;
   /**
    * Reads by criteria.
    * Ex: `findBy({ email })`, `findAllBy({ orderId })`.
    */
-  findBy(criteria: Partial<T> | Record<string, unknown>, options?: SelectOption): Promise<T | undefined>;
-  findAllBy(criteria: Partial<T> | Record<string, unknown>, options?: SelectOption): Promise<T[]>;
+  findBy(criteria: Partial<T> | Record<string, unknown>): Promise<T | undefined>;
+  findAllBy(criteria: Partial<T> | Record<string, unknown>): Promise<T[]>;
   /** Reads a set of rows by their key, in one go. */
-  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, T>>;
+  findByKeys(ids: readonly string[]): Promise<Map<string, T>>;
   /** The dual of `findByKeys`: many rows per key, not one. */
-  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, T[]>>;
-  create(input: Partial<T>, options?: SelectOption): Promise<T>;
+  findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, T[]>>;
+  create(input: Partial<T>): Promise<T>;
   /** Several rows in one statement, answered in the order they were given. */
-  createAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<T[]>;
+  createAll(inputs: readonly Partial<T>[]): Promise<T[]>;
   /** Write the row, or make the existing one look like this — one statement. */
-  upsert(input: Partial<T>, options?: SelectOption): Promise<T>;
+  upsert(input: Partial<T>): Promise<T>;
   /** A whole page in one statement — what an import writes through. */
-  upsertAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<number>;
+  upsertAll(inputs: readonly Partial<T>[]): Promise<number>;
   /**
    * Writes these values, or the ones `change` computes from the row, with no other write in between.
    * Ex: `update(id, (row) => ({ stock: row.stock - 1 }))`.
    */
-  update(id: string, input: Partial<T> | Change<T>, options?: SelectOption): Promise<T>;
+  update(id: string, input: Partial<T> | Change<T>): Promise<T>;
   /** `update(id, change)` over a set of rows, all held at once; a missing key refuses them all. */
-  updateByKeys(ids: readonly string[], change: Change<T>, options?: SelectOption): Promise<Map<string, T>>;
+  updateByKeys(ids: readonly string[], change: Change<T>): Promise<Map<string, T>>;
   delete(id: string): Promise<boolean>;
   /** Returns a scoped storage that restricts all read results to the fields of the given schema. */
   output(schema: SchemaView): Storage<T>;
@@ -54,31 +53,31 @@ export abstract class Storage<T = Record<string, unknown>> {
     (this as Record<symbol, unknown>)[BEHIND] = inner;
   }
 
-  list(options?: ListOptions & SelectOption): Promise<ListResult<T>> { return Storage.behind<T>(this).list(options); }
-  findById(id: string, options?: SelectOption): Promise<T | undefined> { return Storage.behind<T>(this).findById(id, options); }
-  findBy(criteria: Partial<T> | Record<string, unknown>, options?: SelectOption): Promise<T | undefined> {
-    return Storage.behind<T>(this).findBy(criteria, options);
+  list(options?: ListOptions): Promise<ListResult<T>> { return Storage.behind<T>(this).list(options); }
+  findById(id: string): Promise<T | undefined> { return Storage.behind<T>(this).findById(id); }
+  findBy(criteria: Partial<T> | Record<string, unknown>): Promise<T | undefined> {
+    return Storage.behind<T>(this).findBy(criteria);
   }
-  findAllBy(criteria: Partial<T> | Record<string, unknown>, options?: SelectOption): Promise<T[]> {
-    return Storage.behind<T>(this).findAllBy(criteria, options);
+  findAllBy(criteria: Partial<T> | Record<string, unknown>): Promise<T[]> {
+    return Storage.behind<T>(this).findAllBy(criteria);
   }
-  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, T>> {
-    return Storage.behind<T>(this).findByKeys(ids, options);
+  findByKeys(ids: readonly string[]): Promise<Map<string, T>> {
+    return Storage.behind<T>(this).findByKeys(ids);
   }
-  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, T[]>> {
-    return Storage.behind<T>(this).findAllByKeys(field, keys, options);
+  findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, T[]>> {
+    return Storage.behind<T>(this).findAllByKeys(field, keys);
   }
-  create(input: Partial<T>, options?: SelectOption): Promise<T> { return Storage.behind<T>(this).create(input, options); }
-  createAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<T[]> { return Storage.behind<T>(this).createAll(inputs, options); }
-  upsert(input: Partial<T>, options?: SelectOption): Promise<T> { return Storage.behind<T>(this).upsert(input, options); }
-  upsertAll(inputs: readonly Partial<T>[], options?: SelectOption): Promise<number> {
-    return Storage.behind<T>(this).upsertAll(inputs, options);
+  create(input: Partial<T>): Promise<T> { return Storage.behind<T>(this).create(input); }
+  createAll(inputs: readonly Partial<T>[]): Promise<T[]> { return Storage.behind<T>(this).createAll(inputs); }
+  upsert(input: Partial<T>): Promise<T> { return Storage.behind<T>(this).upsert(input); }
+  upsertAll(inputs: readonly Partial<T>[]): Promise<number> {
+    return Storage.behind<T>(this).upsertAll(inputs);
   }
-  update(id: string, input: Partial<T> | Change<T>, options?: SelectOption): Promise<T> {
-    return Storage.behind<T>(this).update(id, input, options);
+  update(id: string, input: Partial<T> | Change<T>): Promise<T> {
+    return Storage.behind<T>(this).update(id, input);
   }
-  updateByKeys(ids: readonly string[], change: Change<T>, options?: SelectOption): Promise<Map<string, T>> {
-    return Storage.behind<T>(this).updateByKeys(ids, change, options);
+  updateByKeys(ids: readonly string[], change: Change<T>): Promise<Map<string, T>> {
+    return Storage.behind<T>(this).updateByKeys(ids, change);
   }
   delete(id: string): Promise<boolean> { return Storage.behind<T>(this).delete(id); }
   output(schema: SchemaView): Storage<T> { return Storage.behind<T>(this).output(schema); }

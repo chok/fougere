@@ -16,7 +16,7 @@ export class Page {
     private readonly rows: RowMapping,
     private readonly key: PrimaryKey,
     private readonly dialect: Dialect,
-    private readonly options: ListOptions = {},
+    private readonly options: ListOptions,
   ) {
     this.page = new ListPage(options, key.field);
   }

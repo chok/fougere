@@ -1,7 +1,6 @@
 import type { Create, Insert, Primary, SchemaView, Update } from '@fougere/schema';
 import type { ListOptions } from '../storage/ListOptions.js';
 import type { ListResult } from '../storage/ListResult.js';
-import type { SelectOption } from '../storage/SelectOption.js';
 import type { Change } from '../storage/Change.js';
 import type { OutputOf } from './OutputOf.js';
 import type { ClientOf, QueriedEntities } from '../storage/FougereClient.js';
@@ -23,18 +22,18 @@ export abstract class Repository<A, B = never, C = never, D = never> {
     this.storages = storages;
   }
 
-  list(options?: ListOptions & SelectOption): Promise<ListResult<A>> { return this.one().list(options); }
-  findById(id: string | Primary<A>, options?: SelectOption): Promise<A | undefined> { return this.one().findById(id as string, options); }
-  findBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A | undefined> { return this.one().findBy(criteria, options); }
-  findAllBy(criteria: Partial<A> | Record<string, unknown>, options?: SelectOption): Promise<A[]> { return this.one().findAllBy(criteria, options); }
-  findByKeys(ids: readonly string[], options?: SelectOption): Promise<Map<string, A>> { return this.one().findByKeys(ids, options); }
-  findAllByKeys(field: string, keys: readonly string[], options?: SelectOption): Promise<Map<string, A[]>> { return this.one().findAllByKeys(field, keys, options); }
-  create(input: Insert<A> | Create<A>, options?: SelectOption): Promise<A> { return this.one().create(input as never, options); }
-  createAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<A[]> { return this.one().createAll(inputs, options); }
-  upsert(input: Partial<A>, options?: SelectOption): Promise<A> { return this.one().upsert(input, options); }
-  upsertAll(inputs: readonly Partial<A>[], options?: SelectOption): Promise<number> { return this.one().upsertAll(inputs, options); }
-  update(id: string | Primary<A>, input: Partial<A> | Update<A>, options?: SelectOption): Promise<A> { return this.one().update(id as string, input as Partial<A>, options); }
-  updateByKeys(ids: readonly string[], change: Change<A>, options?: SelectOption): Promise<Map<string, A>> { return this.one().updateByKeys(ids, change, options); }
+  list(options?: ListOptions): Promise<ListResult<A>> { return this.one().list(options); }
+  findById(id: string | Primary<A>): Promise<A | undefined> { return this.one().findById(id as string); }
+  findBy(criteria: Partial<A> | Record<string, unknown>): Promise<A | undefined> { return this.one().findBy(criteria); }
+  findAllBy(criteria: Partial<A> | Record<string, unknown>): Promise<A[]> { return this.one().findAllBy(criteria); }
+  findByKeys(ids: readonly string[]): Promise<Map<string, A>> { return this.one().findByKeys(ids); }
+  findAllByKeys(field: string, keys: readonly string[]): Promise<Map<string, A[]>> { return this.one().findAllByKeys(field, keys); }
+  create(input: Insert<A> | Create<A>): Promise<A> { return this.one().create(input as never); }
+  createAll(inputs: readonly Partial<A>[]): Promise<A[]> { return this.one().createAll(inputs); }
+  upsert(input: Partial<A>): Promise<A> { return this.one().upsert(input); }
+  upsertAll(inputs: readonly Partial<A>[]): Promise<number> { return this.one().upsertAll(inputs); }
+  update(id: string | Primary<A>, input: Partial<A> | Update<A>): Promise<A> { return this.one().update(id as string, input as Partial<A>); }
+  updateByKeys(ids: readonly string[], change: Change<A>): Promise<Map<string, A>> { return this.one().updateByKeys(ids, change); }
   delete(id: string | Primary<A>): Promise<boolean> { return this.one().delete(id as string); }
   output<View extends SchemaView>(schema: View): Storage<OutputOf<View, A>> { return this.one().output(schema) as never; }
   /**
