@@ -11,13 +11,7 @@ export { type Insert } from './entity/Insert.js';
 export { Update } from './entity/Update.js';
 export { type TypeNode } from './entity/TypeNode.js';
 export { type SchemaView } from './SchemaView.js';
-export {
-  Field,
-  type Stated,
-  type ValueOf,
-  type Default,
-  type DefaultOptions,
-} from './field/Field.js';
+export { Field, type ValueOf, type Default, type DefaultOptions } from './field/Field.js';
 export { type Fields } from './field/Fields.js';
 export { FieldSet } from './field/FieldSet.js';
 export { EmbeddedShape } from './field/EmbeddedShape.js';

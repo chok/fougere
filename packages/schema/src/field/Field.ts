@@ -43,9 +43,6 @@ export type ValueOf<F> =
     ? T | (F extends { shape: { type: readonly [unknown, 'null'] } } ? null : never)
     : never;
 
-/** What a declaration states, as the type of its field says it. */
-export type Stated<D> = { -readonly [K in keyof D & keyof FieldDeclaration]: D[K] };
-
 export class Field<T = unknown> {
   readonly shape: Shape;
 
@@ -75,14 +72,15 @@ export class Field<T = unknown> {
   >(
     opts: Options | undefined,
     declare: (options: Partial<Options>) => Declared,
-  ): Field<T> & Stated<Declared> {
+  ): Field<T> & Omit<Declared, 'options'> {
     if (opts !== undefined && !isObject(opts))
       throw new SchemaError('Options must go in an object, like { max: 200 }', {
         received: opts,
       });
     const { options, ...declaration } = declare(opts ?? {});
 
-    return new Field<T>(declaration).withOptions(options) as Field<T> & Stated<Declared>;
+    return new Field<T>(declaration).withOptions(options) as Field<T> &
+      Omit<Declared, 'options'>;
   }
 
   axis(name: keyof FieldDeclaration): unknown {
@@ -114,17 +112,17 @@ export class Field<T = unknown> {
   }
 
   /** Refuses what the field already states otherwise. Ex: `text().withRule('unique', { role: { unique: true } })`. */
-  withRule<const Added extends Partial<FieldDeclaration>>(
+  withRule<const Changes extends Partial<FieldDeclaration>>(
     rule: string,
-    changes: Added,
-  ): this & Stated<Added> {
+    changes: Changes,
+  ): this & Changes {
     const { shape = this.shape, ...axes }: Partial<FieldDeclaration> = changes;
     const merged = Object.entries(axes).map(([axis, value]) => [
       axis,
       this.mergedAxis(rule, axis as keyof FougereFieldAxes, value),
     ]);
 
-    return this.with({ shape, ...Object.fromEntries(merged) }) as this & Stated<Added>;
+    return this.with({ shape, ...Object.fromEntries(merged) }) as this & Changes;
   }
 
   private mergedAxis(

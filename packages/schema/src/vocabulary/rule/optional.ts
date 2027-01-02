@@ -1,6 +1,5 @@
-import { rule } from '../rule.js';
+import { rule, type Rule } from '../rule.js';
 import { Shapes } from '../../axis/shape/Shape.js';
-import type { Field } from '../../field/Field.js';
 import type { Nullable } from './nullable.js';
 
 export interface Optional extends Nullable {
@@ -11,10 +10,7 @@ export interface Optional extends Nullable {
  * May be `null`, or left out.
  * Ex: `optional(text())`.
  */
-export const optional: <F extends Field>(field: F) => F & Optional = rule(
-  'optional',
-  (field) => ({
-    shape: Shapes.nullable(field.shape),
-    lifecycle: { create: field.lifecycle?.create ?? 'optional' },
-  }),
-);
+export const optional: Rule<Optional> = rule('optional', (field) => ({
+  shape: Shapes.nullable(field.shape),
+  lifecycle: { create: field.lifecycle?.create ?? 'optional' },
+}));
